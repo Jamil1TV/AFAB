@@ -182,7 +182,7 @@ export function ExportPeriodModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-xl max-h-[88vh] flex flex-col p-0 gap-0 bg-white dark:bg-[#0c101c] border-gray-200 dark:border-gray-800/80 rounded-3xl shadow-2xl overflow-hidden">
+      <DialogContent className="sm:max-w-xl max-h-[84vh] flex flex-col p-0 gap-0 bg-white dark:bg-[#0c101c] border-gray-200 dark:border-gray-800/80 rounded-3xl shadow-2xl overflow-hidden">
         {/* ── Fixed Header ── */}
         <DialogHeader className="p-5 pb-3.5 pe-12 space-y-1.5 text-start border-b border-gray-100 dark:border-gray-800/60 shrink-0">
           <div className="flex items-center justify-between">
@@ -199,7 +199,7 @@ export function ExportPeriodModal({
         </DialogHeader>
 
         {/* ── Scrollable Body ── */}
-        <div className="flex-1 overflow-y-auto p-5 space-y-4">
+        <div className="flex-1 min-h-0 overflow-y-auto p-5 space-y-4 overscroll-contain">
           {/* ── Period Presets Pills ── */}
           <div>
             <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-2">
