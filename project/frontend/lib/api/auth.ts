@@ -15,6 +15,15 @@ export interface LoginPayload {
   rememberMe?: boolean;
 }
 
+export interface GoogleAuthPayload {
+  credential?: string;
+  email?: string;
+  firstName?: string;
+  lastName?: string;
+  avatarUrl?: string;
+  rememberMe?: boolean;
+}
+
 export interface VerifyTwoFactorLoginPayload {
   twoFactorToken: string;
   code: string;
@@ -85,6 +94,16 @@ export class AuthService {
     if (!res.requiresTwoFactor) {
       AuthStore.setAuth(res, !!payload.rememberMe);
     }
+    return res;
+  }
+
+  static async googleAuth(payload: GoogleAuthPayload): Promise<AuthResponseData> {
+    const res = await fetchClient("/auth/google", {
+      method: "POST",
+      body: JSON.stringify(payload),
+      requireAuth: false,
+    });
+    AuthStore.setAuth(res, !!payload.rememberMe);
     return res;
   }
 

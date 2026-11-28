@@ -620,75 +620,69 @@ export default function AfabCopilotPage() {
         cmd: "/brief",
         title: t("slash.briefTitle"),
         desc: t("slash.briefDesc"),
-        run: () => {
-          setInput("");
-          handleSend(t("morningBriefPrompt"));
-        },
       },
       {
         cmd: "/log",
         title: t("slash.logTitle"),
         desc: t("slash.logDesc"),
-        run: () => {
-          setInput(t("prompts.quickCapturePrefill"));
-          requestAnimationFrame(() => textareaRef.current?.focus());
-        },
       },
       {
         cmd: "/invoice",
         title: t("slash.invoiceTitle"),
         desc: t("slash.invoiceDesc"),
-        run: () => {
-          setInput(isAr ? "أنشئ مسودة فاتورة للعميل " : "Draft an invoice for ");
-          requestAnimationFrame(() => textareaRef.current?.focus());
-        },
       },
       {
         cmd: "/forecast",
         title: t("slash.forecastTitle"),
         desc: t("slash.forecastDesc"),
-        run: () => {
-          setInput("");
-          handleSend(t("prompts.forecastText"));
-        },
       },
       {
         cmd: "/overdue",
         title: t("slash.overdueTitle"),
         desc: t("slash.overdueDesc"),
-        run: () => {
-          setInput("");
-          handleSend(t("prompts.invoicesText"));
-        },
       },
       {
         cmd: "/scan",
         title: t("slash.scanTitle"),
         desc: t("slash.scanDesc"),
-        run: () => {
-          setInput("");
-          fileInputRef.current?.click();
-        },
       },
       {
         cmd: "/memory",
         title: t("slash.memoryTitle"),
         desc: t("slash.memoryDesc"),
-        run: () => {
-          setInput("");
-          setMemoryDrawerOpen(true);
-        },
       },
     ],
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [t, isAr]
+    [t]
   );
 
+  const executeSlashCommand = (cmd: string) => {
+    if (cmd === "/brief") {
+      setInput("");
+      handleSend(t("morningBriefPrompt"));
+    } else if (cmd === "/log") {
+      setInput(t("prompts.quickCapturePrefill"));
+      requestAnimationFrame(() => document.getElementById("ai-prompt-textarea")?.focus());
+    } else if (cmd === "/invoice") {
+      setInput(isAr ? "أنشئ مسودة فاتورة للعميل " : "Draft an invoice for ");
+      requestAnimationFrame(() => document.getElementById("ai-prompt-textarea")?.focus());
+    } else if (cmd === "/forecast") {
+      setInput("");
+      handleSend(t("prompts.forecastText"));
+    } else if (cmd === "/overdue") {
+      setInput("");
+      handleSend(t("prompts.invoicesText"));
+    } else if (cmd === "/scan") {
+      setInput("");
+      document.getElementById("ai-hidden-file-input")?.click();
+    } else if (cmd === "/memory") {
+      setInput("");
+      setMemoryDrawerOpen(true);
+    }
+  };
+
   const slashQuery = input.startsWith("/") && !input.includes(" ") ? input.toLowerCase() : null;
-  const slashMatches = useMemo(() => {
-    if (slashQuery === null) return [];
-    return slashCommands.filter((item) => item.cmd.startsWith(slashQuery));
-  }, [slashQuery, slashCommands]);
+  const slashMatches =
+    slashQuery === null ? [] : slashCommands.filter((item) => item.cmd.startsWith(slashQuery));
 
   const proposedMemoriesCount = useMemo(
     () => memories.filter((m) => m.status === "PROPOSED").length,
@@ -1341,7 +1335,7 @@ export default function AfabCopilotPage() {
                       <button
                         key={item.cmd}
                         type="button"
-                        onClick={() => item.run()}
+                        onClick={() => executeSlashCommand(item.cmd)}
                         className={`w-full flex items-center justify-between gap-3 rounded-xl px-2.5 py-2 text-start text-xs transition-colors ${
                           selected
                             ? "bg-[var(--primary)]/12 text-[var(--primary)]"
@@ -1372,6 +1366,7 @@ export default function AfabCopilotPage() {
               className="max-w-3xl mx-auto rounded-2xl border border-[var(--border)] bg-[var(--surface-inset)] shadow-lg shadow-black/[0.04] dark:shadow-black/30 focus-within:border-[var(--primary)]/70 focus-within:ring-2 focus-within:ring-[var(--primary)]/15 transition-all"
             >
               <input
+                id="ai-hidden-file-input"
                 ref={fileInputRef}
                 type="file"
                 multiple
@@ -1414,6 +1409,7 @@ export default function AfabCopilotPage() {
               {/* Zone 1: Full-width non-clipping textarea */}
               <div className="px-3.5 pt-2 pb-0.5">
                 <textarea
+                  id="ai-prompt-textarea"
                   ref={textareaRef}
                   rows={1}
                   value={input}
@@ -1443,7 +1439,7 @@ export default function AfabCopilotPage() {
                       if (e.key === "Enter" && !e.shiftKey) {
                         e.preventDefault();
                         const chosen = slashMatches[Math.min(slashSelectedIdx, slashMatches.length - 1)];
-                        chosen?.run();
+                        if (chosen) executeSlashCommand(chosen.cmd);
                         return;
                       }
                       if (e.key === "Escape") {

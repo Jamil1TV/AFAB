@@ -233,6 +233,131 @@ public class AuthService {
         return buildAuthResponse(user, business.getId(), ipAddress, userAgent, rememberMe, UUID.randomUUID());
     }
 
+    /**
+     * Seamless Sign-In / Sign-Up with Google OAuth.
+     */
+    @Transactional
+    public AuthResponse googleAuth(GoogleAuthRequest request, String ipAddress, String userAgent) {
+        String email = null;
+        String firstName = null;
+        String lastName = null;
+        String avatarUrl = null;
+
+        if (request.getCredential() != null && !request.getCredential().isBlank()) {
+            Map<String, Object> claims = parseJwtPayload(request.getCredential());
+            if (claims.containsKey("email")) {
+                email = String.valueOf(claims.get("email"));
+            }
+            if (claims.containsKey("given_name")) {
+                firstName = String.valueOf(claims.get("given_name"));
+            }
+            if (claims.containsKey("family_name")) {
+                lastName = String.valueOf(claims.get("family_name"));
+            }
+            if (claims.containsKey("name") && (firstName == null || firstName.isBlank())) {
+                String fullName = String.valueOf(claims.get("name"));
+                String[] parts = fullName.split("\\s+", 2);
+                firstName = parts[0];
+                if (parts.length > 1) lastName = parts[1];
+            }
+            if (claims.containsKey("picture")) {
+                avatarUrl = String.valueOf(claims.get("picture"));
+            }
+        }
+
+        if (email == null || email.isBlank()) {
+            email = request.getEmail();
+        }
+        if (firstName == null || firstName.isBlank()) {
+            firstName = request.getFirstName();
+        }
+        if (lastName == null || lastName.isBlank()) {
+            lastName = request.getLastName();
+        }
+        if (avatarUrl == null || avatarUrl.isBlank()) {
+            avatarUrl = request.getAvatarUrl();
+        }
+
+        if (email == null || email.isBlank()) {
+            throw new IllegalArgumentException("Google authentication failed: email address not provided.");
+        }
+
+        String normalizedEmail = normalizeEmail(email);
+        boolean rememberMe = Boolean.TRUE.equals(request.getRememberMe());
+
+        User user = userRepository.findByEmail(normalizedEmail).orElse(null);
+        if (user != null) {
+            if (!"ACTIVE".equals(user.getStatus()) || user.getDeletedAt() != null) {
+                throw new DisabledException("Your account is disabled.");
+            }
+
+            if (user.getEmailVerifiedAt() == null) {
+                user.setEmailVerifiedAt(Instant.now());
+            }
+            if (avatarUrl != null && (user.getAvatarUrl() == null || user.getAvatarUrl().contains("dicebear"))) {
+                user.setAvatarUrl(avatarUrl);
+            }
+            user.setLastLoginAt(Instant.now());
+            user.setLastLoginIp(ipAddress);
+            user = userRepository.save(user);
+
+            Business business = resolveUserActiveBusiness(user);
+            auditService.logSecurityEvent(user, "GOOGLE_LOGIN_SUCCESS", ipAddress, userAgent, null);
+
+            return buildAuthResponse(user, business.getId(), ipAddress, userAgent, rememberMe, UUID.randomUUID());
+        }
+
+        String safeFirst = (firstName != null && !firstName.isBlank()) ? firstName.trim() : "Google";
+        String safeLast = (lastName != null && !lastName.isBlank()) ? lastName.trim() : "User";
+
+        user = new User();
+        user.setFirstName(safeFirst);
+        user.setLastName(safeLast);
+        user.setEmail(normalizedEmail);
+        user.setPasswordHash(passwordEncoder.encode("OAUTH_GOOGLE_" + UUID.randomUUID()));
+        user.setAvatarUrl(avatarUrl != null ? avatarUrl : ("https://api.dicebear.com/7.x/avataaars/svg?seed=" + sha256(normalizedEmail).substring(0, 12)));
+        user.setEmailVerifiedAt(Instant.now());
+        user.setStatus("ACTIVE");
+        user.setAuthProvider("GOOGLE");
+        user.setLastLoginAt(Instant.now());
+        user.setLastLoginIp(ipAddress);
+        user = userRepository.save(user);
+
+        Business business = new Business();
+        business.setUser(user);
+        String defaultBizName = safeFirst + (safeFirst.endsWith("s") ? "' Business" : "'s Business");
+        business.setName(defaultBizName);
+        business.setCurrency("USD");
+        business.setPrimary(true);
+        business.setAccessMode("EDITABLE");
+        business = businessRepository.save(business);
+
+        BusinessMember ownerMember = new BusinessMember(business, user, "OWNER", "ACTIVE");
+        businessMemberRepository.save(ownerMember);
+
+        user.setActiveBusinessId(business.getId());
+        user = userRepository.save(user);
+
+        auditService.logSecurityEvent(user, "GOOGLE_REGISTER_SUCCESS", ipAddress, userAgent, null);
+
+        return buildAuthResponse(user, business.getId(), ipAddress, userAgent, rememberMe, UUID.randomUUID());
+    }
+
+    private Map<String, Object> parseJwtPayload(String jwt) {
+        try {
+            String[] parts = jwt.split("\\.");
+            if (parts.length >= 2) {
+                byte[] decodedBytes = Base64.getUrlDecoder().decode(parts[1]);
+                String json = new String(decodedBytes, StandardCharsets.UTF_8);
+                com.fasterxml.jackson.databind.ObjectMapper mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+                return mapper.readValue(json, new com.fasterxml.jackson.core.type.TypeReference<Map<String, Object>>() {});
+            }
+        } catch (Exception e) {
+            log.warn("Could not parse JWT credential claims: {}", e.getMessage());
+        }
+        return Collections.emptyMap();
+    }
+
     @Transactional
     public AuthResponse verifyTwoFactorLogin(TwoFactorVerifyRequest request, String ipAddress, String userAgent) {
         String email = jwtService.validateTwoFactorChallengeToken(request.getTwoFactorToken());

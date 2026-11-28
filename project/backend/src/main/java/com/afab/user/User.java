@@ -90,6 +90,9 @@ public class User extends BaseEntity {
     @Column(name = "plan_tier", nullable = false)
     private String planTier = "FREE";
 
+    @Column(name = "auth_provider", length = 50)
+    private String authProvider = "LOCAL";
+
     // ── Constructors ────────────────────────────
 
     public User() {}
@@ -178,4 +181,7 @@ public class User extends BaseEntity {
 
     public String getPlanTier() { return planTier != null ? planTier : "FREE"; }
     public void setPlanTier(String planTier) { this.planTier = planTier; }
+
+    public String getAuthProvider() { return authProvider != null ? authProvider : "LOCAL"; }
+    public void setAuthProvider(String authProvider) { this.authProvider = authProvider; }
 }

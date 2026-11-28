@@ -114,6 +114,39 @@ public class AuthController {
         }
     }
 
+    @PostMapping("/google")
+    public ResponseEntity<?> googleAuth(
+            @RequestBody GoogleAuthRequest request,
+            HttpServletRequest httpRequest
+    ) {
+        String clientIp = clientIpResolver.resolve(httpRequest);
+        ResponseEntity<?> limited = enforceRateLimit(Endpoint.LOGIN, clientIp, request.getEmail());
+        if (limited != null) return limited;
+
+        try {
+            AuthResponse response = authService.googleAuth(
+                    request,
+                    clientIp,
+                    httpRequest.getHeader("User-Agent")
+            );
+
+            long maxAgeSeconds = Boolean.TRUE.equals(request.getRememberMe())
+                    ? (30L * 24 * 60 * 60)
+                    : defaultRefreshMaxAgeSeconds();
+            return buildAuthenticatedResponse(response, maxAgeSeconds);
+        } catch (DisabledException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(ErrorResponse.error("ACCOUNT_DISABLED", e.getMessage()));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest()
+                    .body(ErrorResponse.error("GOOGLE_AUTH_FAILED", e.getMessage()));
+        } catch (Exception e) {
+            log.error("Google auth unexpected error: {}", e.getMessage(), e);
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(ErrorResponse.error("SERVER_ERROR", "Google authentication failed. Please try again."));
+        }
+    }
+
     @PostMapping("/2fa/verify-login")
     public ResponseEntity<?> verifyTwoFactorLogin(
             @Valid @RequestBody TwoFactorVerifyRequest request,

@@ -7,6 +7,7 @@ import { Link, useRouter } from "@/i18n/routing";
 import { motion } from "framer-motion";
 import { AuthService } from "@/lib/api/auth";
 import { AfabLoader } from "@/components/ui/afab-loader";
+import { GoogleAuthButton } from "@/components/auth/GoogleAuthButton";
 
 export default function SignupPage() {
   const t = useTranslations("Auth");
@@ -259,20 +260,7 @@ export default function SignupPage() {
 
       {/* Social Buttons */}
       <motion.div variants={itemVariants} className="space-y-3.5">
-        <motion.button 
-          whileHover={{ scale: 1.015 }}
-          whileTap={{ scale: 0.985 }}
-          type="button"
-          className="afab-btn-secondary w-full gap-3 py-2.5 text-sm"
-        >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M22.56 12.25C22.56 11.47 22.49 10.72 22.36 10H12V14.26H17.92C17.66 15.63 16.88 16.79 15.7 17.58V20.34H19.26C21.34 18.42 22.56 15.6 22.56 12.25Z" fill="#4285F4"/>
-            <path d="M12 23C14.97 23 17.46 22.02 19.26 20.34L15.7 17.58C14.73 18.23 13.46 18.63 12 18.63C9.18 18.63 6.79 16.73 5.92 14.18H2.25V17.03C4.05 20.61 7.72 23 12 23Z" fill="#34A853"/>
-            <path d="M5.92 14.18C5.7 13.52 5.57 12.78 5.57 12C5.57 11.22 5.7 10.48 5.92 9.82V6.97H2.25C1.51 8.44 1.08 10.15 1.08 12C1.08 13.85 1.51 15.56 2.25 17.03L5.92 14.18Z" fill="#FBBC05"/>
-            <path d="M12 5.38C13.62 5.38 15.06 5.94 16.2 7.03L19.34 3.9C17.45 2.14 14.97 1.08 12 1.08C7.72 1.08 4.05 3.39 2.25 6.97L5.92 9.82C6.79 7.27 9.18 5.38 12 5.38Z" fill="#EA4335"/>
-          </svg>
-          {t("continueGoogle")}
-        </motion.button>
+        <GoogleAuthButton mode="signup" />
       </motion.div>
 
       {/* Bottom Link */}
