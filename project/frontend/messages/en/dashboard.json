@@ -21,6 +21,7 @@
     "currencies": "Currencies & FX",
     "workspace": "WORKSPACE",
     "aiAssistant": "AI Assistant",
+    "pulseHealth": "Pulse & Health",
     "calendar": "Calendar",
     "settings": "Settings",
     "new": "New",
@@ -65,7 +66,8 @@
     "insight1Desc": "Marketing expenses are up 42% this month. Consider optimizing your Google Ads campaigns to improve ROI.",
     "insight2Title": "Unused Subscriptions",
     "insight2Desc": "We noticed 3 software subscriptions haven't been used in 60+ days. Canceling could save $340/mo.",
-    "askBtn": "Ask AI Assistant"
+    "askBtn": "Ask AI Assistant",
+    "openPulseHub": "Pulse & Health"
   },
   "transactions": {
     "title": "Recent Transactions",

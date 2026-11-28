@@ -4984,4 +4984,180 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get txFormApplySuggestion => 'Apply';
+
+  @override
+  String get navPulseHealth => 'Pulse & Health';
+
+  @override
+  String get aiToolFinancialHealth => 'Financial Health Guardian';
+
+  @override
+  String get pulseHubTitle => 'Pulse & Financial Health';
+
+  @override
+  String get pulseTabFeed => 'Pulse & Briefing';
+
+  @override
+  String get pulseTabHealth => 'Health Guardian';
+
+  @override
+  String get pulseRefreshScan => 'Refresh Scan';
+
+  @override
+  String get pulseWeeklyTitle => 'Weekly Executive Briefing';
+
+  @override
+  String get pulseWeeklyRevenue => '7d Revenue';
+
+  @override
+  String get pulseWeeklyExpenses => '7d Expenses';
+
+  @override
+  String get pulseWeeklyNet => '7d Net';
+
+  @override
+  String get pulseWeeklyOverdue => 'Overdue AR';
+
+  @override
+  String get pulseWeeklyTopSpend => 'Top Spend';
+
+  @override
+  String get pulseWeeklyNarrate => 'Narrate in Copilot';
+
+  @override
+  String get pulseFilterActive => 'Active';
+
+  @override
+  String get pulseFilterAcknowledged => 'Useful';
+
+  @override
+  String get pulseFilterSnoozed => 'Snoozed';
+
+  @override
+  String get pulseFilterDismissed => 'Dismissed';
+
+  @override
+  String get pulseFilterResolved => 'Resolved';
+
+  @override
+  String get pulseIncompletePeriod => 'Incomplete period';
+
+  @override
+  String pulseEvidenceStrength(String strength) {
+    return 'Evidence: $strength';
+  }
+
+  @override
+  String pulseShowEvidence(int count) {
+    return 'Calculation & Evidence ($count)';
+  }
+
+  @override
+  String get pulseHideEvidence => 'Hide details';
+
+  @override
+  String get pulseInvestigate => 'Investigate';
+
+  @override
+  String get pulseMarkUseful => 'Useful';
+
+  @override
+  String get pulseSnooze7d => 'Snooze 7d';
+
+  @override
+  String get pulseDismiss => 'Dismiss';
+
+  @override
+  String get pulseRestore => 'Restore';
+
+  @override
+  String get pulseFeedbackTitle => 'Feedback & Learning';
+
+  @override
+  String get pulseFeedbackNotRelevant => 'Not relevant';
+
+  @override
+  String get pulseFeedbackWrongCategory => 'Wrong category';
+
+  @override
+  String get pulseFeedbackAlreadyKnown => 'Already known';
+
+  @override
+  String get pulseFeedbackNoteHint =>
+      'Optional note (e.g. one-time equipment purchase)';
+
+  @override
+  String get pulseFeedbackSaveMemory => 'Also propose as Business Memory rule';
+
+  @override
+  String get pulseFeedbackSubmit => 'Submit & Dismiss';
+
+  @override
+  String get pulseFeedbackSaved => 'Insight feedback saved.';
+
+  @override
+  String get pulseEmptyFeed => 'No Pulse insights found for this filter.';
+
+  @override
+  String get healthOverallStatus => 'Overall Condition';
+
+  @override
+  String healthDimensionsCovered(int covered, int total) {
+    return '$covered / $total dimensions covered';
+  }
+
+  @override
+  String get healthStatusStable => 'Stable';
+
+  @override
+  String get healthStatusWatch => 'Watch';
+
+  @override
+  String get healthStatusNeedsAttention => 'Needs Attention';
+
+  @override
+  String get healthStatusNoData => 'No Data';
+
+  @override
+  String get healthStatusInsufficient => 'Insufficient Data';
+
+  @override
+  String get healthCoverageFull => 'Full ledger coverage';
+
+  @override
+  String get healthCoveragePartial => 'Partial coverage';
+
+  @override
+  String get healthCoverageNoData => 'No data recorded';
+
+  @override
+  String get healthFormulaLabel => 'Formula';
+
+  @override
+  String get healthCaveatLabel => 'Scope caveat';
+
+  @override
+  String get healthAskCopilot => 'Explain in Copilot';
+
+  @override
+  String get healthNoDataDistinct =>
+      'No underlying records exist yet (distinct from zero).';
+
+  @override
+  String get healthDimRevenueStability => 'Revenue Stability';
+
+  @override
+  String get healthDimExpenseControl => 'Expense Control';
+
+  @override
+  String get healthDimTransactionQuality => 'Transaction Quality';
+
+  @override
+  String get healthDimProfitability => 'Profitability';
+
+  @override
+  String get healthDimLiquidityCoverage => 'Liquidity & Obligations Coverage';
+
+  @override
+  String get healthDimCurrencyExposure => 'Currency Exposure';
 }

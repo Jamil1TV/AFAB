@@ -8,6 +8,7 @@ import 'package:afab_mobile/shared/widgets/afab_empty_state.dart';
 import 'package:afab_mobile/shared/widgets/afab_status_badge.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class AiInsightsCard extends ConsumerWidget {
@@ -121,6 +122,15 @@ class AiInsightsCard extends ConsumerWidget {
             onPressed: () => ref
                 .read(copilotLauncherProvider.notifier)
                 .openCopilot(screenContext: const {'page': 'dashboard'}),
+          ),
+          const SizedBox(height: 8),
+          AfabButton(
+            label: l10n.navPulseHealth,
+            icon: LucideIcons.activity,
+            variant: AfabButtonVariant.secondary,
+            expand: true,
+            compact: true,
+            onPressed: () => context.push('/pulse'),
           ),
         ],
       ),

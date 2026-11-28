@@ -119,6 +119,121 @@ export interface AiPulseResponse {
   alerts: AiPulseAlert[];
 }
 
+export interface AiInsightItem {
+  id: string;
+  fingerprint: string;
+  kind: string;
+  severity: "HIGH" | "MEDIUM" | "INFO" | string;
+  title: string;
+  summary: string;
+  periodFrom?: string | null;
+  periodTo?: string | null;
+  periodIncomplete: boolean;
+  metricValue?: number | null;
+  currency?: string | null;
+  calculationMethod: string;
+  calculation: Record<string, unknown>;
+  evidence: AiEvidenceItem[];
+  evidenceStrength: "HIGH" | "MEDIUM" | "LOW" | string;
+  dataCoverage: string;
+  recommendedNextStep?: string | null;
+  actionLabel?: string | null;
+  copilotPrompt?: string | null;
+  href?: string | null;
+  analysisVersion: string;
+  status: "ACTIVE" | "ACKNOWLEDGED" | "DISMISSED" | "SNOOZED" | "RESOLVED" | string;
+  snoozedUntil?: string | null;
+  expiresAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+  lastFeedbackType?: string | null;
+  feedbackCount: number;
+}
+
+export interface AiInsightFeedbackRequest {
+  feedbackType: "USEFUL" | "NOT_RELEVANT" | "WRONG_CATEGORY" | "ALREADY_KNOWN" | string;
+  note?: string;
+  dismiss?: boolean;
+  snoozeDays?: number;
+  saveToMemory?: boolean;
+}
+
+export interface AiInsightStatusRequest {
+  status: "ACTIVE" | "ACKNOWLEDGED" | "DISMISSED" | "SNOOZED" | string;
+  snoozeDays?: number;
+}
+
+export interface AiBriefingHighlight {
+  kind: string;
+  severity: "HIGH" | "MEDIUM" | "INFO" | string;
+  headline: string;
+  detail: string;
+  copilotPrompt: string;
+}
+
+export interface AiWeeklyBriefing {
+  currency: string;
+  periodFrom: string;
+  periodTo: string;
+  previousPeriodFrom: string;
+  previousPeriodTo: string;
+  weekRevenue: number;
+  prevWeekRevenue: number;
+  revenueDeltaPct?: number | null;
+  weekExpenses: number;
+  prevWeekExpenses: number;
+  expenseDeltaPct?: number | null;
+  weekNet: number;
+  prevWeekNet: number;
+  transactionCount: number;
+  overdueCount: number;
+  overdueTotal: number;
+  activeHighAlerts: number;
+  activeMediumAlerts: number;
+  topExpenseCategory?: string | null;
+  topExpenseAmount?: number | null;
+  dataCoverageNote: string;
+  generatedAt: string;
+  highlights: AiBriefingHighlight[];
+}
+
+export interface AiHealthDimension {
+  key:
+    | "REVENUE_STABILITY"
+    | "EXPENSE_CONTROL"
+    | "TRANSACTION_QUALITY"
+    | "PROFITABILITY"
+    | "LIQUIDITY_COVERAGE"
+    | "CURRENCY_EXPOSURE"
+    | string;
+  status: "STABLE" | "WATCH" | "NEEDS_ATTENTION" | "NO_DATA" | string;
+  headlineValue: string;
+  summary: string;
+  formulaDescription: string;
+  periodFrom?: string | null;
+  periodTo?: string | null;
+  dataCoverage: "FULL" | "PARTIAL" | "NO_DATA" | string;
+  caveat?: string | null;
+  metrics: Record<string, unknown>;
+  evidence: AiEvidenceItem[];
+  copilotPrompt: string;
+}
+
+export interface AiHealthGuardianResponse {
+  currency: string;
+  generatedAt: string;
+  analysisVersion: string;
+  overallStatus: "STABLE" | "WATCH" | "NEEDS_ATTENTION" | "INSUFFICIENT_DATA" | string;
+  coveredDimensionsCount: number;
+  totalDimensionsCount: number;
+  stableCount: number;
+  watchCount: number;
+  needsAttentionCount: number;
+  noDataCount: number;
+  disclaimer: string;
+  dimensions: AiHealthDimension[];
+}
+
 export interface AiTokenUsage {
   promptTokens: number;
   completionTokens: number;
@@ -303,6 +418,52 @@ export class AiService {
 
   static async getPulse(force: boolean = false): Promise<AiPulseResponse> {
     return fetchCachedClient("/ai/pulse", { ttlMs: 60_000, force });
+  }
+
+  static async listInsights(status: string = "ACTIVE"): Promise<AiInsightItem[]> {
+    const q = encodeURIComponent(status);
+    return fetchClient(`/ai/insights?status=${q}`);
+  }
+
+  static async refreshInsights(): Promise<AiInsightItem[]> {
+    const res: AiInsightItem[] = await fetchClient("/ai/insights/refresh", {
+      method: "POST",
+    });
+    invalidateApiCache("/ai/pulse");
+    return res;
+  }
+
+  static async submitInsightFeedback(
+    id: string,
+    payload: AiInsightFeedbackRequest
+  ): Promise<AiInsightItem> {
+    const res: AiInsightItem = await fetchClient(`/ai/insights/${id}/feedback`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+    invalidateApiCache("/ai/pulse");
+    invalidateApiCache("/ai/memory");
+    return res;
+  }
+
+  static async updateInsightStatus(
+    id: string,
+    payload: AiInsightStatusRequest
+  ): Promise<AiInsightItem> {
+    const res: AiInsightItem = await fetchClient(`/ai/insights/${id}/status`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    });
+    invalidateApiCache("/ai/pulse");
+    return res;
+  }
+
+  static async getWeeklyBriefing(): Promise<AiWeeklyBriefing> {
+    return fetchClient("/ai/pulse/briefing");
+  }
+
+  static async getHealthGuardian(): Promise<AiHealthGuardianResponse> {
+    return fetchClient("/ai/health-guardian");
   }
 
   static subscribeHealth(handlers: HealthStreamHandlers): () => void {

@@ -14,6 +14,7 @@ import {
   Users, 
   BarChart3, 
   Sparkles, 
+  Activity,
   CalendarDays, 
   Settings,
   Coins,
@@ -212,6 +213,7 @@ export function Sidebar() {
 
   const workspaceItems: NavItem[] = [
     { name: tSidebar("aiAssistant"), href: "/dashboard/ai", icon: Sparkles, badge: tSidebar("new") },
+    { name: tSidebar("pulseHealth"), href: "/dashboard/pulse", icon: Activity },
     { name: tSidebar("calendar"), href: "/dashboard/calendar", icon: CalendarDays },
     { name: tSidebar("settings"), href: "/dashboard/settings", icon: Settings },
   ];

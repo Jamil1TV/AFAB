@@ -197,13 +197,21 @@ export function AIInsightsCard({
         )}
       </div>
 
-      <Link
-        href="/dashboard/ai"
-        className="afab-btn-primary relative z-10 mt-5 w-full py-2.5 text-xs"
-      >
-        <span>{tAi("askBtn")}</span>
-        <ArrowRight className="h-4 w-4 rtl:rotate-180" />
-      </Link>
+      <div className="relative z-10 mt-5 flex items-center gap-2">
+        <Link
+          href="/dashboard/pulse"
+          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-[var(--surface-inset)] px-3 py-2.5 text-xs font-semibold text-gray-800 dark:text-gray-200 hover:border-[var(--primary)]/50 hover:text-[var(--primary)] transition-colors"
+        >
+          <span>{tAi("openPulseHub")}</span>
+        </Link>
+        <Link
+          href="/dashboard/ai"
+          className="afab-btn-primary flex-1 py-2.5 text-xs"
+        >
+          <span>{tAi("askBtn")}</span>
+          <ArrowRight className="h-4 w-4 rtl:rotate-180" />
+        </Link>
+      </div>
     </div>
   );
 }

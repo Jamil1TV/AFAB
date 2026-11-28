@@ -9075,6 +9075,342 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Apply'**
   String get txFormApplySuggestion;
+
+  /// No description provided for @navPulseHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'Pulse & Health'**
+  String get navPulseHealth;
+
+  /// No description provided for @aiToolFinancialHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'Financial Health Guardian'**
+  String get aiToolFinancialHealth;
+
+  /// No description provided for @pulseHubTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pulse & Financial Health'**
+  String get pulseHubTitle;
+
+  /// No description provided for @pulseTabFeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Pulse & Briefing'**
+  String get pulseTabFeed;
+
+  /// No description provided for @pulseTabHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'Health Guardian'**
+  String get pulseTabHealth;
+
+  /// No description provided for @pulseRefreshScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh Scan'**
+  String get pulseRefreshScan;
+
+  /// No description provided for @pulseWeeklyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly Executive Briefing'**
+  String get pulseWeeklyTitle;
+
+  /// No description provided for @pulseWeeklyRevenue.
+  ///
+  /// In en, this message translates to:
+  /// **'7d Revenue'**
+  String get pulseWeeklyRevenue;
+
+  /// No description provided for @pulseWeeklyExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'7d Expenses'**
+  String get pulseWeeklyExpenses;
+
+  /// No description provided for @pulseWeeklyNet.
+  ///
+  /// In en, this message translates to:
+  /// **'7d Net'**
+  String get pulseWeeklyNet;
+
+  /// No description provided for @pulseWeeklyOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue AR'**
+  String get pulseWeeklyOverdue;
+
+  /// No description provided for @pulseWeeklyTopSpend.
+  ///
+  /// In en, this message translates to:
+  /// **'Top Spend'**
+  String get pulseWeeklyTopSpend;
+
+  /// No description provided for @pulseWeeklyNarrate.
+  ///
+  /// In en, this message translates to:
+  /// **'Narrate in Copilot'**
+  String get pulseWeeklyNarrate;
+
+  /// No description provided for @pulseFilterActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get pulseFilterActive;
+
+  /// No description provided for @pulseFilterAcknowledged.
+  ///
+  /// In en, this message translates to:
+  /// **'Useful'**
+  String get pulseFilterAcknowledged;
+
+  /// No description provided for @pulseFilterSnoozed.
+  ///
+  /// In en, this message translates to:
+  /// **'Snoozed'**
+  String get pulseFilterSnoozed;
+
+  /// No description provided for @pulseFilterDismissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismissed'**
+  String get pulseFilterDismissed;
+
+  /// No description provided for @pulseFilterResolved.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolved'**
+  String get pulseFilterResolved;
+
+  /// No description provided for @pulseIncompletePeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Incomplete period'**
+  String get pulseIncompletePeriod;
+
+  /// No description provided for @pulseEvidenceStrength.
+  ///
+  /// In en, this message translates to:
+  /// **'Evidence: {strength}'**
+  String pulseEvidenceStrength(String strength);
+
+  /// No description provided for @pulseShowEvidence.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculation & Evidence ({count})'**
+  String pulseShowEvidence(int count);
+
+  /// No description provided for @pulseHideEvidence.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide details'**
+  String get pulseHideEvidence;
+
+  /// No description provided for @pulseInvestigate.
+  ///
+  /// In en, this message translates to:
+  /// **'Investigate'**
+  String get pulseInvestigate;
+
+  /// No description provided for @pulseMarkUseful.
+  ///
+  /// In en, this message translates to:
+  /// **'Useful'**
+  String get pulseMarkUseful;
+
+  /// No description provided for @pulseSnooze7d.
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze 7d'**
+  String get pulseSnooze7d;
+
+  /// No description provided for @pulseDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get pulseDismiss;
+
+  /// No description provided for @pulseRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get pulseRestore;
+
+  /// No description provided for @pulseFeedbackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Feedback & Learning'**
+  String get pulseFeedbackTitle;
+
+  /// No description provided for @pulseFeedbackNotRelevant.
+  ///
+  /// In en, this message translates to:
+  /// **'Not relevant'**
+  String get pulseFeedbackNotRelevant;
+
+  /// No description provided for @pulseFeedbackWrongCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong category'**
+  String get pulseFeedbackWrongCategory;
+
+  /// No description provided for @pulseFeedbackAlreadyKnown.
+  ///
+  /// In en, this message translates to:
+  /// **'Already known'**
+  String get pulseFeedbackAlreadyKnown;
+
+  /// No description provided for @pulseFeedbackNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional note (e.g. one-time equipment purchase)'**
+  String get pulseFeedbackNoteHint;
+
+  /// No description provided for @pulseFeedbackSaveMemory.
+  ///
+  /// In en, this message translates to:
+  /// **'Also propose as Business Memory rule'**
+  String get pulseFeedbackSaveMemory;
+
+  /// No description provided for @pulseFeedbackSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit & Dismiss'**
+  String get pulseFeedbackSubmit;
+
+  /// No description provided for @pulseFeedbackSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Insight feedback saved.'**
+  String get pulseFeedbackSaved;
+
+  /// No description provided for @pulseEmptyFeed.
+  ///
+  /// In en, this message translates to:
+  /// **'No Pulse insights found for this filter.'**
+  String get pulseEmptyFeed;
+
+  /// No description provided for @healthOverallStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Overall Condition'**
+  String get healthOverallStatus;
+
+  /// No description provided for @healthDimensionsCovered.
+  ///
+  /// In en, this message translates to:
+  /// **'{covered} / {total} dimensions covered'**
+  String healthDimensionsCovered(int covered, int total);
+
+  /// No description provided for @healthStatusStable.
+  ///
+  /// In en, this message translates to:
+  /// **'Stable'**
+  String get healthStatusStable;
+
+  /// No description provided for @healthStatusWatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch'**
+  String get healthStatusWatch;
+
+  /// No description provided for @healthStatusNeedsAttention.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs Attention'**
+  String get healthStatusNeedsAttention;
+
+  /// No description provided for @healthStatusNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'No Data'**
+  String get healthStatusNoData;
+
+  /// No description provided for @healthStatusInsufficient.
+  ///
+  /// In en, this message translates to:
+  /// **'Insufficient Data'**
+  String get healthStatusInsufficient;
+
+  /// No description provided for @healthCoverageFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Full ledger coverage'**
+  String get healthCoverageFull;
+
+  /// No description provided for @healthCoveragePartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Partial coverage'**
+  String get healthCoveragePartial;
+
+  /// No description provided for @healthCoverageNoData.
+  ///
+  /// In en, this message translates to:
+  /// **'No data recorded'**
+  String get healthCoverageNoData;
+
+  /// No description provided for @healthFormulaLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Formula'**
+  String get healthFormulaLabel;
+
+  /// No description provided for @healthCaveatLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Scope caveat'**
+  String get healthCaveatLabel;
+
+  /// No description provided for @healthAskCopilot.
+  ///
+  /// In en, this message translates to:
+  /// **'Explain in Copilot'**
+  String get healthAskCopilot;
+
+  /// No description provided for @healthNoDataDistinct.
+  ///
+  /// In en, this message translates to:
+  /// **'No underlying records exist yet (distinct from zero).'**
+  String get healthNoDataDistinct;
+
+  /// No description provided for @healthDimRevenueStability.
+  ///
+  /// In en, this message translates to:
+  /// **'Revenue Stability'**
+  String get healthDimRevenueStability;
+
+  /// No description provided for @healthDimExpenseControl.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense Control'**
+  String get healthDimExpenseControl;
+
+  /// No description provided for @healthDimTransactionQuality.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction Quality'**
+  String get healthDimTransactionQuality;
+
+  /// No description provided for @healthDimProfitability.
+  ///
+  /// In en, this message translates to:
+  /// **'Profitability'**
+  String get healthDimProfitability;
+
+  /// No description provided for @healthDimLiquidityCoverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Liquidity & Obligations Coverage'**
+  String get healthDimLiquidityCoverage;
+
+  /// No description provided for @healthDimCurrencyExposure.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency Exposure'**
+  String get healthDimCurrencyExposure;
 }
 
 class _AppLocalizationsDelegate

@@ -145,6 +145,7 @@ String mapWebHrefToMobileRoute(String? href) {
   if (path.startsWith('/dashboard/currencies')) return '/currencies';
   if (path.startsWith('/dashboard/reports')) return '/reports';
   if (path.startsWith('/dashboard/settings/subscription')) return '/plans';
+  if (path.startsWith('/dashboard/pulse')) return '/pulse';
   if (path.startsWith('/dashboard/ai')) return '/copilot/memory';
   if (path == '/dashboard' || path == '/') return '/dashboard';
   if (path.startsWith('/transactions') ||
@@ -176,6 +177,7 @@ String localizedToolLabel(AppLocalizations l10n, String toolName) {
     'get_data_coverage' => l10n.aiToolDataCoverage,
     'simulate_cashflow_forecast' => l10n.aiToolCashflowForecast,
     'get_financial_pulse' => l10n.aiToolFinancialPulse,
+    'get_financial_health' => l10n.aiToolFinancialHealth,
     'propose_transaction_draft' => l10n.aiToolProposeTransaction,
     'propose_invoice_draft' => l10n.aiToolProposeInvoice,
     'propose_budget_draft' => l10n.aiToolProposeBudget,

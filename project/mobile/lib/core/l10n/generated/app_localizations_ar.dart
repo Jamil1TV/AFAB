@@ -4950,4 +4950,179 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get txFormApplySuggestion => 'تطبيق';
+
+  @override
+  String get navPulseHealth => 'النبض والصحة المالية';
+
+  @override
+  String get aiToolFinancialHealth => 'حارس الصحة المالية';
+
+  @override
+  String get pulseHubTitle => 'النبض والصحة المالية';
+
+  @override
+  String get pulseTabFeed => 'النبض والملخص';
+
+  @override
+  String get pulseTabHealth => 'حارس الصحة';
+
+  @override
+  String get pulseRefreshScan => 'تحديث الفحص';
+
+  @override
+  String get pulseWeeklyTitle => 'الملخص التنفيذي الأسبوعي';
+
+  @override
+  String get pulseWeeklyRevenue => 'إيرادات 7 أيام';
+
+  @override
+  String get pulseWeeklyExpenses => 'مصروفات 7 أيام';
+
+  @override
+  String get pulseWeeklyNet => 'صافي 7 أيام';
+
+  @override
+  String get pulseWeeklyOverdue => 'فواتير متأخرة';
+
+  @override
+  String get pulseWeeklyTopSpend => 'أعلى إنفاق';
+
+  @override
+  String get pulseWeeklyNarrate => 'اشرح في المساعد';
+
+  @override
+  String get pulseFilterActive => 'نشطة';
+
+  @override
+  String get pulseFilterAcknowledged => 'مفيدة';
+
+  @override
+  String get pulseFilterSnoozed => 'مؤجلة';
+
+  @override
+  String get pulseFilterDismissed => 'مُتجاهلة';
+
+  @override
+  String get pulseFilterResolved => 'محلولة';
+
+  @override
+  String get pulseIncompletePeriod => 'فترة غير مكتملة';
+
+  @override
+  String pulseEvidenceStrength(String strength) {
+    return 'الأدلة: $strength';
+  }
+
+  @override
+  String pulseShowEvidence(int count) {
+    return 'الحساب والأدلة ($count)';
+  }
+
+  @override
+  String get pulseHideEvidence => 'إخفاء التفاصيل';
+
+  @override
+  String get pulseInvestigate => 'تحليل';
+
+  @override
+  String get pulseMarkUseful => 'مفيد';
+
+  @override
+  String get pulseSnooze7d => 'تأجيل 7 أيام';
+
+  @override
+  String get pulseDismiss => 'تجاهل';
+
+  @override
+  String get pulseRestore => 'استعادة';
+
+  @override
+  String get pulseFeedbackTitle => 'التقييم والتعلّم';
+
+  @override
+  String get pulseFeedbackNotRelevant => 'غير ذي صلة';
+
+  @override
+  String get pulseFeedbackWrongCategory => 'تصنيف خاطئ';
+
+  @override
+  String get pulseFeedbackAlreadyKnown => 'معروف مسبقاً';
+
+  @override
+  String get pulseFeedbackNoteHint => 'ملاحظة اختيارية (مثال: شراء لمرة واحدة)';
+
+  @override
+  String get pulseFeedbackSaveMemory => 'اقتراحه أيضاً كقاعدة في ذاكرة العمل';
+
+  @override
+  String get pulseFeedbackSubmit => 'إرسال وتجاهل';
+
+  @override
+  String get pulseFeedbackSaved => 'تم حفظ تقييم التنبيه.';
+
+  @override
+  String get pulseEmptyFeed => 'لا توجد تنبيهات نبض في هذا الفلتر.';
+
+  @override
+  String get healthOverallStatus => 'الوضع العام';
+
+  @override
+  String healthDimensionsCovered(int covered, int total) {
+    return '$covered / $total أبعاد مغطاة';
+  }
+
+  @override
+  String get healthStatusStable => 'مستقر';
+
+  @override
+  String get healthStatusWatch => 'للمتابعة';
+
+  @override
+  String get healthStatusNeedsAttention => 'يتطلب انتباهاً';
+
+  @override
+  String get healthStatusNoData => 'لا توجد بيانات';
+
+  @override
+  String get healthStatusInsufficient => 'بيانات غير كافية';
+
+  @override
+  String get healthCoverageFull => 'تغطية كاملة للدفتر';
+
+  @override
+  String get healthCoveragePartial => 'تغطية جزئية';
+
+  @override
+  String get healthCoverageNoData => 'لا توجد بيانات مسجلة';
+
+  @override
+  String get healthFormulaLabel => 'المعادلة';
+
+  @override
+  String get healthCaveatLabel => 'حدود النطاق';
+
+  @override
+  String get healthAskCopilot => 'اشرح في المساعد';
+
+  @override
+  String get healthNoDataDistinct =>
+      'لا توجد سجلات أساسية بعد لهذا البعد (يُعرض كغياب بيانات وليس صفراً).';
+
+  @override
+  String get healthDimRevenueStability => 'استقرار الإيرادات';
+
+  @override
+  String get healthDimExpenseControl => 'ضبط المصروفات';
+
+  @override
+  String get healthDimTransactionQuality => 'جودة المعاملات';
+
+  @override
+  String get healthDimProfitability => 'الربحية';
+
+  @override
+  String get healthDimLiquidityCoverage => 'تغطية السيولة والالتزامات';
+
+  @override
+  String get healthDimCurrencyExposure => 'التعرض للعملات الأجنبية';
 }

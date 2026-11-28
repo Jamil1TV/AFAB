@@ -28,6 +28,7 @@ public class AiController {
     private final AiActionExecutionService actionExecutionService;
     private final AiPulseService pulseService;
     private final AiTransactionAssistService transactionAssistService;
+    private final AiFinancialHealthService financialHealthService;
 
     public AiController(
             AiCopilotService copilotService,
@@ -36,7 +37,7 @@ public class AiController {
             AiActionExecutionService actionExecutionService,
             AiPulseService pulseService
     ) {
-        this(copilotService, memoryService, attachmentService, actionExecutionService, pulseService, null);
+        this(copilotService, memoryService, attachmentService, actionExecutionService, pulseService, null, null);
     }
 
     @Autowired
@@ -46,7 +47,8 @@ public class AiController {
             @Autowired(required = false) AiAttachmentService attachmentService,
             @Autowired(required = false) AiActionExecutionService actionExecutionService,
             @Autowired(required = false) AiPulseService pulseService,
-            @Autowired(required = false) AiTransactionAssistService transactionAssistService
+            @Autowired(required = false) AiTransactionAssistService transactionAssistService,
+            @Autowired(required = false) AiFinancialHealthService financialHealthService
     ) {
         this.copilotService = copilotService;
         this.memoryService = memoryService;
@@ -54,6 +56,7 @@ public class AiController {
         this.actionExecutionService = actionExecutionService;
         this.pulseService = pulseService;
         this.transactionAssistService = transactionAssistService;
+        this.financialHealthService = financialHealthService;
     }
 
     @GetMapping("/status")
@@ -79,6 +82,47 @@ public class AiController {
     @GetMapping("/pulse")
     public ResponseEntity<AiPulseDTO> getPulse(Authentication authentication) {
         return ResponseEntity.ok(pulseService.getPulse(authentication.getName()));
+    }
+
+    @GetMapping("/pulse/briefing")
+    public ResponseEntity<AiWeeklyBriefingDTO> getWeeklyBriefing(Authentication authentication) {
+        return ResponseEntity.ok(pulseService.getWeeklyBriefing(authentication.getName()));
+    }
+
+    @GetMapping("/insights")
+    public ResponseEntity<List<AiInsightDTO>> listInsights(
+            Authentication authentication,
+            @RequestParam(required = false, defaultValue = "ACTIVE") String status
+    ) {
+        return ResponseEntity.ok(pulseService.listInsights(authentication.getName(), status));
+    }
+
+    @PostMapping("/insights/refresh")
+    public ResponseEntity<List<AiInsightDTO>> refreshInsights(Authentication authentication) {
+        return ResponseEntity.ok(pulseService.refreshInsights(authentication.getName()));
+    }
+
+    @PostMapping("/insights/{id}/feedback")
+    public ResponseEntity<AiInsightDTO> submitInsightFeedback(
+            Authentication authentication,
+            @PathVariable UUID id,
+            @Valid @RequestBody AiInsightFeedbackRequest request
+    ) {
+        return ResponseEntity.ok(pulseService.submitInsightFeedback(authentication.getName(), id, request));
+    }
+
+    @PatchMapping("/insights/{id}/status")
+    public ResponseEntity<AiInsightDTO> updateInsightStatus(
+            Authentication authentication,
+            @PathVariable UUID id,
+            @Valid @RequestBody AiInsightStatusRequest request
+    ) {
+        return ResponseEntity.ok(pulseService.updateInsightStatus(authentication.getName(), id, request));
+    }
+
+    @GetMapping("/health-guardian")
+    public ResponseEntity<AiHealthGuardianDTO> getHealthGuardian(Authentication authentication) {
+        return ResponseEntity.ok(financialHealthService.getHealthGuardian(authentication.getName()));
     }
 
     @PostMapping("/chat")

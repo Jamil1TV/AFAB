@@ -914,3 +914,344 @@ class AiTransactionSuggestDto {
     );
   }
 }
+
+@immutable
+class AiInsightDto {
+  const AiInsightDto({
+    required this.id,
+    required this.fingerprint,
+    required this.kind,
+    required this.severity,
+    required this.title,
+    required this.summary,
+    this.periodFrom,
+    this.periodTo,
+    this.periodIncomplete = false,
+    this.metricValue,
+    this.currency,
+    required this.calculationMethod,
+    this.calculation = const {},
+    this.evidence = const [],
+    this.evidenceStrength = 'MEDIUM',
+    this.dataCoverage = 'FULL_LEDGER',
+    this.recommendedNextStep,
+    this.actionLabel,
+    this.copilotPrompt,
+    this.href,
+    this.analysisVersion = 'pulse-v2.0',
+    this.status = 'ACTIVE',
+    this.snoozedUntil,
+    this.expiresAt,
+    this.createdAt,
+    this.updatedAt,
+    this.lastFeedbackType,
+    this.feedbackCount = 0,
+  });
+
+  final String id;
+  final String fingerprint;
+  final String kind;
+  final String severity;
+  final String title;
+  final String summary;
+  final String? periodFrom;
+  final String? periodTo;
+  final bool periodIncomplete;
+  final Decimal? metricValue;
+  final String? currency;
+  final String calculationMethod;
+  final Map<String, dynamic> calculation;
+  final List<AiEvidenceItemDto> evidence;
+  final String evidenceStrength;
+  final String dataCoverage;
+  final String? recommendedNextStep;
+  final String? actionLabel;
+  final String? copilotPrompt;
+  final String? href;
+  final String analysisVersion;
+  final String status;
+  final DateTime? snoozedUntil;
+  final DateTime? expiresAt;
+  final DateTime? createdAt;
+  final DateTime? updatedAt;
+  final String? lastFeedbackType;
+  final int feedbackCount;
+
+  factory AiInsightDto.fromJson(Map<String, dynamic> json) {
+    final rawCalc = json['calculation'];
+    final rawEv = json['evidence'] as List<dynamic>? ?? const [];
+    return AiInsightDto(
+      id: (json['id'] ?? '').toString(),
+      fingerprint: (json['fingerprint'] ?? '').toString(),
+      kind: (json['kind'] ?? 'INFO').toString(),
+      severity: (json['severity'] ?? 'INFO').toString(),
+      title: (json['title'] ?? '').toString(),
+      summary: (json['summary'] ?? '').toString(),
+      periodFrom: json['periodFrom']?.toString(),
+      periodTo: json['periodTo']?.toString(),
+      periodIncomplete: json['periodIncomplete'] as bool? ?? false,
+      metricValue: json['metricValue'] != null
+          ? MoneyFormatter.parseDecimal(json['metricValue'])
+          : null,
+      currency: json['currency']?.toString(),
+      calculationMethod: (json['calculationMethod'] ?? '').toString(),
+      calculation: rawCalc is Map
+          ? Map<String, dynamic>.from(rawCalc)
+          : const {},
+      evidence: rawEv
+          .whereType<Map<dynamic, dynamic>>()
+          .map(
+            (e) => AiEvidenceItemDto.fromJson(Map<String, dynamic>.from(e)),
+          )
+          .toList(),
+      evidenceStrength: (json['evidenceStrength'] ?? 'MEDIUM').toString(),
+      dataCoverage: (json['dataCoverage'] ?? 'FULL_LEDGER').toString(),
+      recommendedNextStep: json['recommendedNextStep']?.toString(),
+      actionLabel: json['actionLabel']?.toString(),
+      copilotPrompt: json['copilotPrompt']?.toString(),
+      href: json['href']?.toString(),
+      analysisVersion: (json['analysisVersion'] ?? 'pulse-v2.0').toString(),
+      status: (json['status'] ?? 'ACTIVE').toString().toUpperCase(),
+      snoozedUntil: DateTime.tryParse((json['snoozedUntil'] ?? '').toString()),
+      expiresAt: DateTime.tryParse((json['expiresAt'] ?? '').toString()),
+      createdAt: DateTime.tryParse((json['createdAt'] ?? '').toString()),
+      updatedAt: DateTime.tryParse((json['updatedAt'] ?? '').toString()),
+      lastFeedbackType: json['lastFeedbackType']?.toString(),
+      feedbackCount: (json['feedbackCount'] as num?)?.toInt() ?? 0,
+    );
+  }
+}
+
+@immutable
+class AiBriefingHighlightDto {
+  const AiBriefingHighlightDto({
+    required this.kind,
+    required this.severity,
+    required this.headline,
+    required this.detail,
+    required this.copilotPrompt,
+  });
+
+  final String kind;
+  final String severity;
+  final String headline;
+  final String detail;
+  final String copilotPrompt;
+
+  factory AiBriefingHighlightDto.fromJson(Map<String, dynamic> json) {
+    return AiBriefingHighlightDto(
+      kind: (json['kind'] ?? 'INFO').toString(),
+      severity: (json['severity'] ?? 'INFO').toString(),
+      headline: (json['headline'] ?? '').toString(),
+      detail: (json['detail'] ?? '').toString(),
+      copilotPrompt: (json['copilotPrompt'] ?? '').toString(),
+    );
+  }
+}
+
+@immutable
+class AiWeeklyBriefingDto {
+  const AiWeeklyBriefingDto({
+    required this.currency,
+    required this.periodFrom,
+    required this.periodTo,
+    required this.previousPeriodFrom,
+    required this.previousPeriodTo,
+    required this.weekRevenue,
+    required this.prevWeekRevenue,
+    this.revenueDeltaPct,
+    required this.weekExpenses,
+    required this.prevWeekExpenses,
+    this.expenseDeltaPct,
+    required this.weekNet,
+    required this.prevWeekNet,
+    this.transactionCount = 0,
+    this.overdueCount = 0,
+    required this.overdueTotal,
+    this.activeHighAlerts = 0,
+    this.activeMediumAlerts = 0,
+    this.topExpenseCategory,
+    this.topExpenseAmount,
+    required this.dataCoverageNote,
+    this.generatedAt,
+    this.highlights = const [],
+  });
+
+  final String currency;
+  final String periodFrom;
+  final String periodTo;
+  final String previousPeriodFrom;
+  final String previousPeriodTo;
+  final Decimal weekRevenue;
+  final Decimal prevWeekRevenue;
+  final double? revenueDeltaPct;
+  final Decimal weekExpenses;
+  final Decimal prevWeekExpenses;
+  final double? expenseDeltaPct;
+  final Decimal weekNet;
+  final Decimal prevWeekNet;
+  final int transactionCount;
+  final int overdueCount;
+  final Decimal overdueTotal;
+  final int activeHighAlerts;
+  final int activeMediumAlerts;
+  final String? topExpenseCategory;
+  final Decimal? topExpenseAmount;
+  final String dataCoverageNote;
+  final DateTime? generatedAt;
+  final List<AiBriefingHighlightDto> highlights;
+
+  factory AiWeeklyBriefingDto.fromJson(Map<String, dynamic> json) {
+    final rawHighlights = json['highlights'] as List<dynamic>? ?? const [];
+    return AiWeeklyBriefingDto(
+      currency: (json['currency'] ?? 'USD').toString(),
+      periodFrom: (json['periodFrom'] ?? '').toString(),
+      periodTo: (json['periodTo'] ?? '').toString(),
+      previousPeriodFrom: (json['previousPeriodFrom'] ?? '').toString(),
+      previousPeriodTo: (json['previousPeriodTo'] ?? '').toString(),
+      weekRevenue: MoneyFormatter.parseDecimal(json['weekRevenue']),
+      prevWeekRevenue: MoneyFormatter.parseDecimal(json['prevWeekRevenue']),
+      revenueDeltaPct: (json['revenueDeltaPct'] as num?)?.toDouble(),
+      weekExpenses: MoneyFormatter.parseDecimal(json['weekExpenses']),
+      prevWeekExpenses: MoneyFormatter.parseDecimal(json['prevWeekExpenses']),
+      expenseDeltaPct: (json['expenseDeltaPct'] as num?)?.toDouble(),
+      weekNet: MoneyFormatter.parseDecimal(json['weekNet']),
+      prevWeekNet: MoneyFormatter.parseDecimal(json['prevWeekNet']),
+      transactionCount: (json['transactionCount'] as num?)?.toInt() ?? 0,
+      overdueCount: (json['overdueCount'] as num?)?.toInt() ?? 0,
+      overdueTotal: MoneyFormatter.parseDecimal(json['overdueTotal']),
+      activeHighAlerts: (json['activeHighAlerts'] as num?)?.toInt() ?? 0,
+      activeMediumAlerts: (json['activeMediumAlerts'] as num?)?.toInt() ?? 0,
+      topExpenseCategory: json['topExpenseCategory']?.toString(),
+      topExpenseAmount: json['topExpenseAmount'] != null
+          ? MoneyFormatter.parseDecimal(json['topExpenseAmount'])
+          : null,
+      dataCoverageNote: (json['dataCoverageNote'] ?? '').toString(),
+      generatedAt: DateTime.tryParse((json['generatedAt'] ?? '').toString()),
+      highlights: rawHighlights
+          .whereType<Map<dynamic, dynamic>>()
+          .map(
+            (e) =>
+                AiBriefingHighlightDto.fromJson(Map<String, dynamic>.from(e)),
+          )
+          .toList(),
+    );
+  }
+}
+
+@immutable
+class AiHealthDimensionDto {
+  const AiHealthDimensionDto({
+    required this.key,
+    required this.status,
+    required this.headlineValue,
+    required this.summary,
+    required this.formulaDescription,
+    this.periodFrom,
+    this.periodTo,
+    required this.dataCoverage,
+    this.caveat,
+    this.metrics = const {},
+    this.evidence = const [],
+    required this.copilotPrompt,
+  });
+
+  final String key;
+  final String status;
+  final String headlineValue;
+  final String summary;
+  final String formulaDescription;
+  final String? periodFrom;
+  final String? periodTo;
+  final String dataCoverage;
+  final String? caveat;
+  final Map<String, dynamic> metrics;
+  final List<AiEvidenceItemDto> evidence;
+  final String copilotPrompt;
+
+  factory AiHealthDimensionDto.fromJson(Map<String, dynamic> json) {
+    final rawMetrics = json['metrics'];
+    final rawEv = json['evidence'] as List<dynamic>? ?? const [];
+    return AiHealthDimensionDto(
+      key: (json['key'] ?? '').toString(),
+      status: (json['status'] ?? 'NO_DATA').toString().toUpperCase(),
+      headlineValue: (json['headlineValue'] ?? '').toString(),
+      summary: (json['summary'] ?? '').toString(),
+      formulaDescription: (json['formulaDescription'] ?? '').toString(),
+      periodFrom: json['periodFrom']?.toString(),
+      periodTo: json['periodTo']?.toString(),
+      dataCoverage: (json['dataCoverage'] ?? 'NO_DATA').toString(),
+      caveat: json['caveat']?.toString(),
+      metrics: rawMetrics is Map
+          ? Map<String, dynamic>.from(rawMetrics)
+          : const {},
+      evidence: rawEv
+          .whereType<Map<dynamic, dynamic>>()
+          .map(
+            (e) => AiEvidenceItemDto.fromJson(Map<String, dynamic>.from(e)),
+          )
+          .toList(),
+      copilotPrompt: (json['copilotPrompt'] ?? '').toString(),
+    );
+  }
+}
+
+@immutable
+class AiHealthGuardianDto {
+  const AiHealthGuardianDto({
+    required this.currency,
+    this.generatedAt,
+    this.analysisVersion = 'guardian-v1.0',
+    required this.overallStatus,
+    this.coveredDimensionsCount = 0,
+    this.totalDimensionsCount = 6,
+    this.stableCount = 0,
+    this.watchCount = 0,
+    this.needsAttentionCount = 0,
+    this.noDataCount = 6,
+    required this.disclaimer,
+    this.dimensions = const [],
+  });
+
+  final String currency;
+  final DateTime? generatedAt;
+  final String analysisVersion;
+  final String overallStatus;
+  final int coveredDimensionsCount;
+  final int totalDimensionsCount;
+  final int stableCount;
+  final int watchCount;
+  final int needsAttentionCount;
+  final int noDataCount;
+  final String disclaimer;
+  final List<AiHealthDimensionDto> dimensions;
+
+  factory AiHealthGuardianDto.fromJson(Map<String, dynamic> json) {
+    final rawDims = json['dimensions'] as List<dynamic>? ?? const [];
+    return AiHealthGuardianDto(
+      currency: (json['currency'] ?? 'USD').toString(),
+      generatedAt: DateTime.tryParse((json['generatedAt'] ?? '').toString()),
+      analysisVersion:
+          (json['analysisVersion'] ?? 'guardian-v1.0').toString(),
+      overallStatus:
+          (json['overallStatus'] ?? 'INSUFFICIENT_DATA').toString().toUpperCase(),
+      coveredDimensionsCount:
+          (json['coveredDimensionsCount'] as num?)?.toInt() ?? 0,
+      totalDimensionsCount:
+          (json['totalDimensionsCount'] as num?)?.toInt() ?? 6,
+      stableCount: (json['stableCount'] as num?)?.toInt() ?? 0,
+      watchCount: (json['watchCount'] as num?)?.toInt() ?? 0,
+      needsAttentionCount:
+          (json['needsAttentionCount'] as num?)?.toInt() ?? 0,
+      noDataCount: (json['noDataCount'] as num?)?.toInt() ?? 0,
+      disclaimer: (json['disclaimer'] ?? '').toString(),
+      dimensions: rawDims
+          .whereType<Map<dynamic, dynamic>>()
+          .map(
+            (e) =>
+                AiHealthDimensionDto.fromJson(Map<String, dynamic>.from(e)),
+          )
+          .toList(),
+    );
+  }
+}

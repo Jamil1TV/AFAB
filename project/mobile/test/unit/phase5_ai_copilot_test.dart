@@ -280,6 +280,65 @@ void main() {
       expect(suggest.suggestedCategoryId, 'cat-1');
       expect(suggest.suggestedTaxDeductible, isTrue);
       expect(suggest.duplicateWarning, 'Possible duplicate');
+
+      final insight = AiInsightDto.fromJson({
+        'id': 'ins-1',
+        'fingerprint': 'spike-fuel',
+        'kind': 'SPENDING_SPIKE',
+        'severity': 'HIGH',
+        'title': 'Fuel spend up 45%',
+        'summary': 'Above 3-month average.',
+        'periodIncomplete': true,
+        'metricValue': '450.00',
+        'currency': 'TND',
+        'calculationMethod': 'current_vs_3m_average',
+        'evidenceStrength': 'HIGH',
+        'status': 'ACTIVE',
+      });
+      expect(insight.metricValue, Decimal.parse('450.00'));
+      expect(insight.periodIncomplete, isTrue);
+
+      final briefing = AiWeeklyBriefingDto.fromJson({
+        'currency': 'TND',
+        'periodFrom': '2026-11-22',
+        'periodTo': '2026-11-28',
+        'previousPeriodFrom': '2026-11-15',
+        'previousPeriodTo': '2026-11-21',
+        'weekRevenue': '2400.00',
+        'prevWeekRevenue': '2000.00',
+        'revenueDeltaPct': 20.0,
+        'weekExpenses': '900.00',
+        'prevWeekExpenses': '1000.00',
+        'expenseDeltaPct': -10.0,
+        'weekNet': '1500.00',
+        'prevWeekNet': '1000.00',
+        'overdueTotal': '300.00',
+        'dataCoverageNote': 'Cash basis',
+      });
+      expect(briefing.weekNet, Decimal.parse('1500.00'));
+      expect(briefing.revenueDeltaPct, 20.0);
+
+      final health = AiHealthGuardianDto.fromJson({
+        'currency': 'TND',
+        'overallStatus': 'WATCH',
+        'coveredDimensionsCount': 5,
+        'totalDimensionsCount': 6,
+        'disclaimer': 'Informational observation only.',
+        'dimensions': [
+          {
+            'key': 'PROFITABILITY',
+            'status': 'STABLE',
+            'headlineValue': '28.5% cash margin',
+            'summary': 'Positive 90-day margin.',
+            'formulaDescription': 'Net / Income',
+            'dataCoverage': 'FULL',
+            'copilotPrompt': 'Explain margin',
+          },
+        ],
+      });
+      expect(health.overallStatus, 'WATCH');
+      expect(health.dimensions.single.key, 'PROFITABILITY');
+      expect(mapWebHrefToMobileRoute('/dashboard/pulse'), '/pulse');
     });
   });
 }

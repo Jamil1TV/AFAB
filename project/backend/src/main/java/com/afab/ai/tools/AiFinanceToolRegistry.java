@@ -11,6 +11,7 @@ import com.afab.ai.dto.AiPulseDTO;
 import com.afab.ai.gateway.AiModelGateway.GatewayToolDefinition;
 import com.afab.ai.rag.AiVectorRepository;
 import com.afab.ai.service.AiCashflowSimulatorService;
+import com.afab.ai.service.AiFinancialHealthService;
 import com.afab.ai.service.AiLanguageResolver.AiLanguage;
 import com.afab.ai.service.AiPulseService;
 import com.afab.ai.service.BusinessMemoryService;
@@ -86,6 +87,7 @@ public class AiFinanceToolRegistry {
     private final CategoryRepository categoryRepository;
     private final AiCashflowSimulatorService cashflowSimulatorService;
     private final AiPulseService pulseService;
+    private final AiFinancialHealthService healthService;
     private final ObjectMapper objectMapper = new ObjectMapper().findAndRegisterModules();
 
     public AiFinanceToolRegistry(
@@ -105,7 +107,32 @@ public class AiFinanceToolRegistry {
                 financeStatsService, transactionRepository, invoiceRepository,
                 customerRepository, customerMetricsProvider, budgetService,
                 recurringRepository, receiptRepository, memoryRepository,
-                vectorRepository, toolAuditRepository, null, null, null
+                vectorRepository, toolAuditRepository, null, null, null, null
+        );
+    }
+
+    public AiFinanceToolRegistry(
+            FinanceStatsService financeStatsService,
+            TransactionRepository transactionRepository,
+            InvoiceRepository invoiceRepository,
+            CustomerRepository customerRepository,
+            @Autowired(required = false) CustomerFinancialMetricsProvider customerMetricsProvider,
+            BudgetService budgetService,
+            RecurringTransactionRepository recurringRepository,
+            ReceiptRepository receiptRepository,
+            BusinessMemoryRepository memoryRepository,
+            AiVectorRepository vectorRepository,
+            AiToolAuditRepository toolAuditRepository,
+            @Autowired(required = false) CategoryRepository categoryRepository,
+            @Autowired(required = false) AiCashflowSimulatorService cashflowSimulatorService,
+            @Autowired(required = false) AiPulseService pulseService
+    ) {
+        this(
+                financeStatsService, transactionRepository, invoiceRepository,
+                customerRepository, customerMetricsProvider, budgetService,
+                recurringRepository, receiptRepository, memoryRepository,
+                vectorRepository, toolAuditRepository, categoryRepository,
+                cashflowSimulatorService, pulseService, null
         );
     }
 
@@ -124,7 +151,8 @@ public class AiFinanceToolRegistry {
             AiToolAuditRepository toolAuditRepository,
             @Autowired(required = false) CategoryRepository categoryRepository,
             @Autowired(required = false) AiCashflowSimulatorService cashflowSimulatorService,
-            @Autowired(required = false) AiPulseService pulseService
+            @Autowired(required = false) AiPulseService pulseService,
+            @Autowired(required = false) AiFinancialHealthService healthService
     ) {
         this.financeStatsService = financeStatsService;
         this.transactionRepository = transactionRepository;
@@ -140,6 +168,7 @@ public class AiFinanceToolRegistry {
         this.categoryRepository = categoryRepository;
         this.cashflowSimulatorService = cashflowSimulatorService;
         this.pulseService = pulseService;
+        this.healthService = healthService;
     }
 
     public List<GatewayToolDefinition> getToolDefinitions() {
@@ -233,6 +262,11 @@ public class AiFinanceToolRegistry {
                 new GatewayToolDefinition(
                         "get_financial_pulse",
                         "Get proactive financial anomalies & CFO alerts: category spending spikes (>30%), potential duplicate expenses, budget burn-rate projections, missing receipts, and overdue invoice aging.",
+                        schema(Map.of(), List.of())
+                ),
+                new GatewayToolDefinition(
+                        "get_financial_health",
+                        "Get the 6-dimension Financial Health Guardian assessment (Revenue Stability, Expense Control, Transaction Quality, Profitability, Liquidity Coverage, Currency Exposure) with transparent formulas, caveats, and evidence.",
                         schema(Map.of(), List.of())
                 ),
                 new GatewayToolDefinition(
@@ -344,6 +378,7 @@ public class AiFinanceToolRegistry {
                 case "get_data_coverage" -> runGetDataCoverage(business);
                 case "simulate_cashflow_forecast" -> runSimulateCashflow(business, args, evidence, charts);
                 case "get_financial_pulse" -> runGetFinancialPulse(business, evidence);
+                case "get_financial_health" -> runGetFinancialHealth(business, evidence);
                 case "propose_transaction_draft" -> runProposeTransactionDraft(business, args, stagedReceiptAttachmentId, drafts);
                 case "propose_invoice_draft" -> runProposeInvoiceDraft(business, args, drafts);
                 case "propose_budget_draft" -> runProposeBudgetDraft(business, args, drafts);
@@ -977,6 +1012,33 @@ public class AiFinanceToolRegistry {
                 "overdueTotal", pulse.overdueTotal(),
                 "missingReceiptCount", pulse.missingReceiptCount(),
                 "alerts", pulse.alerts()
+        );
+    }
+
+    private Map<String, Object> runGetFinancialHealth(
+            Business business,
+            List<AiEvidenceItem> evidence
+    ) {
+        if (healthService == null) {
+            return Map.of("error", "Financial Health Guardian service is unavailable.");
+        }
+        var report = healthService.buildHealthForBusiness(business);
+        evidence.add(new AiEvidenceItem(
+                "REPORT",
+                "health-" + LocalDate.now(),
+                "Financial Health Guardian (" + report.overallStatus() + ")",
+                report.coveredDimensionsCount() + "/" + report.totalDimensionsCount() + " dimensions covered",
+                null,
+                report.currency(),
+                LocalDate.now().toString(),
+                "/dashboard/pulse"
+        ));
+        return Map.of(
+                "overallStatus", report.overallStatus(),
+                "coveredDimensionsCount", report.coveredDimensionsCount(),
+                "totalDimensionsCount", report.totalDimensionsCount(),
+                "disclaimer", report.disclaimer(),
+                "dimensions", report.dimensions()
         );
     }
 

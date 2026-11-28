@@ -940,3 +940,114 @@ final aiStudioControllerProvider =
 
 final globalCopilotSheetControllerProvider =
     NotifierProvider<AiChatController, AiChatState>(AiChatController.new);
+
+// ---------------------------------------------------------------------------
+// AFAB Pulse v2 & Financial Health Guardian Providers
+// ---------------------------------------------------------------------------
+
+class AiInsightsFilterNotifier extends Notifier<String> {
+  @override
+  String build() => 'ACTIVE';
+
+  void setStatus(String status) => state = status;
+}
+
+final aiInsightsFilterProvider =
+    NotifierProvider<AiInsightsFilterNotifier, String>(
+  AiInsightsFilterNotifier.new,
+);
+
+class AiInsightsNotifier extends AsyncNotifier<List<AiInsightDto>> {
+  AiInsightsNotifier(this.statusFilter);
+  final String statusFilter;
+
+  @override
+  Future<List<AiInsightDto>> build() async {
+    final session = ref.watch(authNotifierProvider);
+    if (!session.isAuthenticated ||
+        session.needsEmailVerification ||
+        session.needsOnboarding) {
+      return const [];
+    }
+    ref.watch(activeBusinessIdProvider);
+    return ref.read(aiRepositoryProvider).listInsights(status: statusFilter);
+  }
+
+  Future<void> refreshScan() async {
+    final fresh = await ref.read(aiRepositoryProvider).refreshInsights();
+    if (statusFilter == 'ACTIVE') {
+      state = AsyncValue.data(fresh);
+    } else {
+      ref.invalidate(aiInsightsProvider);
+    }
+    ref.invalidate(aiPulseProvider);
+    ref.invalidate(aiWeeklyBriefingProvider);
+  }
+
+  Future<void> submitFeedback({
+    required String insightId,
+    required String feedbackType,
+    String? note,
+    bool dismiss = false,
+    int? snoozeDays,
+    bool saveToMemory = false,
+  }) async {
+    await ref.read(aiRepositoryProvider).submitInsightFeedback(
+          insightId,
+          feedbackType: feedbackType,
+          note: note,
+          dismiss: dismiss,
+          snoozeDays: snoozeDays,
+          saveToMemory: saveToMemory,
+        );
+    ref.invalidate(aiInsightsProvider);
+    ref.invalidate(aiPulseProvider);
+    if (saveToMemory) {
+      ref.invalidate(aiMemoryProvider);
+      ref.invalidate(aiStatusProvider);
+    }
+  }
+
+  Future<void> updateStatus({
+    required String insightId,
+    required String status,
+    int? snoozeDays,
+  }) async {
+    await ref.read(aiRepositoryProvider).updateInsightStatus(
+          insightId,
+          status: status,
+          snoozeDays: snoozeDays,
+        );
+    ref.invalidate(aiInsightsProvider);
+    ref.invalidate(aiPulseProvider);
+  }
+}
+
+final aiInsightsProvider = AsyncNotifierProvider.family<AiInsightsNotifier,
+    List<AiInsightDto>, String>(
+  AiInsightsNotifier.new,
+);
+
+final aiWeeklyBriefingProvider =
+    FutureProvider<AiWeeklyBriefingDto>((ref) async {
+  final session = ref.watch(authNotifierProvider);
+  if (!session.isAuthenticated ||
+      session.needsEmailVerification ||
+      session.needsOnboarding) {
+    throw StateError('Unauthenticated');
+  }
+  ref.watch(activeBusinessIdProvider);
+  return ref.read(aiRepositoryProvider).getWeeklyBriefing();
+});
+
+final aiHealthGuardianProvider =
+    FutureProvider<AiHealthGuardianDto>((ref) async {
+  final session = ref.watch(authNotifierProvider);
+  if (!session.isAuthenticated ||
+      session.needsEmailVerification ||
+      session.needsOnboarding) {
+    throw StateError('Unauthenticated');
+  }
+  ref.watch(activeBusinessIdProvider);
+  return ref.read(aiRepositoryProvider).getHealthGuardian();
+});

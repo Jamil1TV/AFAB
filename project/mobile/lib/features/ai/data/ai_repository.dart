@@ -180,6 +180,95 @@ class AiRepository {
     }
   }
 
+  Future<List<AiInsightDto>> listInsights({String status = 'ACTIVE'}) async {
+    try {
+      final res = await dio.get<List<dynamic>>(
+        '/ai/insights',
+        queryParameters: {'status': status},
+      );
+      return (res.data ?? const [])
+          .whereType<Map<dynamic, dynamic>>()
+          .map((e) => AiInsightDto.fromJson(Map<String, dynamic>.from(e)))
+          .toList();
+    } on DioException catch (e) {
+      throw ErrorMapper.fromDio(e);
+    }
+  }
+
+  Future<List<AiInsightDto>> refreshInsights() async {
+    try {
+      final res = await dio.post<List<dynamic>>('/ai/insights/refresh');
+      return (res.data ?? const [])
+          .whereType<Map<dynamic, dynamic>>()
+          .map((e) => AiInsightDto.fromJson(Map<String, dynamic>.from(e)))
+          .toList();
+    } on DioException catch (e) {
+      throw ErrorMapper.fromDio(e);
+    }
+  }
+
+  Future<AiInsightDto> submitInsightFeedback(
+    String insightId, {
+    required String feedbackType,
+    String? note,
+    bool? dismiss,
+    int? snoozeDays,
+    bool? saveToMemory,
+  }) async {
+    try {
+      final res = await dio.post<Map<String, dynamic>>(
+        '/ai/insights/$insightId/feedback',
+        data: {
+          'feedbackType': feedbackType,
+          'note': ?note,
+          'dismiss': ?dismiss,
+          'snoozeDays': ?snoozeDays,
+          'saveToMemory': ?saveToMemory,
+        },
+      );
+      return AiInsightDto.fromJson(res.data ?? const {});
+    } on DioException catch (e) {
+      throw ErrorMapper.fromDio(e);
+    }
+  }
+
+  Future<AiInsightDto> updateInsightStatus(
+    String insightId, {
+    required String status,
+    int? snoozeDays,
+  }) async {
+    try {
+      final res = await dio.patch<Map<String, dynamic>>(
+        '/ai/insights/$insightId/status',
+        data: {
+          'status': status,
+          'snoozeDays': ?snoozeDays,
+        },
+      );
+      return AiInsightDto.fromJson(res.data ?? const {});
+    } on DioException catch (e) {
+      throw ErrorMapper.fromDio(e);
+    }
+  }
+
+  Future<AiWeeklyBriefingDto> getWeeklyBriefing() async {
+    try {
+      final res = await dio.get<Map<String, dynamic>>('/ai/pulse/briefing');
+      return AiWeeklyBriefingDto.fromJson(res.data ?? const {});
+    } on DioException catch (e) {
+      throw ErrorMapper.fromDio(e);
+    }
+  }
+
+  Future<AiHealthGuardianDto> getHealthGuardian() async {
+    try {
+      final res = await dio.get<Map<String, dynamic>>('/ai/health-guardian');
+      return AiHealthGuardianDto.fromJson(res.data ?? const {});
+    } on DioException catch (e) {
+      throw ErrorMapper.fromDio(e);
+    }
+  }
+
   Future<AiAttachmentDto> stageAttachment({
     required Uint8List bytes,
     required String filename,

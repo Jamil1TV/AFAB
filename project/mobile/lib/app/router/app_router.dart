@@ -2,6 +2,7 @@ import 'package:afab_mobile/app/shell/adaptive_shell.dart';
 import 'package:afab_mobile/core/navigation/copilot_prompt_request.dart';
 import 'package:afab_mobile/features/ai/presentation/ai_copilot_screen.dart';
 import 'package:afab_mobile/features/ai/presentation/business_memory_screen.dart';
+import 'package:afab_mobile/features/ai/presentation/pulse_and_health_screen.dart';
 import 'package:afab_mobile/features/app_states/error_and_not_found_screen.dart';
 import 'package:afab_mobile/features/app_states/maintenance_screen.dart';
 import 'package:afab_mobile/features/auth/domain/auth_notifier.dart';
@@ -341,6 +342,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/reports',
                 builder: (_, _) => const ReportsScreen(),
+              ),
+              GoRoute(
+                path: '/pulse',
+                builder: (_, _) => const PulseAndHealthScreen(),
               ),
               GoRoute(
                 path: '/plans',
