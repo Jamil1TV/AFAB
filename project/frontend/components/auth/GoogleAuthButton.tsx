@@ -80,23 +80,36 @@ export function GoogleAuthButton({ mode: _mode = "login", rememberMe = false }: 
     }
   }, []);
 
-  const handleAuthSuccess = (res: { user: { onboardingComplete: boolean; firstName?: string } }) => {
-    const greeting = isArabic
-      ? `مرحباً بك ${res.user.firstName || ""}!`
-      : `Welcome, ${res.user.firstName || "there"}!`;
+  const handleAuthSuccess = (res: { isNewUser?: boolean; user: { onboardingComplete: boolean; firstName?: string } }) => {
+    const firstName = res.user.firstName || "";
+    const isSignup = Boolean(res.isNewUser || !res.user.onboardingComplete);
 
-    if (res.user.onboardingComplete) {
-      toast.success(greeting, {
-        description: isArabic ? "تم تسجيل الدخول بنجاح." : "Logged in successfully with Google.",
-      });
-      router.push("/dashboard");
-    } else {
-      toast.info(greeting, {
-        description: isArabic
-          ? "يرجى استكمال معلومات شركتك لتخصيص تقاريرك المالية."
-          : "Please complete your business details to personalize your financial reports.",
-      });
+    if (isSignup) {
+      toast.success(
+        isArabic
+          ? `🎉 مرحباً بك في AFAB${firstName ? `، ${firstName}` : ""}!`
+          : `🎉 Welcome to AFAB${firstName ? `, ${firstName}` : ""}!`,
+        {
+          description: isArabic
+            ? "تم إنشاء حسابك وتأكيده بنجاح بواسطة Google! لنكمل الآن إعداد شركتك."
+            : "Your account was successfully registered with Google! Let's complete your business setup.",
+          duration: 5000,
+        }
+      );
       router.push("/onboarding");
+    } else {
+      toast.success(
+        isArabic
+          ? `👋 مرحباً بعودتك${firstName ? `، ${firstName}` : ""}!`
+          : `👋 Welcome back${firstName ? `, ${firstName}` : ""}!`,
+        {
+          description: isArabic
+            ? "تم تسجيل الدخول بنجاح بواسطة Google."
+            : "Logged in successfully with Google.",
+          duration: 4000,
+        }
+      );
+      router.push("/dashboard");
     }
   };
 

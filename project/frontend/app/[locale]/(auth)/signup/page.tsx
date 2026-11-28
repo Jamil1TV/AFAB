@@ -2,15 +2,18 @@
 
 import { useState } from "react";
 import { Mail, Lock, Eye, EyeOff, ArrowRight, User, Building, AlertCircle } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import { Link, useRouter } from "@/i18n/routing";
 import { motion } from "framer-motion";
 import { AuthService } from "@/lib/api/auth";
 import { AfabLoader } from "@/components/ui/afab-loader";
 import { GoogleAuthButton } from "@/components/auth/GoogleAuthButton";
+import { toast } from "sonner";
 
 export default function SignupPage() {
   const t = useTranslations("Auth");
+  const locale = useLocale();
+  const isArabic = locale === "ar";
   const router = useRouter();
 
   const [showPassword, setShowPassword] = useState(false);
@@ -36,6 +39,16 @@ export default function SignupPage() {
         email,
         password,
       });
+
+      toast.success(
+        isArabic ? "تم إنشاء حسابك بنجاح!" : "Account created successfully!",
+        {
+          description: isArabic
+            ? "تم إرسال رمز التأكيد إلى بريدك الإلكتروني."
+            : "A verification code has been sent to your email address.",
+          duration: 4000,
+        }
+      );
 
       // Redirect to Email Verification page
       if (res.devOtp) {

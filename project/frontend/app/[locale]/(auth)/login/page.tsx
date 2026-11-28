@@ -15,6 +15,7 @@ import { toast } from "sonner";
 export default function LoginPage() {
   const t = useTranslations("Auth");
   const locale = useLocale();
+  const isArabic = locale === "ar";
   const router = useRouter();
 
   const [showPassword, setShowPassword] = useState(false);
@@ -78,11 +79,28 @@ export default function LoginPage() {
         return;
       }
 
+      const firstName = res.user.firstName || "";
       if (!res.user.emailVerified) {
+        toast.info(isArabic ? "يرجى تأكيد بريدك الإلكتروني" : "Please verify your email", {
+          description: isArabic ? "أدخل الرمز المرسل إلى بريدك لمتابعة تسجيل الدخول." : "Enter the code sent to your email to continue.",
+        });
         router.push("/verify-email");
       } else if (res.user.onboardingComplete) {
+        toast.success(
+          isArabic ? `👋 مرحباً بعودتك${firstName ? `، ${firstName}` : ""}!` : `👋 Welcome back${firstName ? `, ${firstName}` : ""}!`,
+          {
+            description: isArabic ? "تم تسجيل الدخول بنجاح." : "Logged in successfully.",
+            duration: 4000,
+          }
+        );
         router.push("/dashboard");
       } else {
+        toast.info(
+          isArabic ? "يرجى استكمال إعدادات شركتك" : "Complete your business setup",
+          {
+            description: isArabic ? "أكمل خطوات إعداد المؤسسة للوصول إلى لوحة التحكم." : "Complete the onboarding steps to enter your dashboard.",
+          }
+        );
         router.push("/onboarding");
       }
     } catch (err: unknown) {
@@ -107,9 +125,17 @@ export default function LoginPage() {
         rememberMe,
       });
 
+      const firstName = res.user.firstName || "";
       if (!res.user.emailVerified) {
         router.push("/verify-email");
       } else if (res.user.onboardingComplete) {
+        toast.success(
+          isArabic ? `👋 مرحباً بعودتك${firstName ? `، ${firstName}` : ""}!` : `👋 Welcome back${firstName ? `, ${firstName}` : ""}!`,
+          {
+            description: isArabic ? "تم التحقق وتسجيل الدخول بنجاح." : "Two-factor verified. Logged in successfully.",
+            duration: 4000,
+          }
+        );
         router.push("/dashboard");
       } else {
         router.push("/onboarding");

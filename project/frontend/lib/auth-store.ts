@@ -19,6 +19,7 @@ export interface AuthResponseData {
   twoFactorToken?: string;
   devOtp?: string;
   verificationEmailSent?: boolean;
+  isNewUser?: boolean;
 }
 
 const USER_SESSION_KEY = "afab_user";

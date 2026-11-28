@@ -10,12 +10,14 @@ import com.afab.business.BusinessMemberRepository;
 import com.afab.business.BusinessRepository;
 import com.afab.mail.EmailDeliveryException;
 import com.afab.mail.EmailService;
+import com.afab.notification.NotificationService;
 import com.afab.security.AuditService;
 import com.afab.security.LogSanitizer;
 import com.afab.user.User;
 import com.afab.user.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -56,6 +58,7 @@ public class AuthService {
     private final UserDetailsService userDetailsService;
     private final AuditService auditService;
     private final EmailService emailService;
+    private final NotificationService notificationService;
 
     @Value("${afab.jwt.refresh-expiration-ms:604800000}")
     private long refreshTokenExpirationMs;
@@ -82,6 +85,24 @@ public class AuthService {
                        AuthenticationManager authenticationManager,
                        UserDetailsService userDetailsService, AuditService auditService,
                        EmailService emailService) {
+        this(userRepository, businessRepository, businessMemberRepository, refreshTokenRepository,
+                verificationTokenRepository, passwordResetTokenRepository, passwordEncoder,
+                jwtService, totpService, authenticationManager, userDetailsService, auditService,
+                emailService, null);
+    }
+
+    @Autowired
+    public AuthService(UserRepository userRepository, BusinessRepository businessRepository,
+                       BusinessMemberRepository businessMemberRepository,
+                       RefreshTokenRepository refreshTokenRepository,
+                       VerificationTokenRepository verificationTokenRepository,
+                       PasswordResetTokenRepository passwordResetTokenRepository,
+                       PasswordEncoder passwordEncoder,
+                       JwtService jwtService, TotpService totpService,
+                       AuthenticationManager authenticationManager,
+                       UserDetailsService userDetailsService, AuditService auditService,
+                       EmailService emailService,
+                       NotificationService notificationService) {
         this.userRepository = userRepository;
         this.businessRepository = businessRepository;
         this.businessMemberRepository = businessMemberRepository;
@@ -95,6 +116,7 @@ public class AuthService {
         this.userDetailsService = userDetailsService;
         this.auditService = auditService;
         this.emailService = emailService;
+        this.notificationService = notificationService;
     }
 
     /**
@@ -229,6 +251,29 @@ public class AuthService {
         Business business = resolveUserActiveBusiness(user);
         auditService.logSecurityEvent(user, "LOGIN_SUCCESS", ipAddress, userAgent, null);
 
+        if (notificationService != null) {
+            notificationService.notifyUser(
+                    user,
+                    "SECURITY",
+                    "INFO",
+                    "New Sign-In Detected",
+                    "A successful sign-in was recorded for your account from IP " + (ipAddress != null ? ipAddress : "unknown") + ".",
+                    "/dashboard/settings/security",
+                    false
+            );
+        }
+
+        try {
+            emailService.sendSecurityAlert(
+                    user.getEmail(),
+                    user.getFirstName(),
+                    "New Sign-in to your AFAB Account",
+                    "A new sign-in was detected for your AFAB account from IP " + (ipAddress != null ? ipAddress : "unknown") + "."
+            );
+        } catch (Exception e) {
+            log.warn("Could not dispatch login security alert email: {}", e.getMessage());
+        }
+
         boolean rememberMe = Boolean.TRUE.equals(request.getRememberMe());
         return buildAuthResponse(user, business.getId(), ipAddress, userAgent, rememberMe, UUID.randomUUID());
     }
@@ -304,7 +349,32 @@ public class AuthService {
             Business business = resolveUserActiveBusiness(user);
             auditService.logSecurityEvent(user, "GOOGLE_LOGIN_SUCCESS", ipAddress, userAgent, null);
 
-            return buildAuthResponse(user, business.getId(), ipAddress, userAgent, rememberMe, UUID.randomUUID());
+            if (notificationService != null) {
+                notificationService.notifyUser(
+                        user,
+                        "SECURITY",
+                        "INFO",
+                        "Google Login Successful",
+                        "A successful sign-in with Google OAuth was recorded from IP " + (ipAddress != null ? ipAddress : "unknown") + ".",
+                        "/dashboard/settings/security",
+                        false
+                );
+            }
+
+            try {
+                emailService.sendSecurityAlert(
+                        user.getEmail(),
+                        user.getFirstName(),
+                        "New Google Sign-in to AFAB",
+                        "A new sign-in was detected for your AFAB account via Google from IP " + (ipAddress != null ? ipAddress : "unknown") + "."
+                );
+            } catch (Exception e) {
+                log.warn("Could not dispatch Google login alert email: {}", e.getMessage());
+            }
+
+            AuthResponse response = buildAuthResponse(user, business.getId(), ipAddress, userAgent, rememberMe, UUID.randomUUID());
+            response.setIsNewUser(false);
+            return response;
         }
 
         String safeFirst = (firstName != null && !firstName.isBlank()) ? firstName.trim() : "Google";
@@ -340,7 +410,32 @@ public class AuthService {
 
         auditService.logSecurityEvent(user, "GOOGLE_REGISTER_SUCCESS", ipAddress, userAgent, null);
 
-        return buildAuthResponse(user, business.getId(), ipAddress, userAgent, rememberMe, UUID.randomUUID());
+        if (notificationService != null) {
+            notificationService.notifyUser(
+                    user,
+                    "SYSTEM",
+                    "SUCCESS",
+                    "Welcome to AFAB!",
+                    "Your AFAB account was successfully registered using Google Sign-In. Welcome aboard!",
+                    "/dashboard",
+                    false
+            );
+        }
+
+        try {
+            emailService.sendSecurityAlert(
+                    user.getEmail(),
+                    user.getFirstName(),
+                    "Welcome to AFAB — Account Created",
+                    "Welcome to AFAB! Your account was registered using Google Sign-In. You can now manage your finances, accounting, and reports."
+            );
+        } catch (Exception e) {
+            log.warn("Could not dispatch welcome email for Google user: {}", e.getMessage());
+        }
+
+        AuthResponse response = buildAuthResponse(user, business.getId(), ipAddress, userAgent, rememberMe, UUID.randomUUID());
+        response.setIsNewUser(true);
+        return response;
     }
 
     private Map<String, Object> parseJwtPayload(String jwt) {
