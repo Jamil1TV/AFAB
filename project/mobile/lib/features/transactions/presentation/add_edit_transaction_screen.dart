@@ -8,6 +8,8 @@ import 'package:afab_mobile/core/money/money_formatter.dart';
 import 'package:afab_mobile/core/theme/afab_colors.dart';
 import 'package:afab_mobile/core/utils/color_parser.dart';
 import 'package:afab_mobile/core/utils/date_formatter.dart';
+import 'package:afab_mobile/features/ai/data/ai_dtos.dart';
+import 'package:afab_mobile/features/ai/data/ai_repository.dart';
 import 'package:afab_mobile/features/business/domain/business_providers.dart';
 import 'package:afab_mobile/features/categories/domain/category_providers.dart';
 import 'package:afab_mobile/features/transactions/data/transaction_dtos.dart';
@@ -78,6 +80,10 @@ class _AddEditTransactionScreenState
   Timer? _fxDebounce;
   CancelToken? _fxCancelToken;
   AsyncValue<FxConvertResultDto?> _fxQuote = const AsyncValue.data(null);
+
+  Timer? _suggestDebounce;
+  CancelToken? _suggestCancel;
+  AiTransactionSuggestDto? _aiSuggest;
 
   bool get _isEditing => widget.mode == TransactionFormMode.edit;
   bool get _isDuplicate => widget.mode == TransactionFormMode.duplicate;
@@ -163,12 +169,42 @@ class _AddEditTransactionScreenState
   void dispose() {
     _fxDebounce?.cancel();
     _fxCancelToken?.cancel();
+    _suggestDebounce?.cancel();
+    _suggestCancel?.cancel();
     _descCtrl.dispose();
     _amountCtrl.dispose();
     _customRateCtrl.dispose();
     _notesCtrl.dispose();
     _taxRateCtrl.dispose();
     super.dispose();
+  }
+
+  void _scheduleAiSuggest() {
+    _suggestDebounce?.cancel();
+    _suggestCancel?.cancel();
+    final desc = _descCtrl.text.trim();
+    if (desc.length < 3) {
+      if (_aiSuggest != null) setState(() => _aiSuggest = null);
+      return;
+    }
+    _suggestDebounce = Timer(const Duration(milliseconds: 450), () async {
+      final token = CancelToken();
+      _suggestCancel = token;
+      try {
+        final res = await ref.read(aiRepositoryProvider).suggestTransaction(
+              type: _type.apiValue,
+              description: desc,
+              amount: double.tryParse(_amountCtrl.text.trim()),
+              transactionDate: _transactionDate,
+              cancelToken: token,
+            );
+        if (mounted && !token.isCancelled) {
+          setState(() => _aiSuggest = res);
+        }
+      } catch (_) {
+        // Best-effort ambient hint.
+      }
+    });
   }
 
   void _scheduleFxQuote() {
@@ -449,6 +485,7 @@ class _AddEditTransactionScreenState
                                 _categoryId = null;
                                 _dirty = true;
                               });
+                              _scheduleAiSuggest();
                             },
                           ),
                         ),
@@ -465,7 +502,10 @@ class _AddEditTransactionScreenState
                             hintText: l10n.txFormDescriptionHint,
                             errorText: _fieldErrors['description'],
                           ),
-                          onChanged: (_) => _dirty = true,
+                          onChanged: (_) {
+                            _dirty = true;
+                            _scheduleAiSuggest();
+                          },
                           validator: (v) => (v == null || v.trim().isEmpty)
                               ? l10n.authFieldRequired
                               : null,
@@ -500,6 +540,7 @@ class _AddEditTransactionScreenState
                                       onChanged: (_) {
                                         _dirty = true;
                                         _scheduleFxQuote();
+                                        _scheduleAiSuggest();
                                       },
                                       validator: (v) {
                                         final dec =
@@ -749,6 +790,92 @@ class _AddEditTransactionScreenState
                         ),
 
                         const SizedBox(height: 14),
+                        if (_aiSuggest != null &&
+                            (_aiSuggest!.duplicateWarning != null ||
+                                _aiSuggest!.outlierWarning != null)) ...[
+                          AfabInsetPanel(
+                            borderColor: colors.warning.withValues(alpha: 0.45),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Icon(
+                                  LucideIcons.triangleAlert,
+                                  size: 16,
+                                  color: colors.warning,
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    [
+                                      ?_aiSuggest!.duplicateWarning,
+                                      ?_aiSuggest!.outlierWarning,
+                                    ].join(' · '),
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodySmall
+                                        ?.copyWith(color: colors.warning),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                        ],
+                        if (_aiSuggest?.suggestedCategoryId != null &&
+                            _aiSuggest?.suggestedCategoryName != null &&
+                            _aiSuggest!.suggestedCategoryId !=
+                                effectiveCategoryId) ...[
+                          InkWell(
+                            borderRadius: BorderRadius.circular(12),
+                            onTap: () => setState(() {
+                              _categoryId = _aiSuggest!.suggestedCategoryId;
+                              if (_aiSuggest!.suggestedTaxDeductible) {
+                                _taxDeductible = true;
+                              }
+                              _dirty = true;
+                            }),
+                            child: AfabInsetPanel(
+                              borderColor:
+                                  colors.primary.withValues(alpha: 0.35),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    LucideIcons.sparkles,
+                                    size: 15,
+                                    color: colors.primary,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      l10n.txFormAiSuggestedCat(
+                                        _aiSuggest!.suggestedCategoryName!,
+                                      ),
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall
+                                          ?.copyWith(
+                                            color: colors.primary,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    l10n.txFormApplySuggestion,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .labelMedium
+                                        ?.copyWith(
+                                          color: colors.primary,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                        ],
                         Wrap(
                           alignment: WrapAlignment.spaceBetween,
                           crossAxisAlignment: WrapCrossAlignment.center,

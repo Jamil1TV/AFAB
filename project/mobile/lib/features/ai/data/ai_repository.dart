@@ -94,6 +94,92 @@ class AiRepository {
     }
   }
 
+  Future<AiConversationSummaryDto> updateConversation(
+    String id, {
+    String? title,
+    bool? pinned,
+    String? activeLanguage,
+  }) async {
+    try {
+      final res = await dio.patch<Map<String, dynamic>>(
+        '/ai/conversations/$id',
+        data: {
+          'title': ?title,
+          'pinned': ?pinned,
+          'activeLanguage': ?activeLanguage,
+        },
+      );
+      return AiConversationSummaryDto.fromJson(res.data ?? const {});
+    } on DioException catch (e) {
+      throw ErrorMapper.fromDio(e);
+    }
+  }
+
+  Future<AiMessageDto> submitMessageFeedback(
+    String messageId, {
+    required String rating,
+    String? reason,
+    String? note,
+  }) async {
+    try {
+      final res = await dio.post<Map<String, dynamic>>(
+        '/ai/messages/$messageId/feedback',
+        data: {
+          'rating': rating,
+          'reason': ?reason,
+          'note': ?note,
+        },
+      );
+      return AiMessageDto.fromJson(res.data ?? const {});
+    } on DioException catch (e) {
+      throw ErrorMapper.fromDio(e);
+    }
+  }
+
+  Future<AiTransactionParseDto> parseTransaction({
+    required String text,
+    String? locale,
+    bool allowModelFallback = true,
+  }) async {
+    try {
+      final res = await dio.post<Map<String, dynamic>>(
+        '/ai/transactions/parse',
+        data: {
+          'text': text,
+          'locale': ?locale,
+          'allowModelFallback': allowModelFallback,
+        },
+      );
+      return AiTransactionParseDto.fromJson(res.data ?? const {});
+    } on DioException catch (e) {
+      throw ErrorMapper.fromDio(e);
+    }
+  }
+
+  Future<AiTransactionSuggestDto> suggestTransaction({
+    required String type,
+    required String description,
+    double? amount,
+    String? transactionDate,
+    CancelToken? cancelToken,
+  }) async {
+    try {
+      final res = await dio.post<Map<String, dynamic>>(
+        '/ai/transactions/suggest',
+        data: {
+          'type': type,
+          'description': description,
+          'amount': ?amount,
+          'transactionDate': ?transactionDate,
+        },
+        cancelToken: cancelToken,
+      );
+      return AiTransactionSuggestDto.fromJson(res.data ?? const {});
+    } on DioException catch (e) {
+      throw ErrorMapper.fromDio(e);
+    }
+  }
+
   Future<AiAttachmentDto> stageAttachment({
     required Uint8List bytes,
     required String filename,

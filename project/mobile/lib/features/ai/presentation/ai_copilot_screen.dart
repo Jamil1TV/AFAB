@@ -224,6 +224,49 @@ class _AiCopilotScreenState extends ConsumerState<AiCopilotScreen>
     }
   }
 
+  Future<void> _openLanguagePicker(
+    BuildContext parentContext,
+    String? currentLang,
+  ) async {
+    final l10n = parentContext.l10n;
+    final colors = parentContext.afabColors;
+    final options = [
+      ('EN', l10n.aiLangEn),
+      ('FR', l10n.aiLangFr),
+      ('AR_MSA', l10n.aiLangArMsa),
+      ('AR_DERJA_SCRIPT', l10n.aiLangDerjaScript),
+      ('AR_DERJA_ARABIZI', l10n.aiLangDerjaArabizi),
+    ];
+    final picked = await showDialog<String>(
+      context: parentContext,
+      builder: (ctx) => SimpleDialog(
+        title: Text(l10n.aiLanguageSwitchTitle),
+        children: [
+          for (final opt in options)
+            SimpleDialogOption(
+              onPressed: () => Navigator.of(ctx).pop(opt.$1),
+              child: Row(
+                children: [
+                  Expanded(child: Text(opt.$2)),
+                  if ((currentLang ?? '').toUpperCase() == opt.$1)
+                    Icon(LucideIcons.check, size: 16, color: colors.primary),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+    if (picked == null || !mounted) return;
+    try {
+      await ref
+          .read(aiStudioControllerProvider.notifier)
+          .setActiveLanguage(picked);
+      if (mounted) AfabToast.showSuccess(context, l10n.aiLanguageUpdated);
+    } on AppFailure catch (e) {
+      if (mounted) AfabToast.showError(context, e.message);
+    }
+  }
+
   void _openModeAndWorkspaceSheet({
     required BuildContext context,
     required AiReasoningMode currentMode,
@@ -419,6 +462,24 @@ class _AiCopilotScreenState extends ConsumerState<AiCopilotScreen>
           ),
           ListTile(
             contentPadding: EdgeInsets.zero,
+            leading: Icon(LucideIcons.languages, size: 19, color: colors.primary),
+            title: Text(l10n.aiLanguageSwitchTitle),
+            trailing: langLabel.isNotEmpty
+                ? AfabStatusBadge(
+                    label: langLabel,
+                    variant: AfabBadgeVariant.primary,
+                  )
+                : null,
+            onTap: () {
+              Navigator.of(sheetCtx).pop();
+              _openLanguagePicker(
+                context,
+                ref.read(aiStudioControllerProvider).activeLanguage,
+              );
+            },
+          ),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
             leading: Icon(LucideIcons.brain, size: 19, color: colors.primary),
             title: Text('${l10n.aiMemoryButton} ($memoriesCount)'),
             onTap: () {
@@ -490,6 +551,11 @@ class _AiCopilotScreenState extends ConsumerState<AiCopilotScreen>
     final chatState = ref.watch(aiStudioControllerProvider);
     final statusAsync = ref.watch(aiStatusProvider);
     final memoriesCount = statusAsync.value?.approvedMemories ?? 0;
+    final pendingMemoriesCount = ref
+            .watch(aiMemoryProvider('PROPOSED'))
+            .whenOrNull(data: (items) => items.length) ??
+        statusAsync.value?.pendingMemories ??
+        0;
     final indexedCount = statusAsync.value?.indexedChunks ?? 0;
     final langLabel =
         localizedAiLanguageLabel(l10n, chatState.activeLanguage);
@@ -622,13 +688,20 @@ class _AiCopilotScreenState extends ConsumerState<AiCopilotScreen>
                                   ),
                         ),
                       ),
-                      if (langLabel.isNotEmpty) ...[
-                        const SizedBox(width: 6),
-                        AfabStatusBadge(
-                          label: langLabel,
+                      const SizedBox(width: 6),
+                      InkWell(
+                        borderRadius: BorderRadius.circular(99),
+                        onTap: () => _openLanguagePicker(
+                          context,
+                          chatState.activeLanguage,
+                        ),
+                        child: AfabStatusBadge(
+                          label: langLabel.isNotEmpty
+                              ? langLabel
+                              : l10n.aiLanguageSwitchTitle,
                           variant: AfabBadgeVariant.primary,
                         ),
-                      ],
+                      ),
                     ],
                   ),
                 ),
@@ -671,7 +744,19 @@ class _AiCopilotScreenState extends ConsumerState<AiCopilotScreen>
                 TextButton.icon(
                   onPressed: () => _openMemory(canDockPane: canDockMemory),
                   icon: const Icon(LucideIcons.brain, size: 15),
-                  label: Text('${l10n.aiMemoryButton} ($memoriesCount)'),
+                  label: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text('${l10n.aiMemoryButton} ($memoriesCount)'),
+                      if (pendingMemoriesCount > 0) ...[
+                        const SizedBox(width: 6),
+                        AfabStatusBadge(
+                          label: '+$pendingMemoriesCount',
+                          variant: AfabBadgeVariant.warning,
+                        ),
+                      ],
+                    ],
+                  ),
                   style: TextButton.styleFrom(
                     padding: const EdgeInsets.symmetric(horizontal: 6),
                     visualDensity: VisualDensity.compact,
@@ -993,6 +1078,34 @@ class _AiCopilotScreenState extends ConsumerState<AiCopilotScreen>
                             onDraftUpdated: (msgId, updated) => ref
                                 .read(aiStudioControllerProvider.notifier)
                                 .updateDraftInMessage(msgId, updated),
+                            onFeedback: msg.isAssistant && !isReadOnly
+                                ? (rating, reason) async {
+                                    try {
+                                      await ref
+                                          .read(
+                                            aiStudioControllerProvider.notifier,
+                                          )
+                                          .submitMessageFeedback(
+                                            messageId: msg.id,
+                                            rating: rating,
+                                            reason: reason,
+                                          );
+                                      if (mounted) {
+                                        AfabToast.showSuccess(
+                                          this.context,
+                                          l10n.aiFeedbackThanks,
+                                        );
+                                      }
+                                    } on AppFailure catch (e) {
+                                      if (mounted) {
+                                        AfabToast.showError(
+                                          this.context,
+                                          e.message,
+                                        );
+                                      }
+                                    }
+                                  }
+                                : null,
                           );
                         } else if (chatState.sending &&
                             index == chatState.messages.length) {
@@ -1103,40 +1216,211 @@ class _AiCopilotScreenState extends ConsumerState<AiCopilotScreen>
                 ),
               ),
 
-            // Single-Row Floating Pill Composer
+            // Single-Row Floating Pill Composer + `/` Slash Command Palette
             Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 768),
-                child: CopilotComposer(
-                  controller: _inputCtrl,
-                  focusNode: _focusNode,
-                  stagedAttachments: chatState.stagedAttachments,
-                  reasoningMode: chatState.reasoningMode,
-                  sending: chatState.sending,
-                  uploadingAttachment: chatState.uploadingAttachment,
-                  isReadOnly: isReadOnly,
-                  onReasoningModeChanged: (m) => ref
-                      .read(aiStudioControllerProvider.notifier)
-                      .setReasoningMode(m),
-                  onSend: _handleSend,
-                  onStop: () => ref
-                      .read(aiStudioControllerProvider.notifier)
-                      .stopStreaming(),
-                  onStageAttachment: ({
-                    required bytes,
-                    required filename,
-                    contentType,
-                  }) =>
-                      ref
-                          .read(aiStudioControllerProvider.notifier)
-                          .stageAttachment(
-                            bytes: bytes,
-                            filename: filename,
-                            contentType: contentType,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ValueListenableBuilder<TextEditingValue>(
+                      valueListenable: _inputCtrl,
+                      builder: (context, value, _) {
+                        final trimmed = value.text.trimLeft();
+                        if (!trimmed.startsWith('/') ||
+                            chatState.sending ||
+                            isReadOnly) {
+                          return const SizedBox.shrink();
+                        }
+                        final query = trimmed.toLowerCase();
+                        final cmds = [
+                          (
+                            cmd: '/brief',
+                            title: l10n.aiSlashCmdBriefTitle,
+                            desc: l10n.aiSlashCmdBriefDesc,
+                            icon: LucideIcons.sparkles,
+                            prompt:
+                                'Give me my Morning CFO Brief: revenue, expenses, cashflow, overdue invoices, and alerts.',
+                            autoSend: true,
                           ),
-                  onRemoveAttachment: (id) => ref
-                      .read(aiStudioControllerProvider.notifier)
-                      .removeStagedAttachment(id),
+                          (
+                            cmd: '/log',
+                            title: l10n.aiSlashCmdLogTitle,
+                            desc: l10n.aiSlashCmdLogDesc,
+                            icon: LucideIcons.plusCircle,
+                            prompt: 'Paid ',
+                            autoSend: false,
+                          ),
+                          (
+                            cmd: '/invoice',
+                            title: l10n.aiSlashCmdInvoiceTitle,
+                            desc: l10n.aiSlashCmdInvoiceDesc,
+                            icon: LucideIcons.fileText,
+                            prompt: 'Create an invoice for ',
+                            autoSend: false,
+                          ),
+                          (
+                            cmd: '/forecast',
+                            title: l10n.aiSlashCmdForecastTitle,
+                            desc: l10n.aiSlashCmdForecastDesc,
+                            icon: LucideIcons.trendingUp,
+                            prompt:
+                                'Run a 90-day deterministic cashflow forecast and highlight my lowest cash point.',
+                            autoSend: true,
+                          ),
+                          (
+                            cmd: '/overdue',
+                            title: l10n.aiSlashCmdOverdueTitle,
+                            desc: l10n.aiSlashCmdOverdueDesc,
+                            icon: LucideIcons.bellRing,
+                            prompt:
+                                'List all overdue customer invoices and prepare payment reminders.',
+                            autoSend: true,
+                          ),
+                          (
+                            cmd: '/scan',
+                            title: l10n.aiSlashCmdScanTitle,
+                            desc: l10n.aiSlashCmdScanDesc,
+                            icon: LucideIcons.camera,
+                            prompt: '',
+                            autoSend: false,
+                          ),
+                          (
+                            cmd: '/memory',
+                            title: l10n.aiSlashCmdMemoryTitle,
+                            desc: l10n.aiSlashCmdMemoryDesc,
+                            icon: LucideIcons.brain,
+                            prompt: '',
+                            autoSend: false,
+                          ),
+                        ]
+                            .where(
+                              (c) =>
+                                  c.cmd.startsWith(query) ||
+                                  c.title.toLowerCase().contains(
+                                        query.replaceFirst('/', ''),
+                                      ),
+                            )
+                            .toList();
+                        if (cmds.isEmpty) return const SizedBox.shrink();
+                        return Container(
+                          margin: const EdgeInsets.fromLTRB(14, 0, 14, 4),
+                          constraints: const BoxConstraints(maxHeight: 220),
+                          decoration: BoxDecoration(
+                            color: colors.surface,
+                            borderRadius: BorderRadius.circular(18),
+                            border: Border.all(color: colors.border),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.14),
+                                blurRadius: 16,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: ListView.separated(
+                            shrinkWrap: true,
+                            padding: const EdgeInsets.symmetric(vertical: 6),
+                            itemCount: cmds.length,
+                            separatorBuilder: (_, _) =>
+                                Divider(height: 1, color: colors.border),
+                            itemBuilder: (_, i) {
+                              final item = cmds[i];
+                              return ListTile(
+                                dense: true,
+                                leading: Icon(
+                                  item.icon,
+                                  size: 17,
+                                  color: colors.primary,
+                                ),
+                                title: Text(
+                                  '${item.cmd} · ${item.title}',
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .labelMedium
+                                      ?.copyWith(fontWeight: FontWeight.w700),
+                                ),
+                                subtitle: Text(
+                                  item.desc,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                onTap: () {
+                                  if (item.cmd == '/scan') {
+                                    _inputCtrl.clear();
+                                    CopilotComposer.showAttachmentSourceSheet(
+                                      context,
+                                      currentCount:
+                                          chatState.stagedAttachments.length,
+                                      onStage: ({
+                                        required bytes,
+                                        required filename,
+                                        contentType,
+                                      }) =>
+                                          ref
+                                              .read(
+                                                aiStudioControllerProvider
+                                                    .notifier,
+                                              )
+                                              .stageAttachment(
+                                                bytes: bytes,
+                                                filename: filename,
+                                                contentType: contentType,
+                                              ),
+                                    );
+                                  } else if (item.cmd == '/memory') {
+                                    _inputCtrl.clear();
+                                    _openMemory(canDockPane: canDockMemory);
+                                  } else if (item.autoSend) {
+                                    _inputCtrl.clear();
+                                    _handleSend(item.prompt);
+                                  } else {
+                                    _inputCtrl.text = item.prompt;
+                                    _inputCtrl.selection =
+                                        TextSelection.collapsed(
+                                      offset: _inputCtrl.text.length,
+                                    );
+                                    _focusNode.requestFocus();
+                                  }
+                                },
+                              );
+                            },
+                          ),
+                        );
+                      },
+                    ),
+                    CopilotComposer(
+                      controller: _inputCtrl,
+                      focusNode: _focusNode,
+                      stagedAttachments: chatState.stagedAttachments,
+                      reasoningMode: chatState.reasoningMode,
+                      sending: chatState.sending,
+                      uploadingAttachment: chatState.uploadingAttachment,
+                      isReadOnly: isReadOnly,
+                      onReasoningModeChanged: (m) => ref
+                          .read(aiStudioControllerProvider.notifier)
+                          .setReasoningMode(m),
+                      onSend: _handleSend,
+                      onStop: () => ref
+                          .read(aiStudioControllerProvider.notifier)
+                          .stopStreaming(),
+                      onStageAttachment: ({
+                        required bytes,
+                        required filename,
+                        contentType,
+                      }) =>
+                          ref
+                              .read(aiStudioControllerProvider.notifier)
+                              .stageAttachment(
+                                bytes: bytes,
+                                filename: filename,
+                                contentType: contentType,
+                              ),
+                      onRemoveAttachment: (id) => ref
+                          .read(aiStudioControllerProvider.notifier)
+                          .removeStagedAttachment(id),
+                    ),
+                  ],
                 ),
               ),
             ),

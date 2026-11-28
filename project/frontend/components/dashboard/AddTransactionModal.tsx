@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { X, Calendar, Tag, CreditCard, ArrowUpRight, ArrowDownLeft, Lock } from "lucide-react";
+import { X, Calendar, Tag, CreditCard, ArrowUpRight, ArrowDownLeft, Lock, Sparkles, AlertTriangle } from "lucide-react";
 import { CategoryItem, TransactionItem, TransactionService } from "@/lib/api/transactions";
+import { AiService, AiTransactionSuggestResult } from "@/lib/api/ai";
 import { CurrencyService } from "@/lib/api/currencies";
 import { useTranslations } from "next-intl";
 
@@ -49,9 +50,42 @@ function TransactionFormModal({
   const [taxRate, setTaxRate] = useState(transactionToEdit?.taxRate ? transactionToEdit.taxRate.toString() : "");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [aiSuggestion, setAiSuggestion] = useState<AiTransactionSuggestResult | null>(null);
 
   const isEditing = Boolean(transactionToEdit);
   const parsedAmount = parseFloat(amount);
+
+  useEffect(() => {
+    if (isEditing) {
+      setAiSuggestion(null);
+      return;
+    }
+    const cleanDesc = description.trim();
+    if (cleanDesc.length < 3) {
+      setAiSuggestion(null);
+      return;
+    }
+    let active = true;
+    const timer = window.setTimeout(() => {
+      AiService.suggestTransaction({
+        type,
+        description: cleanDesc,
+        amount: !isNaN(parsedAmount) && parsedAmount > 0 ? parsedAmount : undefined,
+        transactionDate,
+      })
+        .then((res) => {
+          if (active) setAiSuggestion(res);
+        })
+        .catch(() => {
+          if (active) setAiSuggestion(null);
+        });
+    }, 450);
+
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, [isEditing, type, description, parsedAmount, transactionDate]);
 
   useEffect(() => {
     if (isEditing || !originalCurrency || originalCurrency === currency || isNaN(parsedAmount) || parsedAmount <= 0) {
@@ -279,6 +313,47 @@ function TransactionFormModal({
               <span className="font-semibold text-gray-800 dark:text-gray-200">
                 Base: {(transactionToEdit.convertedAmount ?? transactionToEdit.amount).toLocaleString()} {transactionToEdit.baseCurrency || currency}
               </span>
+            </div>
+          )}
+
+          {/* Ambient AI Category Suggestion + Duplicate/Outlier Warning */}
+          {!isEditing && aiSuggestion && (
+            <div className="space-y-2">
+              {aiSuggestion.suggestedCategoryId &&
+                aiSuggestion.suggestedCategoryId !== categoryId && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCategoryId(aiSuggestion.suggestedCategoryId || "");
+                      if (aiSuggestion.suggestedTaxDeductible && !taxDeductible) {
+                        setTaxDeductible(true);
+                      }
+                    }}
+                    className="w-full flex items-center justify-between gap-2 rounded-xl border border-[var(--primary)]/30 bg-[var(--primary)]/[0.07] hover:bg-[var(--primary)]/12 px-3.5 py-2 text-xs text-start transition-colors"
+                  >
+                    <span className="flex items-center gap-2 min-w-0">
+                      <Sparkles className="h-3.5 w-3.5 text-[var(--primary)] shrink-0" />
+                      <span className="truncate font-semibold text-gray-900 dark:text-white">
+                        AI Suggest: <span className="text-[var(--primary)]">{aiSuggestion.suggestedCategoryName}</span>
+                      </span>
+                      {aiSuggestion.categoryReason && (
+                        <span className="text-[11px] text-gray-500 dark:text-gray-400 truncate hidden sm:inline">
+                          ({aiSuggestion.categoryReason})
+                        </span>
+                      )}
+                    </span>
+                    <span className="shrink-0 rounded-lg bg-[var(--primary)] px-2 py-0.5 text-[10px] font-bold text-white">
+                      Apply
+                    </span>
+                  </button>
+                )}
+
+              {(aiSuggestion.duplicateWarning || aiSuggestion.outlierWarning) && (
+                <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2 text-xs text-amber-700 dark:text-amber-300 flex items-center gap-2">
+                  <AlertTriangle className="h-4 w-4 shrink-0 text-amber-500" />
+                  <span>{aiSuggestion.duplicateWarning || aiSuggestion.outlierWarning}</span>
+                </div>
+              )}
             </div>
           )}
 

@@ -7,6 +7,19 @@
   "export": "Export CSV",
   "taxFilter": "Tax Write-offs",
   "duplicate": "Duplicate",
+  "quickAdd": {
+    "placeholder": "AI Quick-Add (Press N): 'Khalast 145 dinar essence lbereh cash' or 'Paid $120 to Figma'...",
+    "aiParseBtn": "AI Parse",
+    "aiParseTooltip": "Parse EN / FR / AR / Tunisian Derja using Business Memory & Gemma 4",
+    "submit": "Quick Add",
+    "added": "Added!",
+    "parsedAs": "Parsed as:",
+    "awaitingAmount": "Tap AI Parse or include amount...",
+    "taxDeductible": "Tax Deductible",
+    "needAmountError": "Could not detect an amount. Please include an amount and try again.",
+    "parseFailed": "AI parser unavailable.",
+    "saveFailed": "Failed to record transaction."
+  },
   "kpi": {
     "totalInflow": "Total Inflow",
     "totalOutflow": "Total Outflow",

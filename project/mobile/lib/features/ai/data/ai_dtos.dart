@@ -139,12 +139,14 @@ class AiStatusDto {
     required this.health,
     required this.indexedChunks,
     required this.approvedMemories,
+    this.pendingMemories = 0,
     required this.quota,
   });
 
   final AiHealthDto health;
   final int indexedChunks;
   final int approvedMemories;
+  final int pendingMemories;
   final AiTokenUsageDto quota;
 
   factory AiStatusDto.fromJson(Map<String, dynamic> json) {
@@ -153,6 +155,7 @@ class AiStatusDto {
       health: AiHealthDto.fromJson(json),
       indexedChunks: (json['indexedChunks'] as num?)?.toInt() ?? 0,
       approvedMemories: (json['approvedMemories'] as num?)?.toInt() ?? 0,
+      pendingMemories: (json['pendingMemories'] as num?)?.toInt() ?? 0,
       quota: AiTokenUsageDto.fromJson(
         rawQuota is Map ? Map<String, dynamic>.from(rawQuota) : const {},
       ),
@@ -434,6 +437,8 @@ class AiMessageDto {
     this.completionTokens = 0,
     this.totalTokens = 0,
     this.latencyMs,
+    this.feedbackRating,
+    this.feedbackReason,
     this.createdAt,
   });
 
@@ -454,6 +459,8 @@ class AiMessageDto {
   final int completionTokens;
   final int totalTokens;
   final int? latencyMs;
+  final String? feedbackRating;
+  final String? feedbackReason;
   final DateTime? createdAt;
 
   bool get isUser => role.toLowerCase() == 'user';
@@ -461,6 +468,8 @@ class AiMessageDto {
 
   AiMessageDto copyWith({
     List<AiActionDraftDto>? actionDrafts,
+    String? feedbackRating,
+    String? feedbackReason,
   }) {
     return AiMessageDto(
       id: id,
@@ -480,6 +489,8 @@ class AiMessageDto {
       completionTokens: completionTokens,
       totalTokens: totalTokens,
       latencyMs: latencyMs,
+      feedbackRating: feedbackRating ?? this.feedbackRating,
+      feedbackReason: feedbackReason ?? this.feedbackReason,
       createdAt: createdAt,
     );
   }
@@ -527,6 +538,8 @@ class AiMessageDto {
       completionTokens: (json['completionTokens'] as num?)?.toInt() ?? 0,
       totalTokens: (json['totalTokens'] as num?)?.toInt() ?? 0,
       latencyMs: (json['latencyMs'] as num?)?.toInt(),
+      feedbackRating: json['feedbackRating']?.toString(),
+      feedbackReason: json['feedbackReason']?.toString(),
       createdAt: DateTime.tryParse((json['createdAt'] ?? '').toString()),
     );
   }
@@ -654,6 +667,7 @@ class AiConversationSummaryDto {
     required this.title,
     required this.locale,
     this.activeLanguage,
+    this.pinned = false,
     this.createdAt,
     this.updatedAt,
     this.messageCount = 0,
@@ -663,9 +677,27 @@ class AiConversationSummaryDto {
   final String title;
   final String locale;
   final String? activeLanguage;
+  final bool pinned;
   final DateTime? createdAt;
   final DateTime? updatedAt;
   final int messageCount;
+
+  AiConversationSummaryDto copyWith({
+    String? title,
+    String? activeLanguage,
+    bool? pinned,
+  }) {
+    return AiConversationSummaryDto(
+      id: id,
+      title: title ?? this.title,
+      locale: locale,
+      activeLanguage: activeLanguage ?? this.activeLanguage,
+      pinned: pinned ?? this.pinned,
+      createdAt: createdAt,
+      updatedAt: updatedAt,
+      messageCount: messageCount,
+    );
+  }
 
   factory AiConversationSummaryDto.fromJson(Map<String, dynamic> json) {
     return AiConversationSummaryDto(
@@ -673,6 +705,7 @@ class AiConversationSummaryDto {
       title: (json['title'] ?? '').toString(),
       locale: (json['locale'] ?? 'en').toString(),
       activeLanguage: json['activeLanguage']?.toString(),
+      pinned: json['pinned'] as bool? ?? false,
       createdAt: DateTime.tryParse((json['createdAt'] ?? '').toString()),
       updatedAt: DateTime.tryParse((json['updatedAt'] ?? '').toString()),
       messageCount: (json['messageCount'] as num?)?.toInt() ?? 0,
@@ -687,6 +720,7 @@ class AiConversationDetailDto {
     required this.title,
     required this.locale,
     this.activeLanguage,
+    this.pinned = false,
     this.createdAt,
     this.updatedAt,
     this.messages = const [],
@@ -696,6 +730,7 @@ class AiConversationDetailDto {
   final String title;
   final String locale;
   final String? activeLanguage;
+  final bool pinned;
   final DateTime? createdAt;
   final DateTime? updatedAt;
   final List<AiMessageDto> messages;
@@ -707,6 +742,7 @@ class AiConversationDetailDto {
       title: (json['title'] ?? '').toString(),
       locale: (json['locale'] ?? 'en').toString(),
       activeLanguage: json['activeLanguage']?.toString(),
+      pinned: json['pinned'] as bool? ?? false,
       createdAt: DateTime.tryParse((json['createdAt'] ?? '').toString()),
       updatedAt: DateTime.tryParse((json['updatedAt'] ?? '').toString()),
       messages: rawMsgs
@@ -768,6 +804,113 @@ class BusinessMemoryDto {
       expiresAt: DateTime.tryParse((json['expiresAt'] ?? '').toString()),
       createdAt: DateTime.tryParse((json['createdAt'] ?? '').toString()),
       updatedAt: DateTime.tryParse((json['updatedAt'] ?? '').toString()),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'memoryType': memoryType.apiValue,
+        'title': title,
+        'content': content,
+        'sourceType': sourceType,
+        'status': status,
+        'visibility': visibility,
+        'hasVector': hasVector,
+        if (expiresAt != null) 'expiresAt': expiresAt!.toUtc().toIso8601String(),
+        if (createdAt != null) 'createdAt': createdAt!.toUtc().toIso8601String(),
+        if (updatedAt != null) 'updatedAt': updatedAt!.toUtc().toIso8601String(),
+      };
+}
+
+@immutable
+class AiTransactionParseDto {
+  const AiTransactionParseDto({
+    required this.type,
+    this.amount,
+    this.currency,
+    this.description,
+    this.transactionDate,
+    this.paymentMethod,
+    this.categoryId,
+    this.categoryName,
+    this.categoryReason,
+    this.taxDeductible = false,
+    this.confidence = 0,
+    this.parserSource,
+    this.detectedLanguage,
+    this.missingFields = const [],
+    this.duplicateWarning,
+    this.outlierWarning,
+  });
+
+  final String type;
+  final Decimal? amount;
+  final String? currency;
+  final String? description;
+  final String? transactionDate;
+  final String? paymentMethod;
+  final String? categoryId;
+  final String? categoryName;
+  final String? categoryReason;
+  final bool taxDeductible;
+  final double confidence;
+  final String? parserSource;
+  final String? detectedLanguage;
+  final List<String> missingFields;
+  final String? duplicateWarning;
+  final String? outlierWarning;
+
+  factory AiTransactionParseDto.fromJson(Map<String, dynamic> json) {
+    final rawMissing = json['missingFields'] as List<dynamic>? ?? const [];
+    return AiTransactionParseDto(
+      type: (json['type'] ?? 'EXPENSE').toString().toUpperCase(),
+      amount: json['amount'] != null
+          ? MoneyFormatter.parseDecimal(json['amount'])
+          : null,
+      currency: json['currency']?.toString(),
+      description: json['description']?.toString(),
+      transactionDate: json['transactionDate']?.toString(),
+      paymentMethod: json['paymentMethod']?.toString(),
+      categoryId: json['categoryId']?.toString(),
+      categoryName: json['categoryName']?.toString(),
+      categoryReason: json['categoryReason']?.toString(),
+      taxDeductible: json['taxDeductible'] as bool? ?? false,
+      confidence: (json['confidence'] as num?)?.toDouble() ?? 0.0,
+      parserSource: json['parserSource']?.toString(),
+      detectedLanguage: json['detectedLanguage']?.toString(),
+      missingFields: rawMissing.map((e) => e.toString()).toList(),
+      duplicateWarning: json['duplicateWarning']?.toString(),
+      outlierWarning: json['outlierWarning']?.toString(),
+    );
+  }
+}
+
+@immutable
+class AiTransactionSuggestDto {
+  const AiTransactionSuggestDto({
+    this.suggestedCategoryId,
+    this.suggestedCategoryName,
+    this.categoryReason,
+    this.suggestedTaxDeductible = false,
+    this.duplicateWarning,
+    this.outlierWarning,
+  });
+
+  final String? suggestedCategoryId;
+  final String? suggestedCategoryName;
+  final String? categoryReason;
+  final bool suggestedTaxDeductible;
+  final String? duplicateWarning;
+  final String? outlierWarning;
+
+  factory AiTransactionSuggestDto.fromJson(Map<String, dynamic> json) {
+    return AiTransactionSuggestDto(
+      suggestedCategoryId: json['suggestedCategoryId']?.toString(),
+      suggestedCategoryName: json['suggestedCategoryName']?.toString(),
+      categoryReason: json['categoryReason']?.toString(),
+      suggestedTaxDeductible: json['suggestedTaxDeductible'] as bool? ?? false,
+      duplicateWarning: json['duplicateWarning']?.toString(),
+      outlierWarning: json['outlierWarning']?.toString(),
     );
   }
 }

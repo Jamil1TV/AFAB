@@ -226,5 +226,60 @@ void main() {
       container.read(copilotLauncherProvider.notifier).closeCopilot();
       expect(container.read(copilotLauncherProvider).isOpen, isFalse);
     });
+
+    test('AiConversationSummaryDto, AiMessageDto feedback, and Tx assist DTOs deserialize accurately', () {
+      final summary = AiConversationSummaryDto.fromJson({
+        'id': 'c-1',
+        'title': 'Q4 Review',
+        'locale': 'en',
+        'activeLanguage': 'AR_DERJA_ARABIZI',
+        'pinned': true,
+        'messageCount': 6,
+      });
+      expect(summary.pinned, isTrue);
+      expect(summary.activeLanguage, 'AR_DERJA_ARABIZI');
+      expect(summary.copyWith(pinned: false).pinned, isFalse);
+
+      final msg = AiMessageDto.fromJson({
+        'id': 'm-1',
+        'role': 'assistant',
+        'content': 'Done',
+        'feedbackRating': 'NOT_HELPFUL',
+        'feedbackReason': 'WRONG_LANGUAGE',
+      });
+      expect(msg.feedbackRating, 'NOT_HELPFUL');
+      expect(msg.feedbackReason, 'WRONG_LANGUAGE');
+
+      final parsed = AiTransactionParseDto.fromJson({
+        'type': 'EXPENSE',
+        'amount': '145.000',
+        'currency': 'TND',
+        'description': 'essence total',
+        'transactionDate': '2026-11-27',
+        'paymentMethod': 'CASH',
+        'categoryId': 'cat-fuel',
+        'categoryName': 'Fuel & Transport',
+        'categoryReason': 'Matched keyword',
+        'taxDeductible': true,
+        'confidence': 0.92,
+        'parserSource': 'RULES',
+        'detectedLanguage': 'AR_DERJA_ARABIZI',
+        'outlierWarning': 'Higher than usual',
+      });
+      expect(parsed.amount, Decimal.parse('145.000'));
+      expect(parsed.currency, 'TND');
+      expect(parsed.taxDeductible, isTrue);
+      expect(parsed.outlierWarning, 'Higher than usual');
+
+      final suggest = AiTransactionSuggestDto.fromJson({
+        'suggestedCategoryId': 'cat-1',
+        'suggestedCategoryName': 'Travel',
+        'suggestedTaxDeductible': true,
+        'duplicateWarning': 'Possible duplicate',
+      });
+      expect(suggest.suggestedCategoryId, 'cat-1');
+      expect(suggest.suggestedTaxDeductible, isTrue);
+      expect(suggest.duplicateWarning, 'Possible duplicate');
+    });
   });
 }

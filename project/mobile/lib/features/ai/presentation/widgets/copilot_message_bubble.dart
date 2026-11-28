@@ -19,6 +19,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:share_plus/share_plus.dart';
 
 class CopilotMessageBubble extends StatefulWidget {
   const CopilotMessageBubble({
@@ -30,6 +31,7 @@ class CopilotMessageBubble extends StatefulWidget {
     this.onRegenerate,
     this.onDraftUpdated,
     this.onEvidenceNavigate,
+    this.onFeedback,
   });
 
   final AiMessageDto message;
@@ -39,6 +41,7 @@ class CopilotMessageBubble extends StatefulWidget {
   final VoidCallback? onRegenerate;
   final void Function(String messageId, AiActionDraftDto updated)? onDraftUpdated;
   final ValueChanged<String>? onEvidenceNavigate;
+  final Future<void> Function(String rating, String? reason)? onFeedback;
 
   @override
   State<CopilotMessageBubble> createState() => _CopilotMessageBubbleState();
@@ -48,12 +51,50 @@ class _CopilotMessageBubbleState extends State<CopilotMessageBubble> {
   bool _thoughtExpanded = false;
   bool _detailsExpanded = false;
   bool _copied = false;
+  bool _submittingFeedback = false;
+  bool _showReasonPicker = false;
 
   Future<void> _copyMessage() async {
     await Clipboard.setData(ClipboardData(text: widget.message.content));
     if (!mounted) return;
     setState(() => _copied = true);
     AfabToast.showSuccess(context, context.l10n.aiCopied);
+  }
+
+  Future<void> _shareBrief() async {
+    final l10n = context.l10n;
+    final msg = widget.message;
+    final buf = StringBuffer()
+      ..writeln('# ${l10n.aiCopilotName}')
+      ..writeln()
+      ..writeln(msg.content);
+    if (msg.evidence.isNotEmpty) {
+      buf
+        ..writeln()
+        ..writeln('## ${l10n.aiEvidenceTitle}');
+      for (final ev in msg.evidence) {
+        buf.writeln('- **${ev.title}** (${ev.type})${ev.subtitle != null ? ': ${ev.subtitle}' : ''}');
+      }
+    }
+    await SharePlus.instance.share(
+      ShareParams(
+        text: buf.toString(),
+        subject: l10n.aiCopilotName,
+      ),
+    );
+  }
+
+  Future<void> _sendFeedback(String rating, [String? reason]) async {
+    if (widget.onFeedback == null || _submittingFeedback) return;
+    setState(() => _submittingFeedback = true);
+    try {
+      await widget.onFeedback!(rating, reason);
+      if (mounted) {
+        setState(() => _showReasonPicker = false);
+      }
+    } finally {
+      if (mounted) setState(() => _submittingFeedback = false);
+    }
   }
 
   Color _evidenceTint(String type, AfabColors colors) {
@@ -393,6 +434,59 @@ class _CopilotMessageBubbleState extends State<CopilotMessageBubble> {
                     color: colors.textMuted,
                   ),
                 ),
+              if (widget.onFeedback != null && !widget.isReadOnly) ...[
+                IconButton(
+                  tooltip: l10n.aiFeedbackHelpful,
+                  constraints:
+                      const BoxConstraints.tightFor(width: 32, height: 32),
+                  padding: EdgeInsets.zero,
+                  onPressed: _submittingFeedback
+                      ? null
+                      : () => _sendFeedback('HELPFUL'),
+                  icon: Icon(
+                    LucideIcons.thumbsUp,
+                    size: 15,
+                    color: msg.feedbackRating == 'HELPFUL'
+                        ? colors.success
+                        : colors.textMuted,
+                  ),
+                ),
+                IconButton(
+                  tooltip: l10n.aiFeedbackNotHelpful,
+                  constraints:
+                      const BoxConstraints.tightFor(width: 32, height: 32),
+                  padding: EdgeInsets.zero,
+                  onPressed: _submittingFeedback
+                      ? null
+                      : () {
+                          if (msg.feedbackRating != 'NOT_HELPFUL') {
+                            _sendFeedback('NOT_HELPFUL');
+                          }
+                          setState(
+                            () => _showReasonPicker = !_showReasonPicker,
+                          );
+                        },
+                  icon: Icon(
+                    LucideIcons.thumbsDown,
+                    size: 15,
+                    color: msg.feedbackRating == 'NOT_HELPFUL'
+                        ? colors.danger
+                        : colors.textMuted,
+                  ),
+                ),
+              ],
+              IconButton(
+                tooltip: l10n.aiShareBrief,
+                constraints:
+                    const BoxConstraints.tightFor(width: 32, height: 32),
+                padding: EdgeInsets.zero,
+                onPressed: _shareBrief,
+                icon: Icon(
+                  LucideIcons.share2,
+                  size: 15,
+                  color: colors.textMuted,
+                ),
+              ),
               if (hasDetails || latencyStr != null) ...[
                 const SizedBox(width: 4),
                 InkWell(
@@ -437,6 +531,31 @@ class _CopilotMessageBubbleState extends State<CopilotMessageBubble> {
               ],
             ],
           ),
+          if (_showReasonPicker) ...[
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (final pair in [
+                  ('INACCURATE', l10n.aiFeedbackReasonInaccurate),
+                  ('WRONG_LANGUAGE', l10n.aiFeedbackReasonWrongLang),
+                  ('TOO_VERBOSE', l10n.aiFeedbackReasonTooVerbose),
+                  ('MISSING_DATA', l10n.aiFeedbackReasonMissingData),
+                ])
+                  ActionChip(
+                    visualDensity: VisualDensity.compact,
+                    label: Text(pair.$2),
+                    backgroundColor: msg.feedbackReason == pair.$1
+                        ? colors.dangerBg
+                        : colors.surfaceInset,
+                    onPressed: _submittingFeedback
+                        ? null
+                        : () => _sendFeedback('NOT_HELPFUL', pair.$1),
+                  ),
+              ],
+            ),
+          ],
           if (_detailsExpanded) ...[
             const SizedBox(height: 6),
             AfabInsetPanel(

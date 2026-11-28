@@ -10,7 +10,7 @@ import java.util.UUID;
 
 public interface AiConversationRepository extends JpaRepository<AiConversation, UUID> {
 
-    @Query("SELECT c FROM AiConversation c WHERE c.business.id = :businessId AND c.user.id = :userId AND c.archivedAt IS NULL ORDER BY c.updatedAt DESC")
+    @Query("SELECT c FROM AiConversation c WHERE c.business.id = :businessId AND c.user.id = :userId AND c.archivedAt IS NULL ORDER BY c.pinned DESC, c.updatedAt DESC")
     List<AiConversation> findActiveByBusinessIdAndUserId(
             @Param("businessId") UUID businessId,
             @Param("userId") UUID userId

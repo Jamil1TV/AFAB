@@ -9,6 +9,7 @@ import {
   ArrowDown,
   ArrowUp,
   Brain,
+  Check,
   ExternalLink,
   Loader2,
   Menu,
@@ -16,6 +17,9 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Paperclip,
+  Pencil,
+  Pin,
+  PinOff,
   Plus,
   RefreshCw,
   Search,
@@ -29,6 +33,7 @@ import {
 import {
   AiActionDraft,
   AiAttachmentItem,
+  AiLanguageCode,
   AiService,
   AiStatusResponse,
   AiHealthResponse,
@@ -144,6 +149,10 @@ export default function AfabCopilotPage() {
   const [memoryDrawerOpen, setMemoryDrawerOpen] = useState(false);
   const [mobileHistoryOpen, setMobileHistoryOpen] = useState(false);
   const [showScrollToBottom, setShowScrollToBottom] = useState(false);
+  const [renamingId, setRenamingId] = useState<string | null>(null);
+  const [renameDraft, setRenameDraft] = useState("");
+  const [langMenuOpen, setLangMenuOpen] = useState(false);
+  const [slashSelectedIdx, setSlashSelectedIdx] = useState(0);
 
   const abortRef = useRef<AbortController | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
@@ -329,6 +338,56 @@ export default function AfabCopilotPage() {
       }
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : "Failed to delete conversation");
+    }
+  };
+
+  const handleTogglePin = async (c: AiConversationSummary, e: React.MouseEvent) => {
+    e.stopPropagation();
+    try {
+      const updated = await AiService.updateConversation(c.id, { pinned: !c.pinned });
+      setConversations((prev) => {
+        const next = prev.map((item) => (item.id === updated.id ? updated : item));
+        return [...next].sort((a, b) => {
+          if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
+          return new Date(b.updatedAt || b.createdAt).getTime() - new Date(a.updatedAt || a.createdAt).getTime();
+        });
+      });
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Failed to update pin");
+    }
+  };
+
+  const handleStartRename = (c: AiConversationSummary, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setRenamingId(c.id);
+    setRenameDraft(c.title);
+  };
+
+  const handleCommitRename = async (id: string) => {
+    const clean = renameDraft.trim();
+    if (!clean) {
+      setRenamingId(null);
+      return;
+    }
+    try {
+      const updated = await AiService.updateConversation(id, { title: clean });
+      setConversations((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
+      setRenamingId(null);
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Failed to rename conversation");
+    }
+  };
+
+  const handleSwitchConversationLanguage = async (langCode: AiLanguageCode) => {
+    setLangMenuOpen(false);
+    setActiveLanguage(langCode);
+    if (!activeConversationId) return;
+    try {
+      const updated = await AiService.updateConversation(activeConversationId, { activeLanguage: langCode });
+      setConversations((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
+      toast.success(t("languageSwitched"));
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Failed to update language");
     }
   };
 
@@ -540,9 +599,100 @@ export default function AfabCopilotPage() {
     return conversations.filter((c) => c.title.toLowerCase().includes(q));
   }, [conversations, searchQuery]);
 
+  const pinnedConversations = useMemo(
+    () => filteredConversations.filter((c) => Boolean(c.pinned)),
+    [filteredConversations]
+  );
+
+  const unpinnedConversations = useMemo(
+    () => filteredConversations.filter((c) => !c.pinned),
+    [filteredConversations]
+  );
+
   const groupedConversations = useMemo(
-    () => groupConversationsByDate(filteredConversations, todayStartMs),
-    [filteredConversations, todayStartMs]
+    () => groupConversationsByDate(unpinnedConversations, todayStartMs),
+    [unpinnedConversations, todayStartMs]
+  );
+
+  const slashCommands = useMemo(
+    () => [
+      {
+        cmd: "/brief",
+        title: t("slash.briefTitle"),
+        desc: t("slash.briefDesc"),
+        run: () => {
+          setInput("");
+          handleSend(t("morningBriefPrompt"));
+        },
+      },
+      {
+        cmd: "/log",
+        title: t("slash.logTitle"),
+        desc: t("slash.logDesc"),
+        run: () => {
+          setInput(t("prompts.quickCapturePrefill"));
+          requestAnimationFrame(() => textareaRef.current?.focus());
+        },
+      },
+      {
+        cmd: "/invoice",
+        title: t("slash.invoiceTitle"),
+        desc: t("slash.invoiceDesc"),
+        run: () => {
+          setInput(isAr ? "أنشئ مسودة فاتورة للعميل " : "Draft an invoice for ");
+          requestAnimationFrame(() => textareaRef.current?.focus());
+        },
+      },
+      {
+        cmd: "/forecast",
+        title: t("slash.forecastTitle"),
+        desc: t("slash.forecastDesc"),
+        run: () => {
+          setInput("");
+          handleSend(t("prompts.forecastText"));
+        },
+      },
+      {
+        cmd: "/overdue",
+        title: t("slash.overdueTitle"),
+        desc: t("slash.overdueDesc"),
+        run: () => {
+          setInput("");
+          handleSend(t("prompts.invoicesText"));
+        },
+      },
+      {
+        cmd: "/scan",
+        title: t("slash.scanTitle"),
+        desc: t("slash.scanDesc"),
+        run: () => {
+          setInput("");
+          fileInputRef.current?.click();
+        },
+      },
+      {
+        cmd: "/memory",
+        title: t("slash.memoryTitle"),
+        desc: t("slash.memoryDesc"),
+        run: () => {
+          setInput("");
+          setMemoryDrawerOpen(true);
+        },
+      },
+    ],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [t, isAr]
+  );
+
+  const slashQuery = input.startsWith("/") && !input.includes(" ") ? input.toLowerCase() : null;
+  const slashMatches = useMemo(() => {
+    if (slashQuery === null) return [];
+    return slashCommands.filter((item) => item.cmd.startsWith(slashQuery));
+  }, [slashQuery, slashCommands]);
+
+  const proposedMemoriesCount = useMemo(
+    () => memories.filter((m) => m.status === "PROPOSED").length,
+    [memories]
   );
 
   let latestAssistantIdx = -1;
@@ -568,6 +718,103 @@ export default function AfabCopilotPage() {
     earlier: t("groupEarlier"),
   };
 
+  const renderConversationRow = (c: AiConversationSummary, isMobile: boolean) => {
+    const isActive = activeConversationId === c.id;
+    const isRenaming = renamingId === c.id;
+    return (
+      <div
+        key={c.id}
+        onClick={() => {
+          if (!isRenaming) handleSelectConversation(c.id);
+        }}
+        onKeyDown={(e) => {
+          if (!isRenaming && (e.key === "Enter" || e.key === " ")) {
+            e.preventDefault();
+            handleSelectConversation(c.id);
+          }
+        }}
+        role="button"
+        tabIndex={0}
+        className={`group relative flex items-center justify-between gap-1.5 rounded-xl px-2.5 py-2 text-xs cursor-pointer transition-colors ${
+          isActive
+            ? "bg-[var(--primary)]/10 text-[var(--primary)] font-semibold"
+            : "text-gray-700 dark:text-gray-300 hover:bg-gray-100/90 dark:hover:bg-white/[0.04]"
+        }`}
+      >
+        <div className="flex items-center gap-2 min-w-0 flex-1">
+          {!isMobile && isActive ? (
+            <motion.span
+              layoutId="copilot-active-conv"
+              className="h-4 w-1 rounded-full bg-[var(--primary)] shrink-0"
+            />
+          ) : c.pinned ? (
+            <Pin className="h-3 w-3 shrink-0 text-[var(--primary)]" />
+          ) : (
+            <MessageSquare className="h-3.5 w-3.5 shrink-0 opacity-65" />
+          )}
+          {isRenaming ? (
+            <input
+              type="text"
+              autoFocus
+              value={renameDraft}
+              onClick={(e) => e.stopPropagation()}
+              onChange={(e) => setRenameDraft(e.target.value)}
+              onKeyDown={(e) => {
+                e.stopPropagation();
+                if (e.key === "Enter") handleCommitRename(c.id);
+                if (e.key === "Escape") setRenamingId(null);
+              }}
+              className="w-full rounded-md border border-[var(--primary)]/50 bg-[var(--card)] px-1.5 py-0.5 text-xs text-gray-900 dark:text-white focus:outline-none"
+            />
+          ) : (
+            <span className="truncate">{c.title}</span>
+          )}
+        </div>
+
+        {isRenaming ? (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              handleCommitRename(c.id);
+            }}
+            className="text-emerald-500 hover:text-emerald-600 p-1 rounded-md shrink-0"
+            title={t("saveName")}
+          >
+            <Check className="h-3.5 w-3.5" />
+          </button>
+        ) : (
+          <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100 shrink-0 transition-opacity">
+            <button
+              type="button"
+              onClick={(e) => handleTogglePin(c, e)}
+              className="text-gray-400 hover:text-[var(--primary)] p-1 rounded-md"
+              title={c.pinned ? t("unpinConversation") : t("pinConversation")}
+            >
+              {c.pinned ? <PinOff className="h-3 w-3" /> : <Pin className="h-3 w-3" />}
+            </button>
+            <button
+              type="button"
+              onClick={(e) => handleStartRename(c, e)}
+              className="text-gray-400 hover:text-[var(--primary)] p-1 rounded-md"
+              title={t("renameConversation")}
+            >
+              <Pencil className="h-3 w-3" />
+            </button>
+            <button
+              type="button"
+              onClick={(e) => handleDeleteConversation(c.id, e)}
+              className="text-gray-400 hover:text-red-500 p-1 rounded-md"
+              title={t("deleteConversation")}
+            >
+              <Trash2 className="h-3 w-3" />
+            </button>
+          </div>
+        )}
+      </div>
+    );
+  };
+
   const renderConversationList = (isMobile = false) => {
     const groupOrder: DateGroupKey[] = ["today", "yesterday", "week", "earlier"];
     if (filteredConversations.length === 0) {
@@ -580,6 +827,16 @@ export default function AfabCopilotPage() {
 
     return (
       <div className="space-y-4">
+        {pinnedConversations.length > 0 && (
+          <div className="space-y-1">
+            <div className="px-2 flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[var(--primary)]">
+              <Pin className="h-2.5 w-2.5" />
+              <span>{t("pinnedSection")}</span>
+            </div>
+            {pinnedConversations.map((c) => renderConversationRow(c, isMobile))}
+          </div>
+        )}
+
         {groupOrder.map((gKey) => {
           const groupItems = groupedConversations[gKey];
           if (groupItems.length === 0) return null;
@@ -588,48 +845,7 @@ export default function AfabCopilotPage() {
               <div className="px-2 text-[10px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500">
                 {groupLabels[gKey]}
               </div>
-              {groupItems.map((c) => {
-                const isActive = activeConversationId === c.id;
-                return (
-                  <div
-                    key={c.id}
-                    onClick={() => handleSelectConversation(c.id)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault();
-                        handleSelectConversation(c.id);
-                      }
-                    }}
-                    role="button"
-                    tabIndex={0}
-                    className={`group relative flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-xs cursor-pointer transition-colors ${
-                      isActive
-                        ? "bg-[var(--primary)]/10 text-[var(--primary)] font-semibold"
-                        : "text-gray-700 dark:text-gray-300 hover:bg-gray-100/90 dark:hover:bg-white/[0.04]"
-                    }`}
-                  >
-                    <div className="flex items-center gap-2 min-w-0">
-                      {!isMobile && isActive ? (
-                        <motion.span
-                          layoutId="copilot-active-conv"
-                          className="h-4 w-1 rounded-full bg-[var(--primary)] shrink-0"
-                        />
-                      ) : (
-                        <MessageSquare className="h-3.5 w-3.5 shrink-0 opacity-65" />
-                      )}
-                      <span className="truncate">{c.title}</span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={(e) => handleDeleteConversation(c.id, e)}
-                      className="opacity-0 group-hover:opacity-100 focus:opacity-100 text-gray-400 hover:text-red-500 p-1 rounded-md shrink-0 transition-opacity"
-                      title={t("deleteConversation")}
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                );
-              })}
+              {groupItems.map((c) => renderConversationRow(c, isMobile))}
             </div>
           );
         })}
@@ -863,11 +1079,37 @@ export default function AfabCopilotPage() {
                 locale={locale}
               />
 
-              {activeLanguage && (
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[var(--surface-inset)] text-gray-700 dark:text-gray-300 border border-[var(--border)] shrink-0">
-                  {t(`languageLabel.${activeLanguage}`)}
-                </span>
-              )}
+              <div className="relative shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setLangMenuOpen((v) => !v)}
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[var(--surface-inset)] text-gray-700 dark:text-gray-300 border border-[var(--border)] hover:border-[var(--primary)]/50 hover:text-[var(--primary)] transition-colors"
+                  title={t("switchReplyLanguage")}
+                >
+                  <span>{t(`languageLabel.${activeLanguage || "EN"}`)}</span>
+                </button>
+                {langMenuOpen && (
+                  <div className="absolute start-0 top-full mt-1.5 z-40 w-36 rounded-xl border border-[var(--border)] bg-[var(--card)] p-1 shadow-xl space-y-0.5">
+                    {(["EN", "FR", "AR_MSA", "AR_DERJA_SCRIPT", "AR_DERJA_ARABIZI"] as AiLanguageCode[]).map(
+                      (code) => (
+                        <button
+                          key={code}
+                          type="button"
+                          onClick={() => handleSwitchConversationLanguage(code)}
+                          className={`w-full flex items-center justify-between rounded-lg px-2.5 py-1.5 text-[11px] font-medium transition-colors ${
+                            (activeLanguage || "EN") === code
+                              ? "bg-[var(--primary)]/12 text-[var(--primary)] font-bold"
+                              : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/[0.05]"
+                          }`}
+                        >
+                          <span>{t(`languageLabel.${code}`)}</span>
+                          {(activeLanguage || "EN") === code && <Check className="h-3 w-3" />}
+                        </button>
+                      )
+                    )}
+                  </div>
+                )}
+              </div>
             </div>
 
             <div className="flex items-center gap-1.5 shrink-0">
@@ -904,12 +1146,18 @@ export default function AfabCopilotPage() {
               <button
                 type="button"
                 onClick={() => setMemoryDrawerOpen(true)}
-                className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface-inset)] px-2.5 text-xs font-medium text-gray-600 dark:text-gray-300 hover:border-[var(--primary)]/45 hover:text-[var(--primary)] transition-colors"
+                className="relative inline-flex h-8 items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface-inset)] px-2.5 text-xs font-medium text-gray-600 dark:text-gray-300 hover:border-[var(--primary)]/45 hover:text-[var(--primary)] transition-colors"
                 title={t("memoryButton")}
               >
                 <Brain className="h-3.5 w-3.5 text-[var(--primary)]" />
                 <span className="hidden sm:inline">{t("memoryButton")}</span>
-                <span className="px-1.5 py-0.2 rounded-full bg-[var(--primary)]/12 text-[var(--primary)] text-[10px] font-bold tabular-nums">
+                <span
+                  className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold tabular-nums ${
+                    proposedMemoriesCount > 0
+                      ? "bg-amber-500 text-white"
+                      : "bg-[var(--primary)]/12 text-[var(--primary)]"
+                  }`}
+                >
                   {memories.length}
                 </span>
               </button>
@@ -1009,6 +1257,11 @@ export default function AfabCopilotPage() {
                     canRegenerate={!sending}
                     onRegenerate={() => handleRegenerateFromIndex(idx)}
                     onDraftUpdated={handleDraftUpdated}
+                    onMessageUpdated={(updated) =>
+                      setMessages((prev) =>
+                        prev.map((m) => (m.id === updated.id ? updated : m))
+                      )
+                    }
                   />
                 ))}
 
@@ -1074,7 +1327,43 @@ export default function AfabCopilotPage() {
           </AnimatePresence>
 
           {/* Flagship Two-Zone Command Composer */}
-          <div className="px-4 sm:px-6 pb-2.5 pt-1 bg-gradient-to-t from-[var(--card)] via-[var(--card)]/95 to-transparent shrink-0">
+          <div className="relative px-4 sm:px-6 pb-2.5 pt-1 bg-gradient-to-t from-[var(--card)] via-[var(--card)]/95 to-transparent shrink-0">
+            {/* Interactive Slash Command Palette */}
+            {slashMatches.length > 0 && !sending && (
+              <div className="max-w-3xl mx-auto mb-2 rounded-2xl border border-[var(--border)] bg-[var(--card)]/95 p-1.5 shadow-2xl backdrop-blur-xl">
+                <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-gray-400">
+                  {t("slashTitle")}
+                </div>
+                <div className="max-h-52 overflow-y-auto custom-scrollbar space-y-0.5">
+                  {slashMatches.map((item, idx) => {
+                    const selected = idx === Math.min(slashSelectedIdx, slashMatches.length - 1);
+                    return (
+                      <button
+                        key={item.cmd}
+                        type="button"
+                        onClick={() => item.run()}
+                        className={`w-full flex items-center justify-between gap-3 rounded-xl px-2.5 py-2 text-start text-xs transition-colors ${
+                          selected
+                            ? "bg-[var(--primary)]/12 text-[var(--primary)]"
+                            : "text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-white/[0.04]"
+                        }`}
+                      >
+                        <div className="min-w-0">
+                          <p className="font-bold truncate">{item.title}</p>
+                          <p className="text-[11px] text-gray-500 dark:text-gray-400 truncate">
+                            {item.desc}
+                          </p>
+                        </div>
+                        <span className="rounded-md bg-[var(--surface-inset)] border border-[var(--border)] px-1.5 py-0.5 font-mono text-[10px] shrink-0">
+                          Enter
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -1128,7 +1417,10 @@ export default function AfabCopilotPage() {
                   ref={textareaRef}
                   rows={1}
                   value={input}
-                  onChange={(e) => setInput(e.target.value)}
+                  onChange={(e) => {
+                    setInput(e.target.value);
+                    setSlashSelectedIdx(0);
+                  }}
                   onPaste={(e) => {
                     const files = e.clipboardData?.files;
                     if (files && files.length > 0) {
@@ -1137,6 +1429,29 @@ export default function AfabCopilotPage() {
                     }
                   }}
                   onKeyDown={(e) => {
+                    if (slashMatches.length > 0) {
+                      if (e.key === "ArrowDown") {
+                        e.preventDefault();
+                        setSlashSelectedIdx((prev) => (prev + 1) % slashMatches.length);
+                        return;
+                      }
+                      if (e.key === "ArrowUp") {
+                        e.preventDefault();
+                        setSlashSelectedIdx((prev) => (prev - 1 + slashMatches.length) % slashMatches.length);
+                        return;
+                      }
+                      if (e.key === "Enter" && !e.shiftKey) {
+                        e.preventDefault();
+                        const chosen = slashMatches[Math.min(slashSelectedIdx, slashMatches.length - 1)];
+                        chosen?.run();
+                        return;
+                      }
+                      if (e.key === "Escape") {
+                        e.preventDefault();
+                        setInput("");
+                        return;
+                      }
+                    }
                     if (e.key === "Enter" && !e.shiftKey) {
                       e.preventDefault();
                       handleSend();

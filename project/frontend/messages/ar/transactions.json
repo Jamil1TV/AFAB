@@ -7,6 +7,19 @@
   "export": "تصدير CSV",
   "taxFilter": "المصروفات الضريبية",
   "duplicate": "تكرار",
+  "quickAdd": {
+    "placeholder": "إضافة ذكية سريعة (اضغط N): 'صرفت 145 دينار بنزين أمس' أو 'Khalast 80 dt livraison'...",
+    "aiParseBtn": "تحليل ذكي",
+    "aiParseTooltip": "تحليل بالعربية والدارجة والفرنسية والإنجليزية عبر ذاكرة العمل و Gemma 4",
+    "submit": "إضافة سريعة",
+    "added": "تمت الإضافة!",
+    "parsedAs": "تم التحليل كـ:",
+    "awaitingAmount": "اضغط تحليل ذكي أو أضف المبلغ...",
+    "taxDeductible": "قابل للخصم الضريبي",
+    "needAmountError": "تعذر استخراج المبلغ. يرجى كتابة المبلغ والمحاولة مجدداً.",
+    "parseFailed": "خدمة التحليل الذكي غير متاحة حالياً.",
+    "saveFailed": "تعذر حفظ المعاملة."
+  },
   "kpi": {
     "totalInflow": "إجمالي الوارد",
     "totalOutflow": "إجمالي المنصرف",

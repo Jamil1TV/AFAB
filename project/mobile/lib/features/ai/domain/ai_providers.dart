@@ -173,6 +173,34 @@ class AiConversationsNotifier
     final current = state.value ?? const <AiConversationSummaryDto>[];
     state = AsyncValue.data(current.where((c) => c.id != id).toList());
   }
+
+  Future<AiConversationSummaryDto> updateConversation(
+    String id, {
+    String? title,
+    bool? pinned,
+    String? activeLanguage,
+  }) async {
+    final updated = await ref.read(aiRepositoryProvider).updateConversation(
+          id,
+          title: title,
+          pinned: pinned,
+          activeLanguage: activeLanguage,
+        );
+    final current = state.value ?? const <AiConversationSummaryDto>[];
+    final next = [
+      for (final c in current) c.id == id ? updated : c,
+    ]..sort((a, b) {
+        if (a.pinned != b.pinned) return a.pinned ? -1 : 1;
+        final aDt = a.updatedAt ?? a.createdAt;
+        final bDt = b.updatedAt ?? b.createdAt;
+        if (aDt == null && bDt == null) return 0;
+        if (aDt == null) return 1;
+        if (bDt == null) return -1;
+        return bDt.compareTo(aDt);
+      });
+    state = AsyncValue.data(next);
+    return updated;
+  }
 }
 
 final aiConversationsProvider = AsyncNotifierProvider<AiConversationsNotifier,
@@ -495,6 +523,39 @@ class AiChatController extends Notifier<AiChatState> {
 
   void setPendingScreenContext(Map<String, String> ctx) {
     state = state.copyWith(pendingScreenContext: ctx);
+  }
+
+  void setActiveTitleLocal(String title) {
+    state = state.copyWith(activeConversationTitle: title);
+  }
+
+  Future<void> setActiveLanguage(String lang) async {
+    final convId = state.activeConversationId;
+    state = state.copyWith(activeLanguage: lang);
+    if (convId != null && convId.isNotEmpty) {
+      await ref
+          .read(aiConversationsProvider.notifier)
+          .updateConversation(convId, activeLanguage: lang);
+    }
+  }
+
+  Future<void> submitMessageFeedback({
+    required String messageId,
+    required String rating,
+    String? reason,
+    String? note,
+  }) async {
+    final updated = await ref.read(aiRepositoryProvider).submitMessageFeedback(
+          messageId,
+          rating: rating,
+          reason: reason,
+          note: note,
+        );
+    state = state.copyWith(
+      messages: [
+        for (final m in state.messages) m.id == messageId ? updated : m,
+      ],
+    );
   }
 
   void clearError() {

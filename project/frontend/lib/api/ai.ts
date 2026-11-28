@@ -178,6 +178,7 @@ export interface AiConversationSummary {
   title: string;
   locale: string;
   activeLanguage?: AiLanguageCode | string;
+  pinned?: boolean;
   createdAt: string;
   updatedAt: string;
   messageCount: number;
@@ -201,6 +202,8 @@ export interface AiMessageItem {
   completionTokens: number;
   totalTokens: number;
   latencyMs?: number | null;
+  feedbackRating?: "HELPFUL" | "NOT_HELPFUL" | string | null;
+  feedbackReason?: string | null;
   createdAt: string;
 }
 
@@ -209,9 +212,38 @@ export interface AiConversationDetail {
   title: string;
   locale: string;
   activeLanguage?: AiLanguageCode | string;
+  pinned?: boolean;
   createdAt: string;
   updatedAt: string;
   messages: AiMessageItem[];
+}
+
+export interface AiTransactionParseResult {
+  type: "INCOME" | "EXPENSE" | string;
+  amount: number | null;
+  currency: string;
+  description: string;
+  transactionDate: string;
+  paymentMethod: string;
+  categoryId?: string | null;
+  categoryName?: string | null;
+  categoryReason?: string | null;
+  taxDeductible: boolean;
+  confidence: "HIGH" | "MEDIUM" | "LOW" | string;
+  parserSource: string;
+  detectedLanguage: string;
+  missingFields: string[];
+  duplicateWarning?: string | null;
+  outlierWarning?: string | null;
+}
+
+export interface AiTransactionSuggestResult {
+  suggestedCategoryId?: string | null;
+  suggestedCategoryName?: string | null;
+  categoryReason?: string | null;
+  suggestedTaxDeductible: boolean;
+  duplicateWarning?: string | null;
+  outlierWarning?: string | null;
 }
 
 export interface BusinessMemoryItem {
@@ -343,6 +375,57 @@ export class AiService {
 
   static async deleteConversation(id: string): Promise<void> {
     return fetchClient(`/ai/conversations/${id}`, { method: "DELETE" });
+  }
+
+  static async updateConversation(
+    id: string,
+    payload: {
+      title?: string;
+      pinned?: boolean;
+      activeLanguage?: AiLanguageCode | string;
+    }
+  ): Promise<AiConversationSummary> {
+    return fetchClient(`/ai/conversations/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    });
+  }
+
+  static async submitMessageFeedback(
+    messageId: string,
+    payload: {
+      rating: "HELPFUL" | "NOT_HELPFUL" | "CLEAR";
+      reason?: string;
+      note?: string;
+    }
+  ): Promise<AiMessageItem> {
+    return fetchClient(`/ai/messages/${messageId}/feedback`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  }
+
+  static async parseTransaction(
+    text: string,
+    locale: string = "en",
+    allowModelFallback: boolean = true
+  ): Promise<AiTransactionParseResult> {
+    return fetchClient("/ai/transactions/parse", {
+      method: "POST",
+      body: JSON.stringify({ text, locale, allowModelFallback }),
+    });
+  }
+
+  static async suggestTransaction(payload: {
+    type: string;
+    description: string;
+    amount?: number;
+    transactionDate?: string;
+  }): Promise<AiTransactionSuggestResult> {
+    return fetchClient("/ai/transactions/suggest", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
   }
 
   static async stageAttachment(file: File): Promise<AiAttachmentItem> {
@@ -640,6 +723,7 @@ export class AiService {
     title: string;
     content: string;
     status?: string;
+    expiresAt?: string | null;
   }): Promise<BusinessMemoryItem> {
     return fetchClient("/ai/memory", {
       method: "POST",
@@ -654,6 +738,7 @@ export class AiService {
       title: string;
       content: string;
       status: string;
+      expiresAt: string | null;
     }>
   ): Promise<BusinessMemoryItem> {
     return fetchClient(`/ai/memory/${id}`, {

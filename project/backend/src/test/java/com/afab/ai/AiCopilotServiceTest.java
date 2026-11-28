@@ -4,7 +4,11 @@ import com.afab.ai.config.AiProperties;
 import com.afab.ai.domain.*;
 import com.afab.ai.dto.AiChatRequest;
 import com.afab.ai.dto.AiChatResponseDTO;
+import com.afab.ai.dto.AiConversationSummaryDTO;
+import com.afab.ai.dto.AiConversationUpdateRequest;
 import com.afab.ai.dto.AiEvidenceItem;
+import com.afab.ai.dto.AiMessageDTO;
+import com.afab.ai.dto.AiMessageFeedbackRequest;
 import com.afab.ai.exception.AiServiceUnavailableException;
 import com.afab.ai.gateway.AiModelGateway;
 import com.afab.ai.gateway.AiModelGateway.*;
@@ -269,5 +273,50 @@ class AiCopilotServiceTest {
                 .isInstanceOf(ForbiddenException.class);
         assertThatThrownBy(() -> copilotService.deleteConversation("bob@bizB.test", foreignConvId))
                 .isInstanceOf(ForbiddenException.class);
+    }
+
+    @Test
+    @DisplayName("Pins/renames/switches language on conversation and records assistant message feedback")
+    void updatesConversationAndRecordsMessageFeedback() {
+        UUID convId = UUID.randomUUID();
+        AiConversation conv = new AiConversation();
+        conv.setId(convId);
+        conv.setBusiness(bizA);
+        conv.setUser(userA);
+        conv.setTitle("Old Title");
+        conv.setActiveLanguage("EN");
+
+        when(currentBusinessService.getCurrentUser("alice@bizA.test")).thenReturn(userA);
+        when(currentBusinessService.getCurrentBusiness("alice@bizA.test")).thenReturn(bizA);
+        when(conversationRepository.findActiveById(convId)).thenReturn(Optional.of(conv));
+        when(conversationRepository.save(any(AiConversation.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(messageRepository.findAllByConversationIdAndBusinessId(convId, bizA.getId())).thenReturn(List.of());
+
+        AiConversationUpdateRequest updateReq = new AiConversationUpdateRequest();
+        updateReq.setTitle("Q4 Cashflow Audit");
+        updateReq.setPinned(true);
+        updateReq.setActiveLanguage("FR");
+
+        AiConversationSummaryDTO updatedConv = copilotService.updateConversation("alice@bizA.test", convId, updateReq);
+        assertThat(updatedConv.title()).isEqualTo("Q4 Cashflow Audit");
+        assertThat(updatedConv.pinned()).isTrue();
+        assertThat(updatedConv.activeLanguage()).isEqualTo("FR");
+
+        UUID msgId = UUID.randomUUID();
+        AiMessage msg = new AiMessage();
+        msg.setId(msgId);
+        msg.setBusiness(bizA);
+        msg.setConversation(conv);
+        msg.setRole("assistant");
+        msg.setContent("Voici le résumé.");
+
+        when(messageRepository.findWithConversationAndBusinessById(msgId)).thenReturn(Optional.of(msg));
+        when(messageRepository.save(any(AiMessage.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        AiMessageFeedbackRequest fbReq = new AiMessageFeedbackRequest();
+        fbReq.setRating("HELPFUL");
+        AiMessageDTO fbDto = copilotService.submitMessageFeedback("alice@bizA.test", msgId, fbReq);
+
+        assertThat(fbDto.feedbackRating()).isEqualTo("HELPFUL");
     }
 }

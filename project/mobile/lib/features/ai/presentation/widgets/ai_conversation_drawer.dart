@@ -42,10 +42,13 @@ class AiConversationDrawerPanel extends ConsumerWidget {
         ? all
         : all.where((c) => c.title.toLowerCase().contains(query)).toList();
 
+    final pinned = filtered.where((c) => c.pinned).toList();
+    final unpinned = filtered.where((c) => !c.pinned).toList();
+
     final grouped = <ConversationDateBucket, List<AiConversationSummaryDto>>{
       for (final b in ConversationDateBucket.values) b: [],
     };
-    for (final c in filtered) {
+    for (final c in unpinned) {
       grouped[classifyConversationDate(c.updatedAt ?? c.createdAt)]!.add(c);
     }
 
@@ -153,6 +156,38 @@ class AiConversationDrawerPanel extends ConsumerWidget {
               return ListView(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 children: [
+                  if (pinned.isNotEmpty) ...[
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(6, 10, 6, 4),
+                      child: Row(
+                        children: [
+                          Icon(
+                            LucideIcons.pin,
+                            size: 12,
+                            color: colors.primary,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            l10n.aiPinnedGroup,
+                            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                                  color: colors.primary,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    for (final conv in pinned)
+                      _ConversationTile(
+                        conversation: conv,
+                        selected: conv.id == activeConversationId,
+                        canEdit: !isReadOnly,
+                        onTap: () => onSelectConversation(conv.id),
+                        onTogglePin: () => _togglePin(context, ref, conv),
+                        onRename: () => _promptRename(context, ref, conv),
+                        onDelete: () => _confirmDelete(context, ref, conv),
+                      ),
+                  ],
                   for (final bucket in ConversationDateBucket.values)
                     if (grouped[bucket]!.isNotEmpty) ...[
                       Padding(
@@ -175,10 +210,11 @@ class AiConversationDrawerPanel extends ConsumerWidget {
                         _ConversationTile(
                           conversation: conv,
                           selected: conv.id == activeConversationId,
-                          canDelete: !isReadOnly,
+                          canEdit: !isReadOnly,
                           onTap: () => onSelectConversation(conv.id),
-                          onDelete: () =>
-                              _confirmDelete(context, ref, conv),
+                          onTogglePin: () => _togglePin(context, ref, conv),
+                          onRename: () => _promptRename(context, ref, conv),
+                          onDelete: () => _confirmDelete(context, ref, conv),
                         ),
                     ],
                 ],
@@ -190,6 +226,78 @@ class AiConversationDrawerPanel extends ConsumerWidget {
           _QuotaMeterCard(usage: statusAsync.value!.quota),
       ],
     );
+  }
+
+  Future<void> _togglePin(
+    BuildContext context,
+    WidgetRef ref,
+    AiConversationSummaryDto conv,
+  ) async {
+    final l10n = context.l10n;
+    try {
+      await ref
+          .read(aiConversationsProvider.notifier)
+          .updateConversation(conv.id, pinned: !conv.pinned);
+      if (context.mounted) {
+        AfabToast.showSuccess(
+          context,
+          conv.pinned ? l10n.aiConversationUnpinned : l10n.aiConversationPinned,
+        );
+      }
+    } on AppFailure catch (e) {
+      if (context.mounted) AfabToast.showError(context, e.message);
+    }
+  }
+
+  Future<void> _promptRename(
+    BuildContext context,
+    WidgetRef ref,
+    AiConversationSummaryDto conv,
+  ) async {
+    final l10n = context.l10n;
+    final ctrl = TextEditingController(text: conv.title);
+    final nextTitle = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.aiRenamePromptTitle),
+        content: TextField(
+          controller: ctrl,
+          autofocus: true,
+          maxLength: 160,
+          decoration: InputDecoration(hintText: l10n.aiRenameHint),
+          onSubmitted: (v) => Navigator.of(ctx).pop(v.trim()),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: Text(l10n.commonCancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(ctrl.text.trim()),
+            child: Text(l10n.commonSave),
+          ),
+        ],
+      ),
+    );
+    ctrl.dispose();
+    if (nextTitle == null || nextTitle.isEmpty || nextTitle == conv.title) {
+      return;
+    }
+    try {
+      await ref
+          .read(aiConversationsProvider.notifier)
+          .updateConversation(conv.id, title: nextTitle);
+      if (conv.id == activeConversationId) {
+        ref
+            .read(aiStudioControllerProvider.notifier)
+            .setActiveTitleLocal(nextTitle);
+      }
+      if (context.mounted) {
+        AfabToast.showSuccess(context, l10n.aiConversationRenamed);
+      }
+    } on AppFailure catch (e) {
+      if (context.mounted) AfabToast.showError(context, e.message);
+    }
   }
 
   Future<void> _confirmDelete(
@@ -233,19 +341,24 @@ class _ConversationTile extends StatelessWidget {
   const _ConversationTile({
     required this.conversation,
     required this.selected,
-    required this.canDelete,
+    required this.canEdit,
     required this.onTap,
+    required this.onTogglePin,
+    required this.onRename,
     required this.onDelete,
   });
 
   final AiConversationSummaryDto conversation;
   final bool selected;
-  final bool canDelete;
+  final bool canEdit;
   final VoidCallback onTap;
+  final VoidCallback onTogglePin;
+  final VoidCallback onRename;
   final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final colors = context.afabColors;
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
@@ -269,6 +382,9 @@ class _ConversationTile extends StatelessWidget {
           ),
           onTap: onTap,
           contentPadding: const EdgeInsetsDirectional.fromSTEB(10, 0, 2, 0),
+          leading: conversation.pinned
+              ? Icon(LucideIcons.pin, size: 14, color: colors.primary)
+              : null,
           title: Text(
             conversation.title,
             maxLines: 1,
@@ -278,15 +394,63 @@ class _ConversationTile extends StatelessWidget {
                   color: selected ? colors.primary : colors.textPrimary,
                 ),
           ),
-          trailing: canDelete
-              ? IconButton(
-                  tooltip: context.l10n.aiDeleteConversation,
+          trailing: canEdit
+              ? PopupMenuButton<String>(
+                  padding: EdgeInsets.zero,
                   icon: Icon(
-                    LucideIcons.trash2,
+                    LucideIcons.ellipsisVertical,
                     size: 16,
                     color: colors.textMuted,
                   ),
-                  onPressed: onDelete,
+                  onSelected: (value) {
+                    if (value == 'pin') onTogglePin();
+                    if (value == 'rename') onRename();
+                    if (value == 'delete') onDelete();
+                  },
+                  itemBuilder: (_) => [
+                    PopupMenuItem(
+                      value: 'pin',
+                      child: Row(
+                        children: [
+                          Icon(
+                            conversation.pinned
+                                ? LucideIcons.pinOff
+                                : LucideIcons.pin,
+                            size: 15,
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            conversation.pinned
+                                ? l10n.aiUnpinConversation
+                                : l10n.aiPinConversation,
+                          ),
+                        ],
+                      ),
+                    ),
+                    PopupMenuItem(
+                      value: 'rename',
+                      child: Row(
+                        children: [
+                          const Icon(LucideIcons.pencil, size: 15),
+                          const SizedBox(width: 8),
+                          Text(l10n.aiRenameConversation),
+                        ],
+                      ),
+                    ),
+                    PopupMenuItem(
+                      value: 'delete',
+                      child: Row(
+                        children: [
+                          Icon(LucideIcons.trash2, size: 15, color: colors.danger),
+                          const SizedBox(width: 8),
+                          Text(
+                            l10n.aiDeleteConversation,
+                            style: TextStyle(color: colors.danger),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 )
               : null,
         ),

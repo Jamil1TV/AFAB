@@ -32,6 +32,9 @@ public class AiConversation {
     @Column(name = "active_language", nullable = false, length = 24)
     private String activeLanguage = "EN";
 
+    @Column(name = "is_pinned", nullable = false)
+    private boolean pinned = false;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -72,6 +75,9 @@ public class AiConversation {
 
     public String getActiveLanguage() { return activeLanguage; }
     public void setActiveLanguage(String activeLanguage) { this.activeLanguage = activeLanguage; }
+
+    public boolean isPinned() { return pinned; }
+    public void setPinned(boolean pinned) { this.pinned = pinned; }
 
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }

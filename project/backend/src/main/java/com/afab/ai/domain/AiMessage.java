@@ -73,6 +73,18 @@ public class AiMessage {
     @Column(name = "latency_ms")
     private Long latencyMs;
 
+    @Column(name = "feedback_rating", length = 16)
+    private String feedbackRating;
+
+    @Column(name = "feedback_reason", length = 40)
+    private String feedbackReason;
+
+    @Column(name = "feedback_note", length = 500)
+    private String feedbackNote;
+
+    @Column(name = "feedback_at")
+    private Instant feedbackAt;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -142,6 +154,18 @@ public class AiMessage {
 
     public Long getLatencyMs() { return latencyMs; }
     public void setLatencyMs(Long latencyMs) { this.latencyMs = latencyMs; }
+
+    public String getFeedbackRating() { return feedbackRating; }
+    public void setFeedbackRating(String feedbackRating) { this.feedbackRating = feedbackRating; }
+
+    public String getFeedbackReason() { return feedbackReason; }
+    public void setFeedbackReason(String feedbackReason) { this.feedbackReason = feedbackReason; }
+
+    public String getFeedbackNote() { return feedbackNote; }
+    public void setFeedbackNote(String feedbackNote) { this.feedbackNote = feedbackNote; }
+
+    public Instant getFeedbackAt() { return feedbackAt; }
+    public void setFeedbackAt(Instant feedbackAt) { this.feedbackAt = feedbackAt; }
 
     public Instant getCreatedAt() { return createdAt; }
 }

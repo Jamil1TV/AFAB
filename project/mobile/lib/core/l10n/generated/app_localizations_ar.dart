@@ -4819,4 +4819,135 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get comingSoonIntegrationsDesc =>
       'ستتوفر قريباً تكاملات الحسابات البنكية وواجهات Webhook الخارجية هنا.';
+
+  @override
+  String get aiPinConversation => 'تثبيت المحادثة';
+
+  @override
+  String get aiUnpinConversation => 'إلغاء التثبيت';
+
+  @override
+  String get aiPinnedGroup => 'المثبتة';
+
+  @override
+  String get aiRenameConversation => 'إعادة التسمية';
+
+  @override
+  String get aiRenamePromptTitle => 'تغيير عنوان المحادثة';
+
+  @override
+  String get aiRenameHint => 'عنوان المحادثة';
+
+  @override
+  String get aiConversationPinned => 'تم تثبيت المحادثة.';
+
+  @override
+  String get aiConversationUnpinned => 'تم إلغاء تثبيت المحادثة.';
+
+  @override
+  String get aiConversationRenamed => 'تم تغيير عنوان المحادثة.';
+
+  @override
+  String get aiLanguageSwitchTitle => 'لغة الرد';
+
+  @override
+  String get aiLanguageUpdated => 'تم تحديث لغة الرد.';
+
+  @override
+  String get aiFeedbackHelpful => 'مفيد';
+
+  @override
+  String get aiFeedbackNotHelpful => 'غير دقيق';
+
+  @override
+  String get aiFeedbackThanks => 'تم حفظ التقييم.';
+
+  @override
+  String get aiFeedbackReasonTitle => 'ما المشكلة في الإجابة؟';
+
+  @override
+  String get aiFeedbackReasonInaccurate => 'غير دقيق';
+
+  @override
+  String get aiFeedbackReasonWrongLang => 'لغة خاطئة';
+
+  @override
+  String get aiFeedbackReasonTooVerbose => 'مطوّل جداً';
+
+  @override
+  String get aiFeedbackReasonMissingData => 'بيانات ناقصة';
+
+  @override
+  String get aiShareBrief => 'مشاركة الملخص';
+
+  @override
+  String get aiSlashCommandsTitle => 'أوامر المساعد';
+
+  @override
+  String get aiSlashHint => 'اكتب / لعرض الأوامر';
+
+  @override
+  String get aiSlashCmdBriefTitle => 'ملخص المدير المالي الصباحي';
+
+  @override
+  String get aiSlashCmdBriefDesc =>
+      'نبض تنفيذي: الإيرادات والمصروفات والتنبيهات';
+
+  @override
+  String get aiSlashCmdLogTitle => 'تسجيل معاملة سريعة';
+
+  @override
+  String get aiSlashCmdLogDesc =>
+      'بالعربية أو الدارجة أو الفرنسية أو الإنجليزية';
+
+  @override
+  String get aiSlashCmdInvoiceTitle => 'إنشاء مسودة فاتورة';
+
+  @override
+  String get aiSlashCmdInvoiceDesc => 'تحضير بطاقة مسودة فاتورة لعميل';
+
+  @override
+  String get aiSlashCmdForecastTitle => 'توقع التدفق لـ 90 يوماً';
+
+  @override
+  String get aiSlashCmdForecastDesc => 'تشغيل توقع حتمي للسيولة والمدرج النقدي';
+
+  @override
+  String get aiSlashCmdOverdueTitle => 'الفواتير المتأخرة';
+
+  @override
+  String get aiSlashCmdOverdueDesc => 'فحص المستحقات وتجهيز تذكيرات الدفع';
+
+  @override
+  String get aiSlashCmdScanTitle => 'مسح صورة وصل أو فاتورة';
+
+  @override
+  String get aiSlashCmdScanDesc =>
+      'إرفاق صورة أو PDF لاستخراج المعاملة تلقائياً';
+
+  @override
+  String get aiSlashCmdMemoryTitle => 'فتح ذاكرة العمل';
+
+  @override
+  String get aiSlashCmdMemoryDesc => 'مراجعة القواعد المقترحة والمعتمدة';
+
+  @override
+  String get aiMemoryExportJson => 'تصدير JSON';
+
+  @override
+  String get txQuickAddAiParse => 'تحليل ذكي';
+
+  @override
+  String get txQuickAddAiParsing => 'جاري التحليل...';
+
+  @override
+  String get txQuickAddOutlier => 'مبلغ مرتفع بشكل غير معتاد';
+
+  @override
+  String txFormAiSuggestedCat(String category) {
+    return 'مقترح: $category';
+  }
+
+  @override
+  String get txFormApplySuggestion => 'تطبيق';
 }

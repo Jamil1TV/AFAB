@@ -32,6 +32,7 @@ import { ManageCategoriesModal } from "@/components/dashboard/ManageCategoriesMo
 import { TransactionDetailDrawer } from "@/components/dashboard/TransactionDetailDrawer";
 import { SplitTransactionModal } from "@/components/dashboard/SplitTransactionModal";
 import { PeriodSelector } from "@/components/dashboard/PeriodSelector";
+import { QuickAddBar } from "@/components/dashboard/QuickAddBar";
 import { TransactionService, TransactionResponse, CategoryItem, TransactionItem } from "@/lib/api/transactions";
 import { CategoryService } from "@/lib/api/categories";
 import { UserService } from "@/lib/api/dashboard";
@@ -352,6 +353,13 @@ export default function TransactionsPage() {
           data={countData}
         />
       </div>
+
+      {/* ── Polyglot AI Quick-Add Bar ── */}
+      <QuickAddBar
+        categories={categories}
+        currency={currency}
+        onSuccess={fetchTransactions}
+      />
 
       {/* ── Filter & Search Toolbar ── */}
       <div className="rounded-2xl border border-gray-200 dark:border-gray-800/80 bg-white/70 dark:bg-[#0c101c]/70 p-4 backdrop-blur-xl shadow-sm space-y-3">

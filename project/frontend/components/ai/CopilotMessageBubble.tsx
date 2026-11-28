@@ -9,13 +9,16 @@ import {
   CheckCircle2,
   Copy,
   Database,
+  Download,
   RotateCcw,
   Sparkles,
+  ThumbsDown,
+  ThumbsUp,
   Wrench,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/routing";
-import { AiActionDraft, AiEvidenceItem, AiMessageItem } from "@/lib/api/ai";
+import { AiActionDraft, AiEvidenceItem, AiMessageItem, AiService } from "@/lib/api/ai";
 import { CopilotMarkdown } from "@/components/ai/CopilotMarkdown";
 import { CopilotChartCard } from "@/components/ai/CopilotChartCard";
 import { CopilotActionDraftCard } from "@/components/ai/CopilotActionDraftCard";
@@ -32,6 +35,7 @@ interface CopilotMessageBubbleProps {
   canRegenerate?: boolean;
   onRegenerate?: () => void;
   onDraftUpdated?: (messageId: string, updatedDraft: AiActionDraft) => void;
+  onMessageUpdated?: (updatedMsg: AiMessageItem) => void;
 }
 
 const KNOWN_TOOLS = new Set([
@@ -96,10 +100,65 @@ export function CopilotMessageBubble({
   canRegenerate = false,
   onRegenerate,
   onDraftUpdated,
+  onMessageUpdated,
 }: CopilotMessageBubbleProps) {
   const t = useTranslations("AI");
   const [copied, setCopied] = useState(false);
   const [thoughtExpanded, setThoughtExpanded] = useState(false);
+  const [showFeedbackReasons, setShowFeedbackReasons] = useState(false);
+  const [submittingFeedback, setSubmittingFeedback] = useState(false);
+
+  const handleFeedback = async (
+    rating: "HELPFUL" | "NOT_HELPFUL" | "CLEAR",
+    reason?: string
+  ) => {
+    if (submittingFeedback || message.id.startsWith("local-")) return;
+    setSubmittingFeedback(true);
+    try {
+      const updated = await AiService.submitMessageFeedback(message.id, {
+        rating,
+        reason,
+      });
+      onMessageUpdated?.({ ...message, feedbackRating: updated.feedbackRating, feedbackReason: updated.feedbackReason });
+      if (rating === "NOT_HELPFUL" && !reason) {
+        setShowFeedbackReasons(true);
+      } else {
+        setShowFeedbackReasons(false);
+      }
+      if (rating !== "CLEAR") {
+        toast.success(t("feedbackSaved"));
+      }
+    } catch {
+      // ignore transient error
+    } finally {
+      setSubmittingFeedback(false);
+    }
+  };
+
+  const handleExportBrief = () => {
+    const lines: string[] = [
+      `# ${t("copilotName")} Brief`,
+      `- Date: ${message.createdAt || new Date().toISOString()}`,
+      message.modelId ? `- Model: ${message.modelId}` : "",
+      "",
+      message.content || "",
+    ].filter(Boolean);
+    if (message.evidence && message.evidence.length > 0) {
+      lines.push("", `## ${t("evidenceTitle")}`);
+      for (const ev of message.evidence) {
+        lines.push(`- [${ev.type}] ${ev.title}${ev.subtitle ? ` — ${ev.subtitle}` : ""}`);
+      }
+    }
+    const blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `afab-copilot-brief-${new Date().toISOString().slice(0, 10)}.md`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
 
   const handleCopy = async () => {
     try {
@@ -155,8 +214,16 @@ export function CopilotMessageBubble({
     );
   }
 
+  const sanitizeHref = (rawHref?: string | null): string => {
+    const href = rawHref || "/dashboard";
+    if (href.startsWith("/dashboard/budgets") || href.startsWith("/dashboard/recurring")) {
+      return "/dashboard/transactions";
+    }
+    return href;
+  };
+
   const renderEvidenceChip = (ev: AiEvidenceItem, idx: number) => {
-    const href = ev.href || "/dashboard";
+    const href = sanitizeHref(ev.href);
     const formattedAmount =
       ev.amount != null && ev.currency ? formatCurrency(Number(ev.amount), ev.currency) : null;
 
@@ -357,11 +424,64 @@ export function CopilotMessageBubble({
             </span>
           </span>
 
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex items-center gap-1.5 flex-wrap shrink-0">
+            {!message.id.startsWith("local-") && (
+              <>
+                <button
+                  type="button"
+                  disabled={submittingFeedback}
+                  onClick={() =>
+                    handleFeedback(
+                      message.feedbackRating === "HELPFUL" ? "CLEAR" : "HELPFUL"
+                    )
+                  }
+                  className={`inline-flex items-center justify-center rounded-lg border px-2 py-1 text-[11px] transition-colors ${
+                    message.feedbackRating === "HELPFUL"
+                      ? "border-emerald-500/40 bg-emerald-500/12 text-emerald-600 dark:text-emerald-400"
+                      : "border-[var(--border)] text-gray-500 dark:text-gray-400 hover:border-emerald-500/40 hover:text-emerald-600"
+                  }`}
+                  title={t("feedbackHelpful")}
+                  aria-label={t("feedbackHelpful")}
+                >
+                  <ThumbsUp className="h-3 w-3" />
+                </button>
+                <button
+                  type="button"
+                  disabled={submittingFeedback}
+                  onClick={() => {
+                    if (message.feedbackRating === "NOT_HELPFUL") {
+                      handleFeedback("CLEAR");
+                    } else {
+                      handleFeedback("NOT_HELPFUL");
+                    }
+                  }}
+                  className={`inline-flex items-center justify-center rounded-lg border px-2 py-1 text-[11px] transition-colors ${
+                    message.feedbackRating === "NOT_HELPFUL"
+                      ? "border-rose-500/40 bg-rose-500/12 text-rose-600 dark:text-rose-400"
+                      : "border-[var(--border)] text-gray-500 dark:text-gray-400 hover:border-rose-500/40 hover:text-rose-600"
+                  }`}
+                  title={t("feedbackNotHelpful")}
+                  aria-label={t("feedbackNotHelpful")}
+                >
+                  <ThumbsDown className="h-3 w-3" />
+                </button>
+              </>
+            )}
+
+            <button
+              type="button"
+              onClick={handleExportBrief}
+              className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] px-2 py-1 text-[11px] font-medium text-gray-500 dark:text-gray-400 hover:border-[var(--primary)]/40 hover:bg-[var(--primary)]/5 hover:text-[var(--primary)] transition-colors"
+              title={t("exportBrief")}
+            >
+              <Download className="h-3 w-3" />
+              <span className="hidden sm:inline">{t("exportBrief")}</span>
+            </button>
+
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex items-center gap-1 rounded-lg border border-gray-200/80 dark:border-gray-800 px-2 py-1 text-[11px] font-medium text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-white/[0.05] hover:text-gray-800 dark:hover:text-white transition-colors"
+              className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] px-2 py-1 text-[11px] font-medium text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-white/[0.05] hover:text-gray-800 dark:hover:text-white transition-colors"
               title={t("copy")}
             >
               {copied ? (
@@ -381,7 +501,7 @@ export function CopilotMessageBubble({
               <button
                 type="button"
                 onClick={onRegenerate}
-                className="inline-flex items-center gap-1 rounded-lg border border-gray-200/80 dark:border-gray-800 px-2 py-1 text-[11px] font-medium text-gray-500 dark:text-gray-400 hover:border-[var(--primary)]/40 hover:bg-[var(--primary)]/5 hover:text-[var(--primary)] transition-colors"
+                className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] px-2 py-1 text-[11px] font-medium text-gray-500 dark:text-gray-400 hover:border-[var(--primary)]/40 hover:bg-[var(--primary)]/5 hover:text-[var(--primary)] transition-colors"
                 title={t("regenerate")}
               >
                 <RotateCcw className="h-3 w-3" />
@@ -396,6 +516,28 @@ export function CopilotMessageBubble({
             )}
           </div>
         </div>
+
+        {showFeedbackReasons && message.feedbackRating === "NOT_HELPFUL" && (
+          <div className="flex flex-wrap items-center gap-1.5 pt-1 text-[11px]">
+            <span className="text-gray-500 dark:text-gray-400 font-medium me-1">
+              {t("feedbackReasonPrompt")}
+            </span>
+            {(["INACCURATE", "WRONG_LANGUAGE", "TOO_VERBOSE", "MISSING_DATA"] as const).map((reason) => (
+              <button
+                key={reason}
+                type="button"
+                onClick={() => handleFeedback("NOT_HELPFUL", reason)}
+                className={`rounded-full border px-2.5 py-0.5 font-medium transition-colors ${
+                  message.feedbackReason === reason
+                    ? "border-[var(--primary)] bg-[var(--primary)]/12 text-[var(--primary)]"
+                    : "border-[var(--border)] bg-[var(--surface-inset)] text-gray-600 dark:text-gray-300 hover:border-[var(--primary)]/45"
+                }`}
+              >
+                {t(`feedbackReasons.${reason}`)}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
     </motion.div>
   );

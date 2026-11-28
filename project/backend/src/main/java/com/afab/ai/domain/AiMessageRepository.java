@@ -22,4 +22,6 @@ public interface AiMessageRepository extends JpaRepository<AiMessage, UUID> {
             @Param("businessId") UUID businessId,
             Pageable pageable
     );
+    @Query("SELECT m FROM AiMessage m JOIN FETCH m.conversation c JOIN FETCH m.business b WHERE m.id = :id")
+    java.util.Optional<AiMessage> findWithConversationAndBusinessById(@Param("id") UUID id);
 }

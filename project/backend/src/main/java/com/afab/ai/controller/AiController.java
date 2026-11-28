@@ -27,6 +27,17 @@ public class AiController {
     private final AiAttachmentService attachmentService;
     private final AiActionExecutionService actionExecutionService;
     private final AiPulseService pulseService;
+    private final AiTransactionAssistService transactionAssistService;
+
+    public AiController(
+            AiCopilotService copilotService,
+            BusinessMemoryService memoryService,
+            AiAttachmentService attachmentService,
+            AiActionExecutionService actionExecutionService,
+            AiPulseService pulseService
+    ) {
+        this(copilotService, memoryService, attachmentService, actionExecutionService, pulseService, null);
+    }
 
     @Autowired
     public AiController(
@@ -34,13 +45,15 @@ public class AiController {
             BusinessMemoryService memoryService,
             @Autowired(required = false) AiAttachmentService attachmentService,
             @Autowired(required = false) AiActionExecutionService actionExecutionService,
-            @Autowired(required = false) AiPulseService pulseService
+            @Autowired(required = false) AiPulseService pulseService,
+            @Autowired(required = false) AiTransactionAssistService transactionAssistService
     ) {
         this.copilotService = copilotService;
         this.memoryService = memoryService;
         this.attachmentService = attachmentService;
         this.actionExecutionService = actionExecutionService;
         this.pulseService = pulseService;
+        this.transactionAssistService = transactionAssistService;
     }
 
     @GetMapping("/status")
@@ -178,6 +191,40 @@ public class AiController {
     ) {
         copilotService.deleteConversation(authentication.getName(), id);
         return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/conversations/{id}")
+    public ResponseEntity<AiConversationSummaryDTO> updateConversation(
+            Authentication authentication,
+            @PathVariable UUID id,
+            @Valid @RequestBody AiConversationUpdateRequest request
+    ) {
+        return ResponseEntity.ok(copilotService.updateConversation(authentication.getName(), id, request));
+    }
+
+    @PostMapping("/messages/{messageId}/feedback")
+    public ResponseEntity<AiMessageDTO> submitMessageFeedback(
+            Authentication authentication,
+            @PathVariable UUID messageId,
+            @Valid @RequestBody AiMessageFeedbackRequest request
+    ) {
+        return ResponseEntity.ok(copilotService.submitMessageFeedback(authentication.getName(), messageId, request));
+    }
+
+    @PostMapping("/transactions/parse")
+    public ResponseEntity<AiTransactionParseResponseDTO> parseTransaction(
+            Authentication authentication,
+            @Valid @RequestBody AiTransactionParseRequest request
+    ) {
+        return ResponseEntity.ok(transactionAssistService.parse(authentication.getName(), request));
+    }
+
+    @PostMapping("/transactions/suggest")
+    public ResponseEntity<AiTransactionSuggestResponseDTO> suggestTransaction(
+            Authentication authentication,
+            @Valid @RequestBody AiTransactionSuggestRequest request
+    ) {
+        return ResponseEntity.ok(transactionAssistService.suggest(authentication.getName(), request));
     }
 
     @GetMapping("/memory")

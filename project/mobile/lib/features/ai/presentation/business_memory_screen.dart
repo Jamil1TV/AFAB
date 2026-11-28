@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:afab_mobile/core/error/app_failure.dart';
 import 'package:afab_mobile/core/l10n/l10n_extension.dart';
 import 'package:afab_mobile/core/theme/afab_colors.dart';
@@ -18,6 +20,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:shimmer/shimmer.dart';
 
 /// Screen `AI-03`: Business Memory Manager (`BusinessMemoryScreen` + reusable
@@ -31,11 +34,24 @@ class BusinessMemoryScreen extends ConsumerWidget {
     final biz = ref.watch(activeBusinessProvider);
     final isReadOnly = biz?.isReadOnly ?? false;
     final statusFilter = ref.watch(aiMemoryFilterProvider);
+    final items = ref.watch(aiMemoryProvider(statusFilter)).value ?? const [];
 
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.aiMemoryTitle),
         actions: [
+          if (items.isNotEmpty)
+            IconButton(
+              tooltip: l10n.aiMemoryExportJson,
+              icon: const Icon(LucideIcons.download),
+              onPressed: () {
+                final jsonStr = const JsonEncoder.withIndent('  ')
+                    .convert([for (final m in items) m.toJson()]);
+                SharePlus.instance.share(
+                  ShareParams(text: jsonStr, subject: l10n.aiMemoryTitle),
+                );
+              },
+            ),
           if (!isReadOnly)
             IconButton(
               tooltip: l10n.aiMemoryAddTitle,
@@ -213,6 +229,19 @@ class _BusinessMemoryBodyState extends ConsumerState<BusinessMemoryBody> {
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                 ),
+                if (memAsync.value != null && memAsync.value!.isNotEmpty)
+                  IconButton(
+                    tooltip: l10n.aiMemoryExportJson,
+                    icon: const Icon(LucideIcons.download, size: 17),
+                    onPressed: () {
+                      final jsonStr = const JsonEncoder.withIndent('  ').convert(
+                        [for (final m in memAsync.value!) m.toJson()],
+                      );
+                      SharePlus.instance.share(
+                        ShareParams(text: jsonStr, subject: l10n.aiMemoryTitle),
+                      );
+                    },
+                  ),
                 if (!isReadOnly)
                   IconButton(
                     tooltip: l10n.aiMemoryAddTitle,

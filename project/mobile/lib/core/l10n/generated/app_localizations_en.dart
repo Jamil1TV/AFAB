@@ -4855,4 +4855,133 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get comingSoonIntegrationsDesc =>
       'Direct bank feeds, payment gateways, and automated webhooks will be available here in a future release.';
+
+  @override
+  String get aiPinConversation => 'Pin chat';
+
+  @override
+  String get aiUnpinConversation => 'Unpin chat';
+
+  @override
+  String get aiPinnedGroup => 'Pinned';
+
+  @override
+  String get aiRenameConversation => 'Rename';
+
+  @override
+  String get aiRenamePromptTitle => 'Rename conversation';
+
+  @override
+  String get aiRenameHint => 'Conversation title';
+
+  @override
+  String get aiConversationPinned => 'Conversation pinned.';
+
+  @override
+  String get aiConversationUnpinned => 'Conversation unpinned.';
+
+  @override
+  String get aiConversationRenamed => 'Conversation renamed.';
+
+  @override
+  String get aiLanguageSwitchTitle => 'Reply language';
+
+  @override
+  String get aiLanguageUpdated => 'Reply language updated.';
+
+  @override
+  String get aiFeedbackHelpful => 'Helpful';
+
+  @override
+  String get aiFeedbackNotHelpful => 'Needs work';
+
+  @override
+  String get aiFeedbackThanks => 'Feedback saved.';
+
+  @override
+  String get aiFeedbackReasonTitle => 'What went wrong?';
+
+  @override
+  String get aiFeedbackReasonInaccurate => 'Inaccurate';
+
+  @override
+  String get aiFeedbackReasonWrongLang => 'Wrong language';
+
+  @override
+  String get aiFeedbackReasonTooVerbose => 'Too verbose';
+
+  @override
+  String get aiFeedbackReasonMissingData => 'Missing data';
+
+  @override
+  String get aiShareBrief => 'Share brief';
+
+  @override
+  String get aiSlashCommandsTitle => 'Copilot commands';
+
+  @override
+  String get aiSlashHint => 'Type / for commands';
+
+  @override
+  String get aiSlashCmdBriefTitle => 'Morning CFO Brief';
+
+  @override
+  String get aiSlashCmdBriefDesc => 'Executive pulse: revenue, burn & alerts';
+
+  @override
+  String get aiSlashCmdLogTitle => 'Log expense / income';
+
+  @override
+  String get aiSlashCmdLogDesc => 'Capture in EN, FR, AR, or Derja';
+
+  @override
+  String get aiSlashCmdInvoiceTitle => 'Draft invoice';
+
+  @override
+  String get aiSlashCmdInvoiceDesc => 'Prepare a customer invoice draft card';
+
+  @override
+  String get aiSlashCmdForecastTitle => '90-day cashflow forecast';
+
+  @override
+  String get aiSlashCmdForecastDesc => 'Run deterministic runway projection';
+
+  @override
+  String get aiSlashCmdOverdueTitle => 'Overdue invoices';
+
+  @override
+  String get aiSlashCmdOverdueDesc =>
+      'Check aging receivables & draft reminders';
+
+  @override
+  String get aiSlashCmdScanTitle => 'Scan receipt photo';
+
+  @override
+  String get aiSlashCmdScanDesc => 'Attach photo or PDF to extract transaction';
+
+  @override
+  String get aiSlashCmdMemoryTitle => 'Open Business Memory';
+
+  @override
+  String get aiSlashCmdMemoryDesc => 'Review proposed & approved AI rules';
+
+  @override
+  String get aiMemoryExportJson => 'Export JSON';
+
+  @override
+  String get txQuickAddAiParse => 'AI Parse';
+
+  @override
+  String get txQuickAddAiParsing => 'Parsing...';
+
+  @override
+  String get txQuickAddOutlier => 'Unusually large amount';
+
+  @override
+  String txFormAiSuggestedCat(String category) {
+    return 'Suggested: $category';
+  }
+
+  @override
+  String get txFormApplySuggestion => 'Apply';
 }

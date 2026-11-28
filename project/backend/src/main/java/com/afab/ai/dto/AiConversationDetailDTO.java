@@ -9,7 +9,20 @@ public record AiConversationDetailDTO(
         String title,
         String locale,
         String activeLanguage,
+        boolean pinned,
         Instant createdAt,
         Instant updatedAt,
         List<AiMessageDTO> messages
-) {}
+) {
+    public AiConversationDetailDTO(
+            UUID id,
+            String title,
+            String locale,
+            String activeLanguage,
+            Instant createdAt,
+            Instant updatedAt,
+            List<AiMessageDTO> messages
+    ) {
+        this(id, title, locale, activeLanguage, false, createdAt, updatedAt, messages);
+    }
+}

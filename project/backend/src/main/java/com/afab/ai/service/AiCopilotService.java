@@ -257,6 +257,11 @@ public class AiCopilotService {
         );
     }
 
+    private static final Set<String> ALLOWED_FEEDBACK_RATINGS = Set.of("HELPFUL", "NOT_HELPFUL", "CLEAR");
+    private static final Set<String> ALLOWED_FEEDBACK_REASONS = Set.of(
+            "INACCURATE", "WRONG_LANGUAGE", "TOO_VERBOSE", "MISSING_DATA"
+    );
+
     @Transactional(readOnly = true)
     public List<AiConversationSummaryDTO> listConversations(String userEmail) {
         User user = currentBusinessService.getCurrentUser(userEmail);
@@ -268,6 +273,7 @@ public class AiCopilotService {
             out.add(new AiConversationSummaryDTO(
                     c.getId(), c.getTitle(), c.getLocale(),
                     c.getActiveLanguage() != null ? c.getActiveLanguage() : "EN",
+                    c.isPinned(),
                     c.getCreatedAt(), c.getUpdatedAt(), msgCount
             ));
         }
@@ -286,8 +292,97 @@ public class AiCopilotService {
         return new AiConversationDetailDTO(
                 conv.getId(), conv.getTitle(), conv.getLocale(),
                 conv.getActiveLanguage() != null ? conv.getActiveLanguage() : "EN",
+                conv.isPinned(),
                 conv.getCreatedAt(), conv.getUpdatedAt(), msgs
         );
+    }
+
+    @Transactional
+    public AiConversationSummaryDTO updateConversation(
+            String userEmail,
+            UUID conversationId,
+            AiConversationUpdateRequest request
+    ) {
+        User user = currentBusinessService.getCurrentUser(userEmail);
+        Business business = currentBusinessService.getCurrentBusiness(userEmail);
+        BusinessAccessGuard.assertEditable(business);
+        AiConversation conv = loadOwnedConversation(conversationId, business.getId(), user.getId());
+
+        if (request.getTitle() != null && !request.getTitle().isBlank()) {
+            String trimmed = request.getTitle().trim().replaceAll("\\s+", " ");
+            conv.setTitle(trimmed.length() <= 200 ? trimmed : trimmed.substring(0, 200));
+        }
+        if (request.getPinned() != null) {
+            conv.setPinned(request.getPinned());
+        }
+        if (request.getActiveLanguage() != null && !request.getActiveLanguage().isBlank()) {
+            AiLanguage parsedLang = AiLanguage.fromCode(request.getActiveLanguage());
+            conv.setActiveLanguage(parsedLang.name());
+        }
+
+        conv = conversationRepository.save(conv);
+        long msgCount = messageRepository.findAllByConversationIdAndBusinessId(conv.getId(), business.getId()).size();
+        return new AiConversationSummaryDTO(
+                conv.getId(), conv.getTitle(), conv.getLocale(),
+                conv.getActiveLanguage() != null ? conv.getActiveLanguage() : "EN",
+                conv.isPinned(),
+                conv.getCreatedAt(), conv.getUpdatedAt(), msgCount
+        );
+    }
+
+    @Transactional
+    public AiMessageDTO submitMessageFeedback(
+            String userEmail,
+            UUID messageId,
+            AiMessageFeedbackRequest request
+    ) {
+        User user = currentBusinessService.getCurrentUser(userEmail);
+        Business business = currentBusinessService.getCurrentBusiness(userEmail);
+        BusinessAccessGuard.assertEditable(business);
+
+        AiMessage msg = messageRepository.findWithConversationAndBusinessById(messageId)
+                .orElseThrow(() -> new ResourceNotFoundException("Message not found."));
+        if (msg.getBusiness() == null || !business.getId().equals(msg.getBusiness().getId())
+                || msg.getConversation() == null || msg.getConversation().getUser() == null
+                || !user.getId().equals(msg.getConversation().getUser().getId())) {
+            throw new ForbiddenException("Unauthorized: You do not have access to this AI message.");
+        }
+        if (!"assistant".equalsIgnoreCase(msg.getRole())) {
+            throw new IllegalArgumentException("Feedback can only be recorded on assistant messages.");
+        }
+
+        String rating = request.getRating() != null
+                ? request.getRating().trim().toUpperCase(Locale.ROOT)
+                : "";
+        if (!ALLOWED_FEEDBACK_RATINGS.contains(rating)) {
+            throw new IllegalArgumentException("Unsupported feedback rating: " + request.getRating());
+        }
+
+        if ("CLEAR".equals(rating)) {
+            msg.setFeedbackRating(null);
+            msg.setFeedbackReason(null);
+            msg.setFeedbackNote(null);
+            msg.setFeedbackAt(null);
+        } else {
+            msg.setFeedbackRating(rating);
+            String reason = null;
+            if (request.getReason() != null && !request.getReason().isBlank()) {
+                String upperReason = request.getReason().trim().toUpperCase(Locale.ROOT);
+                if (!ALLOWED_FEEDBACK_REASONS.contains(upperReason)) {
+                    throw new IllegalArgumentException("Unsupported feedback reason: " + request.getReason());
+                }
+                reason = upperReason;
+            }
+            msg.setFeedbackReason(reason);
+            msg.setFeedbackNote(request.getNote() != null && !request.getNote().isBlank()
+                    ? request.getNote().trim() : null);
+            msg.setFeedbackAt(Instant.now());
+        }
+
+        msg = messageRepository.save(msg);
+        auditService.logBusinessEvent(user, "AI_MESSAGE_FEEDBACK", business.getId(),
+                "{\"messageId\":\"" + msg.getId() + "\",\"rating\":\"" + rating + "\"}");
+        return toMessageDTO(msg);
     }
 
     @Transactional
@@ -982,7 +1077,7 @@ public class AiCopilotService {
                 m.getReasoningMode() != null ? m.getReasoningMode() : "fast",
                 m.getResponseLanguage(),
                 m.getPromptTokens(), m.getCompletionTokens(), m.getTotalTokens(),
-                m.getLatencyMs(), m.getCreatedAt()
+                m.getLatencyMs(), m.getFeedbackRating(), m.getFeedbackReason(), m.getCreatedAt()
         );
     }
 

@@ -8823,6 +8823,258 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Direct bank feeds, payment gateways, and automated webhooks will be available here in a future release.'**
   String get comingSoonIntegrationsDesc;
+
+  /// No description provided for @aiPinConversation.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin chat'**
+  String get aiPinConversation;
+
+  /// No description provided for @aiUnpinConversation.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin chat'**
+  String get aiUnpinConversation;
+
+  /// No description provided for @aiPinnedGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned'**
+  String get aiPinnedGroup;
+
+  /// No description provided for @aiRenameConversation.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get aiRenameConversation;
+
+  /// No description provided for @aiRenamePromptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename conversation'**
+  String get aiRenamePromptTitle;
+
+  /// No description provided for @aiRenameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversation title'**
+  String get aiRenameHint;
+
+  /// No description provided for @aiConversationPinned.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversation pinned.'**
+  String get aiConversationPinned;
+
+  /// No description provided for @aiConversationUnpinned.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversation unpinned.'**
+  String get aiConversationUnpinned;
+
+  /// No description provided for @aiConversationRenamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversation renamed.'**
+  String get aiConversationRenamed;
+
+  /// No description provided for @aiLanguageSwitchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply language'**
+  String get aiLanguageSwitchTitle;
+
+  /// No description provided for @aiLanguageUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply language updated.'**
+  String get aiLanguageUpdated;
+
+  /// No description provided for @aiFeedbackHelpful.
+  ///
+  /// In en, this message translates to:
+  /// **'Helpful'**
+  String get aiFeedbackHelpful;
+
+  /// No description provided for @aiFeedbackNotHelpful.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs work'**
+  String get aiFeedbackNotHelpful;
+
+  /// No description provided for @aiFeedbackThanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Feedback saved.'**
+  String get aiFeedbackThanks;
+
+  /// No description provided for @aiFeedbackReasonTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What went wrong?'**
+  String get aiFeedbackReasonTitle;
+
+  /// No description provided for @aiFeedbackReasonInaccurate.
+  ///
+  /// In en, this message translates to:
+  /// **'Inaccurate'**
+  String get aiFeedbackReasonInaccurate;
+
+  /// No description provided for @aiFeedbackReasonWrongLang.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong language'**
+  String get aiFeedbackReasonWrongLang;
+
+  /// No description provided for @aiFeedbackReasonTooVerbose.
+  ///
+  /// In en, this message translates to:
+  /// **'Too verbose'**
+  String get aiFeedbackReasonTooVerbose;
+
+  /// No description provided for @aiFeedbackReasonMissingData.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing data'**
+  String get aiFeedbackReasonMissingData;
+
+  /// No description provided for @aiShareBrief.
+  ///
+  /// In en, this message translates to:
+  /// **'Share brief'**
+  String get aiShareBrief;
+
+  /// No description provided for @aiSlashCommandsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Copilot commands'**
+  String get aiSlashCommandsTitle;
+
+  /// No description provided for @aiSlashHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type / for commands'**
+  String get aiSlashHint;
+
+  /// No description provided for @aiSlashCmdBriefTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning CFO Brief'**
+  String get aiSlashCmdBriefTitle;
+
+  /// No description provided for @aiSlashCmdBriefDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Executive pulse: revenue, burn & alerts'**
+  String get aiSlashCmdBriefDesc;
+
+  /// No description provided for @aiSlashCmdLogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log expense / income'**
+  String get aiSlashCmdLogTitle;
+
+  /// No description provided for @aiSlashCmdLogDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Capture in EN, FR, AR, or Derja'**
+  String get aiSlashCmdLogDesc;
+
+  /// No description provided for @aiSlashCmdInvoiceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft invoice'**
+  String get aiSlashCmdInvoiceTitle;
+
+  /// No description provided for @aiSlashCmdInvoiceDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Prepare a customer invoice draft card'**
+  String get aiSlashCmdInvoiceDesc;
+
+  /// No description provided for @aiSlashCmdForecastTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'90-day cashflow forecast'**
+  String get aiSlashCmdForecastTitle;
+
+  /// No description provided for @aiSlashCmdForecastDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Run deterministic runway projection'**
+  String get aiSlashCmdForecastDesc;
+
+  /// No description provided for @aiSlashCmdOverdueTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue invoices'**
+  String get aiSlashCmdOverdueTitle;
+
+  /// No description provided for @aiSlashCmdOverdueDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Check aging receivables & draft reminders'**
+  String get aiSlashCmdOverdueDesc;
+
+  /// No description provided for @aiSlashCmdScanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan receipt photo'**
+  String get aiSlashCmdScanTitle;
+
+  /// No description provided for @aiSlashCmdScanDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach photo or PDF to extract transaction'**
+  String get aiSlashCmdScanDesc;
+
+  /// No description provided for @aiSlashCmdMemoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Business Memory'**
+  String get aiSlashCmdMemoryTitle;
+
+  /// No description provided for @aiSlashCmdMemoryDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Review proposed & approved AI rules'**
+  String get aiSlashCmdMemoryDesc;
+
+  /// No description provided for @aiMemoryExportJson.
+  ///
+  /// In en, this message translates to:
+  /// **'Export JSON'**
+  String get aiMemoryExportJson;
+
+  /// No description provided for @txQuickAddAiParse.
+  ///
+  /// In en, this message translates to:
+  /// **'AI Parse'**
+  String get txQuickAddAiParse;
+
+  /// No description provided for @txQuickAddAiParsing.
+  ///
+  /// In en, this message translates to:
+  /// **'Parsing...'**
+  String get txQuickAddAiParsing;
+
+  /// No description provided for @txQuickAddOutlier.
+  ///
+  /// In en, this message translates to:
+  /// **'Unusually large amount'**
+  String get txQuickAddOutlier;
+
+  /// No description provided for @txFormAiSuggestedCat.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested: {category}'**
+  String txFormAiSuggestedCat(String category);
+
+  /// No description provided for @txFormApplySuggestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get txFormApplySuggestion;
 }
 
 class _AppLocalizationsDelegate
