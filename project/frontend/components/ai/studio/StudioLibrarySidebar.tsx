@@ -94,9 +94,10 @@ export function StudioLibrarySidebar({
 
   return (
     <aside
+      data-studio-tour="palette"
       dir={isArabic ? "rtl" : "ltr"}
       aria-label={isArabic ? "مكتبة العقد المالية" : "Financial Node Library"}
-      className="w-[228px] xl:w-[244px] shrink-0 border-e border-gray-200 dark:border-white/[0.08] bg-white/95 dark:bg-[#090f1e]/95 backdrop-blur-md flex flex-col h-full overflow-hidden z-20 max-lg:absolute max-lg:inset-y-0 max-lg:start-0 max-lg:shadow-2xl"
+      className="w-[214px] xl:w-[236px] shrink-0 border-e border-gray-200 dark:border-white/[0.08] bg-white/95 dark:bg-[#090f1e]/95 backdrop-blur-md flex flex-col h-full overflow-hidden z-20 max-lg:absolute max-lg:inset-y-0 max-lg:start-0 max-lg:shadow-2xl"
     >
       {/* Compact Search Header */}
       <div className="p-2.5 border-b border-gray-200 dark:border-white/[0.08]">

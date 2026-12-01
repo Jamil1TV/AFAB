@@ -5,6 +5,7 @@ import com.afab.ai.studio.engine.DecisionStudioRegistry;
 import com.afab.ai.studio.service.DecisionStudioAiAssistantService;
 import com.afab.ai.studio.service.DecisionStudioExportService;
 import com.afab.ai.studio.service.DecisionStudioExportService.ExportedFile;
+import com.afab.ai.studio.service.DecisionStudioGoalSeekService;
 import com.afab.ai.studio.service.DecisionStudioRunService;
 import com.afab.ai.studio.service.DecisionStudioService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,19 +29,22 @@ public class DecisionStudioController {
     private final DecisionStudioRunService runService;
     private final DecisionStudioExportService exportService;
     private final DecisionStudioAiAssistantService aiAssistantService;
+    private final DecisionStudioGoalSeekService goalSeekService;
 
     public DecisionStudioController(
             DecisionStudioRegistry registry,
             DecisionStudioService studioService,
             DecisionStudioRunService runService,
             DecisionStudioExportService exportService,
-            @Autowired(required = false) DecisionStudioAiAssistantService aiAssistantService
+            @Autowired(required = false) DecisionStudioAiAssistantService aiAssistantService,
+            @Autowired(required = false) DecisionStudioGoalSeekService goalSeekService
     ) {
         this.registry = registry;
         this.studioService = studioService;
         this.runService = runService;
         this.exportService = exportService;
         this.aiAssistantService = aiAssistantService;
+        this.goalSeekService = goalSeekService;
     }
 
     @GetMapping("/catalog")
@@ -323,6 +327,22 @@ public class DecisionStudioController {
             throw new IllegalStateException("AI Assistant service is not configured.");
         }
         return aiAssistantService;
+    }
+
+    @PostMapping("/{studioId}/goal-seek")
+    public ResponseEntity<GoalSeekResponseDTO> goalSeek(
+            Authentication authentication,
+            @PathVariable UUID studioId,
+            @RequestBody(required = false) GoalSeekRequest request,
+            @RequestParam(required = false) String lang,
+            @RequestHeader(value = "Accept-Language", required = false) String acceptLanguage
+    ) {
+        if (goalSeekService == null) {
+            throw new IllegalStateException("Goal-Seek solver service is not configured.");
+        }
+        return ResponseEntity.ok(goalSeekService.solve(
+                authentication.getName(), studioId, request, resolveLang(lang, acceptLanguage)
+        ));
     }
 
     private String resolveLang(String lang, String acceptLanguage) {

@@ -9549,6 +9549,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open in Visual Studio'**
   String get openInVisualStudio;
+
+  /// No description provided for @studioGoalSeekTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal-Seek Solver'**
+  String get studioGoalSeekTitle;
+
+  /// No description provided for @studioQuickGuideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Interactive Guide'**
+  String get studioQuickGuideTitle;
+
+  /// No description provided for @studioFixWiringAi.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix Wiring with AI'**
+  String get studioFixWiringAi;
+
+  /// No description provided for @studioTestLabBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Test Lab (14n)'**
+  String get studioTestLabBtn;
+
+  /// No description provided for @studioBadLabBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Bad Lab + AI Fix'**
+  String get studioBadLabBtn;
 }
 
 class _AppLocalizationsDelegate

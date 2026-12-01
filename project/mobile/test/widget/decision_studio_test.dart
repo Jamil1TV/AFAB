@@ -48,6 +48,7 @@ class _FakeStudioAiRepo extends AiRepository {
 
   bool runCalled = false;
   bool applyCalled = false;
+  bool goalSeekCalled = false;
   bool createdFromLegacy = false;
 
   @override
@@ -358,6 +359,82 @@ class _FakeStudioAiRepo extends AiRepository {
   }
 
   @override
+  Future<StudioGoalSeekResponseDto> goalSeekStudio(
+    String studioId, {
+    StudioGraphDocumentDto? graphOverride,
+    String? variantId,
+    String objective = 'LOWEST_CASH_MIN',
+    double targetValue = 0,
+    List<String>? allowedNodeTypes,
+    int seed = 42,
+    String lang = 'en',
+  }) async {
+    goalSeekCalled = true;
+    return const StudioGoalSeekResponseDto(
+      studioId: 'studio-1',
+      objective: 'LOWEST_CASH_MIN',
+      targetValue: 0,
+      baseCurrency: 'TND',
+      currentVerdict: 'DEFICIT_RISK',
+      currentMetricValue: -4200,
+      currentEndingScenario: 8500,
+      currentLowestCashPoint: -4200,
+      currentDeficitProbabilityPct: 48.0,
+      alreadyMet: false,
+      solutions: [
+        StudioGoalSeekSolutionDto(
+          id: 'gs-1',
+          rank: 1,
+          nodeId: 'n2',
+          nodeType: 'afab.assumption.hire_employee',
+          nodeLabel: 'Senior Engineer',
+          parameterKey: 'headcount',
+          parameterLabelEn: 'Headcount',
+          parameterLabelAr: 'عدد الموظفين',
+          beforeValue: 2,
+          afterValue: 1,
+          targetMet: true,
+          achievedMetricValue: 1200,
+          endingScenario: 26000,
+          lowestCashPoint: 1200,
+          deficitProbabilityPct: 5.0,
+          verdict: 'AFFORDABLE',
+          patch: StudioAiPatchOpDto(
+            op: 'UPDATE_PARAM',
+            targetNodeId: 'n2',
+            targetNodeType: 'afab.assumption.hire_employee',
+            parameterKey: 'headcount',
+            beforeValue: 2,
+            afterValue: 1,
+            reasonEn: 'Adjust Senior Engineer headcount from 2 to 1',
+            reasonAr: 'تعديل عدد الموظفين من 2 إلى 1',
+          ),
+        ),
+      ],
+      combinedMinimumPatches: [
+        StudioAiPatchOpDto(
+          op: 'UPDATE_PARAM',
+          targetNodeId: 'n2',
+          targetNodeType: 'afab.assumption.hire_employee',
+          parameterKey: 'headcount',
+          beforeValue: 2,
+          afterValue: 1,
+          reasonEn: 'Reduce headcount to 1',
+          reasonAr: 'تقليص التوظيف إلى 1',
+        ),
+      ],
+      combinedTargetMet: true,
+      combinedAchievedMetricValue: 1200,
+      combinedEndingScenario: 26000,
+      combinedLowestCashPoint: 1200,
+      combinedDeficitProbabilityPct: 5.0,
+      summaryEn: 'Solved deterministically: reduce headcount to 1 to achieve 1,200 TND trough.',
+      summaryAr: 'تم الحل: تقليص التوظيف إلى 1 يحقق أدنى سيولة 1200.',
+      durationMs: 42,
+    );
+  }
+
+  @override
   Future<StudioDetailDto> aiApplyStudioProposal(
     String studioId, {
     required String proposalId,
@@ -578,6 +655,45 @@ void main() {
         await tester.tap(find.text('البناء السريع'));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'opens Goal-Seek Solver sheet and Interactive Quick Guide walkthrough cleanly',
+      (tester) async {
+        _setViewport(tester, const Size(430, 900));
+        final repo = _FakeStudioAiRepo();
+
+        await tester.pumpWidget(_wrapStudio(prefs: prefs, repo: repo));
+        await tester.pumpAndSettle();
+
+        // Open Guide sheet & advance step
+        await tester.ensureVisible(find.text('Guide'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Guide'));
+        await tester.pumpAndSettle();
+        expect(find.text('Studio Interactive Guide (1/5)'), findsOneWidget);
+        await tester.tap(find.text('Next'));
+        await tester.pumpAndSettle();
+        expect(find.text('Studio Interactive Guide (2/5)'), findsOneWidget);
+        Navigator.of(tester.element(find.text('Studio Interactive Guide (2/5)'))).pop();
+        await tester.pumpAndSettle();
+
+        // Open Goal Seek sheet, solve, and apply solution
+        await tester.ensureVisible(find.text('Goal Seek'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Goal Seek'));
+        await tester.pumpAndSettle();
+        expect(find.text('Deterministic Goal-Seek Solver'), findsOneWidget);
+
+        await tester.tap(find.text('Solve'));
+        await tester.pumpAndSettle();
+        expect(repo.goalSeekCalled, isTrue);
+        expect(find.text('Apply Balanced Plan & Run'), findsOneWidget);
+
+        await tester.tap(find.text('Apply Balanced Plan & Run'));
+        await tester.pumpAndSettle();
+        expect(repo.applyCalled, isTrue);
       },
     );
   });

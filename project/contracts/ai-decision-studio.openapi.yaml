@@ -190,6 +190,24 @@ paths:
       responses:
         '200':
           description: Proposed tabular preview and column mapping
+  /api/v1/ai/studios/{studioId}/goal-seek:
+    post:
+      summary: Deterministically solve minimum single-lever and combined assumption changes to satisfy a financial target
+      parameters:
+        - name: studioId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: lang
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Ranked deterministic goal-seek solutions and verified combined minimum patch plan
 components:
   securitySchemes:
     bearerAuth:

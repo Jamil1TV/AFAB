@@ -1572,5 +1572,10 @@
   "decisionLabTabStudio": "الاستوديو البصري",
   "decisionLabTabQuickBuilder": "البناء السريع",
   "decisionLabTabVault": "الأرشيف والمقارنة",
-  "openInVisualStudio": "فتح في الاستوديو البصري"
+  "openInVisualStudio": "فتح في الاستوديو البصري",
+  "studioGoalSeekTitle": "البحث العكسي للأهداف",
+  "studioQuickGuideTitle": "دليل تفاعلي",
+  "studioFixWiringAi": "إصلاح الربط بالذكاء",
+  "studioTestLabBtn": "مختبر جاهز (14 عقدة)",
+  "studioBadLabBtn": "نموذج أزمة + إصلاح AI"
 }

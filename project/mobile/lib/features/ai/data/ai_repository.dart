@@ -1160,6 +1160,35 @@ class AiRepository {
       throw ErrorMapper.fromDio(e);
     }
   }
+
+  Future<StudioGoalSeekResponseDto> goalSeekStudio(
+    String studioId, {
+    StudioGraphDocumentDto? graphOverride,
+    String? variantId,
+    String objective = 'LOWEST_CASH_MIN',
+    double targetValue = 0,
+    List<String>? allowedNodeTypes,
+    int seed = 42,
+    String lang = 'en',
+  }) async {
+    try {
+      final res = await dio.post<Map<String, dynamic>>(
+        '/ai/studios/$studioId/goal-seek',
+        queryParameters: {'lang': lang},
+        data: {
+          if (graphOverride != null) 'graphOverride': graphOverride.toJson(),
+          'variantId': ?variantId,
+          'objective': objective,
+          'targetValue': targetValue,
+          'allowedNodeTypes': ?allowedNodeTypes,
+          'seed': seed,
+        },
+      );
+      return StudioGoalSeekResponseDto.fromJson(res.data ?? const {});
+    } on DioException catch (e) {
+      throw ErrorMapper.fromDio(e);
+    }
+  }
 }
 
 final aiRepositoryProvider = Provider<AiRepository>((ref) {

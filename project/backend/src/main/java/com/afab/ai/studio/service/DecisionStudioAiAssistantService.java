@@ -18,6 +18,7 @@ import com.afab.ai.studio.engine.DecisionStudioRegistry;
 import com.afab.ai.studio.engine.FinancialGraphValidator;
 import com.afab.ai.studio.engine.StudioSnapshotLoader;
 import com.afab.ai.studio.engine.StudioSnapshotLoader.LoadedBusinessSnapshot;
+import com.afab.ai.studio.model.FinancialPortType;
 import com.afab.business.Business;
 import com.afab.business.BusinessAccessGuard;
 import com.afab.business.CurrentBusinessService;
@@ -279,66 +280,128 @@ public class DecisionStudioAiAssistantService {
             warnings.add(isAr ? issue.messageAr() : issue.messageEn());
         }
 
-        // Deterministic rule-grounded parameter improvement suggestions
+        // 1. Structural auto-wiring & validation repair (missing required inputs / isolated assumption nodes)
+        List<StudioAiPatchOp> structuralPatches = generateStructuralRepairPatches(doc, val);
+        patches.addAll(structuralPatches);
+
+        // 2. Deterministic rule-grounded parameter improvement suggestions
+        boolean isStressed = run != null && run.result() != null && !"AFFORDABLE".equals(run.result().verdict());
+        boolean isDeficitRisk = run != null && run.result() != null && "DEFICIT_RISK".equals(run.result().verdict());
         if (doc.nodes() != null) {
             for (StudioNode n : doc.nodes()) {
                 Map<String, Object> p = n.parameters() != null ? n.parameters() : Map.of();
                 if ("afab.assumption.hire_employee".equals(n.type())) {
+                    int headcount = toInt(p.get("headcount"), 1);
                     int startM = toInt(p.get("startMonth"), 1);
-                    if (run != null && run.result() != null && "DEFICIT_RISK".equals(run.result().verdict()) && startM < 4) {
+                    if (isStressed && headcount > 1) {
                         patches.add(new StudioAiPatchOp(
-                                "UPDATE_PARAM", n.id(), n.type(), "startMonth", startM, Math.min(6, startM + 2),
+                                "UPDATE_PARAM", n.id(), n.type(), "headcount", headcount, 1,
+                                "Scale down immediate headcount from " + headcount + " to 1 hire to cut recurring payroll burn.",
+                                "تقليص التوظيف الفوري من " + headcount + " إلى موظف واحد لتخفيف حرق الرواتب.", null, null
+                        ));
+                    }
+                    if (isDeficitRisk && startM < 4) {
+                        patches.add(new StudioAiPatchOp(
+                                "UPDATE_PARAM", n.id(), n.type(), "startMonth", startM, Math.min(6, startM + 3),
                                 "Delay hiring start month to reduce immediate trough pressure (" + run.result().lowestCashPoint() + " " + studio.getBaseCurrency() + ").",
                                 "تأجيل شهر بدء التوظيف لتخفيف الضغط النقدي الفوري.", null, null
                         ));
                     }
                 } else if ("afab.assumption.expense_change".equals(n.type())) {
                     double chg = toDouble(p.get("changePct"), 0.0);
-                    if (run != null && run.result() != null && !"AFFORDABLE".equals(run.result().verdict()) && chg > -10.0) {
+                    if (isStressed && chg > -10.0) {
+                        double suggestedChg = chg > 10.0 ? -5.0 : Math.max(-25.0, chg - 10.0);
                         patches.add(new StudioAiPatchOp(
-                                "UPDATE_PARAM", n.id(), n.type(), "changePct", chg, Math.max(-25.0, chg - 10.0),
-                                "Test a 10% operating cost discipline lever to narrow deficit risk (" + run.result().deficitProbabilityPct() + "%).",
-                                "اختبار خفض المصروفات التشغيلية بنسبة 10% لتقليص احتمال العجز.", null, null
+                                "UPDATE_PARAM", n.id(), n.type(), "changePct", chg, suggestedChg,
+                                "Cut operating cost expansion (" + chg + "% → " + suggestedChg + "%) to lower deficit probability (" + run.result().deficitProbabilityPct() + "%).",
+                                "خفض تضخم المصروفات التشغيلية (" + chg + "% → " + suggestedChg + "%) لتقليص احتمال العجز.", null, null
+                        ));
+                    }
+                } else if ("afab.assumption.customer_event".equals(n.type())) {
+                    int delay = toInt(p.get("delayDays"), 0);
+                    if (isStressed && delay > 30) {
+                        patches.add(new StudioAiPatchOp(
+                                "UPDATE_PARAM", n.id(), n.type(), "delayDays", delay, 25,
+                                "Enforce AR collection follow-up to pull receivable slippage from " + delay + " days down to 25 days.",
+                                "تشديد تحصيل الفواتير لتقليص تأخر السداد من " + delay + " إلى 25 يوماً.", null, null
+                        ));
+                    }
+                } else if ("afab.assumption.revenue_change".equals(n.type())) {
+                    double revChg = toDouble(p.get("changePct"), 0.0);
+                    if (isStressed && revChg < -10.0) {
+                        double recoveredRevChg = Math.min(-5.0, revChg + 14.0);
+                        patches.add(new StudioAiPatchOp(
+                                "UPDATE_PARAM", n.id(), n.type(), "changePct", revChg, recoveredRevChg,
+                                "Deploy retention & pricing defense levers to narrow revenue contraction from " + revChg + "% to " + recoveredRevChg + "%.",
+                                "تطبيق خطة استبقاء وتسعير لتقليص انكماش المبيعات من " + revChg + "% إلى " + recoveredRevChg + "%.", null, null
                         ));
                     }
                 } else if ("afab.assumption.cash_reserve".equals(n.type()) && toDouble(p.get("amount"), 0.0) == 0.0) {
                     patches.add(new StudioAiPatchOp(
-                            "UPDATE_PARAM", n.id(), n.type(), "amount", 0.0, 15000.0,
-                            "Add a hypothetical 15,000 cash buffer assumption to measure true runway cushion.",
-                            "إضافة احتياطي نقدي افتراضي لاختبار هامش الأمان والسيولة.", null, null
+                            "UPDATE_PARAM", n.id(), n.type(), "amount", 0.0, 25000.0,
+                            "Allocate a 25,000 opening liquidity buffer to absorb early trough pressure.",
+                            "تخصيص احتياطي سيولة افتتاحي بقيمة 25,000 لامتصاص العجز المبكر.", null, null
                     ));
                 }
             }
         }
 
+        StudioGraphDocument patchedPreviewDoc = !patches.isEmpty() ? applyPatchesToGraph(doc, patches) : null;
+        GraphValidationReport postPatchValidation = patchedPreviewDoc != null
+                ? validator.validate(patchedPreviewDoc, studio.getBaseCurrency())
+                : val;
+
         StringBuilder summary = new StringBuilder();
-        String usedModel = "deterministic-diagnostics-v1";
+        String usedModel = "deterministic-diagnostics-v2";
         boolean aiUsed = false;
 
         if (!val.valid()) {
-            summary.append(isAr ? "يحتوي النموذج على " + val.errorCount() + " أخطاء تحقق تحتاج إلى إصلاح قبل التشغيل."
-                    : "Graph has " + val.errorCount() + " structural validation error(s) preventing execution.");
+            if (!structuralPatches.isEmpty() && postPatchValidation.valid()) {
+                summary.append(isAr
+                        ? "يحتوي النموذج على " + val.errorCount() + " أخطاء تحقق. أعدّ المساعد خطة ربط تلقائي من " + structuralPatches.size() + " خطوة لإصلاح المدخلات المفقودة وتشغيل المحاكاة فوراً."
+                        : "Graph has " + val.errorCount() + " structural error(s). Auto-wiring generated " + structuralPatches.size() + " structural patch(es) to supply missing inputs and make the flow runnable.");
+            } else {
+                summary.append(isAr ? "يحتوي النموذج على " + val.errorCount() + " أخطاء تحقق تحتاج إلى إصلاح قبل التشغيل."
+                        : "Graph has " + val.errorCount() + " structural validation error(s) preventing execution.");
+            }
         } else if (run != null && run.result() != null) {
             summary.append(isAr
-                    ? String.format("التشخيص: الحالة %s، أدنى سيولة %s %s، احتمال العجز %.1f%%.",
-                        run.result().verdict(), run.result().lowestCashPoint(), studio.getBaseCurrency(), run.result().deficitProbabilityPct())
-                    : String.format("Diagnosis: verdict=%s, lowest trough=%s %s, deficit probability=%.1f%%.",
-                        run.result().verdict(), run.result().lowestCashPoint(), studio.getBaseCurrency(), run.result().deficitProbabilityPct()));
+                    ? String.format("التشخيص: الحالة %s، النقد النهائي %s %s، أدنى سيولة %s %s، احتمال العجز %.1f%%.",
+                        run.result().verdict(), run.result().endingScenario(), studio.getBaseCurrency(),
+                        run.result().lowestCashPoint(), studio.getBaseCurrency(), run.result().deficitProbabilityPct())
+                    : String.format("Diagnosis: verdict=%s, ending=%s %s, lowest trough=%s %s, deficit probability=%.1f%%.",
+                        run.result().verdict(), run.result().endingScenario(), studio.getBaseCurrency(),
+                        run.result().lowestCashPoint(), studio.getBaseCurrency(), run.result().deficitProbabilityPct()));
+        } else if (!structuralPatches.isEmpty()) {
+            summary.append(isAr
+                    ? "تم اكتشاف عقد غير موصولة؛ يمكنك تطبيق " + structuralPatches.size() + " تعديلات ربط تلقائي لدمجها في المسار المالي."
+                    : "Detected isolated block(s); apply the " + structuralPatches.size() + " auto-wire patch(es) to connect them into the cashflow pipeline.");
         } else {
             summary.append(isAr ? "النموذج سليم هيكلياً وجاهز للتشغيل." : "Model graph is structurally valid and ready to execute.");
         }
 
-        if (isGemmaReady() && val.valid()) {
+        if (isGemmaReady()) {
             try {
+                String patchPreview = patches.stream()
+                        .map(pt -> switch (pt.op()) {
+                            case "ADD_NODE" -> "ADD_NODE(" + pt.targetNodeId() + ":" + pt.targetNodeType() + ")";
+                            case "ADD_EDGE" -> "ADD_EDGE(" + (pt.edgeToAdd() != null ? pt.edgeToAdd().sourceNodeId() + "." + pt.edgeToAdd().sourcePortId() + "->" + pt.edgeToAdd().targetNodeId() + "." + pt.edgeToAdd().targetPortId() : pt.targetNodeId()) + ")";
+                            case "REMOVE_EDGE" -> "REMOVE_EDGE(" + pt.targetNodeId() + ")";
+                            default -> pt.targetNodeId() + "." + pt.parameterKey() + ": " + pt.beforeValue() + "->" + pt.afterValue();
+                        })
+                        .reduce((a, b) -> a + "; " + b).orElse("none");
+                String issuePreview = warnings.isEmpty() ? "none" : String.join(" | ", warnings.subList(0, Math.min(5, warnings.size())));
                 GatewayChatResponse res = modelGateway.chat(new GatewayChatRequest(
                         aiProperties.getChatModel(),
                         List.of(
                                 GatewayMessage.system(isAr
-                                        ? "لخص تشخيص النموذج المالي واقترح تعديلاً عملياً واحداً في جملتين بالعربية استناداً إلى الأرقام المعطاة فقط."
-                                        : "Summarize model health diagnosis and the proposed adjustment rationale in 2 concise English sentences using only supplied figures."),
-                                GatewayMessage.user("Diagnosis=" + summary + " | Goal=" + (req != null && req.goal() != null ? req.goal() : "Resilience") + " | PatchCount=" + patches.size())
+                                        ? "أنت مستشار القرارات المالية في AFAB. اشرح سبب تعثر أو أخطاء النموذج ثم وضّح أثر التعديلات المقترحة في 3 جمل عملية بالعربية باستخدام الأرقام المعطاة فقط."
+                                        : "You are AFAB Decision Studio's financial turnaround advisor. Using ONLY the supplied diagnosis, issues, and recovery patches, explain what is breaking the cashflow/graph and why the proposed fixes help in 3 concise actionable sentences."),
+                                GatewayMessage.user("BaseDiagnosis=" + summary + " | Issues=" + issuePreview
+                                        + " | Goal=" + (req != null && req.goal() != null ? req.goal() : "Liquidity Recovery")
+                                        + " | ProposedPatches=" + patchPreview)
                         ),
-                        List.of(), 4096, 220, false
+                        List.of(), 4096, 300, false
                 ));
                 if (res != null && res.content() != null && !res.content().isBlank()) {
                     String cleaned = THINK_BLOCK.matcher(res.content()).replaceAll("").trim();
@@ -348,7 +411,9 @@ public class DecisionStudioAiAssistantService {
                         aiUsed = true;
                     }
                 }
-            } catch (Exception ignored) {}
+            } catch (Exception e) {
+                log.debug("Gemma suggest fallback engaged cleanly: {}", e.getMessage());
+            }
         }
 
         long durMs = Math.max(1L, (System.nanoTime() - startNs) / 1_000_000L);
@@ -359,8 +424,8 @@ public class DecisionStudioAiAssistantService {
                 val.valid() ? "SUGGEST_PATCH" : "DIAGNOSE_GRAPH",
                 summary.toString(),
                 null,
-                val.valid(),
-                val.issues(),
+                postPatchValidation.valid(),
+                postPatchValidation.issues(),
                 patches,
                 List.of(),
                 warnings,
@@ -737,23 +802,470 @@ public class DecisionStudioAiAssistantService {
         );
     }
 
+    /**
+     * Generates deterministic, non-cyclic structural auto-wiring & missing-provider patches
+     * for graphs with MISSING_REQUIRED_INPUT errors or isolated assumption blocks.
+     */
+    private List<StudioAiPatchOp> generateStructuralRepairPatches(
+            StudioGraphDocument doc, GraphValidationReport val
+    ) {
+        if (doc == null || doc.nodes() == null || doc.nodes().isEmpty()) {
+            return List.of();
+        }
+        List<StudioNode> workingNodes = new ArrayList<>(doc.nodes());
+        List<StudioEdge> workingEdges = new ArrayList<>(doc.edges() != null ? doc.edges() : List.of());
+
+        Set<String> usedNodeIds = new LinkedHashSet<>();
+        workingNodes.forEach(n -> usedNodeIds.add(n.id()));
+        Set<String> usedEdgeIds = new LinkedHashSet<>();
+        workingEdges.forEach(e -> usedEdgeIds.add(e.id()));
+
+        List<StudioAiPatchOp> removeEdgeOps = new ArrayList<>();
+        List<StudioAiPatchOp> addNodeOps = new ArrayList<>();
+        List<StudioAiPatchOp> addEdgeOps = new ArrayList<>();
+
+        // Process existing active nodes in topological category priority so upstream blocks wire first
+        List<StudioNode> sortedExisting = new ArrayList<>(workingNodes);
+        sortedExisting.sort(Comparator.comparingInt(this::categoryOrder).thenComparing(StudioNode::id));
+
+        for (StudioNode target : sortedExisting) {
+            if (Boolean.TRUE.equals(target.disabled())) continue;
+            wireMissingInputsRecursively(
+                    target, workingNodes, workingEdges, usedNodeIds, usedEdgeIds,
+                    addNodeOps, addEdgeOps, 0
+            );
+        }
+
+        // Also splice isolated ASSUMPTION nodes (whose optional inputs weren't connected) into baseline -> proj flow
+        if (workingNodes.size() > 1) {
+            for (StudioNode iso : new ArrayList<>(workingNodes)) {
+                if (Boolean.TRUE.equals(iso.disabled())) continue;
+                NodeTypeDescriptor isoDesc = registry.findNode(iso.type()).orElse(null);
+                if (isoDesc == null || !"ASSUMPTION".equals(isoDesc.category())) continue;
+                boolean hasOutgoing = workingEdges.stream()
+                        .anyMatch(e -> e.sourceNodeId().equals(iso.id()));
+                if (hasOutgoing) continue;
+
+                // Connect optional baseline inputs if missing
+                for (NodePortSpec inPort : isoDesc.inputs()) {
+                    if (!hasIncomingEdge(workingEdges, iso.id(), inPort.id())) {
+                        StudioNode baseSource = findExistingNodeByType(workingNodes, "afab.data.baseline");
+                        if (baseSource != null) {
+                            NodePortSpec matchOut = pickBestCompatibleOutput(
+                                    baseSource, registry.findNode(baseSource.type()).orElse(null),
+                                    inPort, workingNodes, workingEdges, iso.id()
+                            );
+                            if (matchOut != null) {
+                                appendEdgePatch(baseSource, matchOut.id(), iso, inPort.id(),
+                                        workingEdges, usedEdgeIds, addEdgeOps,
+                                        "Wire " + isoDesc.titleEn() + " input from Business Baseline.",
+                                        "ربط مدخل " + isoDesc.titleAr() + " ببيانات خط الأساس.");
+                            }
+                        }
+                    }
+                }
+                // Splice assumption adjusted series into Cash Flow Projection if present
+                StudioNode proj = findExistingNodeByType(workingNodes, "afab.calc.cashflow_projection");
+                if (proj != null && !wouldCreateCycle(workingEdges, iso.id(), proj.id())) {
+                    spliceAssumptionIntoProjection(iso, isoDesc, proj, workingNodes, workingEdges, usedEdgeIds, removeEdgeOps, addEdgeOps);
+                }
+            }
+        }
+
+        if (removeEdgeOps.isEmpty() && addNodeOps.isEmpty() && addEdgeOps.isEmpty()) {
+            return List.of();
+        }
+        List<StudioAiPatchOp> ordered = new ArrayList<>();
+        ordered.addAll(removeEdgeOps);
+        ordered.addAll(addNodeOps);
+        ordered.addAll(addEdgeOps);
+        return ordered;
+    }
+
+    private void wireMissingInputsRecursively(
+            StudioNode target,
+            List<StudioNode> workingNodes,
+            List<StudioEdge> workingEdges,
+            Set<String> usedNodeIds,
+            Set<String> usedEdgeIds,
+            List<StudioAiPatchOp> addNodeOps,
+            List<StudioAiPatchOp> addEdgeOps,
+            int depth
+    ) {
+        if (depth > 4) return;
+        NodeTypeDescriptor targetDesc = registry.findNode(target.type()).orElse(null);
+        if (targetDesc == null) return;
+
+        for (NodePortSpec inPort : targetDesc.inputs()) {
+            if (!inPort.required() || hasIncomingEdge(workingEdges, target.id(), inPort.id())) {
+                continue;
+            }
+            CompatibleMatch existingMatch = findBestCompatibleMatch(target, inPort, workingNodes, workingEdges);
+            if (existingMatch != null) {
+                appendEdgePatch(
+                        existingMatch.node(), existingMatch.port().id(),
+                        target, inPort.id(),
+                        workingEdges, usedEdgeIds, addEdgeOps,
+                        "Auto-wire '" + existingMatch.port().labelEn() + "' to '" + targetDesc.titleEn() + "." + inPort.labelEn() + "'.",
+                        "ربط تلقائي لمنفذ '" + existingMatch.port().labelAr() + "' مع '" + inPort.labelAr() + "'."
+                );
+                continue;
+            }
+
+            // No compatible provider exists yet on canvas -> spawn canonical provider block upstream
+            String canonicalType = pickCanonicalProviderType(inPort);
+            if (canonicalType == null) continue;
+            NodeTypeDescriptor providerDesc = registry.findNode(canonicalType).orElse(null);
+            if (providerDesc == null) continue;
+
+            StudioNode spawned = buildSpawnedNode(providerDesc, target, workingNodes, usedNodeIds, depth);
+            workingNodes.add(spawned);
+            addNodeOps.add(new StudioAiPatchOp(
+                    "ADD_NODE", spawned.id(), spawned.type(), null, null, spawned.label(),
+                    "Add missing upstream '" + providerDesc.titleEn() + "' block to supply '" + inPort.labelEn() + "'.",
+                    "إضافة عقدة '" + providerDesc.titleAr() + "' المفقودة لتزويد '" + inPort.labelAr() + "'.",
+                    spawned, null
+            ));
+
+            // Ensure any required inputs of the newly spawned provider (e.g. spawned cashflow_projection) are satisfied too
+            wireMissingInputsRecursively(
+                    spawned, workingNodes, workingEdges, usedNodeIds, usedEdgeIds,
+                    addNodeOps, addEdgeOps, depth + 1
+            );
+
+            NodePortSpec spawnedOut = pickBestCompatibleOutput(
+                    spawned, providerDesc, inPort, workingNodes, workingEdges, target.id()
+            );
+            if (spawnedOut != null) {
+                appendEdgePatch(
+                        spawned, spawnedOut.id(), target, inPort.id(),
+                        workingEdges, usedEdgeIds, addEdgeOps,
+                        "Connect spawned '" + providerDesc.titleEn() + "." + spawnedOut.labelEn() + "' to '" + targetDesc.titleEn() + "." + inPort.labelEn() + "'.",
+                        "توصيل '" + providerDesc.titleAr() + "' إلى '" + targetDesc.titleAr() + "'."
+                );
+            }
+        }
+    }
+
+    private void spliceAssumptionIntoProjection(
+            StudioNode assumption,
+            NodeTypeDescriptor assumpDesc,
+            StudioNode proj,
+            List<StudioNode> workingNodes,
+            List<StudioEdge> workingEdges,
+            Set<String> usedEdgeIds,
+            List<StudioAiPatchOp> removeEdgeOps,
+            List<StudioAiPatchOp> addEdgeOps
+    ) {
+        boolean hireHasRevUplift = "afab.assumption.hire_employee".equals(assumption.type())
+                && assumption.parameters() != null
+                && toDouble(assumption.parameters().get("expectedMonthlyRevenueUplift"), 0.0) > 0.0;
+
+        for (NodePortSpec outPort : assumpDesc.outputs()) {
+            if (outPort.portType() != FinancialPortType.MONEY_SERIES) continue;
+            String outId = outPort.id().toLowerCase(Locale.ROOT);
+            String targetPortId = null;
+            if (outId.contains("expense") || ("afab.assumption.expense_change".equals(assumption.type()) && "adjustedseries".equals(outId))) {
+                targetPortId = "outflowSeries";
+            } else if ((!"afab.assumption.hire_employee".equals(assumption.type()) || hireHasRevUplift)
+                    && (outId.contains("revenue") || ("afab.assumption.revenue_change".equals(assumption.type()) && "adjustedseries".equals(outId)))) {
+                targetPortId = "inflowSeries";
+            }
+            if (targetPortId == null) continue;
+
+            final String dstPort = targetPortId;
+            StudioEdge directFromBase = workingEdges.stream()
+                    .filter(e -> e.targetNodeId().equals(proj.id()) && e.targetPortId().equals(dstPort))
+                    .findFirst().orElse(null);
+
+            if (directFromBase != null) {
+                boolean srcIsBaseline = "afab.data.baseline".equals(
+                        findNodeById(workingNodes, directFromBase.sourceNodeId()).map(StudioNode::type).orElse(null));
+                if (!srcIsBaseline) continue;
+                removeEdgeOps.add(new StudioAiPatchOp(
+                        "REMOVE_EDGE", directFromBase.id(), proj.type(), dstPort, directFromBase.sourceNodeId(), assumption.id(),
+                        "Re-route baseline series through '" + assumpDesc.titleEn() + "' before projection.",
+                        "إعادة توجيه السلسلة الأساسية عبر '" + assumpDesc.titleAr() + "' قبل الإسقاط النقدي.",
+                        null, directFromBase
+                ));
+                workingEdges.remove(directFromBase);
+            }
+            if (!hasIncomingEdge(workingEdges, proj.id(), dstPort)) {
+                appendEdgePatch(
+                        assumption, outPort.id(), proj, dstPort,
+                        workingEdges, usedEdgeIds, addEdgeOps,
+                        "Wire '" + assumpDesc.titleEn() + "' output into Cash Flow Projection.",
+                        "ربط مخرج '" + assumpDesc.titleAr() + "' مع الإسقاط النقدي."
+                );
+            }
+        }
+    }
+
+    private Optional<StudioNode> findNodeById(List<StudioNode> nodes, String nodeId) {
+        return nodes.stream().filter(n -> nodeId.equals(n.id())).findFirst();
+    }
+
+    private record CompatibleMatch(StudioNode node, NodePortSpec port, int score) {}
+
+    private CompatibleMatch findBestCompatibleMatch(
+            StudioNode target, NodePortSpec targetInPort,
+            List<StudioNode> candidates, List<StudioEdge> workingEdges
+    ) {
+        CompatibleMatch best = null;
+        for (StudioNode cand : candidates) {
+            if (cand.id().equals(target.id()) || Boolean.TRUE.equals(cand.disabled())) continue;
+            if (wouldCreateCycle(workingEdges, cand.id(), target.id())) continue;
+            NodeTypeDescriptor candDesc = registry.findNode(cand.type()).orElse(null);
+            if (candDesc == null) continue;
+            NodePortSpec matchedOut = pickBestCompatibleOutput(cand, candDesc, targetInPort, candidates, workingEdges, target.id());
+            if (matchedOut == null) continue;
+            int score = scoreCandidatePort(cand, candDesc, matchedOut, targetInPort, workingEdges);
+            if (best == null || score > best.score()) {
+                best = new CompatibleMatch(cand, matchedOut, score);
+            }
+        }
+        return best;
+    }
+
+    private NodePortSpec pickBestCompatibleOutput(
+            StudioNode cand, NodeTypeDescriptor candDesc, NodePortSpec targetInPort,
+            List<StudioNode> ignoredNodes, List<StudioEdge> workingEdges, String targetNodeId
+    ) {
+        if (candDesc == null) return null;
+        NodePortSpec best = null;
+        int bestScore = Integer.MIN_VALUE;
+        for (NodePortSpec out : candDesc.outputs()) {
+            if (!FinancialPortType.isTypeCompatible(out.portType(), targetInPort.portType(), targetInPort.acceptedTypes())) {
+                continue;
+            }
+            int s = scoreCandidatePort(cand, candDesc, out, targetInPort, workingEdges);
+            if (s > bestScore) {
+                bestScore = s;
+                best = out;
+            }
+        }
+        return best;
+    }
+
+    private int scoreCandidatePort(
+            StudioNode srcNode, NodeTypeDescriptor srcDesc, NodePortSpec outPort,
+            NodePortSpec targetInPort, List<StudioEdge> workingEdges
+    ) {
+        int score = 0;
+        String dst = targetInPort.id().toLowerCase(Locale.ROOT);
+        String src = outPort.id().toLowerCase(Locale.ROOT);
+        String type = srcDesc.type().toLowerCase(Locale.ROOT);
+
+        if (dst.contains("inflow") || dst.contains("rev") || dst.contains("income")) {
+            if (src.contains("rev") || src.contains("inflow") || type.contains("revenue")) score += 45;
+            if (src.contains("exp") || src.contains("outflow") || type.contains("expense")) score -= 40;
+            if (type.startsWith("afab.assumption.") && !type.contains("expense")) score += 12;
+        } else if (dst.contains("outflow") || dst.contains("exp") || dst.contains("cost")) {
+            if (src.contains("exp") || src.contains("outflow") || type.contains("expense") || type.contains("hire")) score += 45;
+            if (src.contains("rev") || src.contains("inflow") || type.contains("revenue")) score -= 40;
+            if (type.startsWith("afab.assumption.") && (type.contains("expense") || type.contains("hire"))) score += 12;
+        } else if (dst.contains("cash") || dst.contains("starting")) {
+            if (src.contains("cashreserve") || src.contains("starting")) score += 45;
+        }
+
+        if (targetInPort.portType() == FinancialPortType.SCENARIO_RESULT) {
+            if ("afab.sim.monte_carlo".equals(srcDesc.type())) score += 35;
+            else if ("afab.sim.sensitivity".equals(srcDesc.type())) score += 25;
+            else if ("afab.calc.cashflow_projection".equals(srcDesc.type())) score += 15;
+        }
+
+        long outUseCount = workingEdges.stream()
+                .filter(e -> e.sourceNodeId().equals(srcNode.id()) && e.sourcePortId().equals(outPort.id()))
+                .count();
+        score -= (int) Math.min(10, outUseCount * 2);
+        return score;
+    }
+
+    private String pickCanonicalProviderType(NodePortSpec inPort) {
+        FinancialPortType pt = inPort.portType();
+        return switch (pt) {
+            case MONEY, MONEY_SERIES, CURRENCY_CODE, DATA_TABLE -> "afab.data.baseline";
+            case INVOICE_SET -> "afab.data.invoices";
+            case CUSTOMER_SET -> "afab.data.customers";
+            case FX_RATE -> "afab.data.fx_exposure";
+            case SCENARIO_RESULT -> "afab.calc.cashflow_projection";
+            default -> inPort.acceptedTypes() != null && inPort.acceptedTypes().contains(FinancialPortType.SCENARIO_RESULT)
+                    ? "afab.calc.cashflow_projection"
+                    : "afab.data.baseline";
+        };
+    }
+
+    private StudioNode buildSpawnedNode(
+            NodeTypeDescriptor desc, StudioNode target,
+            List<StudioNode> workingNodes, Set<String> usedNodeIds, int depth
+    ) {
+        String shortSlug = desc.type().substring(desc.type().lastIndexOf('.') + 1).replace('_', '-');
+        String id = uniqueId("ai-" + shortSlug, usedNodeIds);
+        double tx = target.position() != null ? target.position().x() : 520.0;
+        double ty = target.position() != null ? target.position().y() : 220.0;
+        double offsetY = (workingNodes.size() % 3) * 140.0 - 80.0;
+        double x = Math.max(40.0, tx - 370.0 * (depth + 1));
+        double y = Math.max(40.0, ty + offsetY);
+
+        Map<String, Object> defaults = new LinkedHashMap<>();
+        if (desc.parameters() != null) {
+            for (NodeParameterSpec p : desc.parameters()) {
+                if (p.defaultValue() != null) defaults.put(p.key(), p.defaultValue());
+            }
+        }
+        return new StudioNode(
+                id, desc.type(), desc.typeVersion(), desc.titleEn(),
+                new NodePosition(x, y), defaults, false, null,
+                new NodeUiMeta(false, desc.semanticColor(), "Auto-added by AI wiring repair")
+        );
+    }
+
+    private void appendEdgePatch(
+            StudioNode src, String srcPortId, StudioNode dst, String dstPortId,
+            List<StudioEdge> workingEdges, Set<String> usedEdgeIds,
+            List<StudioAiPatchOp> addEdgeOps, String reasonEn, String reasonAr
+    ) {
+        boolean dup = workingEdges.stream().anyMatch(e ->
+                e.sourceNodeId().equals(src.id()) && e.sourcePortId().equals(srcPortId)
+                        && e.targetNodeId().equals(dst.id()) && e.targetPortId().equals(dstPortId));
+        if (dup) return;
+
+        String edgeId = uniqueId("ai-e", usedEdgeIds);
+        StudioEdge newEdge = new StudioEdge(edgeId, src.id(), srcPortId, dst.id(), dstPortId, null);
+        workingEdges.add(newEdge);
+        addEdgeOps.add(new StudioAiPatchOp(
+                "ADD_EDGE", dst.id(), dst.type(), dstPortId,
+                null, src.id() + "." + srcPortId + " -> " + dst.id() + "." + dstPortId,
+                reasonEn, reasonAr, null, newEdge
+        ));
+    }
+
+    private StudioNode findExistingNodeByType(List<StudioNode> nodes, String type) {
+        return nodes.stream()
+                .filter(n -> type.equals(n.type()) && !Boolean.TRUE.equals(n.disabled()))
+                .findFirst().orElse(null);
+    }
+
+    private boolean hasIncomingEdge(List<StudioEdge> edges, String nodeId, String portId) {
+        return edges.stream().anyMatch(e -> e.targetNodeId().equals(nodeId) && e.targetPortId().equals(portId));
+    }
+
+    private boolean wouldCreateCycle(List<StudioEdge> edges, String srcId, String dstId) {
+        if (srcId.equals(dstId)) return true;
+        Set<String> visited = new HashSet<>();
+        Deque<String> stack = new ArrayDeque<>();
+        stack.push(dstId);
+        while (!stack.isEmpty()) {
+            String cur = stack.pop();
+            if (cur.equals(srcId)) return true;
+            if (!visited.add(cur)) continue;
+            for (StudioEdge e : edges) {
+                if (e.sourceNodeId().equals(cur)) stack.push(e.targetNodeId());
+            }
+        }
+        return false;
+    }
+
+    private int categoryOrder(StudioNode n) {
+        String cat = registry.findNode(n.type()).map(NodeTypeDescriptor::category).orElse("CALCULATION");
+        return switch (cat) {
+            case "SOURCE" -> 0;
+            case "ASSUMPTION" -> 1;
+            case "FORMULA" -> 2;
+            case "CALCULATION" -> 3;
+            case "SIMULATION" -> 4;
+            case "OUTPUT" -> 5;
+            default -> 6;
+        };
+    }
+
+    private String uniqueId(String prefix, Set<String> used) {
+        int i = 1;
+        String cand = prefix + "-" + i;
+        while (used.contains(cand)) {
+            i++;
+            cand = prefix + "-" + i;
+        }
+        used.add(cand);
+        return cand;
+    }
+
     private StudioGraphDocument applyPatchesToGraph(StudioGraphDocument base, List<StudioAiPatchOp> patches) {
         if (patches == null || patches.isEmpty()) return base;
-        List<StudioNode> updatedNodes = new ArrayList<>();
+
+        Map<String, StudioNode> nodeById = new LinkedHashMap<>();
         if (base.nodes() != null) {
             for (StudioNode n : base.nodes()) {
                 Map<String, Object> params = n.parameters() != null ? new LinkedHashMap<>(n.parameters()) : new LinkedHashMap<>();
-                for (StudioAiPatchOp op : patches) {
-                    if ("UPDATE_PARAM".equals(op.op()) && n.id().equals(op.targetNodeId()) && op.parameterKey() != null) {
-                        params.put(op.parameterKey(), op.afterValue());
-                    }
-                }
-                updatedNodes.add(new StudioNode(n.id(), n.type(), n.typeVersion(), n.label(), n.position(), params, n.disabled(), n.groupId(), n.ui()));
+                nodeById.put(n.id(), new StudioNode(
+                        n.id(), n.type(), n.typeVersion(), n.label(), n.position(),
+                        params, n.disabled(), n.groupId(), n.ui()
+                ));
             }
         }
+        List<StudioEdge> updatedEdges = new ArrayList<>(base.edges() != null ? base.edges() : List.of());
+
+        for (StudioAiPatchOp op : patches) {
+            if (op == null || op.op() == null) continue;
+            switch (op.op()) {
+                case "ADD_NODE" -> {
+                    StudioNode toAdd = op.nodeToAdd();
+                    if (toAdd != null && toAdd.id() != null && !nodeById.containsKey(toAdd.id())) {
+                        Map<String, Object> params = toAdd.parameters() != null
+                                ? new LinkedHashMap<>(toAdd.parameters()) : new LinkedHashMap<>();
+                        nodeById.put(toAdd.id(), new StudioNode(
+                                toAdd.id(), toAdd.type(),
+                                toAdd.typeVersion() != null ? toAdd.typeVersion() : 1,
+                                toAdd.label(), toAdd.position(), params,
+                                toAdd.disabled(), toAdd.groupId(), toAdd.ui()
+                        ));
+                    }
+                }
+                case "REMOVE_NODE" -> {
+                    if (op.targetNodeId() != null) {
+                        nodeById.remove(op.targetNodeId());
+                        updatedEdges.removeIf(e ->
+                                op.targetNodeId().equals(e.sourceNodeId()) || op.targetNodeId().equals(e.targetNodeId()));
+                    }
+                }
+                case "UPDATE_PARAM" -> {
+                    StudioNode existing = nodeById.get(op.targetNodeId());
+                    if (existing != null && op.parameterKey() != null) {
+                        Map<String, Object> params = existing.parameters() != null
+                                ? new LinkedHashMap<>(existing.parameters()) : new LinkedHashMap<>();
+                        params.put(op.parameterKey(), op.afterValue());
+                        nodeById.put(existing.id(), new StudioNode(
+                                existing.id(), existing.type(), existing.typeVersion(), existing.label(),
+                                existing.position(), params, existing.disabled(), existing.groupId(), existing.ui()
+                        ));
+                    }
+                }
+                case "ADD_EDGE" -> {
+                    StudioEdge toAdd = op.edgeToAdd();
+                    if (toAdd != null && toAdd.sourceNodeId() != null && toAdd.targetNodeId() != null) {
+                        boolean dup = updatedEdges.stream().anyMatch(e ->
+                                e.id().equals(toAdd.id())
+                                        || (e.sourceNodeId().equals(toAdd.sourceNodeId())
+                                        && e.sourcePortId().equals(toAdd.sourcePortId())
+                                        && e.targetNodeId().equals(toAdd.targetNodeId())
+                                        && e.targetPortId().equals(toAdd.targetPortId())));
+                        if (!dup) updatedEdges.add(toAdd);
+                    }
+                }
+                case "REMOVE_EDGE" -> {
+                    String remId = op.edgeToAdd() != null ? op.edgeToAdd().id() : op.targetNodeId();
+                    if (remId != null) {
+                        updatedEdges.removeIf(e -> remId.equals(e.id()));
+                    }
+                }
+                default -> {}
+            }
+        }
+
         return new StudioGraphDocument(
                 base.schemaVersion(), base.studioId(), base.name(), base.baseCurrency(), base.timeHorizon(),
-                updatedNodes, base.edges(), base.groups(), base.annotations(), base.variants(), base.metadata()
+                new ArrayList<>(nodeById.values()), updatedEdges,
+                base.groups(), base.annotations(), base.variants(), base.metadata()
         );
     }
 

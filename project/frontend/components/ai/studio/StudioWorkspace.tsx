@@ -11,7 +11,6 @@ import {
   Background,
   BackgroundVariant,
   Controls,
-  MiniMap,
   ReactFlow,
   ReactFlowProvider,
   addEdge,
@@ -31,8 +30,10 @@ import {
   CheckCircle2,
   ChevronDown,
   Download,
+  FlaskConical,
   FolderOpen,
   GitCompare,
+  HelpCircle,
   History,
   Layers,
   LayoutGrid,
@@ -47,6 +48,7 @@ import {
   Save,
   ShieldAlert,
   Sparkles,
+  Target,
   Undo2,
   Upload,
   X,
@@ -69,6 +71,7 @@ import {
   type GraphValidationReport,
   type NodeCatalogResponse,
   type NodeTypeDescriptor,
+  type StudioAiPatchOp,
   type StudioAiProposal,
   type StudioCompareResponse,
   type StudioDetail,
@@ -88,9 +91,15 @@ import {
 } from "./FinancialStudioNode";
 import { StudioLibrarySidebar } from "./StudioLibrarySidebar";
 import { StudioInspectorAndAiPanel } from "./StudioInspectorAndAiPanel";
+import { StudioNavigatorMap } from "./StudioNavigatorMap";
 import { StudioResultsDrawer } from "./StudioResultsDrawer";
+import {
+  StudioGuidedTour,
+  type StudioTourStep,
+} from "./StudioGuidedTour";
 import { StudioImportModal } from "./StudioImportModal";
 import { StudioShareModal } from "./StudioShareModal";
+import { StudioGoalSeekModal } from "./StudioGoalSeekModal";
 import {
   PORT_TYPE_VISUALS,
   STUDIO_CATEGORY_STYLES,
@@ -111,6 +120,7 @@ export interface StudioWorkspaceProps {
 type SaveState = "saved" | "unsaved" | "saving" | "conflict" | "error";
 
 const FAVORITES_STORAGE_KEY = "afab.decisionStudio.favorites.v1";
+const TOUR_SEEN_STORAGE_KEY = "afab.decisionStudio.tourSeen.v1";
 
 const NODE_TYPES = {
   financialNode: FinancialStudioNode,
@@ -192,8 +202,11 @@ function StudioWorkspaceInner({
   );
   const [rightOpen, setRightOpen] = useState(false);
   const [rightTab, setRightTab] = useState<"inspector" | "ai">("inspector");
+  const [goalSeekModalOpen, setGoalSeekModalOpen] = useState(false);
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
   const [flowsMenuOpen, setFlowsMenuOpen] = useState(false);
+  const [horizonMenuOpen, setHorizonMenuOpen] = useState(false);
+  const [variantMenuOpen, setVariantMenuOpen] = useState(false);
   const [validationMenuOpen, setValidationMenuOpen] = useState(false);
   const [favorites, setFavorites] = useState<string[]>(() => {
     const defaults = [
@@ -246,6 +259,7 @@ function StudioWorkspaceInner({
   const [activeRun, setActiveRun] = useState<StudioRun | null>(null);
   const [traces, setTraces] = useState<StudioNodeTrace[]>([]);
   const [runningSimulation, setRunningSimulation] = useState(false);
+  const [launchingTestBuild, setLaunchingTestBuild] = useState(false);
 
   // AI Assistant
   const [aiProposal, setAiProposal] = useState<StudioAiProposal | null>(null);
@@ -273,6 +287,7 @@ function StudioWorkspaceInner({
   const onStudioActivatedRef = useRef(onStudioActivated);
   const activeStudioIdRef = useRef<string | null>(null);
   const loadedOnceRef = useRef(false);
+  const mountedRef = useRef(true);
   const needsFitViewRef = useRef(false);
   const isArabicRef = useRef(isArabic);
   const dupNodeRef = useRef<(nodeId: string) => void>(() => {});
@@ -286,6 +301,8 @@ function StudioWorkspaceInner({
   const conflictGraphRef = useRef<StudioGraphDocument | null>(null);
   const moreMenuRef = useRef<HTMLDivElement | null>(null);
   const flowsMenuRef = useRef<HTMLDivElement | null>(null);
+  const horizonMenuRef = useRef<HTMLDivElement | null>(null);
+  const variantMenuRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     rfInstanceRef.current = rfInstance;
@@ -294,6 +311,13 @@ function StudioWorkspaceInner({
   useEffect(() => {
     onStudioActivatedRef.current = onStudioActivated;
   }, [onStudioActivated]);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   useEffect(() => {
     isArabicRef.current = isArabic;
@@ -307,6 +331,12 @@ function StudioWorkspaceInner({
       }
       if (flowsMenuRef.current && !flowsMenuRef.current.contains(target)) {
         setFlowsMenuOpen(false);
+      }
+      if (horizonMenuRef.current && !horizonMenuRef.current.contains(target)) {
+        setHorizonMenuOpen(false);
+      }
+      if (variantMenuRef.current && !variantMenuRef.current.contains(target)) {
+        setVariantMenuOpen(false);
       }
     };
     window.addEventListener("mousedown", closeMenu);
@@ -364,6 +394,7 @@ function StudioWorkspaceInner({
       activeStudioIdRef.current = detail.id;
       needsFitViewRef.current = true;
       setStudioDetail(detail);
+      setLoadingInit(false);
       setGraph(detail.graph);
       setValidation(detail.validation);
       setSaveState("saved");
@@ -373,8 +404,9 @@ function StudioWorkspaceInner({
       setRightOpen(false);
       setAiProposal(null);
       setActiveVariantId("base");
-      onStudioActivatedRef.current?.(detail.id);
       await loadRunDetails(detail.id, detail.latestRun);
+      setLoadingInit(false);
+      onStudioActivatedRef.current?.(detail.id);
       setTimeout(() => {
         if (needsFitViewRef.current && rfInstanceRef.current) {
           rfInstanceRef.current.fitView({ padding: 0.25, maxZoom: 1, duration: 200 });
@@ -396,16 +428,17 @@ function StudioWorkspaceInner({
   }, []);
 
   useEffect(() => {
-    if (
-      loadedOnceRef.current &&
-      !initialTemplateKey &&
-      (!initialStudioId || initialStudioId === activeStudioIdRef.current)
-    ) {
-      return;
-    }
-
     let cancelled = false;
     async function init() {
+      if (
+        loadedOnceRef.current &&
+        !initialTemplateKey &&
+        (!initialStudioId || initialStudioId === activeStudioIdRef.current)
+      ) {
+        if (!cancelled) setLoadingInit(false);
+        return;
+      }
+
       const isColdBoot = !loadedOnceRef.current;
       if (isColdBoot) {
         setLoadingInit(true);
@@ -418,7 +451,6 @@ function StudioWorkspaceInner({
             DecisionStudioApi.listStudios(false),
           ]);
           if (cancelled) return;
-          loadedOnceRef.current = true;
           setCatalog(cat);
           setStudios(list);
           currentList = list;
@@ -430,6 +462,7 @@ function StudioWorkspaceInner({
             templateKey: initialTemplateKey,
           });
           if (!cancelled) {
+            loadedOnceRef.current = true;
             await refreshStudiosList();
             await applyLoadedStudio(created);
           }
@@ -438,14 +471,21 @@ function StudioWorkspaceInner({
 
         if (initialStudioId) {
           const detail = await DecisionStudioApi.getStudio(initialStudioId);
-          if (!cancelled) await applyLoadedStudio(detail);
+          if (!cancelled) {
+            loadedOnceRef.current = true;
+            await applyLoadedStudio(detail);
+          }
           return;
         }
 
         if (currentList && currentList.length > 0) {
           const detail = await DecisionStudioApi.getStudio(currentList[0].id);
-          if (!cancelled) await applyLoadedStudio(detail);
+          if (!cancelled) {
+            loadedOnceRef.current = true;
+            await applyLoadedStudio(detail);
+          }
         } else if (isColdBoot) {
+          loadedOnceRef.current = true;
           setShowOnboarding(true);
         }
       } catch (err) {
@@ -457,7 +497,7 @@ function StudioWorkspaceInner({
             : "Failed to load Decision Flow Studio"
         );
       } finally {
-        if (!cancelled && isColdBoot) setLoadingInit(false);
+        if (mountedRef.current) setLoadingInit(false);
       }
     }
     void init();
@@ -959,6 +999,11 @@ function StudioWorkspaceInner({
     []
   );
 
+  const activeVariant = useMemo(
+    () => (graph.variants || []).find((v) => v.id === activeVariantId),
+    [graph.variants, activeVariantId]
+  );
+
   // Synchronize canonical `effectiveGraph` -> React Flow `rfNodes` / `rfEdges`
   // CRITICAL: Preserve `measured`, `width`, `height`, `dragging` from existing nodes so React Flow never throws #015!
   useEffect(() => {
@@ -966,8 +1011,13 @@ function StudioWorkspaceInner({
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setRfNodes((prevRfNodes) => {
       const existingById = new Map(prevRfNodes.map((n) => [n.id, n]));
-      return (effectiveGraph.nodes || []).map((sn) => {
+      const baseNodes = (effectiveGraph.nodes || []).map((sn) => {
         const prev = existingById.get(sn.id);
+        const overrideCount =
+          activeVariantId !== "base"
+            ? Object.keys(activeVariant?.nodeParameterOverrides?.[sn.id] || {})
+                .length
+            : 0;
         return {
           id: sn.id,
           type: "financialNode",
@@ -985,6 +1035,7 @@ function StudioWorkspaceInner({
             trace: traceByNodeId.get(sn.id),
             status: nodeStatusMap[sn.id] || "idle",
             isArabic,
+            variantOverrideCount: overrideCount,
             onDuplicateNode: onDuplicateNodeStable,
             onToggleBypass: onToggleBypassStable,
             onDeleteNode: onDeleteNodeStable,
@@ -992,10 +1043,44 @@ function StudioWorkspaceInner({
           },
         };
       });
+
+      const realIds = new Set(baseNodes.map((n) => n.id));
+      const ghostNodes: Node<FinancialNodeRenderData>[] = (
+        aiProposal?.patches || []
+      )
+        .filter(
+          (p) => p.op === "ADD_NODE" && p.nodeToAdd && !realIds.has(p.nodeToAdd.id)
+        )
+        .map((p) => {
+          const gn = p.nodeToAdd!;
+          const prev = existingById.get(gn.id);
+          return {
+            id: gn.id,
+            type: "financialNode",
+            position: gn.position || { x: 80, y: 180 },
+            selectable: false,
+            draggable: false,
+            measured: prev?.measured,
+            width: prev?.width,
+            height: prev?.height,
+            data: {
+              studioNode: gn,
+              descriptor: descriptorMap.get(gn.type),
+              status: "idle" as const,
+              isArabic,
+              isGhost: true,
+            },
+          };
+        });
+
+      return [...baseNodes, ...ghostNodes];
     });
   }, [
     effectiveGraph.nodes,
     selectedNodeIds,
+    activeVariantId,
+    activeVariant,
+    aiProposal,
     descriptorMap,
     traceByNodeId,
     nodeStatusMap,
@@ -1023,7 +1108,13 @@ function StudioWorkspaceInner({
       const selIds = new Set(
         prevRfEdges.filter((e) => e.selected).map((e) => e.id)
       );
-      return (effectiveGraph.edges || []).map((se) => {
+      const removedIds = new Set(
+        (aiProposal?.patches || [])
+          .filter((p) => p.op === "REMOVE_EDGE")
+          .map((p) => p.edgeToAdd?.id || p.targetNodeId)
+      );
+
+      const baseEdges: Edge[] = (effectiveGraph.edges || []).map((se) => {
         const srcNode = effectiveGraph.nodes.find(
           (n) => n.id === se.sourceNodeId
         );
@@ -1032,6 +1123,7 @@ function StudioWorkspaceInner({
         const portMeta = srcPort
           ? PORT_TYPE_VISUALS[srcPort.portType]
           : PORT_TYPE_VISUALS.MONEY;
+        const isPendingRemoval = removedIds.has(se.id);
         return {
           id: se.id,
           source: se.sourceNodeId,
@@ -1042,16 +1134,46 @@ function StudioWorkspaceInner({
           selected: selIds.has(se.id),
           animated: runningSimulation,
           label: se.label || undefined,
-          style: {
-            stroke: portMeta.colorHex,
-            strokeWidth: 2.2,
-          },
+          style: isPendingRemoval
+            ? {
+                stroke: "#f43f5e",
+                strokeWidth: 2,
+                strokeDasharray: "4 4",
+                opacity: 0.45,
+              }
+            : {
+                stroke: portMeta.colorHex,
+                strokeWidth: 2.2,
+              },
         };
       });
+
+      const ghostEdges: Edge[] = (aiProposal?.patches || [])
+        .filter((p) => p.op === "ADD_EDGE" && p.edgeToAdd)
+        .map((p) => {
+          const ge = p.edgeToAdd!;
+          return {
+            id: `__ghost-edge-${ge.id}`,
+            source: ge.sourceNodeId,
+            sourceHandle: ge.sourcePortId,
+            target: ge.targetNodeId,
+            targetHandle: ge.targetPortId,
+            type: "smoothstep",
+            animated: true,
+            style: {
+              stroke: "#E5A93D",
+              strokeWidth: 2.5,
+              strokeDasharray: "6 4",
+            },
+          };
+        });
+
+      return [...baseEdges, ...ghostEdges];
     });
   }, [
     effectiveGraph.edges,
     effectiveGraph.nodes,
+    aiProposal,
     descriptorMap,
     runningSimulation,
   ]);
@@ -1284,8 +1406,8 @@ function StudioWorkspaceInner({
         },
         children: graph.nodes.map((n) => ({
           id: n.id,
-          width: 244,
-          height: 150,
+          width: 292,
+          height: 220,
         })),
         edges: graph.edges.map((e) => ({
           id: e.id,
@@ -1356,75 +1478,143 @@ function StudioWorkspaceInner({
     }
   }, [studioDetail, effectiveGraph, isArabic]);
 
+  const executeStudioRun = useCallback(
+    async (
+      detail: StudioDetail,
+      graphDoc: StudioGraphDocument,
+      variantId: string
+    ) => {
+      setRunningSimulation(true);
+      try {
+        let run = await DecisionStudioApi.runStudio(
+          detail.id,
+          {
+            graphOverride: graphDoc,
+            variantId,
+            includeAiBrief: true,
+            idempotencyKey: `run_${detail.id}_${Date.now()}`,
+          },
+          isArabic ? "ar" : "en"
+        );
+
+        let polls = 0;
+        while (
+          (run.status === "QUEUED" || run.status === "RUNNING") &&
+          polls < 20
+        ) {
+          await new Promise((r) => setTimeout(r, 400));
+          run = await DecisionStudioApi.getRun(detail.id, run.id);
+          polls++;
+        }
+
+        if (run.validationIssues?.length > 0) {
+          setValidation({
+            valid: run.status !== "FAILED",
+            errorCount: run.validationIssues.filter((i) => i.severity === "ERROR")
+              .length,
+            warningCount: run.validationIssues.filter(
+              (i) => i.severity === "WARNING"
+            ).length,
+            topologicalOrder: [],
+            issues: run.validationIssues,
+          });
+        }
+
+        await loadRunDetails(detail.id, run);
+        refreshStudiosList();
+
+        if (run.status === "FAILED") {
+          toast.error(
+            run.errorMessage ||
+              (isArabic ? "فشل تشغيل المحاكاة" : "Simulation failed")
+          );
+        } else {
+          toast.success(
+            isArabic ? "اكتمل التشغيل المالي بنجاح" : "Simulation completed"
+          );
+        }
+        return run;
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : "Simulation failed");
+        return null;
+      } finally {
+        setRunningSimulation(false);
+      }
+    },
+    [isArabic, loadRunDetails, refreshStudiosList]
+  );
+
   const handleRunSimulation = useCallback(async () => {
     if (!studioDetail) return;
-    setRunningSimulation(true);
-    try {
-      if (saveState === "unsaved") {
-        await persistDraft(false);
-      }
-      let run = await DecisionStudioApi.runStudio(
-        studioDetail.id,
-        {
-          graphOverride: effectiveGraph,
-          variantId: activeVariantId,
-          includeAiBrief: true,
-          idempotencyKey: `run_${studioDetail.id}_${Date.now()}`,
-        },
-        isArabic ? "ar" : "en"
-      );
-
-      let polls = 0;
-      while (
-        (run.status === "QUEUED" || run.status === "RUNNING") &&
-        polls < 20
-      ) {
-        await new Promise((r) => setTimeout(r, 400));
-        run = await DecisionStudioApi.getRun(studioDetail.id, run.id);
-        polls++;
-      }
-
-      if (run.validationIssues?.length > 0) {
-        setValidation({
-          valid: run.status !== "FAILED",
-          errorCount: run.validationIssues.filter((i) => i.severity === "ERROR")
-            .length,
-          warningCount: run.validationIssues.filter(
-            (i) => i.severity === "WARNING"
-          ).length,
-          topologicalOrder: [],
-          issues: run.validationIssues,
-        });
-      }
-
-      await loadRunDetails(studioDetail.id, run);
-      refreshStudiosList();
-
-      if (run.status === "FAILED") {
-        toast.error(
-          run.errorMessage ||
-            (isArabic ? "فشل تشغيل المحاكاة" : "Simulation failed")
-        );
-      } else {
-        toast.success(
-          isArabic ? "اكتمل التشغيل المالي بنجاح" : "Simulation completed"
-        );
-      }
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Simulation failed");
-    } finally {
-      setRunningSimulation(false);
+    if (saveState === "unsaved") {
+      await persistDraft(false);
     }
+    await executeStudioRun(studioDetail, effectiveGraph, activeVariantId);
   }, [
     studioDetail,
     saveState,
     persistDraft,
+    executeStudioRun,
     effectiveGraph,
     activeVariantId,
-    isArabic,
-    loadRunDetails,
-    refreshStudiosList,
   ]);
+
+  const launchShowcaseBuild = useCallback(
+    async (templateKey: string, autoDiagnoseWithAi: boolean) => {
+      setLaunchingTestBuild(true);
+      try {
+        const created = await DecisionStudioApi.createStudio({
+          sourceType: "TEMPLATE",
+          templateKey,
+        });
+        await refreshStudiosList();
+        await applyLoadedStudio(created);
+        setShowOnboarding(false);
+        setFlowsMenuOpen(false);
+        const run = await executeStudioRun(created, created.graph, "base");
+        if (autoDiagnoseWithAi) {
+          setRightOpen(true);
+          setRightTab("ai");
+          setAiLoading(true);
+          try {
+            const proposal = await DecisionStudioApi.aiSuggest(
+              created.id,
+              {
+                goal: "Liquidity Recovery",
+                runId: run?.id,
+                currentGraph: created.graph,
+              },
+              isArabic ? "ar" : "en"
+            );
+            setAiProposal(proposal);
+          } finally {
+            setAiLoading(false);
+          }
+        }
+      } catch (err) {
+        toast.error(
+          err instanceof Error
+            ? err.message
+            : isArabic
+            ? "تعذر إنشاء نموذج الاختبار"
+            : "Failed to launch test simulation"
+        );
+      } finally {
+        setLaunchingTestBuild(false);
+      }
+    },
+    [refreshStudiosList, applyLoadedStudio, executeStudioRun, isArabic]
+  );
+
+  const handleLaunchTestBuild = useCallback(
+    () => launchShowcaseBuild("simulation-test-lab", false),
+    [launchShowcaseBuild]
+  );
+
+  const handleLaunchBadTestBuild = useCallback(
+    () => launchShowcaseBuild("bad-deficit-stress-lab", true),
+    [launchShowcaseBuild]
+  );
 
   const handleAiCompose = useCallback(
     async (prompt: string) => {
@@ -1516,12 +1706,14 @@ function StudioWorkspaceInner({
           saveVersionSnapshot: true,
           changeSummary: `Applied AI proposal (${proposal.intent})`,
         });
+        setAiProposal(null);
         await applyLoadedStudio(updated);
         toast.success(
           isArabic
-            ? "تم تطبيق التعديلات وحفظ نسخة"
-            : "AI changes approved & snapshot saved"
+            ? "تم تطبيق التعديلات وإعادة تشغيل المحاكاة"
+            : "AI fixes approved — re-running simulation..."
         );
+        await executeStudioRun(updated, updated.graph, activeVariantId);
       } catch (err) {
         toast.error(
           err instanceof Error ? err.message : "Failed to apply AI proposal"
@@ -1530,7 +1722,60 @@ function StudioWorkspaceInner({
         setAiLoading(false);
       }
     },
-    [studioDetail, graph, applyLoadedStudio, isArabic]
+    [studioDetail, graph, applyLoadedStudio, executeStudioRun, activeVariantId, isArabic]
+  );
+
+  const handleApplyGoalSeekPatches = useCallback(
+    async (patches: StudioAiPatchOp[], summary: string) => {
+      if (!studioDetail) return;
+      let payload: Parameters<typeof DecisionStudioApi.aiApplyProposal>[1];
+      if (activeVariantId !== "base") {
+        const nextGraph: StudioGraphDocument = {
+          ...graph,
+          variants: (graph.variants || []).map((v) => {
+            if (v.id !== activeVariantId) return v;
+            const nextOv: Record<string, Record<string, unknown>> = {
+              ...(v.nodeParameterOverrides || {}),
+            };
+            for (const p of patches) {
+              if (p.op === "UPDATE_PARAM" && p.parameterKey) {
+                nextOv[p.targetNodeId] = {
+                  ...(nextOv[p.targetNodeId] || {}),
+                  [p.parameterKey]: p.afterValue,
+                };
+              }
+            }
+            return { ...v, nodeParameterOverrides: nextOv };
+          }),
+        };
+        payload = {
+          proposalId: `goalseek-${Date.now()}`,
+          approvedGraphDraft: nextGraph,
+          saveVersionSnapshot: true,
+          changeSummary: summary,
+        };
+      } else {
+        payload = {
+          proposalId: `goalseek-${Date.now()}`,
+          baseGraph: graph,
+          approvedPatches: patches,
+          saveVersionSnapshot: true,
+          changeSummary: summary,
+        };
+      }
+      const updated = await DecisionStudioApi.aiApplyProposal(
+        studioDetail.id,
+        payload
+      );
+      await applyLoadedStudio(updated);
+      toast.success(
+        isArabic
+          ? "تم تطبيق حل الهدف وإعادة تشغيل المحاكاة"
+          : "Goal-Seek solution applied — running simulation..."
+      );
+      await executeStudioRun(updated, updated.graph, activeVariantId);
+    },
+    [studioDetail, graph, applyLoadedStudio, executeStudioRun, activeVariantId, isArabic]
   );
 
   const handleConfirmImportIntoNode = useCallback(
@@ -1799,6 +2044,141 @@ function StudioWorkspaceInner({
     return effectiveGraph.nodes.find((n) => n.id === selectedNodeIds[0]) || null;
   }, [selectedNodeIds, effectiveGraph.nodes]);
 
+  // Interactive First-Time Walkthrough Tour
+  const [tourOpen, setTourOpen] = useState(false);
+
+  const handleCloseTour = useCallback(() => {
+    setTourOpen(false);
+    try {
+      localStorage.setItem(TOUR_SEEN_STORAGE_KEY, "1");
+    } catch {
+      // Ignore storage failures
+    }
+  }, []);
+
+  useEffect(() => {
+    if (loadingInit || showOnboarding) return;
+    let seen = false;
+    try {
+      seen = localStorage.getItem(TOUR_SEEN_STORAGE_KEY) === "1";
+    } catch {
+      seen = true;
+    }
+    if (seen) return;
+    const t = setTimeout(() => {
+      setTourOpen(true);
+    }, 450);
+    return () => clearTimeout(t);
+  }, [loadingInit, showOnboarding]);
+
+  const tourSteps = useMemo<StudioTourStep[]>(
+    () => [
+      {
+        id: "flows",
+        targetKey: "flows",
+        titleEn: "1. Start or Load a Flow",
+        titleAr: "١. ابدأ أو حمّل نموذجاً",
+        hintEn:
+          "Click Flows to switch between models, or launch the 14-node Test Lab or Bad Crisis Lab to test AI fixes in one click.",
+        hintAr:
+          "اضغط النماذج للتبديل بين المشاريع، أو شغّل معمل الاختبار (14 عقدة) أو اختبار الأزمة لرؤية توصيات الذكاء الاصطناعي فوراً.",
+        actionEn: "Click Flows (above) or Next →",
+        actionAr: "اضغط النماذج بالأعلى أو التالي",
+        placement: "bottom",
+        onEnter: () => {
+          setFlowsMenuOpen(false);
+          setHorizonMenuOpen(false);
+          setVariantMenuOpen(false);
+        },
+      },
+      {
+        id: "palette",
+        targetKey: "palette",
+        titleEn: "2. Add Financial Blocks",
+        titleAr: "٢. أضف العقد المالية",
+        hintEn:
+          "Drag any block onto the canvas—or click + next to a block to auto-place it left-to-right in sequence.",
+        hintAr:
+          "اسحب أي عقدة إلى اللوحة — أو اضغط + لإضافتها تلقائياً بالترتيب من اليسار إلى اليمين.",
+        actionEn: "Drag a block or click +",
+        actionAr: "اسحب عقدة أو اضغط +",
+        placement: "right",
+        onEnter: () => setLeftOpen(true),
+      },
+      {
+        id: "canvas",
+        targetKey: "canvas",
+        titleEn: "3. Connect Wires & Configure",
+        titleAr: "٣. اربط الأسلاك وعدّل الأرقام",
+        hintEn:
+          "Drag colored port dots from right outputs to left inputs to connect logic. Click any card to edit its numbers.",
+        hintAr:
+          "اسحب نقاط المنافذ الملونة من المخرجات إلى المدخلات لربط الحسابات، واضغط أي بطاقة لتعديل معاملاتها.",
+        actionEn: "Click any card on canvas to inspect",
+        actionAr: "اضغط أي بطاقة على اللوحة لتعديلها",
+        placement: "inside-top",
+        onEnter: () => {
+          if (typeof window !== "undefined" && window.innerWidth < 1024) {
+            setLeftOpen(false);
+          }
+        },
+      },
+      {
+        id: "horizon",
+        targetKey: "horizon",
+        titleEn: "4. Pick Forecast Horizon",
+        titleAr: "٤. حدد أفق التوقع الزمني",
+        hintEn:
+          "Switch between 3M–24M horizons here, and branch What-If Variants on the right to compare alternative plans safely.",
+        hintAr:
+          "اختر مدة المحاكاة من 3 إلى 24 شهراً هنا، أو أنشئ فروع بدائل What-If لمقارنة الخطط دون تعديل الأساس.",
+        actionEn: "Select 3M – 24M",
+        actionAr: "اختر 3 إلى 24 شهراً",
+        placement: "bottom",
+      },
+      {
+        id: "simulate",
+        targetKey: "simulate",
+        titleEn: "5. Run the Simulation",
+        titleAr: "٥. تشغيل المحاكاة المالية",
+        hintEn:
+          "Click Simulate Run to compute exact cashflow numbers, 1,000 Monte Carlo risk paths, and open the results dock.",
+        hintAr:
+          "اضغط تشغيل لحساب التدفقات الدقيقة وتشغيل 1,000 مسار مونت كارلو وعرض الرسوم البيانية.",
+        actionEn: "Click Simulate Run",
+        actionAr: "اضغط زر التشغيل الذهبي",
+        placement: "bottom",
+      },
+      {
+        id: "gemma",
+        targetKey: "gemma",
+        titleEn: "6. Ask Gemma AI to Build or Fix",
+        titleAr: "٦. اسأل Gemma AI للبناء أو الإصلاح",
+        hintEn:
+          "Describe a scenario in plain text, explain any formula, or click Diagnose to get one-click patches for cash deficits.",
+        hintAr:
+          "اكتب السيناريو بكلماتك أو اطلب تشخيص العجز للحصول على حلول تلقائية قابلة للاعتماد بنقرة واحدة.",
+        actionEn: "Click Gemma AI",
+        actionAr: "اضغط Gemma AI",
+        placement: "bottom",
+      },
+      {
+        id: "radar",
+        targetKey: "radar",
+        titleEn: "7. Navigate with Flow Radar",
+        titleAr: "٧. التنقل بخريطة التدفق الحية",
+        hintEn:
+          "Click any mini node on Flow Radar to jump straight to it, check green/red status beacons, or drag anywhere to pan.",
+        hintAr:
+          "اضغط أي عقدة مصغرة في الخريطة للانتقال إليها مباشرة، أو اسحب على الخريطة للتحريك بسرعة.",
+        actionEn: "Click a mini node or drag map",
+        actionAr: "اضغط أي عقدة مصغرة أو اسحب الخريطة",
+        placement: "left",
+      },
+    ],
+    []
+  );
+
   if (loadingInit) {
     return (
       <div className="flex-1 min-h-[520px] h-full w-full rounded-2xl border border-gray-200 dark:border-white/10 bg-white/60 dark:bg-[#070b14] flex items-center justify-center gap-3 text-sm text-gray-500">
@@ -1835,7 +2215,11 @@ function StudioWorkspaceInner({
           </button>
 
           {/* Obsidian Flow Switcher Popover (No duplicate text beside title) */}
-          <div className="relative shrink-0" ref={flowsMenuRef}>
+          <div
+            data-studio-tour="flows"
+            className="relative shrink-0"
+            ref={flowsMenuRef}
+          >
             <button
               type="button"
               onClick={() => setFlowsMenuOpen((v) => !v)}
@@ -1879,7 +2263,37 @@ function StudioWorkspaceInner({
                     </button>
                   );
                 })}
-                <div className="border-t border-gray-200 dark:border-white/10 pt-1 mt-1">
+                <div className="border-t border-gray-200 dark:border-white/10 pt-1 mt-1 space-y-0.5">
+                  <button
+                    type="button"
+                    disabled={launchingTestBuild || runningSimulation}
+                    onClick={() => void handleLaunchTestBuild()}
+                    className="w-full flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-emerald-500 hover:bg-emerald-500/10 font-semibold disabled:opacity-50"
+                  >
+                    {launchingTestBuild ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <FlaskConical className="w-3.5 h-3.5" />
+                    )}
+                    <span>
+                      {isArabic
+                        ? "تشغيل معمل الاختبار (14 عقدة)"
+                        : "Launch 14-Node Test Lab"}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={launchingTestBuild || runningSimulation}
+                    onClick={() => void handleLaunchBadTestBuild()}
+                    className="w-full flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-rose-500 hover:bg-rose-500/10 font-semibold disabled:opacity-50"
+                  >
+                    <AlertTriangle className="w-3.5 h-3.5" />
+                    <span>
+                      {isArabic
+                        ? "اختبار نموذج سلبي + إصلاح AI"
+                        : "Bad Deficit Lab + AI Fix"}
+                    </span>
+                  </button>
                   <button
                     type="button"
                     onClick={() => {
@@ -1906,26 +2320,54 @@ function StudioWorkspaceInner({
             className="w-28 sm:w-44 md:w-52 rounded-lg border border-transparent hover:border-gray-300 dark:hover:border-white/15 focus:border-[#E5A93D] bg-transparent px-2 py-1 text-xs font-bold text-gray-900 dark:text-white truncate focus:outline-none"
           />
 
-          <select
-            aria-label={isArabic ? "الأفق الزمني" : "Time Horizon"}
-            value={graph.timeHorizon?.count || 6}
-            onChange={(e) =>
-              commitGraphUpdate((prev) => ({
-                ...prev,
-                timeHorizon: {
-                  unit: "MONTH",
-                  count: Number(e.target.value) || 6,
-                },
-              }))
-            }
-            className="rounded-lg border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-white/[0.04] px-1.5 py-1 text-[11px] font-mono font-semibold"
+          {/* Custom Obsidian Time Horizon Popover */}
+          <div
+            data-studio-tour="horizon"
+            className="relative shrink-0"
+            ref={horizonMenuRef}
           >
-            {[3, 6, 9, 12, 18, 24].map((m) => (
-              <option key={m} value={m}>
-                {m}M
-              </option>
-            ))}
-          </select>
+            <button
+              type="button"
+              aria-label={isArabic ? "الأفق الزمني" : "Time Horizon"}
+              onClick={() => setHorizonMenuOpen((v) => !v)}
+              className="inline-flex items-center gap-1 rounded-lg border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-white/[0.04] hover:border-[#E5A93D]/60 px-2 py-1 text-[11px] font-mono font-semibold text-gray-800 dark:text-slate-100 transition-colors"
+            >
+              <span>{graph.timeHorizon?.count || 6}M</span>
+              <ChevronDown className="w-3 h-3 text-gray-400" />
+            </button>
+
+            {horizonMenuOpen && (
+              <div className="absolute start-0 top-9 w-28 rounded-xl border border-gray-200 dark:border-white/15 bg-white dark:bg-[#0f172a] shadow-2xl p-1 space-y-0.5 z-50 text-xs">
+                {[3, 6, 9, 12, 18, 24].map((m) => {
+                  const active = (graph.timeHorizon?.count || 6) === m;
+                  return (
+                    <button
+                      key={m}
+                      type="button"
+                      onClick={() => {
+                        setHorizonMenuOpen(false);
+                        commitGraphUpdate((prev) => ({
+                          ...prev,
+                          timeHorizon: {
+                            unit: "MONTH",
+                            count: m,
+                          },
+                        }));
+                      }}
+                      className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg font-mono text-[11px] transition-colors ${
+                        active
+                          ? "bg-[#E5A93D]/15 text-[#E5A93D] font-bold"
+                          : "hover:bg-gray-100 dark:hover:bg-white/[0.06] text-gray-800 dark:text-slate-200"
+                      }`}
+                    >
+                      <span>{m}M</span>
+                      {active && <Check className="w-3 h-3" />}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
 
           <span
             className={`hidden md:inline-flex items-center gap-1 text-[10.5px] px-2 py-0.5 rounded-full font-medium shrink-0 ${
@@ -1973,6 +2415,19 @@ function StudioWorkspaceInner({
               {isArabic ? "جديد" : "New"}
             </span>
           </button>
+
+          <button
+            type="button"
+            onClick={() => setTourOpen(true)}
+            title={isArabic ? "جولة إرشادية خطوة بخطوة" : "Interactive Step-by-Step Guide"}
+            aria-label={isArabic ? "دليل الاستخدام" : "Interactive Guide"}
+            className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#E5A93D]/10 hover:bg-[#E5A93D]/20 border border-[#E5A93D]/30 text-[11px] font-semibold text-[#b77c15] dark:text-[#E5A93D] transition-colors shrink-0"
+          >
+            <HelpCircle className="w-3.5 h-3.5" />
+            <span className="hidden lg:inline">
+              {isArabic ? "دليل" : "Guide"}
+            </span>
+          </button>
         </div>
 
         {/* Right: Clean Canvas Tools + Variant + Primary Gold Simulate Run + Gemma AI + Overflow */}
@@ -2016,44 +2471,98 @@ function StudioWorkspaceInner({
             </button>
           </div>
 
-          {/* Compact Variant Pill */}
-          <div className="hidden md:flex items-center gap-1 rounded-lg border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-white/[0.03] px-1.5 py-0.5">
-            <Layers className="w-3 h-3 text-amber-500" />
-            <select
+          {/* Compact Custom Obsidian Variant Popover */}
+          <div
+            className="hidden md:flex items-center gap-0.5 rounded-lg border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-white/[0.03] px-1.5 py-0.5 relative"
+            ref={variantMenuRef}
+          >
+            <button
+              type="button"
               aria-label={isArabic ? "فرع What-If" : "Variant"}
-              value={activeVariantId}
-              onChange={(e) => setActiveVariantId(e.target.value)}
-              className="bg-transparent text-[11px] font-medium focus:outline-none max-w-[96px]"
+              onClick={() => setVariantMenuOpen((v) => !v)}
+              className="inline-flex items-center gap-1 px-1 py-0.5 text-[11px] font-medium text-gray-800 dark:text-slate-100 hover:text-[#E5A93D] transition-colors max-w-[116px]"
             >
-              {(
-                graph.variants || [
-                  {
-                    id: "base",
-                    name: isArabic ? "الأساس" : "Base Case",
-                    kind: "BASE",
-                    nodeParameterOverrides: {},
-                  },
-                ]
-              ).map((v) => (
-                <option key={v.id} value={v.id}>
-                  {v.name}
-                </option>
-              ))}
-            </select>
+              <Layers className="w-3 h-3 text-amber-500 shrink-0" />
+              <span className="truncate">
+                {(
+                  graph.variants || [
+                    {
+                      id: "base",
+                      name: isArabic ? "الأساس" : "Base Case",
+                    },
+                  ]
+                ).find((v) => v.id === activeVariantId)?.name ||
+                  (isArabic ? "الأساس" : "Base Case")}
+              </span>
+              <ChevronDown className="w-3 h-3 text-gray-400 shrink-0" />
+            </button>
             <button
               type="button"
               onClick={handleAddVariant}
               disabled={creatingVariant}
               title={isArabic ? "إضافة فرع بديل" : "Add Variant Branch"}
-              className="p-0.5 rounded hover:bg-white/10 text-amber-500"
+              className="p-0.5 rounded hover:bg-gray-200/70 dark:hover:bg-white/10 text-amber-500"
             >
               <Plus className="w-3 h-3" />
             </button>
+
+            {variantMenuOpen && (
+              <div className="absolute end-0 top-9 w-48 rounded-xl border border-gray-200 dark:border-white/15 bg-white dark:bg-[#0f172a] shadow-2xl p-1 space-y-0.5 z-50 text-xs">
+                <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-gray-400">
+                  {isArabic ? "فروع What-If" : "Scenario Variants"}
+                </div>
+                {(
+                  graph.variants || [
+                    {
+                      id: "base",
+                      name: isArabic ? "الأساس" : "Base Case",
+                      kind: "BASE",
+                      nodeParameterOverrides: {},
+                    },
+                  ]
+                ).map((v) => {
+                  const active = v.id === activeVariantId;
+                  return (
+                    <button
+                      key={v.id}
+                      type="button"
+                      onClick={() => {
+                        setVariantMenuOpen(false);
+                        setActiveVariantId(v.id);
+                      }}
+                      className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-start transition-colors ${
+                        active
+                          ? "bg-[#E5A93D]/15 text-[#E5A93D] font-bold"
+                          : "hover:bg-gray-100 dark:hover:bg-white/[0.06] text-gray-800 dark:text-slate-200"
+                      }`}
+                    >
+                      <span className="truncate">{v.name}</span>
+                      {active && <Check className="w-3 h-3 shrink-0" />}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
+
+          {/* Goal-Seek Target Solver Pill */}
+          <button
+            type="button"
+            disabled={!studioDetail}
+            onClick={() => setGoalSeekModalOpen(true)}
+            title={isArabic ? "البحث العكسي للأهداف" : "Deterministic Goal-Seek Target Solver"}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[#E5A93D]/40 bg-[#E5A93D]/10 hover:bg-[#E5A93D]/20 text-[#b77c15] dark:text-[#E5A93D] text-[11px] font-semibold transition-colors disabled:opacity-50"
+          >
+            <Target className="w-3.5 h-3.5" />
+            <span className="hidden md:inline">
+              {isArabic ? "الأهداف" : "Goal Seek"}
+            </span>
+          </button>
 
           {/* Gemma AI Pill */}
           <button
             type="button"
+            data-studio-tour="gemma"
             onClick={() => {
               setRightOpen(true);
               setRightTab("ai");
@@ -2067,6 +2576,7 @@ function StudioWorkspaceInner({
           {/* Primary Amber-Gold Run Simulation CTA */}
           <button
             type="button"
+            data-studio-tour="simulate"
             onClick={handleRunSimulation}
             disabled={runningSimulation || !studioDetail}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#E5A93D] hover:bg-[#d89b2d] text-slate-950 font-bold text-[11px] shadow-[0_0_18px_rgba(229,169,61,0.28)] disabled:opacity-50 transition-all"
@@ -2280,8 +2790,9 @@ function StudioWorkspaceInner({
 
         {/* Spacious Center Node Flow Canvas */}
         <div
+          data-studio-tour="canvas"
           dir="ltr"
-          className="flex-1 min-w-0 h-full relative bg-slate-50 dark:bg-[#070b14]"
+          className="afab-studio-canvas flex-1 min-w-0 h-full relative bg-slate-50 dark:bg-[#070b14]"
         >
           <ReactFlow
             nodes={rfNodes}
@@ -2306,6 +2817,7 @@ function StudioWorkspaceInner({
             deleteKeyCode={null}
             minZoom={0.25}
             maxZoom={2}
+            proOptions={{ hideAttribution: true }}
           >
             <Background
               variant={BackgroundVariant.Dots}
@@ -2316,21 +2828,16 @@ function StudioWorkspaceInner({
             <Controls
               showInteractive={false}
               position="bottom-left"
-              className="!mb-2 !ms-1 !bg-white/95 dark:!bg-[#0d1424]/95 !border-gray-200 dark:!border-white/15 !rounded-xl !shadow-lg"
+              style={{ margin: 14 }}
             />
-            <MiniMap
-              nodeStrokeWidth={2}
-              pannable
-              zoomable
-              position="bottom-right"
-              maskColor="rgba(7, 11, 20, 0.72)"
-              nodeColor={(n) => {
-                const cat =
-                  (n.data as FinancialNodeRenderData)?.descriptor?.category ??
-                  "CALCULATION";
-                return STUDIO_CATEGORY_STYLES[cat]?.accentHex ?? "#E5A93D";
+            <StudioNavigatorMap
+              isArabic={isArabic}
+              runningSimulation={runningSimulation}
+              onSelectNode={(nid) => {
+                setSelectedNodeIds([nid]);
+                setRightOpen(true);
+                setRightTab("inspector");
               }}
-              className="!mb-6 !me-1 !w-[144px] !h-[92px] !bg-white/95 dark:!bg-[#0b1120]/95 !border-gray-200 dark:!border-white/12 !rounded-xl !shadow-xl hidden sm:block"
             />
           </ReactFlow>
 
@@ -2338,19 +2845,41 @@ function StudioWorkspaceInner({
           {graph.nodes.length <= 1 && (
             <div
               dir={isArabic ? "rtl" : "ltr"}
-              className="pointer-events-auto absolute top-4 left-1/2 -translate-x-1/2 z-20 max-w-[calc(100%-2rem)] rounded-full border border-gray-200 dark:border-white/15 bg-white/90 dark:bg-[#0d1424]/90 backdrop-blur-md px-4 py-1.5 shadow-lg flex flex-wrap sm:flex-nowrap items-center justify-center gap-x-3 gap-y-1 text-xs"
+              className="pointer-events-auto absolute top-4 left-1/2 -translate-x-1/2 z-20 max-w-[calc(100%-2rem)] rounded-full border border-gray-200 dark:border-white/15 bg-white/95 dark:bg-[#0d1424]/95 backdrop-blur-md px-4 py-1.5 shadow-lg flex flex-wrap sm:flex-nowrap items-center justify-center gap-x-3 gap-y-1 text-xs"
             >
               <span className="text-gray-600 dark:text-slate-300">
                 {isArabic
-                  ? "اسحب العقد من القائمة أو اختر قالباً جاهزاً"
-                  : "Drag blocks from the palette or start from a validated template"}
+                  ? "اسحب العقد أو جرّب نموذج المحاكاة المتكامل"
+                  : "Drag blocks or run a ready multi-node simulation"}
               </span>
+              <button
+                type="button"
+                disabled={launchingTestBuild || runningSimulation}
+                onClick={() => void handleLaunchTestBuild()}
+                className="whitespace-nowrap shrink-0 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#E5A93D] hover:bg-[#d89b2d] text-slate-950 font-bold text-[11px] disabled:opacity-50 transition-colors"
+              >
+                {launchingTestBuild ? (
+                  <Loader2 className="w-3 h-3 animate-spin" />
+                ) : (
+                  <FlaskConical className="w-3 h-3" />
+                )}
+                <span>{isArabic ? "تشغيل نموذج الاختبار" : "Run Test Build"}</span>
+              </button>
+              <button
+                type="button"
+                disabled={launchingTestBuild || runningSimulation}
+                onClick={() => void handleLaunchBadTestBuild()}
+                className="whitespace-nowrap shrink-0 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-400 font-bold text-[11px] disabled:opacity-50 transition-colors"
+              >
+                <AlertTriangle className="w-3 h-3" />
+                <span>{isArabic ? "اختبار نموذج سلبي + AI" : "Bad Lab + AI Fix"}</span>
+              </button>
               <button
                 type="button"
                 onClick={() => setShowOnboarding(true)}
                 className="whitespace-nowrap shrink-0 font-bold text-[#E5A93D] hover:underline"
               >
-                {isArabic ? "اختر قالباً ←" : "Browse Templates →"}
+                {isArabic ? "كل القوالب ←" : "Templates →"}
               </button>
             </div>
           )}
@@ -2362,23 +2891,45 @@ function StudioWorkspaceInner({
           >
             <div className="flex items-center gap-2">
               {validation && !validation.valid && (
-                <button
-                  type="button"
-                  onClick={() => setValidationMenuOpen((v) => !v)}
-                  className="rounded-full bg-rose-600/95 hover:bg-rose-500 text-white px-3 py-1 text-[11px] font-semibold shadow-lg flex items-center gap-1.5 transition-colors"
-                >
-                  <ShieldAlert className="w-3.5 h-3.5" />
-                  <span>
-                    {isArabic
-                      ? `${validation.errorCount} أخطاء`
-                      : `${validation.errorCount} validation error(s)`}
-                  </span>
-                  <ChevronDown
-                    className={`w-3 h-3 transition-transform ${
-                      validationMenuOpen ? "rotate-180" : ""
-                    }`}
-                  />
-                </button>
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setValidationMenuOpen((v) => !v)}
+                    className="rounded-full bg-rose-600/95 hover:bg-rose-500 text-white px-3 py-1 text-[11px] font-semibold shadow-lg flex items-center gap-1.5 transition-colors"
+                  >
+                    <ShieldAlert className="w-3.5 h-3.5" />
+                    <span>
+                      {isArabic
+                        ? `${validation.errorCount} أخطاء`
+                        : `${validation.errorCount} validation error(s)`}
+                    </span>
+                    <ChevronDown
+                      className={`w-3 h-3 transition-transform ${
+                        validationMenuOpen ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={aiLoading}
+                    onClick={() => {
+                      setValidationMenuOpen(false);
+                      void handleAiSuggestPatches(
+                        isArabic
+                          ? "إصلاح أخطاء التحقق والربط تلقائياً"
+                          : "Auto-wire missing inputs and fix structural validation errors"
+                      );
+                    }}
+                    className="rounded-full bg-[#E5A93D] hover:bg-[#d89b2d] text-slate-950 px-3 py-1 text-[11px] font-bold shadow-lg flex items-center gap-1.5 transition-colors disabled:opacity-50"
+                  >
+                    {aiLoading ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Sparkles className="w-3.5 h-3.5" />
+                    )}
+                    <span>{isArabic ? "إصلاح بالذكاء" : "Fix Wiring with AI"}</span>
+                  </button>
+                </>
               )}
               {onAskCopilot && activeRun?.result && (
                 <button
@@ -2461,6 +3012,7 @@ function StudioWorkspaceInner({
             }}
             onOpenCompare={handleOpenCompare}
             onOpenShare={() => setShareModalOpen(true)}
+            onOpenGoalSeek={() => setGoalSeekModalOpen(true)}
           />
         </div>
 
@@ -2525,6 +3077,16 @@ function StudioWorkspaceInner({
             onClose={() => setShareModalOpen(false)}
             onExportPng={handleExportPng}
           />
+          <StudioGoalSeekModal
+            open={goalSeekModalOpen}
+            studioId={studioDetail.id}
+            baseCurrency={graph.baseCurrency || "USD"}
+            effectiveGraph={effectiveGraph}
+            activeVariantId={activeVariantId}
+            isArabic={isArabic}
+            onClose={() => setGoalSeekModalOpen(false)}
+            onApplyPatchesAndRun={handleApplyGoalSeekPatches}
+          />
         </>
       )}
 
@@ -2555,6 +3117,53 @@ function StudioWorkspaceInner({
             </div>
 
             <div className="p-5 space-y-5 max-h-[80vh] overflow-y-auto">
+              {/* Highlighted Instant 14-Node Test Lab Banner */}
+              <div className="rounded-xl border border-[#E5A93D]/40 bg-[#E5A93D]/[0.07] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2 text-xs font-bold text-[#E5A93D]">
+                    <FlaskConical className="w-4 h-4" />
+                    <span>
+                      {isArabic
+                        ? "بناء اختباري جاهز للمحاكاة المتكاملة (14 عقدة)"
+                        : "Interactive Simulation Test Lab (14-Node Pre-Wired Build)"}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-gray-600 dark:text-slate-300">
+                    {isArabic
+                      ? "ينشئ ويُشغّل مباشرة مساراً يجمع السجل الحي والتوظيف وصدمة الصرف -8% ومونت كارلو 1000 مسار وملخص Gemma AI."
+                      : "Instantly spawns & runs a complete connected pipeline with Baseline, AR, -8% FX Stress, Hire Plan, 1,000-Path Monte Carlo & Gemma Brief."}
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    disabled={launchingTestBuild || runningSimulation}
+                    onClick={() => void handleLaunchTestBuild()}
+                    className="px-3.5 py-2 rounded-lg bg-[#E5A93D] hover:bg-[#d89b2d] text-slate-950 font-bold text-xs shrink-0 inline-flex items-center justify-center gap-1.5 disabled:opacity-50 shadow-lg"
+                  >
+                    {launchingTestBuild ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Play className="w-3.5 h-3.5 fill-current" />
+                    )}
+                    <span>
+                      {isArabic ? "اختبار إيجابي (14 عقدة)" : "Load & Run Test Lab"}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={launchingTestBuild || runningSimulation}
+                    onClick={() => void handleLaunchBadTestBuild()}
+                    className="px-3.5 py-2 rounded-lg border border-rose-500/40 bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 font-bold text-xs shrink-0 inline-flex items-center justify-center gap-1.5 disabled:opacity-50"
+                  >
+                    <AlertTriangle className="w-3.5 h-3.5" />
+                    <span>
+                      {isArabic ? "نموذج أزمة + إصلاح AI" : "Run Bad Test + AI Fix"}
+                    </span>
+                  </button>
+                </div>
+              </div>
+
               <div className="rounded-xl border border-fuchsia-500/25 bg-fuchsia-500/5 p-4 space-y-2.5">
                 <div className="flex items-center gap-2 text-xs font-bold text-fuchsia-500">
                   <Sparkles className="w-4 h-4" />
@@ -2838,6 +3447,13 @@ function StudioWorkspaceInner({
           </div>
         </div>
       )}
+      {/* Interactive Step-by-Step Studio Walkthrough Tour */}
+      <StudioGuidedTour
+        open={tourOpen}
+        steps={tourSteps}
+        isArabic={isArabic}
+        onClose={handleCloseTour}
+      />
     </div>
   );
 }

@@ -1065,6 +1065,28 @@ public class DecisionStudioRegistry {
                 12,
                 buildLaunchRunwayTemplate()
         ));
+
+        templates.add(new StudioTemplateDescriptor(
+                "simulation-test-lab", "SHOWCASE",
+                "Simulation Test Lab (Full 14-Node Showcase)", "معمل اختبار المحاكاة المتكامل (14 عقدة)",
+                "End-to-end interactive test bench uniting Live Baseline, Open AR, EUR FX Stress (-8%), Team Expansion, Formula Combiner, Cashflow Engine, 1,000-Path Monte Carlo, Sensitivity Drivers, Gemma AI Brief & Outputs.",
+                "نموذج اختباري متكامل يربط السجل الحي والمستحقات وصدمة الصرف (-8%) والتوظيف ومحرك التدفق ومونت كارلو 1000 مسار وتحليل الحساسية وملخص الذكاء الاصطناعي.",
+                "Live ledger sources supply historical baseline & open receivables; hire compensation and FX shock % are interactive test bench parameters.",
+                "تعتمد البيانات الأولية على سجلات الشركة الحية بينما تمثل معاملات التوظيف وصدمة الصرف معطيات اختبار تفاعلية.",
+                12,
+                buildSimulationTestLabTemplate()
+        ));
+
+        templates.add(new StudioTemplateDescriptor(
+                "bad-deficit-stress-lab", "STRESS_TEST",
+                "Bad Cash Crunch Lab (For AI Diagnosis)", "نموذج أزمة السيولة السلبية (لاختبار إصلاح الذكاء الاصطناعي)",
+                "Deliberately over-stressed 12-node crisis scenario (3 early hires, -24% demand drop, +25% inflation, 75-day AR lockup, $0 cash buffer) designed to trigger DEFICIT_RISK so Gemma AI can diagnose and propose fix patches.",
+                "نموذج أزمة مالية مصمم لاختبار تشخيص الذكاء الاصطناعي (توظيف مبكر مفرط، تراجع مبيعات، تضخم تكاليف وتأخر تحصيل) واقتراح حلول قابلة للاعتماد.",
+                "Uses trailing baseline with zero reserve buffer plus deliberate stress assumptions to test AI remediation proposals.",
+                "يعتمد على سجل الأعمال مع افتراضات ضغط قاسية لاختبار توصيات التصحيح بالذكاء الاصطناعي.",
+                12,
+                buildBadDeficitStressLabTemplate()
+        ));
     }
 
     private StudioGraphDocument buildLoseCustomerTemplate() {
@@ -1213,6 +1235,119 @@ public class DecisionStudioRegistry {
         return new StudioGraphDocument(1, null, "New Product Launch & Runway", "USD", new TimeHorizonSpec("MONTH", 12),
                 nodes, edges, List.of(), List.of(), List.of(new StudioVariant("var-base", "Base", "BASE", "", Map.of())),
                 new GraphMetadata("template", "launch-runway", "Product launch runway analysis", null));
+    }
+
+    private StudioGraphDocument buildSimulationTestLabTemplate() {
+        List<StudioNode> nodes = List.of(
+                node("n-base", "afab.data.baseline", "Business Baseline", 60, 60,
+                        Map.of("lookbackMonths", 3, "startingCashOverride", 25000), "finance-source"),
+                node("n-inv", "afab.data.invoices", "Open AR Invoices", 60, 340,
+                        Map.of("scope", "OPEN"), "finance-source"),
+                node("n-fx", "afab.data.fx_exposure", "EUR FX Exposure", 60, 560,
+                        Map.of("targetCurrency", "EUR"), "finance-source"),
+                node("n-hire", "afab.assumption.hire_employee", "Hire Senior Engineer", 430, 60,
+                        Map.of("headcount", 1, "monthlyGrossSalary", 2800, "employerOverheadPct", 16,
+                                "startMonth", 2, "oneTimeOnboardingCost", 1000,
+                                "expectedMonthlyRevenueUplift", 4200, "rampUpMonths", 2), "assumption"),
+                node("n-fxshock", "afab.assumption.fx_shock", "FX Stress (-8% EUR)", 430, 420,
+                        Map.of("targetCurrency", "EUR", "shockPct", -8), "assumption"),
+                node("n-fxcalc", "afab.calc.fx_impact", "FX Exposure Impact", 800, 420,
+                        Map.of(), "calculation"),
+                node("n-revsum", "afab.formula.arithmetic", "Inflows + FX Impact", 800, 140,
+                        Map.of("operation", "ADD", "factor", 1.0), "formula"),
+                node("n-proj", "afab.calc.cashflow_projection", "12M Cash Flow Engine", 1170, 180,
+                        Map.of("includeOpenInvoices", true), "calculation"),
+                node("n-mc", "afab.sim.monte_carlo", "Monte Carlo (1,000 Paths)", 1540, 60,
+                        Map.of("paths", 1000, "seed", 777), "simulation"),
+                node("n-sens", "afab.sim.sensitivity", "Sensitivity & Drivers", 1540, 340,
+                        Map.of("minCashThreshold", 5000), "simulation"),
+                node("n-ai", "afab.ai.explain_brief", "Gemma AI Brief", 1910, 60,
+                        Map.of("focusQuestion", "Assess hiring payback vs -8% FX sensitivity"), "ai"),
+                node("n-kpi", "afab.output.kpi_card", "Ending Cash KPI", 1910, 270,
+                        Map.of("metric", "ENDING_SCENARIO"), "output"),
+                node("n-chart", "afab.output.chart_view", "P10-P90 Fan Chart", 1910, 470,
+                        Map.of("chartType", "FAN_AREA"), "output"),
+                node("n-table", "afab.output.report_table", "Exportable Report", 2270, 270,
+                        Map.of("includeForecastVsActual", true), "output")
+        );
+        List<StudioEdge> edges = List.of(
+                edge("e1", "n-base", "monthlyExpenseSeries", "n-hire", "baselineExpenses"),
+                edge("e2", "n-base", "monthlyRevenueSeries", "n-hire", "baselineRevenue"),
+                edge("e3", "n-fx", "fxRate", "n-fxshock", "baseFxRate"),
+                edge("e4", "n-fxshock", "fxRate", "n-fxcalc", "fxRate"),
+                edge("e5", "n-inv", "invoices", "n-fxcalc", "invoices"),
+                edge("e6", "n-fxshock", "shockPct", "n-fxcalc", "shockPct"),
+                edge("e7", "n-hire", "adjustedRevenueSeries", "n-revsum", "a"),
+                edge("e8", "n-fxcalc", "fxImpactSeries", "n-revsum", "b"),
+                edge("e9", "n-base", "cashReserve", "n-proj", "startingCash"),
+                edge("e10", "n-revsum", "seriesResult", "n-proj", "inflowSeries"),
+                edge("e11", "n-hire", "adjustedExpenseSeries", "n-proj", "outflowSeries"),
+                edge("e12", "n-inv", "invoices", "n-proj", "invoices"),
+                edge("e13", "n-proj", "scenarioResult", "n-mc", "scenarioResult"),
+                edge("e14", "n-mc", "enrichedResult", "n-sens", "scenarioResult"),
+                edge("e15", "n-fx", "openFxExposure", "n-sens", "fxExposure"),
+                edge("e16", "n-inv", "totalOpenAr", "n-sens", "openAr"),
+                edge("e17", "n-sens", "enrichedResult", "n-ai", "scenarioResult"),
+                edge("e18", "n-sens", "enrichedResult", "n-kpi", "source"),
+                edge("e19", "n-sens", "enrichedResult", "n-chart", "scenarioResult"),
+                edge("e20", "n-sens", "enrichedResult", "n-table", "scenarioResult"),
+                edge("e21", "n-ai", "briefText", "n-table", "aiBrief")
+        );
+        return new StudioGraphDocument(1, null, "Simulation Test Lab (Full Pipeline)", "USD",
+                new TimeHorizonSpec("MONTH", 12), nodes, edges, List.of(), List.of(),
+                List.of(new StudioVariant("var-base", "Base Case", "BASE", "Baseline hiring & -8% FX test", Map.of())),
+                new GraphMetadata("template", "simulation-test-lab", "Interactive multi-node showcase simulation", null));
+    }
+
+    private StudioGraphDocument buildBadDeficitStressLabTemplate() {
+        List<StudioNode> nodes = List.of(
+                node("n-base", "afab.data.baseline", "Business Baseline", 60, 60,
+                        Map.of("lookbackMonths", 3, "startingCashOverride", 0), "finance-source"),
+                node("n-inv", "afab.data.invoices", "Open AR Invoices", 60, 340,
+                        Map.of("scope", "OPEN"), "finance-source"),
+                node("n-res", "afab.assumption.cash_reserve", "Zero Cash Cushion ($0)", 60, 560,
+                        Map.of("amount", 0), "assumption"),
+                node("n-revdrop", "afab.assumption.revenue_change", "Demand Slump (-24%)", 430, 60,
+                        Map.of("changePct", -24, "extraMonthlyAmount", 0, "startMonth", 1, "rampUpMonths", 0, "durationMonths", 0), "assumption"),
+                node("n-cust", "afab.assumption.customer_event", "75-Day AR Freeze", 430, 300,
+                        Map.of("mode", "COLLECTION_DELAY", "delayDays", 75, "lostMonthlyRevenueOverride", 0), "assumption"),
+                node("n-hire", "afab.assumption.hire_employee", "Aggressive 3-Hire Burn", 800, 140,
+                        Map.of("headcount", 3, "monthlyGrossSalary", 4500, "employerOverheadPct", 20,
+                                "startMonth", 1, "oneTimeOnboardingCost", 4500,
+                                "expectedMonthlyRevenueUplift", 0, "rampUpMonths", 3), "assumption"),
+                node("n-exp", "afab.assumption.expense_change", "Cost Surge (+25% & CapEx)", 800, 420,
+                        Map.of("changePct", 25, "fixedMonthlyDelta", 2500, "oneTimeCost", 12000, "oneTimeMonth", 2, "startMonth", 1), "assumption"),
+                node("n-proj", "afab.calc.cashflow_projection", "Crisis Cash Projection", 1180, 220,
+                        Map.of("includeOpenInvoices", true), "calculation"),
+                node("n-mc", "afab.sim.monte_carlo", "Monte Carlo Crash Band", 1550, 100,
+                        Map.of("paths", 1000, "seed", 911), "simulation"),
+                node("n-sens", "afab.sim.sensitivity", "Stress Threshold ($5k min)", 1550, 360,
+                        Map.of("minCashThreshold", 5000), "simulation"),
+                node("n-kpi", "afab.output.kpi_card", "Deficit Risk KPI", 1920, 120,
+                        Map.of("metric", "DEFICIT_PROB"), "output"),
+                node("n-chart", "afab.output.chart_view", "Crash Fan Chart", 1920, 340,
+                        Map.of("chartType", "FAN_AREA"), "output")
+        );
+        List<StudioEdge> edges = List.of(
+                edge("e1", "n-res", "cashReserve", "n-proj", "startingCash"),
+                edge("e2", "n-base", "monthlyRevenueSeries", "n-revdrop", "baseRevenue"),
+                edge("e3", "n-revdrop", "adjustedSeries", "n-cust", "baseRevenue"),
+                edge("e4", "n-cust", "adjustedRevenueSeries", "n-proj", "inflowSeries"),
+                edge("e5", "n-base", "monthlyExpenseSeries", "n-hire", "baselineExpenses"),
+                edge("e6", "n-hire", "adjustedExpenseSeries", "n-exp", "baseExpenses"),
+                edge("e7", "n-exp", "adjustedSeries", "n-proj", "outflowSeries"),
+                edge("e8", "n-inv", "invoices", "n-proj", "invoices"),
+                edge("e9", "n-cust", "delayDays", "n-proj", "delayDays"),
+                edge("e10", "n-proj", "scenarioResult", "n-mc", "scenarioResult"),
+                edge("e11", "n-mc", "enrichedResult", "n-sens", "scenarioResult"),
+                edge("e12", "n-inv", "totalOpenAr", "n-sens", "openAr"),
+                edge("e13", "n-sens", "enrichedResult", "n-kpi", "source"),
+                edge("e14", "n-sens", "enrichedResult", "n-chart", "scenarioResult")
+        );
+        return new StudioGraphDocument(1, null, "Bad Cash Crunch Test (AI Fix Lab)", "USD",
+                new TimeHorizonSpec("MONTH", 12), nodes, edges, List.of(), List.of(),
+                List.of(new StudioVariant("var-base", "Crisis Base Case", "BASE", "Unmitigated cash crunch stress case", Map.of())),
+                new GraphMetadata("template", "bad-deficit-stress-lab", "Deliberate deficit trap for AI remediation testing", null));
     }
 
     // ── Builder helpers ───────────────────────────────────────────────────────

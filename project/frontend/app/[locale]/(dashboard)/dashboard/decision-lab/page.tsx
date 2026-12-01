@@ -614,7 +614,7 @@ export default function DecisionLabPage() {
               {t("title")}
             </h1>
             <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#E5A93D]/15 text-[#b77c15] dark:text-[#E5A93D]">
-              Flow Studio
+              {isArabic ? "استوديو التدفقات" : "Flow Studio"}
             </span>
           </div>
           <div className="afab-segmented overflow-x-auto max-w-full">

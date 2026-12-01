@@ -481,6 +481,56 @@ export interface ImportPreviewMapping {
   };
 }
 
+export type GoalSeekObjective =
+  | "LOWEST_CASH_MIN"
+  | "ENDING_CASH_MIN"
+  | "MAX_DEFICIT_PROB_PCT";
+
+export interface GoalSeekSolution {
+  id: string;
+  rank: number;
+  nodeId: string;
+  nodeType: string;
+  nodeLabel: string;
+  parameterKey: string;
+  parameterLabelEn: string;
+  parameterLabelAr: string;
+  beforeValue: unknown;
+  afterValue: unknown;
+  leverSummaryEn: string;
+  leverSummaryAr: string;
+  targetMet: boolean;
+  achievedMetricValue: number;
+  endingScenario: number;
+  lowestCashPoint: number;
+  deficitProbabilityPct: number;
+  verdict: string;
+  patch: StudioAiPatchOp;
+}
+
+export interface GoalSeekResponse {
+  studioId: string;
+  objective: GoalSeekObjective | string;
+  targetValue: number;
+  baseCurrency: string;
+  currentVerdict: string;
+  currentMetricValue: number;
+  currentEndingScenario: number;
+  currentLowestCashPoint: number;
+  currentDeficitProbabilityPct: number;
+  alreadyMet: boolean;
+  solutions: GoalSeekSolution[];
+  combinedMinimumPatches: StudioAiPatchOp[];
+  combinedTargetMet: boolean;
+  combinedAchievedMetricValue: number;
+  combinedEndingScenario: number;
+  combinedLowestCashPoint: number;
+  combinedDeficitProbabilityPct: number;
+  summaryEn: string;
+  summaryAr: string;
+  durationMs: number;
+}
+
 export class DecisionStudioApi {
   static async getCatalog(): Promise<NodeCatalogResponse> {
     return fetchClient("/ai/studios/catalog");
@@ -756,6 +806,27 @@ export class DecisionStudioApi {
   ): Promise<ImportPreviewMapping> {
     return fetchClient(
       `/ai/studios/${studioId}/ai/map-import?lang=${encodeURIComponent(lang)}`,
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }
+    );
+  }
+
+  static async goalSeek(
+    studioId: string,
+    payload: {
+      graphOverride?: StudioGraphDocument;
+      variantId?: string;
+      objective: GoalSeekObjective | string;
+      targetValue: number;
+      allowedNodeTypes?: string[];
+      seed?: number;
+    },
+    lang = "en"
+  ): Promise<GoalSeekResponse> {
+    return fetchClient(
+      `/ai/studios/${studioId}/goal-seek?lang=${encodeURIComponent(lang)}`,
       {
         method: "POST",
         body: JSON.stringify(payload),

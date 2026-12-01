@@ -195,11 +195,15 @@ export function StudioImportModal({
                             [field]: e.target.value,
                           }))
                         }
-                        className="w-full rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-slate-900 px-2.5 py-1.5 text-xs"
+                        className="w-full rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-[#0f172a] text-gray-900 dark:text-slate-100 dark:[color-scheme:dark] px-2.5 py-1.5 text-xs"
                       >
-                        <option value="">--</option>
+                        <option value="" className="bg-white text-gray-900 dark:bg-[#0f172a] dark:text-slate-100">--</option>
                         {preview.detectedColumns.map((c) => (
-                          <option key={c} value={c}>
+                          <option
+                            key={c}
+                            value={c}
+                            className="bg-white text-gray-900 dark:bg-[#0f172a] dark:text-slate-100"
+                          >
                             {c}
                           </option>
                         ))}

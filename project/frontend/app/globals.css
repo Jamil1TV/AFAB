@@ -89,6 +89,7 @@
    ══════════════════════════════════════════════════════ */
 
 :root {
+  color-scheme: light;
   /* ── Core surface ── */
   --background: #f8f9fb;
   --foreground: #111827;
@@ -165,6 +166,7 @@
    ══════════════════════════════════════════════════════ */
 
 .dark {
+  color-scheme: dark;
   /* ── Core surface ── */
   --background: #060813;
   --foreground: #f9fafb;
@@ -968,4 +970,64 @@ html[data-font="system"] .text-display-lg {
     color: color-mix(in srgb, var(--primary, #8b5cf6) 35%, #ffffff);
     background: none;
   }
+}
+
+/* ══════════════════════════════════════════════════════
+   AFAB DECISION FLOW STUDIO (REACT FLOW THEME)
+   ══════════════════════════════════════════════════════ */
+
+.afab-studio-canvas .react-flow {
+  --xy-minimap-background-color: rgba(255, 255, 255, 0.96);
+  --xy-minimap-mask-background-color: rgba(15, 23, 42, 0.14);
+  --xy-minimap-mask-stroke-color: rgba(217, 151, 31, 0.85);
+  --xy-minimap-mask-stroke-width: 1.5;
+  --xy-controls-button-background-color: rgba(255, 255, 255, 0.96);
+  --xy-controls-button-background-color-hover: rgba(241, 245, 249, 1);
+  --xy-controls-button-color: #1e293b;
+  --xy-controls-button-color-hover: #0f172a;
+  --xy-controls-button-border-color: rgba(148, 163, 184, 0.25);
+}
+
+.dark .afab-studio-canvas .react-flow {
+  --xy-minimap-background-color: #141f38;
+  --xy-minimap-mask-background-color: rgba(4, 7, 15, 0.72);
+  --xy-minimap-mask-stroke-color: rgba(229, 169, 61, 0.88);
+  --xy-minimap-mask-stroke-width: 1.5;
+  --xy-controls-button-background-color: rgba(13, 20, 36, 0.96);
+  --xy-controls-button-background-color-hover: rgba(25, 36, 62, 0.98);
+  --xy-controls-button-color: #cbd5e1;
+  --xy-controls-button-color-hover: #f8fafc;
+  --xy-controls-button-border-color: rgba(255, 255, 255, 0.1);
+}
+
+.afab-studio-canvas .react-flow__controls {
+  overflow: hidden;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  box-shadow: 0 10px 26px rgba(2, 6, 23, 0.18);
+  backdrop-filter: blur(12px);
+}
+
+.dark .afab-studio-canvas .react-flow__controls {
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.48);
+}
+
+.afab-studio-canvas .react-flow__minimap {
+  overflow: hidden;
+  border-radius: 0.875rem;
+  border: 1px solid rgba(148, 163, 184, 0.32);
+  box-shadow: 0 12px 30px rgba(2, 6, 23, 0.16);
+  backdrop-filter: blur(12px);
+}
+
+.dark .afab-studio-canvas .react-flow__minimap {
+  border-color: rgba(255, 255, 255, 0.15);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.56);
+}
+
+.dark select option,
+.dark select optgroup {
+  background-color: #0c1322;
+  color: #f1f5f9;
 }

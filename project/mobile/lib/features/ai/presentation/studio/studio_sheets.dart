@@ -956,7 +956,13 @@ class _AiAssistantSheetState extends State<_AiAssistantSheet> {
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
-                          '${p.op} ${p.targetNodeId}.${p.parameterKey ?? ""}: ${p.beforeValue} -> ${p.afterValue}\n${isAr ? (p.reasonAr ?? p.reasonEn ?? "") : (p.reasonEn ?? "")}',
+                          p.op == 'ADD_NODE'
+                              ? '+ ${p.nodeToAdd?.label ?? p.targetNodeType} (${p.targetNodeId})\n${isAr ? (p.reasonAr ?? p.reasonEn ?? "") : (p.reasonEn ?? "")}'
+                              : p.op == 'ADD_EDGE' && p.edgeToAdd != null
+                                  ? '🔗 ${p.edgeToAdd!.sourceNodeId}.${p.edgeToAdd!.sourcePortId} -> ${p.edgeToAdd!.targetNodeId}.${p.edgeToAdd!.targetPortId}\n${isAr ? (p.reasonAr ?? p.reasonEn ?? "") : (p.reasonEn ?? "")}'
+                                  : p.op == 'REMOVE_EDGE'
+                                      ? '✂ ${p.targetNodeId} (${p.parameterKey ?? ""})\n${isAr ? (p.reasonAr ?? p.reasonEn ?? "") : (p.reasonEn ?? "")}'
+                                      : '${p.op} ${p.targetNodeId}.${p.parameterKey ?? ""}: ${p.beforeValue} -> ${p.afterValue}\n${isAr ? (p.reasonAr ?? p.reasonEn ?? "") : (p.reasonEn ?? "")}',
                           style: const TextStyle(fontSize: 11),
                         ),
                       ),
@@ -1120,6 +1126,601 @@ class _CompareRunsSheetState extends State<_CompareRunsSheet> {
               ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+Future<void> showStudioGoalSeekSheet({
+  required BuildContext context,
+  required String baseCurrency,
+  required bool isArabic,
+  required Future<StudioGoalSeekResponseDto?> Function(
+    String objective,
+    double targetValue,
+  ) onSolve,
+  required Future<void> Function(
+    List<StudioAiPatchOpDto> patches,
+    String summary,
+  ) onApplySolution,
+}) {
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    builder: (ctx) => _GoalSeekSheet(
+      baseCurrency: baseCurrency,
+      isArabic: isArabic,
+      onSolve: onSolve,
+      onApplySolution: onApplySolution,
+    ),
+  );
+}
+
+class _GoalSeekSheet extends StatefulWidget {
+  const _GoalSeekSheet({
+    required this.baseCurrency,
+    required this.isArabic,
+    required this.onSolve,
+    required this.onApplySolution,
+  });
+
+  final String baseCurrency;
+  final bool isArabic;
+  final Future<StudioGoalSeekResponseDto?> Function(
+    String objective,
+    double targetValue,
+  ) onSolve;
+  final Future<void> Function(
+    List<StudioAiPatchOpDto> patches,
+    String summary,
+  ) onApplySolution;
+
+  @override
+  State<_GoalSeekSheet> createState() => _GoalSeekSheetState();
+}
+
+class _GoalSeekSheetState extends State<_GoalSeekSheet> {
+  String _objective = 'LOWEST_CASH_MIN';
+  late final TextEditingController _targetCtrl;
+  bool _solving = false;
+  bool _applying = false;
+  StudioGoalSeekResponseDto? _result;
+
+  @override
+  void initState() {
+    super.initState();
+    _targetCtrl = TextEditingController(text: '0');
+  }
+
+  @override
+  void dispose() {
+    _targetCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _solve() async {
+    final parsed = double.tryParse(_targetCtrl.text.trim());
+    if (parsed == null) return;
+    setState(() => _solving = true);
+    try {
+      final res = await widget.onSolve(_objective, parsed);
+      if (mounted) setState(() => _result = res);
+    } finally {
+      if (mounted) setState(() => _solving = false);
+    }
+  }
+
+  Future<void> _apply(List<StudioAiPatchOpDto> patches, String label) async {
+    setState(() => _applying = true);
+    try {
+      Navigator.pop(context);
+      await widget.onApplySolution(patches, label);
+    } finally {
+      if (mounted) setState(() => _applying = false);
+    }
+  }
+
+  String _fmtVal(double val) {
+    if (_objective == 'MAX_DEFICIT_PROB_PCT') {
+      return '${val.toStringAsFixed(1)}%';
+    }
+    return '${val.toStringAsFixed(0)} ${widget.baseCurrency}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isAr = widget.isArabic;
+    final colors = context.afabColors;
+    final isPct = _objective == 'MAX_DEFICIT_PROB_PCT';
+    final res = _result;
+
+    return Directionality(
+      textDirection: isAr ? TextDirection.rtl : TextDirection.ltr,
+      child: DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.78,
+        maxChildSize: 0.94,
+        builder: (ctx, scrollCtrl) => ListView(
+          controller: scrollCtrl,
+          padding: const EdgeInsets.all(16),
+          children: [
+            Row(
+              children: [
+                Icon(Icons.track_changes_rounded, size: 20, color: colors.primary),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    isAr
+                        ? 'محرك البحث العكسي للأهداف'
+                        : 'Deterministic Goal-Seek Solver',
+                    style: Theme.of(context)
+                        .textTheme
+                        .titleMedium
+                        ?.copyWith(fontWeight: FontWeight.w800),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              isAr
+                  ? 'يحسب بدقة أقل التعديلات اللازمة على الافتراضات لتحقيق هدف السيولة أو المخاطر.'
+                  : 'Deterministically solves exact minimum assumption adjustments needed to meet your cash or risk target.',
+              style: Theme.of(context)
+                  .textTheme
+                  .bodySmall
+                  ?.copyWith(color: colors.textMuted),
+            ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                ChoiceChip(
+                  selected: _objective == 'LOWEST_CASH_MIN',
+                  label: Text(isAr ? 'أدنى سيولة >=' : 'Lowest Cash >='),
+                  onSelected: (_) => setState(() {
+                    _objective = 'LOWEST_CASH_MIN';
+                    _targetCtrl.text = '0';
+                    _result = null;
+                  }),
+                ),
+                ChoiceChip(
+                  selected: _objective == 'ENDING_CASH_MIN',
+                  label: Text(isAr ? 'النقد النهائي >=' : 'Ending Cash >='),
+                  onSelected: (_) => setState(() {
+                    _objective = 'ENDING_CASH_MIN';
+                    _targetCtrl.text = '50000';
+                    _result = null;
+                  }),
+                ),
+                ChoiceChip(
+                  selected: _objective == 'MAX_DEFICIT_PROB_PCT',
+                  label: Text(isAr ? 'احتمال العجز <=' : 'Deficit Risk <='),
+                  onSelected: (_) => setState(() {
+                    _objective = 'MAX_DEFICIT_PROB_PCT';
+                    _targetCtrl.text = '15';
+                    _result = null;
+                  }),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _targetCtrl,
+                    keyboardType:
+                        const TextInputType.numberWithOptions(decimal: true, signed: true),
+                    decoration: InputDecoration(
+                      labelText: isAr
+                          ? 'العتبة المطلوبة (${isPct ? "%" : widget.baseCurrency})'
+                          : 'Target Threshold (${isPct ? "%" : widget.baseCurrency})',
+                      border: const OutlineInputBorder(),
+                      isDense: true,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                AfabButton(
+                  label: isAr ? 'حساب الحل' : 'Solve',
+                  compact: true,
+                  isLoading: _solving,
+                  icon: LucideIcons.play,
+                  onPressed: _solve,
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 6,
+              children: [
+                for (final preset in isPct
+                    ? const [('<= 5%', '5'), ('<= 15%', '15'), ('<= 25%', '25')]
+                    : const [('0', '0'), ('+15k', '15000'), ('+50k', '50000')])
+                  ActionChip(
+                    visualDensity: VisualDensity.compact,
+                    label: Text(preset.$1, style: const TextStyle(fontSize: 11)),
+                    onPressed: () => setState(() => _targetCtrl.text = preset.$2),
+                  ),
+              ],
+            ),
+            if (res != null) ...[
+              const SizedBox(height: 14),
+              AfabCard(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        AfabStatusBadge(
+                          label: res.alreadyMet
+                              ? (isAr ? 'الهدف متحقق' : 'TARGET MET')
+                              : (isAr ? 'يتطلب تعديلاً' : 'ACTION NEEDED'),
+                          variant: res.alreadyMet
+                              ? AfabBadgeVariant.success
+                              : AfabBadgeVariant.warning,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            '${_fmtVal(res.currentMetricValue)} -> ${_fmtVal(res.targetValue)}',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      isAr ? res.summaryAr : res.summaryEn,
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                    if (!res.alreadyMet &&
+                        res.combinedMinimumPatches.isNotEmpty) ...[
+                      const SizedBox(height: 12),
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: colors.surfaceInset,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            color: colors.primary.withValues(alpha: 0.45),
+                          ),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              isAr
+                                  ? 'الخطة المتوازنة الأدنى (${_fmtVal(res.combinedAchievedMetricValue)})'
+                                  : 'Balanced Minimum Plan (${_fmtVal(res.combinedAchievedMetricValue)})',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w800,
+                                fontSize: 12,
+                                color: colors.primary,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            for (final op in res.combinedMinimumPatches)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 3),
+                                child: Text(
+                                  '• ${isAr ? (op.reasonAr ?? op.reasonEn ?? "") : (op.reasonEn ?? "")}',
+                                  style: const TextStyle(fontSize: 11),
+                                ),
+                              ),
+                            const SizedBox(height: 8),
+                            AfabButton(
+                              label: isAr
+                                  ? 'تطبيق الخطة المتوازنة وتشغيل'
+                                  : 'Apply Balanced Plan & Run',
+                              isLoading: _applying,
+                              onPressed: () => _apply(
+                                res.combinedMinimumPatches,
+                                'Goal-Seek combined plan',
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              if (res.solutions.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Text(
+                  isAr ? 'خيارات التعديل الفردي' : 'Ranked Single-Lever Options',
+                  style: Theme.of(context)
+                      .textTheme
+                      .titleSmall
+                      ?.copyWith(fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 6),
+                for (final sol in res.solutions)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: AfabCard(
+                      padding: const EdgeInsets.all(12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  '#${sol.rank} ${sol.nodeLabel} · ${isAr ? sol.parameterLabelAr : sol.parameterLabelEn}',
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              ),
+                              AfabStatusBadge(
+                                label: sol.targetMet
+                                    ? (isAr ? 'يحقق الهدف' : 'Met')
+                                    : (isAr ? 'حد جزئي' : 'Max Lever'),
+                                variant: sol.targetMet
+                                    ? AfabBadgeVariant.success
+                                    : AfabBadgeVariant.warning,
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            '${sol.beforeValue} -> ${sol.afterValue} · ${isAr ? "النتيجة:" : "Achieves:"} ${_fmtVal(sol.achievedMetricValue)}',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: colors.textMuted,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          AfabButton(
+                            label: isAr ? 'تطبيق وتشغيل' : 'Apply & Re-run',
+                            compact: true,
+                            isLoading: _applying,
+                            onPressed: () => _apply(
+                              [sol.patch],
+                              'Goal-Seek: ${sol.nodeLabel}',
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+Future<void> showStudioQuickGuideSheet({
+  required BuildContext context,
+  required bool isArabic,
+  required VoidCallback onLaunchTestLab,
+  required VoidCallback onLaunchBadLab,
+}) {
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    builder: (ctx) => _StudioQuickGuideSheet(
+      isArabic: isArabic,
+      onLaunchTestLab: onLaunchTestLab,
+      onLaunchBadLab: onLaunchBadLab,
+    ),
+  );
+}
+
+class _StudioQuickGuideSheet extends StatefulWidget {
+  const _StudioQuickGuideSheet({
+    required this.isArabic,
+    required this.onLaunchTestLab,
+    required this.onLaunchBadLab,
+  });
+
+  final bool isArabic;
+  final VoidCallback onLaunchTestLab;
+  final VoidCallback onLaunchBadLab;
+
+  @override
+  State<_StudioQuickGuideSheet> createState() => _StudioQuickGuideSheetState();
+}
+
+class _StudioQuickGuideSheetState extends State<_StudioQuickGuideSheet> {
+  int _step = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final isAr = widget.isArabic;
+    final colors = context.afabColors;
+    final steps = [
+      (
+        title: isAr
+            ? '١. ابدأ بمختبر جاهز أو مسار فارغ'
+            : '1. Launch a Pre-Wired Lab or Template',
+        body: isAr
+            ? 'اضغط "مختبر جاهز (14 عقدة)" لتشغيل تدفق متكامل فوراً مع صدمة صرف -8% ومونت كارلو، أو "نموذج أزمة" لتجربة إصلاح العجز بالذكاء.'
+            : 'Tap "Test Lab (14n)" to run a connected live-ledger pipeline with -8% FX stress and Monte Carlo, or try "Bad Lab + AI Fix" to stress-test crisis recovery.',
+        action: isAr ? 'خطوة 1: جرّب القوالب الجاهزة' : 'Next: Edit Blocks & Wires',
+      ),
+      (
+        title: isAr
+            ? '٢. اللوحة التفاعلية ووضع القائمة'
+            : '2. Interactive Canvas & Accessible Outline',
+        body: isAr
+            ? 'بدّل بين وضع "اللوحة" البصرية للسحب والتكبير أو وضع "القائمة" لقراءة كل عقدة ومدخلاتها وتعديلها بسهولة.'
+            : 'Switch between the zoomable visual Canvas and clean Outline view to inspect nodes, ports, and wire validations on any screen size.',
+        action: isAr ? 'اضغط أي عقدة لفتح خصائصها' : 'Tap any node to edit parameters',
+      ),
+      (
+        title: isAr
+            ? '٣. إصلاح الربط تلقائياً مع Gemma AI'
+            : '3. Auto-Wire & AI Fix Validation Gate',
+        body: isAr
+            ? 'إذا أضفت عقدة بدون مدخلاتها المطلوبة، اضغط "إصلاح الربط بالذكاء" ليقترح المساعد العقد والأسلاك الناقصة وتعاينها قبل الاعتماد.'
+            : 'Dropped a block with missing inputs? Tap "Fix Wiring with AI" to auto-suggest missing upstream sources and wires, then Approve & Apply.',
+        action: isAr ? 'لا يُعدَّل أي تدفق إلا بموافقتك' : 'Requires your approval before saving',
+      ),
+      (
+        title: isAr
+            ? '٤. محرك البحث العكسي للأهداف (Goal-Seek)'
+            : '4. Deterministic Goal-Seek Solver',
+        body: isAr
+            ? 'حدد هدفاً مثل "أدنى سيولة >= 0" وسيحسب المحرك الحتمي أقل تعديلات مطلوبة على التوظيف أو المصروفات أو التحصيل لتحقيق الهدف.'
+            : 'Set a target like Lowest Cash >= 0 or Deficit Risk <= 15% and let the deterministic binary solver find the minimum assumption shifts.',
+        action: isAr ? 'حساب رياضي دقيق 100% على الخادم' : '100% deterministic server BigDecimal math',
+      ),
+      (
+        title: isAr
+            ? '٥. تشغيل 1,000 مسار مونت كارلو ومقارنة الفروع'
+            : '5. Run 1,000-Path Monte Carlo & Compare Branches',
+        body: isAr
+            ? 'اضغط "تشغيل" لحساب الحكم النهائي ونطاق P10–P90 وشجرة الحساسية وتتبع كل عقدة، ثم قارن الفروع لاختيار القرار الأفضل.'
+            : 'Tap Run to simulate 1,000 Monte Carlo paths, view the P10-P90 fan chart, sensitivity drivers, per-node traces, and compare what-if branches.',
+        action: isAr ? 'جاهز للبدء!' : 'You are ready to simulate!',
+      ),
+    ];
+
+    final cur = steps[_step];
+
+    return Directionality(
+      textDirection: isAr ? TextDirection.rtl : TextDirection.ltr,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Icon(LucideIcons.helpCircle, size: 18, color: colors.primary),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    isAr
+                        ? 'دليل استوديو القرارات (${_step + 1}/${steps.length})'
+                        : 'Studio Interactive Guide (${_step + 1}/${steps.length})',
+                    style: Theme.of(context)
+                        .textTheme
+                        .titleSmall
+                        ?.copyWith(fontWeight: FontWeight.w800),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                for (int i = 0; i < steps.length; i++)
+                  Expanded(
+                    child: Container(
+                      margin: EdgeInsets.only(right: i < steps.length - 1 ? 4 : 0),
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: i <= _step ? colors.primary : colors.border,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Text(
+              cur.title,
+              style: Theme.of(context)
+                  .textTheme
+                  .titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              cur.body,
+              style: Theme.of(context)
+                  .textTheme
+                  .bodyMedium
+                  ?.copyWith(height: 1.45),
+            ),
+            const SizedBox(height: 10),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: colors.primary.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                cur.action,
+                style: TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w700,
+                  color: colors.primary,
+                ),
+              ),
+            ),
+            const SizedBox(height: 14),
+            if (_step == 0) ...[
+              Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                children: [
+                  OutlinedButton.icon(
+                    onPressed: () {
+                      Navigator.pop(context);
+                      widget.onLaunchTestLab();
+                    },
+                    icon: const Icon(LucideIcons.play, size: 14),
+                    label: Text(isAr ? 'تشغيل مختبر 14 عقدة' : 'Run 14-Node Test Lab'),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: () {
+                      Navigator.pop(context);
+                      widget.onLaunchBadLab();
+                    },
+                    icon: const Icon(LucideIcons.sparkles, size: 14),
+                    label: Text(isAr ? 'نموذج أزمة + إصلاح AI' : 'Run Bad Lab + AI Fix'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+            ],
+            Row(
+              children: [
+                if (_step > 0)
+                  Expanded(
+                    child: AfabButton(
+                      label: isAr ? 'السابق' : 'Back',
+                      variant: AfabButtonVariant.secondary,
+                      onPressed: () => setState(() => _step--),
+                    ),
+                  ),
+                if (_step > 0) const SizedBox(width: 8),
+                Expanded(
+                  child: AfabButton(
+                    label: _step < steps.length - 1
+                        ? (isAr ? 'التالي' : 'Next')
+                        : (isAr ? 'إنهاء الدليل' : 'Finish Guide'),
+                    onPressed: () {
+                      if (_step < steps.length - 1) {
+                        setState(() => _step++);
+                      } else {
+                        Navigator.pop(context);
+                      }
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

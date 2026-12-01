@@ -1,6 +1,7 @@
 import type {
   FinancialPortType,
   GraphValidationReport,
+  NodeTypeDescriptor,
   StudioEdge,
   StudioGraphDocument,
   StudioNode,
@@ -197,4 +198,24 @@ export function remapCopiedSelection(
       targetNodeId: idMap.get(e.targetNodeId)!,
     }));
   return { nodes: clonedNodes, edges: clonedEdges };
+}
+
+export function resolveStudioNodeTitle(
+  studioNode: StudioNode | undefined,
+  descriptor: NodeTypeDescriptor | undefined,
+  isArabic: boolean
+): string {
+  const fallback =
+    (isArabic ? descriptor?.titleAr : descriptor?.titleEn) ||
+    studioNode?.type ||
+    "";
+  const raw = studioNode?.label?.trim();
+  if (!raw) return fallback;
+  if (
+    descriptor &&
+    (raw === descriptor.titleEn.trim() || raw === descriptor.titleAr.trim())
+  ) {
+    return fallback;
+  }
+  return raw;
 }

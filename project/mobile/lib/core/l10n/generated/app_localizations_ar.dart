@@ -5196,4 +5196,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get openInVisualStudio => 'فتح في الاستوديو البصري';
+
+  @override
+  String get studioGoalSeekTitle => 'البحث العكسي للأهداف';
+
+  @override
+  String get studioQuickGuideTitle => 'دليل تفاعلي';
+
+  @override
+  String get studioFixWiringAi => 'إصلاح الربط بالذكاء';
+
+  @override
+  String get studioTestLabBtn => 'مختبر جاهز (14 عقدة)';
+
+  @override
+  String get studioBadLabBtn => 'نموذج أزمة + إصلاح AI';
 }

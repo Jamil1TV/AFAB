@@ -565,4 +565,62 @@ public final class StudioGraphDTOs {
             BigDecimal totalOutflow,
             String currency
     ) {}
+
+    // ═══════════════════════════════════════════════════════════════════════
+    // Deterministic Reverse Goal-Seek Solver DTOs
+    // ═══════════════════════════════════════════════════════════════════════
+
+    public record GoalSeekRequest(
+            StudioGraphDocument graphOverride,
+            String variantId,
+            String objective, // LOWEST_CASH_MIN | ENDING_CASH_MIN | MAX_DEFICIT_PROB_PCT
+            BigDecimal targetValue,
+            List<String> allowedNodeTypes,
+            Long seed
+    ) {}
+
+    public record GoalSeekSolutionDTO(
+            String id,
+            int rank,
+            String nodeId,
+            String nodeType,
+            String nodeLabel,
+            String parameterKey,
+            String parameterLabelEn,
+            String parameterLabelAr,
+            Object beforeValue,
+            Object afterValue,
+            String leverSummaryEn,
+            String leverSummaryAr,
+            boolean targetMet,
+            BigDecimal achievedMetricValue,
+            BigDecimal endingScenario,
+            BigDecimal lowestCashPoint,
+            BigDecimal deficitProbabilityPct,
+            String verdict,
+            StudioAiPatchOp patch
+    ) {}
+
+    public record GoalSeekResponseDTO(
+            UUID studioId,
+            String objective,
+            BigDecimal targetValue,
+            String baseCurrency,
+            String currentVerdict,
+            BigDecimal currentMetricValue,
+            BigDecimal currentEndingScenario,
+            BigDecimal currentLowestCashPoint,
+            BigDecimal currentDeficitProbabilityPct,
+            boolean alreadyMet,
+            List<GoalSeekSolutionDTO> solutions,
+            List<StudioAiPatchOp> combinedMinimumPatches,
+            boolean combinedTargetMet,
+            BigDecimal combinedAchievedMetricValue,
+            BigDecimal combinedEndingScenario,
+            BigDecimal combinedLowestCashPoint,
+            BigDecimal combinedDeficitProbabilityPct,
+            String summaryEn,
+            String summaryAr,
+            long durationMs
+    ) {}
 }

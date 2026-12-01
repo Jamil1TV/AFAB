@@ -28,6 +28,7 @@ import type {
 import {
   PORT_TYPE_VISUALS,
   STUDIO_CATEGORY_STYLES,
+  resolveStudioNodeTitle,
 } from "./studio-theme";
 
 export interface FinancialNodeRenderData extends Record<string, unknown> {
@@ -36,6 +37,8 @@ export interface FinancialNodeRenderData extends Record<string, unknown> {
   trace?: StudioNodeTrace;
   status: "idle" | "running" | "succeeded" | "warning" | "failed" | "skipped";
   isArabic: boolean;
+  isGhost?: boolean;
+  variantOverrideCount?: number;
   onDuplicateNode?: (nodeId: string) => void;
   onToggleBypass?: (nodeId: string) => void;
   onDeleteNode?: (nodeId: string) => void;
@@ -81,21 +84,32 @@ function getCategoryShortTag(category?: string, isArabic?: boolean) {
 }
 
 function formatTracePreview(
-  trace?: StudioNodeTrace
+  trace: StudioNodeTrace | undefined,
+  isArabic: boolean
 ): { key: string; value: string } | null {
   if (!trace?.outputsSummary) return null;
   for (const [, val] of Object.entries(trace.outputsSummary)) {
     if (val && typeof val === "object") {
       const obj = val as Record<string, unknown>;
       if (obj.verdict && obj.endingScenario !== undefined) {
+        const vStr = String(obj.verdict);
+        const localizedVerdict = isArabic
+          ? vStr === "DEFICIT_RISK"
+            ? "خطر عجز"
+            : vStr === "TIGHT"
+            ? "سيولة ضيقة"
+            : vStr === "AFFORDABLE"
+            ? "مستقر"
+            : vStr
+          : vStr;
         return {
-          key: String(obj.verdict),
+          key: localizedVerdict,
           value: `${Number(obj.endingScenario).toLocaleString()} ${obj.currency || ""}`,
         };
       }
       if (obj.amount !== undefined && obj.currency) {
         return {
-          key: "Amount",
+          key: isArabic ? "المبلغ" : "Amount",
           value: `${Number(obj.amount).toLocaleString()} ${obj.currency}`,
         };
       }
@@ -104,14 +118,14 @@ function formatTracePreview(
       }
       if (obj.totalSum !== undefined && obj.currency) {
         return {
-          key: "Total",
+          key: isArabic ? "الإجمالي" : "Total",
           value: `${Number(obj.totalSum).toLocaleString()} ${obj.currency}`,
         };
       }
     }
   }
   return trace.status === "SUCCEEDED"
-    ? { key: "Executed", value: `${trace.durationMs}ms` }
+    ? { key: isArabic ? "منفّذ" : "Executed", value: `${trace.durationMs}ms` }
     : null;
 }
 
@@ -125,6 +139,8 @@ export const FinancialStudioNode = memo(function FinancialStudioNode({
     trace,
     status,
     isArabic,
+    isGhost,
+    variantOverrideCount,
     onDuplicateNode,
     onToggleBypass,
     onDeleteNode,
@@ -136,11 +152,13 @@ export const FinancialStudioNode = memo(function FinancialStudioNode({
   const CatIcon = getCategoryIcon(cat);
   const defaultTitle =
     (isArabic ? descriptor?.titleAr : descriptor?.titleEn) || studioNode.type;
-  const title = studioNode.label?.trim() || defaultTitle;
+  const title = resolveStudioNodeTitle(studioNode, descriptor, isArabic);
   const hasCustomTitle = title !== defaultTitle.trim();
-  const metricPreview = formatTracePreview(trace);
+  const metricPreview = formatTracePreview(trace, isArabic);
 
-  const ringClass = selected
+  const ringClass = isGhost
+    ? "border-[#E5A93D] border-dashed ring-2 ring-[#E5A93D]/35 bg-[#E5A93D]/[0.05] shadow-[0_0_24px_rgba(229,169,61,0.22)] opacity-90"
+    : selected
     ? "border-[#E5A93D] ring-2 ring-[#E5A93D]/40 shadow-[0_0_26px_rgba(229,169,61,0.18)]"
     : status === "failed"
     ? "border-rose-500/80 ring-1 ring-rose-500/30 shadow-[0_8px_24px_rgba(244,63,94,0.10)]"
@@ -162,8 +180,17 @@ export const FinancialStudioNode = memo(function FinancialStudioNode({
         studioNode.disabled ? "opacity-55 border-dashed" : ""
       }`}
     >
+      {/* Ghost AI Preview Strip */}
+      {isGhost && (
+        <div className="absolute -top-6 start-2 px-2 py-0.5 rounded-md bg-[#E5A93D] text-slate-950 text-[9.5px] font-bold tracking-wide shadow-md z-30 flex items-center gap-1">
+          <Sparkles className="h-2.5 w-2.5" />
+          <span>{isArabic ? "معاينة الربط التلقائي" : "AI WIRE PREVIEW"}</span>
+        </div>
+      )}
+
       {/* Quick Floating Hover Action Strip */}
-      <div className="nodrag nopan opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity flex items-center gap-0.5 absolute -top-9 end-2 px-1.5 py-0.5 rounded-lg bg-white/95 dark:bg-[#11192e]/95 border border-gray-200 dark:border-white/15 shadow-lg z-30 backdrop-blur-md">
+      {!isGhost && (
+        <div className="nodrag nopan opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity flex items-center gap-0.5 absolute -top-9 end-2 px-1.5 py-0.5 rounded-lg bg-white/95 dark:bg-[#11192e]/95 border border-gray-200 dark:border-white/15 shadow-lg z-30 backdrop-blur-md">
         {onAskAiExplain && (
           <button
             type="button"
@@ -216,7 +243,8 @@ export const FinancialStudioNode = memo(function FinancialStudioNode({
             <Trash2 className="h-3.5 w-3.5" />
           </button>
         )}
-      </div>
+        </div>
+      )}
 
       {/* Top Accent & Clean 2-Tier Header Clipped Flush to Radius */}
       <div className="rounded-t-[15px] overflow-hidden">
@@ -243,6 +271,14 @@ export const FinancialStudioNode = memo(function FinancialStudioNode({
             </div>
 
             <div className="flex items-center gap-1 shrink-0">
+              {Boolean(variantOverrideCount && variantOverrideCount > 0) && (
+                <span
+                  title={isArabic ? "تعديلات فرع What-If النشط" : "Active variant parameter override(s)"}
+                  className="text-[9px] px-1.5 py-[1px] rounded bg-[#E5A93D]/20 text-[#b77c15] dark:text-[#E5A93D] border border-[#E5A93D]/40 font-bold"
+                >
+                  {isArabic ? `Δ ${variantOverrideCount}` : `Δ ${variantOverrideCount}`}
+                </span>
+              )}
               {studioNode.disabled && (
                 <span className="text-[9px] px-1.5 py-[1px] rounded bg-gray-200/70 dark:bg-white/10 text-gray-500 dark:text-slate-400 font-medium">
                   {isArabic ? "معطّل" : "Bypass"}

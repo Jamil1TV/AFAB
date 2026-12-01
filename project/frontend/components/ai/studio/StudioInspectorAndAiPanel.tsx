@@ -23,7 +23,11 @@ import type {
   StudioNode,
   StudioNodeTrace,
 } from "@/lib/api/decision-studio";
-import { PORT_TYPE_VISUALS, STUDIO_CATEGORY_STYLES } from "./studio-theme";
+import {
+  PORT_TYPE_VISUALS,
+  STUDIO_CATEGORY_STYLES,
+  resolveStudioNodeTitle,
+} from "./studio-theme";
 
 interface StudioInspectorAndAiPanelProps {
   activeRightTab: "inspector" | "ai";
@@ -94,7 +98,7 @@ export function StudioInspectorAndAiPanel({
     <aside
       dir={isArabic ? "rtl" : "ltr"}
       aria-label={isArabic ? "فاحص العقدة والمساعد الذكي" : "Inspector & AI Assistant"}
-      className="w-[304px] xl:w-[324px] shrink-0 border-s border-gray-200 dark:border-white/[0.08] bg-white/95 dark:bg-[#090f1e]/95 backdrop-blur-md flex flex-col h-full overflow-hidden z-30 max-lg:absolute max-lg:inset-y-0 max-lg:end-0 max-lg:shadow-2xl"
+      className="w-[300px] xl:w-[320px] shrink-0 border-s border-gray-200 dark:border-white/[0.08] bg-white/95 dark:bg-[#090f1e]/95 backdrop-blur-md flex flex-col h-full overflow-hidden z-30 max-2xl:absolute max-2xl:inset-y-0 max-2xl:end-0 max-2xl:shadow-2xl"
     >
       {/* Clean Contextual Header with Close Button */}
       <div className="px-3.5 py-2.5 border-b border-gray-200 dark:border-white/[0.08] flex items-center justify-between gap-2">
@@ -107,8 +111,7 @@ export function StudioInspectorAndAiPanel({
           ) : selectedNode && descriptor ? (
             <div className="min-w-0">
               <div className="text-xs font-bold text-gray-900 dark:text-white truncate">
-                {selectedNode.label ||
-                  (isArabic ? descriptor.titleAr : descriptor.titleEn)}
+                {resolveStudioNodeTitle(selectedNode, descriptor, isArabic)}
               </div>
               <div className="text-[10px] text-emerald-500 font-medium">
                 ●{" "}
@@ -277,10 +280,14 @@ export function StudioInspectorAndAiPanel({
                                 e.target.value
                               )
                             }
-                            className="w-full rounded-lg border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-slate-900 px-2.5 py-1.5 text-xs"
+                            className="w-full rounded-lg border border-gray-200 dark:border-white/10 bg-white dark:bg-[#0f172a] text-gray-900 dark:text-slate-100 dark:[color-scheme:dark] px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#E5A93D]"
                           >
                             {param.options.map((o) => (
-                              <option key={o.value} value={o.value}>
+                              <option
+                                key={o.value}
+                                value={o.value}
+                                className="bg-white text-gray-900 dark:bg-[#0f172a] dark:text-slate-100"
+                              >
                                 {isArabic ? o.labelAr : o.labelEn}
                               </option>
                             ))}
@@ -586,6 +593,14 @@ export function StudioInspectorAndAiPanel({
                   {aiProposal.summary}
                 </p>
 
+                {aiProposal.warnings?.length > 0 && (
+                  <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-2 space-y-1 text-[10.5px] text-amber-600 dark:text-amber-300">
+                    {aiProposal.warnings.slice(0, 4).map((w, wi) => (
+                      <div key={wi}>• {w}</div>
+                    ))}
+                  </div>
+                )}
+
                 {aiProposal.patches?.length > 0 && (
                   <div className="space-y-1.5">
                     {aiProposal.patches.map((patch, idx) => (
@@ -593,18 +608,36 @@ export function StudioInspectorAndAiPanel({
                         key={idx}
                         className="p-2 rounded-lg border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-black/30 space-y-1 text-[11px]"
                       >
-                        <div className="font-semibold">
-                          {patch.targetNodeId} · {patch.parameterKey}
-                        </div>
-                        <div className="flex items-center gap-2 font-mono text-[10px]">
-                          <span className="px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-500 line-through">
-                            {String(patch.beforeValue)}
+                        <div className="flex items-center justify-between gap-1.5 font-semibold text-gray-900 dark:text-slate-100">
+                          <span className="truncate">
+                            {patch.op === "ADD_NODE"
+                              ? `+ ${patch.nodeToAdd?.label || patch.targetNodeType}`
+                              : patch.op === "ADD_EDGE" && patch.edgeToAdd
+                              ? `${patch.edgeToAdd.sourceNodeId}.${patch.edgeToAdd.sourcePortId} → ${patch.edgeToAdd.targetNodeId}.${patch.edgeToAdd.targetPortId}`
+                              : patch.op === "REMOVE_EDGE"
+                              ? `✂ ${patch.targetNodeId} (${patch.parameterKey || ""})`
+                              : `${patch.targetNodeId} · ${patch.parameterKey || patch.op}`}
                           </span>
-                          <span>→</span>
-                          <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500 font-bold">
-                            {String(patch.afterValue)}
+                          <span className="text-[9px] px-1 py-0.5 rounded bg-fuchsia-500/10 text-fuchsia-400 font-mono shrink-0">
+                            {patch.op}
                           </span>
                         </div>
+                        {patch.op === "UPDATE_PARAM" && (
+                          <div className="flex items-center gap-2 font-mono text-[10px]">
+                            <span className="px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-500 line-through">
+                              {String(patch.beforeValue)}
+                            </span>
+                            <span>→</span>
+                            <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500 font-bold">
+                              {String(patch.afterValue)}
+                            </span>
+                          </div>
+                        )}
+                        {(patch.reasonEn || patch.reasonAr) && (
+                          <p className="text-[10.5px] text-gray-600 dark:text-slate-300 leading-snug">
+                            {isArabic ? patch.reasonAr : patch.reasonEn}
+                          </p>
+                        )}
                       </div>
                     ))}
                   </div>

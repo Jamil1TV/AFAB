@@ -2504,5 +2504,10 @@
   "decisionLabTabStudio": "Visual Studio",
   "decisionLabTabQuickBuilder": "Quick Builder",
   "decisionLabTabVault": "Vault & Compare",
-  "openInVisualStudio": "Open in Visual Studio"
+  "openInVisualStudio": "Open in Visual Studio",
+  "studioGoalSeekTitle": "Goal-Seek Solver",
+  "studioQuickGuideTitle": "Interactive Guide",
+  "studioFixWiringAi": "Fix Wiring with AI",
+  "studioTestLabBtn": "Test Lab (14n)",
+  "studioBadLabBtn": "Bad Lab + AI Fix"
 }

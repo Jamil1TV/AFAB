@@ -203,12 +203,12 @@ export function StudioShareModal({
               <select
                 value={expiresHours}
                 onChange={(e) => setExpiresHours(Number(e.target.value))}
-                className="rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-slate-900 px-3 py-1.5 text-xs"
+                className="rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-[#0f172a] text-gray-900 dark:text-slate-100 dark:[color-scheme:dark] px-3 py-1.5 text-xs"
               >
-                <option value={12}>12h</option>
-                <option value={24}>24h</option>
-                <option value={48}>48h</option>
-                <option value={168}>7d</option>
+                <option value={12} className="bg-white text-gray-900 dark:bg-[#0f172a] dark:text-slate-100">12h</option>
+                <option value={24} className="bg-white text-gray-900 dark:bg-[#0f172a] dark:text-slate-100">24h</option>
+                <option value={48} className="bg-white text-gray-900 dark:bg-[#0f172a] dark:text-slate-100">48h</option>
+                <option value={168} className="bg-white text-gray-900 dark:bg-[#0f172a] dark:text-slate-100">7d</option>
               </select>
               <button
                 type="button"

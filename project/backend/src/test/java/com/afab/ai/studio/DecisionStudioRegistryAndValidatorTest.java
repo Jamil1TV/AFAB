@@ -20,11 +20,11 @@ class DecisionStudioRegistryAndValidatorTest {
     private final FinancialGraphValidator validator = new FinancialGraphValidator(registry, formulaEvaluator);
 
     @Test
-    @DisplayName("Resolves all 36 registered nodes and validates all 8 shipped templates without errors")
+    @DisplayName("Resolves all 36 registered nodes and validates all 10 shipped templates without errors")
     void allNodesAndTemplatesResolveAndValidate() {
         NodeCatalogResponse catalog = registry.buildCatalog();
         assertThat(catalog.nodes()).hasSize(36);
-        assertThat(catalog.templates()).hasSize(8);
+        assertThat(catalog.templates()).hasSize(10);
         assertThat(catalog.portCompatibility()).hasSize(FinancialPortType.values().length);
 
         for (StudioTemplateDescriptor tpl : catalog.templates()) {

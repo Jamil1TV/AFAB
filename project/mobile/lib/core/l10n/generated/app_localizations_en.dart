@@ -5231,4 +5231,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get openInVisualStudio => 'Open in Visual Studio';
+
+  @override
+  String get studioGoalSeekTitle => 'Goal-Seek Solver';
+
+  @override
+  String get studioQuickGuideTitle => 'Interactive Guide';
+
+  @override
+  String get studioFixWiringAi => 'Fix Wiring with AI';
+
+  @override
+  String get studioTestLabBtn => 'Test Lab (14n)';
+
+  @override
+  String get studioBadLabBtn => 'Bad Lab + AI Fix';
 }

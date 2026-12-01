@@ -221,7 +221,7 @@ class _StudioWorkspaceTabState extends ConsumerState<StudioWorkspaceTab> {
     }
   }
 
-  Future<void> _runSimulation() async {
+  Future<void> _runSimulation({bool openResults = true}) async {
     final det = _detail;
     if (det == null) return;
     setState(() => _running = true);
@@ -243,7 +243,7 @@ class _StudioWorkspaceTabState extends ConsumerState<StudioWorkspaceTab> {
         _traces = traces;
         _studios = list;
       });
-      if (mounted && run.result != null) {
+      if (openResults && mounted && run.result != null) {
         _openResultsSheet(run, traces);
       } else if (run.errorMessage != null) {
         AfabToast.showError(context, run.errorMessage!);
@@ -252,6 +252,159 @@ class _StudioWorkspaceTabState extends ConsumerState<StudioWorkspaceTab> {
       if (mounted) AfabToast.showError(context, e.toString());
     } finally {
       if (mounted) setState(() => _running = false);
+    }
+  }
+
+  Future<void> _launchShowcaseBuild(
+    String templateKey, {
+    bool autoDiagnose = false,
+  }) async {
+    setState(() => _loading = true);
+    try {
+      final repo = ref.read(aiRepositoryProvider);
+      final isAr = widget.isArabic;
+      final created = await repo.createStudio(
+        name: templateKey == 'bad-deficit-stress-lab'
+            ? (isAr ? 'نموذج أزمة السيولة' : 'Liquidity Crunch Stress Lab')
+            : (isAr ? 'مختبر المحاكاة (14 عقدة)' : 'Simulation Test Lab (14n)'),
+        sourceType: 'TEMPLATE',
+        templateKey: templateKey,
+      );
+      final list = await repo.listStudios();
+      if (!mounted) return;
+      setState(() => _studios = list);
+      await _loadStudioById(created.id);
+      if (!mounted) return;
+      setState(() => _loading = false);
+
+      await _runSimulation(openResults: !autoDiagnose);
+      if (!mounted || !autoDiagnose || _detail == null) return;
+
+      setState(() => _aiLoading = true);
+      final proposal = await repo.aiSuggestStudio(
+        _detail!.id,
+        goal: 'Liquidity Recovery',
+        runId: _activeRun?.id,
+        currentGraph: _graph,
+        lang: widget.langCode,
+      );
+      if (!mounted) return;
+      setState(() {
+        _aiProposal = proposal;
+        _aiLoading = false;
+      });
+      _openAiSheet();
+    } catch (e) {
+      if (mounted) AfabToast.showError(context, e.toString());
+    } finally {
+      if (mounted) {
+        setState(() {
+          _loading = false;
+          _aiLoading = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _diagnoseAndOpenAiSheet({String? goal}) async {
+    final det = _detail;
+    if (det == null) return;
+    setState(() => _aiLoading = true);
+    try {
+      final p = await ref.read(aiRepositoryProvider).aiSuggestStudio(
+            det.id,
+            goal: goal,
+            runId: _activeRun?.id,
+            currentGraph: _graph,
+            lang: widget.langCode,
+          );
+      if (!mounted) return;
+      setState(() {
+        _aiProposal = p;
+        _aiLoading = false;
+      });
+      _openAiSheet();
+    } catch (e) {
+      if (mounted) AfabToast.showError(context, e.toString());
+    } finally {
+      if (mounted) setState(() => _aiLoading = false);
+    }
+  }
+
+  void _openGoalSeekSheet() {
+    final det = _detail;
+    if (det == null) return;
+    final repo = ref.read(aiRepositoryProvider);
+    showStudioGoalSeekSheet(
+      context: context,
+      baseCurrency: _graph.baseCurrency,
+      isArabic: widget.isArabic,
+      onSolve: (objective, targetValue) async {
+        try {
+          if (_dirty) await _saveDraft();
+          return await repo.goalSeekStudio(
+            det.id,
+            graphOverride: _graph.applyVariant(_activeVariantId),
+            variantId: _activeVariantId,
+            objective: objective,
+            targetValue: targetValue,
+            lang: widget.langCode,
+          );
+        } catch (e) {
+          if (mounted) AfabToast.showError(context, e.toString());
+          return null;
+        }
+      },
+      onApplySolution: (patches, summary) async {
+        try {
+          final updated = await repo.aiApplyStudioProposal(
+            det.id,
+            proposalId: 'goalseek-${DateTime.now().millisecondsSinceEpoch}',
+            baseGraph: _graph,
+            approvedPatches: patches,
+            saveVersionSnapshot: true,
+            changeSummary: summary,
+          );
+          if (!mounted) return;
+          await _loadStudioById(updated.id);
+          if (!mounted) return;
+          AfabToast.showSuccess(
+            context,
+            widget.isArabic
+                ? 'تم تطبيق حل الهدف وإعادة المحاكاة'
+                : 'Goal-Seek applied — re-running simulation',
+          );
+          await _runSimulation();
+        } catch (e) {
+          if (mounted) AfabToast.showError(context, e.toString());
+        }
+      },
+    );
+  }
+
+  void _openQuickGuideSheet() {
+    showStudioQuickGuideSheet(
+      context: context,
+      isArabic: widget.isArabic,
+      onLaunchTestLab: () => _launchShowcaseBuild('simulation-test-lab'),
+      onLaunchBadLab: () => _launchShowcaseBuild(
+        'bad-deficit-stress-lab',
+        autoDiagnose: true,
+      ),
+    );
+  }
+
+  String _formatVerdict(String verdict, bool isAr) {
+    if (!isAr) return verdict;
+    switch (verdict.toUpperCase()) {
+      case 'DEFICIT_RISK':
+        return 'خطر عجز';
+      case 'TIGHT':
+        return 'سيولة ضيقة';
+      case 'AFFORDABLE':
+        return 'مستقر وميسور';
+      default:
+        return verdict;
     }
   }
 
@@ -544,6 +697,9 @@ class _StudioWorkspaceTabState extends ConsumerState<StudioWorkspaceTab> {
                 ? 'تم تطبيق مقترحات الذكاء الاصطناعي'
                 : 'Approved AI proposal applied & snapshot saved',
           );
+          if (updated.validation.valid && updated.graph.nodes.isNotEmpty) {
+            await _runSimulation();
+          }
         } catch (e) {
           if (mounted) AfabToast.showError(context, e.toString());
         }
@@ -593,12 +749,40 @@ class _StudioWorkspaceTabState extends ConsumerState<StudioWorkspaceTab> {
                       ?.copyWith(color: colors.textMuted),
                 ),
                 const SizedBox(height: 12),
-                AfabButton(
-                  label: isAr ? 'إنشاء نموذج فارغ' : 'Create Blank Flow',
-                  onPressed: () => _createStudio(
-                    sourceType: 'BLANK',
-                    name: isAr ? 'نموذج مالي جديد' : 'My Decision Flow',
-                  ),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    AfabButton(
+                      label: isAr ? 'اختبار جاهز (14 عقدة)' : 'Run Test Lab (14n)',
+                      compact: true,
+                      icon: LucideIcons.play,
+                      onPressed: () => _launchShowcaseBuild('simulation-test-lab'),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: () => _launchShowcaseBuild(
+                        'bad-deficit-stress-lab',
+                        autoDiagnose: true,
+                      ),
+                      icon: Icon(LucideIcons.sparkles, size: 15, color: colors.danger),
+                      label: Text(
+                        isAr ? 'نموذج أزمة + إصلاح AI' : 'Bad Lab + AI Fix',
+                      ),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: () => _createStudio(
+                        sourceType: 'BLANK',
+                        name: isAr ? 'نموذج مالي جديد' : 'My Decision Flow',
+                      ),
+                      icon: const Icon(LucideIcons.plus, size: 15),
+                      label: Text(isAr ? 'نموذج فارغ' : 'Create Blank Flow'),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: _openQuickGuideSheet,
+                      icon: const Icon(LucideIcons.helpCircle, size: 15),
+                      label: Text(isAr ? 'دليل تفاعلي' : 'Guide'),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -751,6 +935,52 @@ class _StudioWorkspaceTabState extends ConsumerState<StudioWorkspaceTab> {
                         ),
                         label: const Text('Gemma AI'),
                       ),
+                      OutlinedButton.icon(
+                        onPressed: _openGoalSeekSheet,
+                        icon: Icon(
+                          Icons.track_changes_rounded,
+                          size: 15,
+                          color: colors.primary,
+                        ),
+                        label: Text(isAr ? 'الأهداف' : 'Goal Seek'),
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: _openQuickGuideSheet,
+                        icon: const Icon(LucideIcons.helpCircle, size: 15),
+                        label: Text(isAr ? 'دليل' : 'Guide'),
+                      ),
+                      PopupMenuButton<String>(
+                        tooltip: isAr ? 'مختبرات الاختبار السريعة' : 'Quick Test Labs',
+                        icon: const Icon(LucideIcons.wandSparkles, size: 17),
+                        onSelected: (key) {
+                          if (key == 'test') {
+                            _launchShowcaseBuild('simulation-test-lab');
+                          } else if (key == 'bad') {
+                            _launchShowcaseBuild(
+                              'bad-deficit-stress-lab',
+                              autoDiagnose: true,
+                            );
+                          }
+                        },
+                        itemBuilder: (_) => [
+                          PopupMenuItem(
+                            value: 'test',
+                            child: Text(
+                              isAr
+                                  ? 'تشغيل مختبر الاختبار (14 عقدة)'
+                                  : 'Run Showcase Test Lab (14n)',
+                            ),
+                          ),
+                          PopupMenuItem(
+                            value: 'bad',
+                            child: Text(
+                              isAr
+                                  ? 'تشغيل نموذج أزمة + إصلاح AI'
+                                  : 'Run Bad Test Lab + AI Fix',
+                            ),
+                          ),
+                        ],
+                      ),
                       if (_activeRun != null)
                         OutlinedButton.icon(
                           onPressed: () =>
@@ -784,6 +1014,44 @@ class _StudioWorkspaceTabState extends ConsumerState<StudioWorkspaceTab> {
               ),
             ),
             const SizedBox(height: 10),
+            if (_validation != null && !_validation!.valid)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: AfabCard(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  child: Row(
+                    children: [
+                      Icon(LucideIcons.circleX, size: 18, color: colors.danger),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          isAr
+                              ? '${_validation!.errorCount} خطأ ربط — يتطلب إصلاح المدخلات'
+                              : '${_validation!.errorCount} validation error(s) — missing inputs',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: colors.danger,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      AfabButton(
+                        label: isAr ? 'إصلاح بالذكاء' : 'Fix with AI',
+                        compact: true,
+                        isLoading: _aiLoading,
+                        icon: LucideIcons.sparkles,
+                        onPressed: () => _diagnoseAndOpenAiSheet(
+                          goal: isAr
+                              ? 'إصلاح أخطاء التحقق والربط تلقائياً'
+                              : 'Auto-wire missing inputs and fix structural validation errors',
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             if (_activeRun?.result != null)
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
@@ -794,15 +1062,19 @@ class _StudioWorkspaceTabState extends ConsumerState<StudioWorkspaceTab> {
                   child: Row(
                     children: [
                       AfabStatusBadge(
-                        label: _activeRun!.result!.verdict,
+                        label: _formatVerdict(_activeRun!.result!.verdict, isAr),
                         variant: _activeRun!.result!.verdict == 'DEFICIT_RISK'
                             ? AfabBadgeVariant.danger
-                            : AfabBadgeVariant.success,
+                            : _activeRun!.result!.verdict == 'TIGHT'
+                                ? AfabBadgeVariant.warning
+                                : AfabBadgeVariant.success,
                       ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
-                          'End: ${_activeRun!.result!.endingScenario.toStringAsFixed(0)} ${_activeRun!.baseCurrency} · Risk ${_activeRun!.result!.deficitProbabilityPct.toStringAsFixed(1)}%',
+                          isAr
+                              ? 'النهاية: ${_activeRun!.result!.endingScenario.toStringAsFixed(0)} ${_activeRun!.baseCurrency} · خطر العجز ${_activeRun!.result!.deficitProbabilityPct.toStringAsFixed(1)}%'
+                              : 'End: ${_activeRun!.result!.endingScenario.toStringAsFixed(0)} ${_activeRun!.baseCurrency} · Risk ${_activeRun!.result!.deficitProbabilityPct.toStringAsFixed(1)}%',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(

@@ -1114,6 +1114,8 @@ class StudioAiPatchOpDto {
     this.afterValue,
     this.reasonEn,
     this.reasonAr,
+    this.nodeToAdd,
+    this.edgeToAdd,
   });
 
   final String op;
@@ -1124,6 +1126,8 @@ class StudioAiPatchOpDto {
   final dynamic afterValue;
   final String? reasonEn;
   final String? reasonAr;
+  final StudioNodeDto? nodeToAdd;
+  final StudioEdgeDto? edgeToAdd;
 
   factory StudioAiPatchOpDto.fromJson(Map<String, dynamic> json) {
     return StudioAiPatchOpDto(
@@ -1135,6 +1139,16 @@ class StudioAiPatchOpDto {
       afterValue: json['afterValue'],
       reasonEn: json['reasonEn']?.toString(),
       reasonAr: json['reasonAr']?.toString(),
+      nodeToAdd: json['nodeToAdd'] is Map
+          ? StudioNodeDto.fromJson(
+              Map<String, dynamic>.from(json['nodeToAdd'] as Map),
+            )
+          : null,
+      edgeToAdd: json['edgeToAdd'] is Map
+          ? StudioEdgeDto.fromJson(
+              Map<String, dynamic>.from(json['edgeToAdd'] as Map),
+            )
+          : null,
     );
   }
 
@@ -1147,6 +1161,8 @@ class StudioAiPatchOpDto {
     'afterValue': afterValue,
     if (reasonEn != null) 'reasonEn': reasonEn,
     if (reasonAr != null) 'reasonAr': reasonAr,
+    if (nodeToAdd != null) 'nodeToAdd': nodeToAdd!.toJson(),
+    if (edgeToAdd != null) 'edgeToAdd': edgeToAdd!.toJson(),
   };
 }
 
@@ -1291,6 +1307,172 @@ class StudioCompareResponseDto {
           )
           .toList(),
       aiComparisonBrief: json['aiComparisonBrief']?.toString(),
+    );
+  }
+}
+
+class StudioGoalSeekSolutionDto {
+  const StudioGoalSeekSolutionDto({
+    required this.id,
+    required this.rank,
+    required this.nodeId,
+    required this.nodeType,
+    required this.nodeLabel,
+    required this.parameterKey,
+    required this.parameterLabelEn,
+    required this.parameterLabelAr,
+    this.beforeValue,
+    this.afterValue,
+    this.leverSummaryEn = '',
+    this.leverSummaryAr = '',
+    this.targetMet = false,
+    this.achievedMetricValue = 0,
+    this.endingScenario = 0,
+    this.lowestCashPoint = 0,
+    this.deficitProbabilityPct = 0,
+    this.verdict = 'TIGHT',
+    required this.patch,
+  });
+
+  final String id;
+  final int rank;
+  final String nodeId;
+  final String nodeType;
+  final String nodeLabel;
+  final String parameterKey;
+  final String parameterLabelEn;
+  final String parameterLabelAr;
+  final dynamic beforeValue;
+  final dynamic afterValue;
+  final String leverSummaryEn;
+  final String leverSummaryAr;
+  final bool targetMet;
+  final double achievedMetricValue;
+  final double endingScenario;
+  final double lowestCashPoint;
+  final double deficitProbabilityPct;
+  final String verdict;
+  final StudioAiPatchOpDto patch;
+
+  factory StudioGoalSeekSolutionDto.fromJson(Map<String, dynamic> json) {
+    return StudioGoalSeekSolutionDto(
+      id: (json['id'] ?? '').toString(),
+      rank: (json['rank'] as num?)?.toInt() ?? 1,
+      nodeId: (json['nodeId'] ?? '').toString(),
+      nodeType: (json['nodeType'] ?? '').toString(),
+      nodeLabel: (json['nodeLabel'] ?? '').toString(),
+      parameterKey: (json['parameterKey'] ?? '').toString(),
+      parameterLabelEn: (json['parameterLabelEn'] ?? '').toString(),
+      parameterLabelAr: (json['parameterLabelAr'] ?? '').toString(),
+      beforeValue: json['beforeValue'],
+      afterValue: json['afterValue'],
+      leverSummaryEn: (json['leverSummaryEn'] ?? '').toString(),
+      leverSummaryAr: (json['leverSummaryAr'] ?? '').toString(),
+      targetMet: json['targetMet'] == true,
+      achievedMetricValue:
+          (json['achievedMetricValue'] as num?)?.toDouble() ?? 0.0,
+      endingScenario: (json['endingScenario'] as num?)?.toDouble() ?? 0.0,
+      lowestCashPoint: (json['lowestCashPoint'] as num?)?.toDouble() ?? 0.0,
+      deficitProbabilityPct:
+          (json['deficitProbabilityPct'] as num?)?.toDouble() ?? 0.0,
+      verdict: (json['verdict'] ?? 'TIGHT').toString(),
+      patch: StudioAiPatchOpDto.fromJson(
+        Map<String, dynamic>.from((json['patch'] as Map?) ?? const {}),
+      ),
+    );
+  }
+}
+
+class StudioGoalSeekResponseDto {
+  const StudioGoalSeekResponseDto({
+    required this.studioId,
+    required this.objective,
+    required this.targetValue,
+    this.baseCurrency = 'USD',
+    this.currentVerdict = 'TIGHT',
+    this.currentMetricValue = 0,
+    this.currentEndingScenario = 0,
+    this.currentLowestCashPoint = 0,
+    this.currentDeficitProbabilityPct = 0,
+    this.alreadyMet = false,
+    this.solutions = const [],
+    this.combinedMinimumPatches = const [],
+    this.combinedTargetMet = false,
+    this.combinedAchievedMetricValue = 0,
+    this.combinedEndingScenario = 0,
+    this.combinedLowestCashPoint = 0,
+    this.combinedDeficitProbabilityPct = 0,
+    this.summaryEn = '',
+    this.summaryAr = '',
+    this.durationMs = 0,
+  });
+
+  final String studioId;
+  final String objective;
+  final double targetValue;
+  final String baseCurrency;
+  final String currentVerdict;
+  final double currentMetricValue;
+  final double currentEndingScenario;
+  final double currentLowestCashPoint;
+  final double currentDeficitProbabilityPct;
+  final bool alreadyMet;
+  final List<StudioGoalSeekSolutionDto> solutions;
+  final List<StudioAiPatchOpDto> combinedMinimumPatches;
+  final bool combinedTargetMet;
+  final double combinedAchievedMetricValue;
+  final double combinedEndingScenario;
+  final double combinedLowestCashPoint;
+  final double combinedDeficitProbabilityPct;
+  final String summaryEn;
+  final String summaryAr;
+  final int durationMs;
+
+  factory StudioGoalSeekResponseDto.fromJson(Map<String, dynamic> json) {
+    return StudioGoalSeekResponseDto(
+      studioId: (json['studioId'] ?? '').toString(),
+      objective: (json['objective'] ?? 'LOWEST_CASH_MIN').toString(),
+      targetValue: (json['targetValue'] as num?)?.toDouble() ?? 0.0,
+      baseCurrency: (json['baseCurrency'] ?? 'USD').toString(),
+      currentVerdict: (json['currentVerdict'] ?? 'TIGHT').toString(),
+      currentMetricValue:
+          (json['currentMetricValue'] as num?)?.toDouble() ?? 0.0,
+      currentEndingScenario:
+          (json['currentEndingScenario'] as num?)?.toDouble() ?? 0.0,
+      currentLowestCashPoint:
+          (json['currentLowestCashPoint'] as num?)?.toDouble() ?? 0.0,
+      currentDeficitProbabilityPct:
+          (json['currentDeficitProbabilityPct'] as num?)?.toDouble() ?? 0.0,
+      alreadyMet: json['alreadyMet'] == true,
+      solutions: (json['solutions'] as List<dynamic>? ?? const [])
+          .whereType<Map<dynamic, dynamic>>()
+          .map(
+            (e) => StudioGoalSeekSolutionDto.fromJson(
+              Map<String, dynamic>.from(e),
+            ),
+          )
+          .toList(),
+      combinedMinimumPatches:
+          (json['combinedMinimumPatches'] as List<dynamic>? ?? const [])
+              .whereType<Map<dynamic, dynamic>>()
+              .map(
+                (e) => StudioAiPatchOpDto.fromJson(
+                  Map<String, dynamic>.from(e),
+                ),
+              )
+              .toList(),
+      combinedTargetMet: json['combinedTargetMet'] == true,
+      combinedAchievedMetricValue:
+          (json['combinedAchievedMetricValue'] as num?)?.toDouble() ?? 0.0,
+      combinedEndingScenario:
+          (json['combinedEndingScenario'] as num?)?.toDouble() ?? 0.0,
+      combinedLowestCashPoint:
+          (json['combinedLowestCashPoint'] as num?)?.toDouble() ?? 0.0,
+      combinedDeficitProbabilityPct:
+          (json['combinedDeficitProbabilityPct'] as num?)?.toDouble() ?? 0.0,
+      summaryEn: (json['summaryEn'] ?? '').toString(),
+      summaryAr: (json['summaryAr'] ?? '').toString(),
+      durationMs: (json['durationMs'] as num?)?.toInt() ?? 0,
     );
   }
 }
