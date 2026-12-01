@@ -48,7 +48,10 @@ class _FakePulseAiRepo extends AiRepository {
   String? lastDismissedId;
 
   @override
-  Future<List<AiInsightDto>> listInsights({String status = 'ACTIVE'}) async {
+  Future<List<AiInsightDto>> listInsights({
+    String status = 'ACTIVE',
+    String? lang,
+  }) async {
     if (status == 'ACTIVE' && lastDismissedId != 'ins-1') {
       return [
         AiInsightDto(
@@ -78,6 +81,8 @@ class _FakePulseAiRepo extends AiRepository {
           evidenceStrength: 'HIGH',
           copilotPrompt: 'Explain my fuel spike',
           status: 'ACTIVE',
+          memoryAnnotation:
+              'Matches approved memory (Supplier Pattern): Fuel Fleet Card',
         ),
       ];
     }
@@ -85,7 +90,8 @@ class _FakePulseAiRepo extends AiRepository {
   }
 
   @override
-  Future<List<AiInsightDto>> refreshInsights() => listInsights(status: 'ACTIVE');
+  Future<List<AiInsightDto>> refreshInsights({String? lang}) =>
+      listInsights(status: 'ACTIVE', lang: lang);
 
   @override
   Future<AiInsightDto> submitInsightFeedback(
@@ -95,6 +101,7 @@ class _FakePulseAiRepo extends AiRepository {
     bool? dismiss,
     int? snoozeDays,
     bool? saveToMemory,
+    String? lang,
   }) async {
     feedbackCalled = true;
     lastSaveToMemory = saveToMemory;
@@ -112,7 +119,10 @@ class _FakePulseAiRepo extends AiRepository {
   }
 
   @override
-  Future<AiWeeklyBriefingDto> getWeeklyBriefing() async {
+  Future<AiWeeklyBriefingDto> getWeeklyBriefing({
+    String? lang,
+    bool refreshAi = false,
+  }) async {
     return AiWeeklyBriefingDto(
       currency: 'TND',
       periodFrom: '2026-11-22',
@@ -131,6 +141,10 @@ class _FakePulseAiRepo extends AiRepository {
       overdueTotal: Decimal.parse('450.00'),
       topExpenseCategory: 'Fuel',
       dataCoverageNote: 'Cash-basis completed transactions.',
+      aiNarrative:
+          'Revenue rose 14.3% while fuel spend stayed within your fleet pattern.',
+      aiNarrativeModel: 'gemma4:e4b',
+      aiNarrativeStatus: 'READY',
       highlights: const [
         AiBriefingHighlightDto(
           kind: 'REVENUE_DELTA',
@@ -144,7 +158,10 @@ class _FakePulseAiRepo extends AiRepository {
   }
 
   @override
-  Future<AiHealthGuardianDto> getHealthGuardian() async {
+  Future<AiHealthGuardianDto> getHealthGuardian({
+    String? lang,
+    bool refreshAi = false,
+  }) async {
     return const AiHealthGuardianDto(
       currency: 'TND',
       overallStatus: 'WATCH',
@@ -229,7 +246,10 @@ Widget _wrap({
         brightness: brightness,
         locale: locale,
       ),
-      home: PulseAndHealthScreen(initialTab: initialTab),
+      home: PulseAndHealthScreen(
+        key: ValueKey('tab-$initialTab-${locale.languageCode}'),
+        initialTab: initialTab,
+      ),
     ),
   );
 }
@@ -255,14 +275,20 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Weekly Executive Briefing'), findsOneWidget);
+      expect(find.text('AI Executive Synthesis'), findsOneWidget);
+      expect(find.textContaining('within your fleet pattern'), findsOneWidget);
+      await tester.drag(find.byType(ListView), const Offset(0, -360));
+      await tester.pumpAndSettle();
       expect(find.text('Fuel spend up 45% vs 3-mo avg'), findsOneWidget);
+      expect(find.textContaining('Fuel Fleet Card'), findsOneWidget);
       expect(find.text('Calculation & Evidence (1)'), findsOneWidget);
 
       await tester.ensureVisible(find.text('Calculation & Evidence (1)'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Calculation & Evidence (1)'));
       await tester.pumpAndSettle();
-      expect(find.text('current_vs_3m_average'), findsOneWidget);
+      expect(find.text('Formula: current_vs_3m_average'), findsOneWidget);
+      expect(find.text('Change %: 45'), findsOneWidget);
 
       await tester.ensureVisible(find.text('Dismiss'));
       await tester.pumpAndSettle();
@@ -305,6 +331,11 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
+      await tester.drag(find.byType(ListView), const Offset(0, -400));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.text('عالي'), findsOneWidget);
+      expect(find.text('الأدلة: قوية'), findsOneWidget);
     });
   });
 }

@@ -1,6 +1,7 @@
 package com.afab.ai.controller;
 
 import com.afab.ai.dto.*;
+import com.afab.ai.dto.AiDecisionLabDTOs.*;
 import com.afab.ai.service.*;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,6 +30,7 @@ public class AiController {
     private final AiPulseService pulseService;
     private final AiTransactionAssistService transactionAssistService;
     private final AiFinancialHealthService financialHealthService;
+    private final AiDecisionLabService decisionLabService;
 
     public AiController(
             AiCopilotService copilotService,
@@ -37,7 +39,7 @@ public class AiController {
             AiActionExecutionService actionExecutionService,
             AiPulseService pulseService
     ) {
-        this(copilotService, memoryService, attachmentService, actionExecutionService, pulseService, null, null);
+        this(copilotService, memoryService, attachmentService, actionExecutionService, pulseService, null, null, null);
     }
 
     @Autowired
@@ -48,7 +50,8 @@ public class AiController {
             @Autowired(required = false) AiActionExecutionService actionExecutionService,
             @Autowired(required = false) AiPulseService pulseService,
             @Autowired(required = false) AiTransactionAssistService transactionAssistService,
-            @Autowired(required = false) AiFinancialHealthService financialHealthService
+            @Autowired(required = false) AiFinancialHealthService financialHealthService,
+            @Autowired(required = false) AiDecisionLabService decisionLabService
     ) {
         this.copilotService = copilotService;
         this.memoryService = memoryService;
@@ -57,6 +60,7 @@ public class AiController {
         this.pulseService = pulseService;
         this.transactionAssistService = transactionAssistService;
         this.financialHealthService = financialHealthService;
+        this.decisionLabService = decisionLabService;
     }
 
     @GetMapping("/status")
@@ -80,49 +84,88 @@ public class AiController {
     }
 
     @GetMapping("/pulse")
-    public ResponseEntity<AiPulseDTO> getPulse(Authentication authentication) {
-        return ResponseEntity.ok(pulseService.getPulse(authentication.getName()));
+    public ResponseEntity<AiPulseDTO> getPulse(
+            Authentication authentication,
+            @RequestParam(required = false) String lang,
+            @RequestHeader(value = "Accept-Language", required = false) String acceptLanguage
+    ) {
+        return ResponseEntity.ok(pulseService.getPulse(authentication.getName(), resolveLang(lang, acceptLanguage)));
     }
 
     @GetMapping("/pulse/briefing")
-    public ResponseEntity<AiWeeklyBriefingDTO> getWeeklyBriefing(Authentication authentication) {
-        return ResponseEntity.ok(pulseService.getWeeklyBriefing(authentication.getName()));
+    public ResponseEntity<AiWeeklyBriefingDTO> getWeeklyBriefing(
+            Authentication authentication,
+            @RequestParam(required = false) String lang,
+            @RequestParam(required = false, defaultValue = "false") boolean refreshAi,
+            @RequestHeader(value = "Accept-Language", required = false) String acceptLanguage
+    ) {
+        return ResponseEntity.ok(pulseService.getWeeklyBriefing(
+                authentication.getName(),
+                resolveLang(lang, acceptLanguage),
+                refreshAi
+        ));
     }
 
     @GetMapping("/insights")
     public ResponseEntity<List<AiInsightDTO>> listInsights(
             Authentication authentication,
-            @RequestParam(required = false, defaultValue = "ACTIVE") String status
+            @RequestParam(required = false, defaultValue = "ACTIVE") String status,
+            @RequestParam(required = false) String lang,
+            @RequestHeader(value = "Accept-Language", required = false) String acceptLanguage
     ) {
-        return ResponseEntity.ok(pulseService.listInsights(authentication.getName(), status));
+        return ResponseEntity.ok(pulseService.listInsights(authentication.getName(), status, resolveLang(lang, acceptLanguage)));
     }
 
     @PostMapping("/insights/refresh")
-    public ResponseEntity<List<AiInsightDTO>> refreshInsights(Authentication authentication) {
-        return ResponseEntity.ok(pulseService.refreshInsights(authentication.getName()));
+    public ResponseEntity<List<AiInsightDTO>> refreshInsights(
+            Authentication authentication,
+            @RequestParam(required = false) String lang,
+            @RequestHeader(value = "Accept-Language", required = false) String acceptLanguage
+    ) {
+        return ResponseEntity.ok(pulseService.refreshInsights(authentication.getName(), resolveLang(lang, acceptLanguage)));
     }
 
     @PostMapping("/insights/{id}/feedback")
     public ResponseEntity<AiInsightDTO> submitInsightFeedback(
             Authentication authentication,
             @PathVariable UUID id,
-            @Valid @RequestBody AiInsightFeedbackRequest request
+            @Valid @RequestBody AiInsightFeedbackRequest request,
+            @RequestParam(required = false) String lang,
+            @RequestHeader(value = "Accept-Language", required = false) String acceptLanguage
     ) {
-        return ResponseEntity.ok(pulseService.submitInsightFeedback(authentication.getName(), id, request));
+        return ResponseEntity.ok(pulseService.submitInsightFeedback(authentication.getName(), id, request, resolveLang(lang, acceptLanguage)));
     }
 
     @PatchMapping("/insights/{id}/status")
     public ResponseEntity<AiInsightDTO> updateInsightStatus(
             Authentication authentication,
             @PathVariable UUID id,
-            @Valid @RequestBody AiInsightStatusRequest request
+            @Valid @RequestBody AiInsightStatusRequest request,
+            @RequestParam(required = false) String lang,
+            @RequestHeader(value = "Accept-Language", required = false) String acceptLanguage
     ) {
-        return ResponseEntity.ok(pulseService.updateInsightStatus(authentication.getName(), id, request));
+        return ResponseEntity.ok(pulseService.updateInsightStatus(authentication.getName(), id, request, resolveLang(lang, acceptLanguage)));
     }
 
     @GetMapping("/health-guardian")
-    public ResponseEntity<AiHealthGuardianDTO> getHealthGuardian(Authentication authentication) {
-        return ResponseEntity.ok(financialHealthService.getHealthGuardian(authentication.getName()));
+    public ResponseEntity<AiHealthGuardianDTO> getHealthGuardian(
+            Authentication authentication,
+            @RequestParam(required = false) String lang,
+            @RequestParam(required = false, defaultValue = "false") boolean refreshAi,
+            @RequestHeader(value = "Accept-Language", required = false) String acceptLanguage
+    ) {
+        return ResponseEntity.ok(financialHealthService.getHealthGuardian(
+                authentication.getName(),
+                resolveLang(lang, acceptLanguage),
+                refreshAi
+        ));
+    }
+
+    private String resolveLang(String lang, String acceptLanguage) {
+        if (lang != null && !lang.isBlank()) {
+            return lang;
+        }
+        return acceptLanguage;
     }
 
     @PostMapping("/chat")
@@ -303,6 +346,97 @@ public class AiController {
             @PathVariable UUID id
     ) {
         memoryService.delete(authentication.getName(), id);
+        return ResponseEntity.noContent().build();
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════
+    // Decision Lab — Strategic Cashflow Simulation, Scenarios & Comparison
+    // ═══════════════════════════════════════════════════════════════════════
+
+    @GetMapping("/scenarios/context")
+    public ResponseEntity<DecisionLabContextDTO> getDecisionLabContext(
+            Authentication authentication,
+            @RequestParam(required = false) String lang,
+            @RequestHeader(value = "Accept-Language", required = false) String acceptLanguage
+    ) {
+        return ResponseEntity.ok(decisionLabService.getContext(
+                authentication.getName(), resolveLang(lang, acceptLanguage)
+        ));
+    }
+
+    @PostMapping("/scenarios/simulate")
+    public ResponseEntity<DecisionLabSimulationResultDTO> simulateDecisionScenario(
+            Authentication authentication,
+            @RequestBody DecisionLabSimulationRequest request,
+            @RequestParam(required = false) String lang,
+            @RequestHeader(value = "Accept-Language", required = false) String acceptLanguage
+    ) {
+        return ResponseEntity.ok(decisionLabService.simulateAdHoc(
+                authentication.getName(), request, resolveLang(lang, acceptLanguage)
+        ));
+    }
+
+    @PostMapping("/scenarios")
+    public ResponseEntity<DecisionLabSimulationResultDTO> saveDecisionScenario(
+            Authentication authentication,
+            @RequestBody DecisionLabSimulationRequest request,
+            @RequestParam(required = false) String lang,
+            @RequestHeader(value = "Accept-Language", required = false) String acceptLanguage
+    ) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(decisionLabService.saveScenario(
+                        authentication.getName(), request, resolveLang(lang, acceptLanguage)
+                ));
+    }
+
+    @GetMapping("/scenarios")
+    public ResponseEntity<List<ScenarioSummaryDTO>> listDecisionScenarios(
+            Authentication authentication,
+            @RequestParam(required = false, defaultValue = "false") boolean archived
+    ) {
+        return ResponseEntity.ok(decisionLabService.listScenarios(authentication.getName(), archived));
+    }
+
+    @GetMapping("/scenarios/{id}")
+    public ResponseEntity<DecisionLabSimulationResultDTO> getDecisionScenario(
+            Authentication authentication,
+            @PathVariable UUID id,
+            @RequestParam(required = false) String lang,
+            @RequestParam(required = false, defaultValue = "false") boolean refreshAi,
+            @RequestHeader(value = "Accept-Language", required = false) String acceptLanguage
+    ) {
+        return ResponseEntity.ok(decisionLabService.getScenario(
+                authentication.getName(), id, resolveLang(lang, acceptLanguage), refreshAi
+        ));
+    }
+
+    @PatchMapping("/scenarios/{id}")
+    public ResponseEntity<ScenarioSummaryDTO> updateDecisionScenario(
+            Authentication authentication,
+            @PathVariable UUID id,
+            @RequestBody UpdateScenarioRequest request
+    ) {
+        return ResponseEntity.ok(decisionLabService.updateScenario(authentication.getName(), id, request));
+    }
+
+    @PostMapping("/scenarios/compare")
+    public ResponseEntity<CompareScenariosResponseDTO> compareDecisionScenarios(
+            Authentication authentication,
+            @RequestBody CompareScenariosRequest request,
+            @RequestParam(required = false) String lang,
+            @RequestHeader(value = "Accept-Language", required = false) String acceptLanguage
+    ) {
+        return ResponseEntity.ok(decisionLabService.compareScenarios(
+                authentication.getName(), request, resolveLang(lang, acceptLanguage)
+        ));
+    }
+
+    @DeleteMapping("/scenarios/{id}")
+    public ResponseEntity<Void> deleteDecisionScenario(
+            Authentication authentication,
+            @PathVariable UUID id
+    ) {
+        decisionLabService.deleteScenario(authentication.getName(), id);
         return ResponseEntity.noContent().build();
     }
 }

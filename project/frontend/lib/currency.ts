@@ -72,13 +72,16 @@ export function formatCurrency(
   };
 
   const formattedNumber = formatNumberWithStyle(amount, numberFormat);
+  const isNegative = formattedNumber.startsWith("-");
+  const absFormatted = isNegative ? formattedNumber.slice(1) : formattedNumber;
+  const sign = isNegative ? "-" : "";
 
   const symbol = symbolMap[code];
   if (symbol) {
-    return `${symbol}${formattedNumber}`;
+    return `${sign}${symbol}${absFormatted}`;
   }
 
-  return `${code} ${formattedNumber}`;
+  return `${sign}${code} ${absFormatted}`;
 }
 
 export function getCurrencySymbol(currencyCode: string = "USD"): string {

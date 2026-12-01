@@ -208,6 +208,13 @@ function buildAuthHeaders(
     merged["X-CSRF-Token"] = csrfToken;
   }
 
+  if (typeof window !== "undefined" && !merged["Accept-Language"]) {
+    const seg = window.location.pathname.split("/")[1];
+    if (seg === "ar" || seg === "en") {
+      merged["Accept-Language"] = seg;
+    }
+  }
+
   return merged;
 }
 

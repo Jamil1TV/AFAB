@@ -153,6 +153,94 @@ public class SmtpEmailServiceImpl implements EmailService {
         log.info("Billing notification dispatched to {}: {}", LogSanitizer.maskEmail(to), LogSanitizer.sanitizeMessage(subject));
     }
 
+    @Override
+    public void sendPulseHighAlertDigest(
+            String to,
+            String firstName,
+            String businessName,
+            java.util.List<String> alertSummaries,
+            String lang
+    ) {
+        if (alertSummaries == null || alertSummaries.isEmpty()) {
+            return;
+        }
+        boolean isAr = lang != null && lang.trim().toLowerCase(java.util.Locale.ROOT).startsWith("ar");
+        String safeFirstName = (firstName != null && !firstName.isBlank()) ? firstName : (isAr ? "عزيزي المستخدم" : "there");
+        String safeBiz = (businessName != null && !businessName.isBlank()) ? businessName : "AFAB";
+        int count = alertSummaries.size();
+
+        String subject = isAr
+                ? ("🚨 نبض AFAB: " + count + " تنبيهات مالية عالية الأهمية — " + safeBiz)
+                : ("🚨 AFAB Pulse: " + count + " High-Priority Financial Alert" + (count > 1 ? "s" : "") + " — " + safeBiz);
+        String title = isAr
+                ? ("تنبيهات مالية عالية الأهمية (" + count + ")")
+                : (count + " High-Priority Financial Alert" + (count > 1 ? "s" : ""));
+        StringBuilder body = new StringBuilder();
+        body.append(isAr
+                ? ("رصد نبض AFAB إشارات مالية تتطلب مراجعتك الفورية في حساب " + safeBiz + ":\n")
+                : ("AFAB Pulse detected high-priority financial signals in " + safeBiz + ":\n"));
+        for (String line : alertSummaries) {
+            body.append("\n• ").append(line);
+        }
+        String ctaLabel = isAr ? "مراجعة نبض AFAB" : "Open AFAB Pulse";
+        String ctaUrl = frontendUrl + (isAr ? "/ar/dashboard/pulse" : "/en/dashboard/pulse");
+        String footer = isAr
+                ? "تم إرسال هذا التنبيه تلقائياً لعدم تكرار إزعاجك إلا عند تغيّر المؤشرات المالية."
+                : "This alert is deduplicated per signal and only re-sent if the underlying ledger evidence changes.";
+
+        String html = buildLinkEmailTemplate(
+                safeFirstName,
+                title,
+                body.toString(),
+                ctaLabel,
+                ctaUrl,
+                footer,
+                "#DC2626",
+                isAr
+        );
+        sendHtmlEmail(to, subject, html);
+        log.info("Pulse high-alert digest email dispatched to {} ({} alerts)", LogSanitizer.maskEmail(to), count);
+    }
+
+    @Override
+    public void sendFxAlertEmail(
+            String to,
+            String firstName,
+            String businessName,
+            String alertTitle,
+            String alertMessage,
+            String lang
+    ) {
+        if (alertTitle == null || alertTitle.isBlank()) {
+            return;
+        }
+        boolean isAr = lang != null && lang.trim().toLowerCase(java.util.Locale.ROOT).startsWith("ar");
+        String safeFirstName = (firstName != null && !firstName.isBlank()) ? firstName : (isAr ? "عزيزي المستخدم" : "there");
+        String safeBiz = (businessName != null && !businessName.isBlank()) ? businessName : "AFAB";
+
+        String subject = isAr
+                ? ("💱 تنبيه أسعار الصرف من AFAB: " + alertTitle + " — " + safeBiz)
+                : ("💱 AFAB FX Alert: " + alertTitle + " — " + safeBiz);
+        String ctaLabel = isAr ? "مراجعة ذكاء العملات" : "Open Currency Intelligence";
+        String ctaUrl = frontendUrl + (isAr ? "/ar/dashboard/currencies" : "/en/dashboard/currencies");
+        String footer = isAr
+                ? "تم إرسال هذا التنبيه بناءً على قواعد مراقبة العملات وتقلبات الصرف الخاصة بشركتك."
+                : "This alert was triggered by your AFAB Currency Intelligence monitoring rules.";
+
+        String html = buildLinkEmailTemplate(
+                safeFirstName,
+                alertTitle,
+                alertMessage,
+                ctaLabel,
+                ctaUrl,
+                footer,
+                "#D97706",
+                isAr
+        );
+        sendHtmlEmail(to, subject, html);
+        log.info("FX alert email dispatched to {}", LogSanitizer.maskEmail(to));
+    }
+
     // ═══════════════════════════════════════════════════════════════
     // Private Helpers
     // ═══════════════════════════════════════════════════════════════
@@ -269,10 +357,19 @@ public class SmtpEmailServiceImpl implements EmailService {
     }
 
     private String buildLinkEmailTemplate(String firstName, String title, String description, String buttonText, String buttonUrl, String footer, String accentColor) {
+        return buildLinkEmailTemplate(firstName, title, description, buttonText, buttonUrl, footer, accentColor, false);
+    }
+
+    private String buildLinkEmailTemplate(String firstName, String title, String description, String buttonText, String buttonUrl, String footer, String accentColor, boolean rtl) {
         String safeUrl = HtmlUtils.htmlEscape(buttonUrl);
+        String escapedDesc = HtmlUtils.htmlEscape(description).replace("\n", "<br>");
+        String greetingPrefix = rtl ? "مرحباً " : "Hi ";
+        String fallbackLabel = rtl ? "إذا لم يعمل الزر، انسخ هذا الرابط:" : "If the button doesn't work, copy this link:";
+        String footerCopy = rtl ? "© 2026 AFAB. جميع الحقوق محفوظة." : "© 2026 AFAB. All rights reserved.";
+        String dirAttr = rtl ? "dir=\"rtl\" lang=\"ar\"" : "lang=\"en\"";
         return """
                 <!DOCTYPE html>
-                <html lang="en">
+                <html %s>
                 <head>
                     <meta charset="UTF-8">
                     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -294,7 +391,7 @@ public class SmtpEmailServiceImpl implements EmailService {
                                     <tr>
                                         <td style="padding:40px;">
                                             <h2 style="color:#1a1a2e;font-size:22px;font-weight:600;margin:0 0 12px;">%s</h2>
-                                            <p style="color:#4a4a68;font-size:15px;line-height:1.6;margin:0 0 32px;">Hi %s,<br><br>%s</p>
+                                            <p style="color:#4a4a68;font-size:15px;line-height:1.6;margin:0 0 32px;">%s%s,<br><br>%s</p>
                 
                                             <!-- CTA Button -->
                                             <table role="presentation" width="100%%" cellpadding="0" cellspacing="0">
@@ -306,14 +403,13 @@ public class SmtpEmailServiceImpl implements EmailService {
                                             </table>
                 
                                             <p style="color:#8c8ca1;font-size:13px;line-height:1.5;margin:32px 0 0;text-align:center;">%s</p>
-                                            <p style="color:#b0b0c0;font-size:11px;line-height:1.5;margin:16px 0 0;text-align:center;word-break:break-all;">If the button doesn't work, copy this link:<br>%s</p>
+                                            <p style="color:#b0b0c0;font-size:11px;line-height:1.5;margin:16px 0 0;text-align:center;word-break:break-all;">%s<br>%s</p>
                                         </td>
                                     </tr>
                                     <!-- Footer -->
                                     <tr>
                                         <td style="background-color:#f8f7ff;padding:24px 40px;text-align:center;border-top:1px solid #eeeef2;">
-                                            <p style="color:#8c8ca1;font-size:12px;margin:0;">© 2026 AFAB. All rights reserved.</p>
-                                            <p style="color:#8c8ca1;font-size:11px;margin:8px 0 0;">This is an automated message. Please do not reply.</p>
+                                            <p style="color:#8c8ca1;font-size:12px;margin:0;">%s</p>
                                         </td>
                                     </tr>
                                 </table>
@@ -323,15 +419,19 @@ public class SmtpEmailServiceImpl implements EmailService {
                 </body>
                 </html>
                 """.formatted(
+                        dirAttr,
                         HtmlUtils.htmlEscape(title),
                         accentColor,
                         HtmlUtils.htmlEscape(title),
+                        greetingPrefix,
                         HtmlUtils.htmlEscape(firstName != null ? firstName : ""),
-                        HtmlUtils.htmlEscape(description),
+                        escapedDesc,
                         safeUrl,
                         accentColor,
                         HtmlUtils.htmlEscape(buttonText),
                         HtmlUtils.htmlEscape(footer),
-                        safeUrl);
+                        fallbackLabel,
+                        safeUrl,
+                        footerCopy);
     }
 }

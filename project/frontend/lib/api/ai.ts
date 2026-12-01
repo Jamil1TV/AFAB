@@ -148,6 +148,10 @@ export interface AiInsightItem {
   updatedAt: string;
   lastFeedbackType?: string | null;
   feedbackCount: number;
+  matchedMemoryId?: string | null;
+  matchedMemoryType?: string | null;
+  matchedMemoryTitle?: string | null;
+  memoryAnnotation?: string | null;
 }
 
 export interface AiInsightFeedbackRequest {
@@ -195,6 +199,9 @@ export interface AiWeeklyBriefing {
   dataCoverageNote: string;
   generatedAt: string;
   highlights: AiBriefingHighlight[];
+  aiNarrative?: string | null;
+  aiNarrativeModel?: string | null;
+  aiNarrativeStatus?: "READY" | "GENERATING" | "UNAVAILABLE" | string;
 }
 
 export interface AiHealthDimension {
@@ -232,6 +239,9 @@ export interface AiHealthGuardianResponse {
   noDataCount: number;
   disclaimer: string;
   dimensions: AiHealthDimension[];
+  aiDiagnosis?: string | null;
+  aiDiagnosisModel?: string | null;
+  aiDiagnosisStatus?: "READY" | "GENERATING" | "UNAVAILABLE" | string;
 }
 
 export interface AiTokenUsage {
@@ -416,28 +426,37 @@ export class AiService {
     return fetchClient(`/ai/health?fresh=${fresh ? "true" : "false"}`, { requireAuth: false });
   }
 
-  static async getPulse(force: boolean = false): Promise<AiPulseResponse> {
-    return fetchCachedClient("/ai/pulse", { ttlMs: 60_000, force });
+  static async getPulse(force: boolean = false, lang?: string): Promise<AiPulseResponse> {
+    const query = lang ? `?lang=${encodeURIComponent(lang)}` : "";
+    return fetchCachedClient(`/ai/pulse${query}`, { ttlMs: 60_000, force });
   }
 
-  static async listInsights(status: string = "ACTIVE"): Promise<AiInsightItem[]> {
-    const q = encodeURIComponent(status);
-    return fetchClient(`/ai/insights?status=${q}`);
+  static async listInsights(status: string = "ACTIVE", lang?: string): Promise<AiInsightItem[]> {
+    const params = new URLSearchParams({ status });
+    if (lang) params.set("lang", lang);
+    return fetchClient(`/ai/insights?${params.toString()}`);
   }
 
-  static async refreshInsights(): Promise<AiInsightItem[]> {
-    const res: AiInsightItem[] = await fetchClient("/ai/insights/refresh", {
+  static async refreshInsights(lang?: string): Promise<AiInsightItem[]> {
+    const query = lang ? `?lang=${encodeURIComponent(lang)}` : "";
+    const res: AiInsightItem[] = await fetchClient(`/ai/insights/refresh${query}`, {
       method: "POST",
     });
     invalidateApiCache("/ai/pulse");
+    invalidateApiCache("/notifications");
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new Event("afab:notifications-updated"));
+    }
     return res;
   }
 
   static async submitInsightFeedback(
     id: string,
-    payload: AiInsightFeedbackRequest
+    payload: AiInsightFeedbackRequest,
+    lang?: string
   ): Promise<AiInsightItem> {
-    const res: AiInsightItem = await fetchClient(`/ai/insights/${id}/feedback`, {
+    const query = lang ? `?lang=${encodeURIComponent(lang)}` : "";
+    const res: AiInsightItem = await fetchClient(`/ai/insights/${id}/feedback${query}`, {
       method: "POST",
       body: JSON.stringify(payload),
     });
@@ -448,9 +467,11 @@ export class AiService {
 
   static async updateInsightStatus(
     id: string,
-    payload: AiInsightStatusRequest
+    payload: AiInsightStatusRequest,
+    lang?: string
   ): Promise<AiInsightItem> {
-    const res: AiInsightItem = await fetchClient(`/ai/insights/${id}/status`, {
+    const query = lang ? `?lang=${encodeURIComponent(lang)}` : "";
+    const res: AiInsightItem = await fetchClient(`/ai/insights/${id}/status${query}`, {
       method: "PATCH",
       body: JSON.stringify(payload),
     });
@@ -458,12 +479,26 @@ export class AiService {
     return res;
   }
 
-  static async getWeeklyBriefing(): Promise<AiWeeklyBriefing> {
-    return fetchClient("/ai/pulse/briefing");
+  static async getWeeklyBriefing(
+    lang?: string,
+    refreshAi: boolean = false
+  ): Promise<AiWeeklyBriefing> {
+    const params = new URLSearchParams();
+    if (lang) params.set("lang", lang);
+    if (refreshAi) params.set("refreshAi", "true");
+    const qs = params.toString();
+    return fetchClient(`/ai/pulse/briefing${qs ? `?${qs}` : ""}`);
   }
 
-  static async getHealthGuardian(): Promise<AiHealthGuardianResponse> {
-    return fetchClient("/ai/health-guardian");
+  static async getHealthGuardian(
+    lang?: string,
+    refreshAi: boolean = false
+  ): Promise<AiHealthGuardianResponse> {
+    const params = new URLSearchParams();
+    if (lang) params.set("lang", lang);
+    if (refreshAi) params.set("refreshAi", "true");
+    const qs = params.toString();
+    return fetchClient(`/ai/health-guardian${qs ? `?${qs}` : ""}`);
   }
 
   static subscribeHealth(handlers: HealthStreamHandlers): () => void {
@@ -911,4 +946,245 @@ export class AiService {
   static async deleteMemory(id: string): Promise<void> {
     return fetchClient(`/ai/memory/${id}`, { method: "DELETE" });
   }
+
+  // ── Decision Lab ──────────────────────────────────────────────────────────
+
+  static async getDecisionLabContext(lang: string = "en"): Promise<DecisionLabContext> {
+    return fetchClient(`/ai/scenarios/context?lang=${encodeURIComponent(lang)}`);
+  }
+
+  static async simulateScenario(
+    payload: DecisionLabSimulationRequest,
+    lang: string = "en"
+  ): Promise<DecisionLabSimulationResult> {
+    return fetchClient(`/ai/scenarios/simulate?lang=${encodeURIComponent(lang)}`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  }
+
+  static async saveScenario(
+    payload: DecisionLabSimulationRequest,
+    lang: string = "en"
+  ): Promise<DecisionLabSimulationResult> {
+    return fetchClient(`/ai/scenarios?lang=${encodeURIComponent(lang)}`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  }
+
+  static async listScenarios(archived: boolean = false): Promise<ScenarioSummary[]> {
+    return fetchClient(`/ai/scenarios?archived=${archived ? "true" : "false"}`);
+  }
+
+  static async getScenario(
+    id: string,
+    lang: string = "en",
+    refreshAi: boolean = false
+  ): Promise<DecisionLabSimulationResult> {
+    return fetchClient(
+      `/ai/scenarios/${id}?lang=${encodeURIComponent(lang)}&refreshAi=${refreshAi ? "true" : "false"}`
+    );
+  }
+
+  static async updateScenario(
+    id: string,
+    payload: { name?: string; pinned?: boolean; archived?: boolean }
+  ): Promise<ScenarioSummary> {
+    return fetchClient(`/ai/scenarios/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    });
+  }
+
+  static async compareScenarios(
+    scenarioIds: string[],
+    lang: string = "en",
+    refreshAi: boolean = false
+  ): Promise<CompareScenariosResponse> {
+    return fetchClient(`/ai/scenarios/compare?lang=${encodeURIComponent(lang)}`, {
+      method: "POST",
+      body: JSON.stringify({ scenarioIds, refreshAi }),
+    });
+  }
+
+  static async deleteScenario(id: string): Promise<void> {
+    return fetchClient(`/ai/scenarios/${id}`, { method: "DELETE" });
+  }
+}
+
+export type DecisionPresetType =
+  | "HIRE_EMPLOYEE"
+  | "REVENUE_DROP"
+  | "OPERATING_COST_INCREASE"
+  | "LOSE_MAJOR_CUSTOMER"
+  | "CURRENCY_SHOCK"
+  | "PAYMENT_DELAY"
+  | "CUSTOM_COMPOSITE";
+
+export interface DecisionLabContext {
+  baseCurrency: string;
+  baselineMonthlyRevenueAvg: number;
+  baselineMonthlyExpenseAvg: number;
+  activeRecurringMonthlyIn: number;
+  activeRecurringMonthlyOut: number;
+  totalOpenReceivables: number;
+  historicalRevenueSigma: number;
+  historicalExpenseSigma: number;
+  sigmaSource: string;
+  customers: Array<{
+    id: string;
+    name: string;
+    estimatedMonthlyRevenue: number;
+    openReceivables: number;
+    primaryCurrency: string;
+  }>;
+  exposedCurrencies: Array<{
+    currency: string;
+    spotRateToBase: number;
+    openReceivablesBase: number;
+    recurringAnnualNetBase: number;
+  }>;
+  topExpenseCategories: Array<{
+    id?: string | null;
+    name: string;
+    avgMonthlySpend: number;
+  }>;
+  dataCoverageNote: string;
+}
+
+export interface DecisionLabSimulationRequest {
+  name?: string;
+  presetType: DecisionPresetType | string;
+  horizonMonths?: number;
+  startingCashOverride?: number | null;
+  extraMonthlyExpense?: number | null;
+  employerOverheadPct?: number | null;
+  startMonth?: number | null;
+  oneTimeExpense?: number | null;
+  oneTimeExpenseMonth?: number | null;
+  extraMonthlyRevenue?: number | null;
+  revenueRampMonths?: number | null;
+  revenueChangePct?: number | null;
+  expenseChangePct?: number | null;
+  affectedCustomerId?: string | null;
+  affectedCustomerName?: string | null;
+  delayedCustomerPaymentDays?: number | null;
+  lostCustomerMonthlyRevenueOverride?: number | null;
+  fxShockCurrency?: string | null;
+  fxShockPct?: number | null;
+  refreshAi?: boolean;
+}
+
+export interface MonthlyProjectionRow {
+  month: string;
+  monthIndex: number;
+  baselineInflow: number;
+  baselineOutflow: number;
+  baselineNet: number;
+  cumulativeBaseline: number;
+  scenarioInflow: number;
+  scenarioOutflow: number;
+  scenarioNet: number;
+  cumulativeScenario: number;
+  conservativeCumulative: number;
+  optimisticCumulative: number;
+  mcP10Cumulative: number;
+  mcP50Cumulative: number;
+  mcP90Cumulative: number;
+}
+
+export interface SensitivityDriver {
+  driverKey: string;
+  label: string;
+  downsideImpactEndingCash: number;
+  upsideImpactEndingCash: number;
+  maxSwingEndingCash: number;
+}
+
+export interface ForecastVsActualRow {
+  month: string;
+  projectedInflow: number;
+  actualInflow: number;
+  projectedOutflow: number;
+  actualOutflow: number;
+  projectedNet: number;
+  actualNet: number;
+  netVariance: number;
+  completedMonth: boolean;
+}
+
+export interface DecisionLabSimulationResult {
+  scenarioId?: string | null;
+  name: string;
+  presetType: DecisionPresetType | string;
+  baseCurrency: string;
+  horizonMonths: number;
+  baselineStartYm: string;
+  verdict: "AFFORDABLE" | "TIGHT" | "DEFICIT_RISK" | string;
+  startingCashUsed: number;
+  startingCashSource: string;
+  endingBaseline: number;
+  endingScenario: number;
+  netScenarioImpact: number;
+  lowestCashPoint: number;
+  lowestCashMonth: string;
+  deficitProbabilityPct: number;
+  valueAtRiskP10: number;
+  breakevenMonth?: number | null;
+  requiredMonthlyRevenueUplift: number;
+  runwayMonths?: number | null;
+  sigmaSource: string;
+  aiBrief?: string | null;
+  aiModel?: string | null;
+  aiBriefStatus?: string | null;
+  copilotPrompt: string;
+  dataCoverageNote: string;
+  normalizedAssumptions: DecisionLabSimulationRequest;
+  monthlyProjections: MonthlyProjectionRow[];
+  sensitivityDrivers: SensitivityDriver[];
+  forecastVsActual: ForecastVsActualRow[];
+  pinned: boolean;
+  archived: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ScenarioSummary {
+  id: string;
+  name: string;
+  presetType: DecisionPresetType | string;
+  baseCurrency: string;
+  horizonMonths: number;
+  baselineStartYm: string;
+  verdict: "AFFORDABLE" | "TIGHT" | "DEFICIT_RISK" | string;
+  endingBaseline: number;
+  endingScenario: number;
+  netImpact: number;
+  lowestCashPoint: number;
+  deficitProbabilityPct: number;
+  breakevenMonth?: number | null;
+  runwayMonths?: number | null;
+  pinned: boolean;
+  archived: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CompareScenariosResponse {
+  baseCurrency: string;
+  maxHorizonMonths: number;
+  scenarios: ScenarioSummary[];
+  comparisonChart: Array<{
+    month: string;
+    baselineCumulative: number;
+    scenarios: Array<{
+      scenarioId: string;
+      name: string;
+      cumulativeCash: number;
+    }>;
+  }>;
+  aiComparisonBrief?: string | null;
+  aiModel?: string | null;
+  aiComparisonStatus?: string | null;
 }

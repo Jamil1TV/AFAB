@@ -86,14 +86,15 @@ public interface TransactionRepository extends JpaRepository<Transaction, UUID> 
     );
 
     @Query("SELECT COALESCE(SUM(t.amount), 0) FROM Transaction t " +
+           "LEFT JOIN t.parentTransaction p " +
            "WHERE t.business.id = :businessId " +
            "AND t.type = 'EXPENSE' " +
            "AND t.status = 'COMPLETED' " +
            "AND t.deletedAt IS NULL " +
            "AND t.category.id = :categoryId " +
            "AND t.transactionDate BETWEEN :startDate AND :endDate " +
-           "AND ((t.parentTransaction IS NULL AND (t.isSplit IS NULL OR t.isSplit = FALSE)) " +
-           "     OR (t.parentTransaction IS NOT NULL AND t.parentTransaction.deletedAt IS NULL AND t.parentTransaction.status = 'COMPLETED'))")
+           "AND ((p IS NULL AND (t.isSplit IS NULL OR t.isSplit = FALSE)) " +
+           "     OR (p IS NOT NULL AND p.deletedAt IS NULL AND p.status = 'COMPLETED'))")
     BigDecimal sumCompletedExpenseByBusinessAndCategoryAndDateRange(
             @Param("businessId") UUID businessId,
             @Param("categoryId") UUID categoryId,

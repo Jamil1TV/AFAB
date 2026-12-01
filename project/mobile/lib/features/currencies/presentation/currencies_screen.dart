@@ -10,6 +10,7 @@ import 'package:afab_mobile/features/business/domain/business_providers.dart';
 import 'package:afab_mobile/features/currencies/data/currencies_repository.dart';
 import 'package:afab_mobile/features/currencies/data/currency_dtos.dart';
 import 'package:afab_mobile/features/currencies/domain/currencies_providers.dart';
+import 'package:afab_mobile/features/currencies/presentation/widgets/currency_intelligence_tab.dart';
 import 'package:afab_mobile/features/currencies/presentation/widgets/currency_migration_sheet.dart';
 import 'package:afab_mobile/features/currencies/presentation/widgets/simulated_tick_panel.dart';
 import 'package:afab_mobile/features/invoices/domain/invoice_calculator.dart';
@@ -32,7 +33,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-enum CurrenciesTab { markets, simulatedTick, risk, alerts, directory }
+enum CurrenciesTab { markets, intelligence, simulatedTick, risk, alerts, directory }
 
 /// Screen `INT-01`: Currencies & FX Markets, Two-Way Converter, Portfolio Impact,
 /// Risk Simulator, Device-Local Alerts, and 16-Currency Rate Directory.
@@ -239,6 +240,10 @@ class _CurrenciesScreenState extends ConsumerState<CurrenciesScreen> {
 
     final tabItems = [
       AfabSegmentItem(value: CurrenciesTab.markets, label: l10n.currenciesTabMarkets),
+      AfabSegmentItem(
+        value: CurrenciesTab.intelligence,
+        label: l10n.currenciesTabIntel,
+      ),
       AfabSegmentItem(
         value: CurrenciesTab.simulatedTick,
         label: l10n.currenciesTabSimulated,
@@ -516,6 +521,8 @@ class _CurrenciesScreenState extends ConsumerState<CurrenciesScreen> {
                     isExpanded: isExpanded,
                     width: width,
                   )
+                else if (_tab == CurrenciesTab.intelligence)
+                  const CurrencyIntelligenceTab()
                 else if (_tab == CurrenciesTab.simulatedTick)
                   _buildSimulatedTab(context, pairs: pairs, activePair: activePair)
                 else if (_tab == CurrenciesTab.risk)
@@ -758,6 +765,21 @@ class _CurrenciesScreenState extends ConsumerState<CurrenciesScreen> {
         HistoryQueryKey(from: from, to: to, timeframe: _timeframe),
       ),
     );
+    final detailedMeta = ref
+        .watch(
+          detailedHistoricalRatesProvider(
+            HistoryQueryKey(from: from, to: to, timeframe: _timeframe),
+          ),
+        )
+        .value;
+
+    final sourceBadgeLabel = detailedMeta == null
+        ? l10n.currenciesSimulatedTrendCaption
+        : (detailedMeta.source == 'REAL_HISTORICAL_ECB'
+            ? 'ECB · Vol ${detailedMeta.annualizedVolatilityPct.toStringAsFixed(1)}%'
+            : (!detailedMeta.isSynthetic
+                ? 'Market · Vol ${detailedMeta.annualizedVolatilityPct.toStringAsFixed(1)}%'
+                : l10n.currenciesSimulatedTrendCaption));
 
     return AfabCard(
       child: Column(
@@ -781,8 +803,10 @@ class _CurrenciesScreenState extends ConsumerState<CurrenciesScreen> {
                   ),
                   const SizedBox(width: 8),
                   AfabStatusBadge(
-                    label: l10n.currenciesSimulatedTrendCaption,
-                    variant: AfabBadgeVariant.neutral,
+                    label: sourceBadgeLabel,
+                    variant: detailedMeta != null && !detailedMeta.isSynthetic
+                        ? AfabBadgeVariant.primary
+                        : AfabBadgeVariant.neutral,
                   ),
                 ],
               ),
@@ -1707,6 +1731,8 @@ class _CurrenciesScreenState extends ConsumerState<CurrenciesScreen> {
               },
             ),
           ],
+        const SizedBox(height: 16),
+        _CloudFxAlertsCard(baseCurrency: base),
       ],
     );
   }
@@ -1979,6 +2005,228 @@ class _FeaturedPairCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _CloudFxAlertsCard extends ConsumerStatefulWidget {
+  const _CloudFxAlertsCard({required this.baseCurrency});
+  final String baseCurrency;
+
+  @override
+  ConsumerState<_CloudFxAlertsCard> createState() => _CloudFxAlertsCardState();
+}
+
+class _CloudFxAlertsCardState extends ConsumerState<_CloudFxAlertsCard> {
+  bool _showForm = false;
+  String _target = 'EUR';
+  String _type = 'TARGET_ABOVE';
+  final _valCtrl = TextEditingController();
+  bool _email = true;
+  bool _evaluating = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _target = widget.baseCurrency == 'EUR' ? 'USD' : 'EUR';
+  }
+
+  @override
+  void dispose() {
+    _valCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final asyncAlerts = ref.watch(cloudFxAlertsProvider);
+    final colors = context.afabColors;
+    final isAr = Localizations.localeOf(context).languageCode.startsWith('ar');
+
+    return asyncAlerts.when(
+      loading: () => const SizedBox.shrink(),
+      error: (_, _) => const SizedBox.shrink(),
+      data: (alerts) {
+        final targets = CurrencyCatalog.core16
+            .where((c) => c.code != widget.baseCurrency)
+            .toList();
+        final effectiveTarget = targets.any((c) => c.code == _target)
+            ? _target
+            : targets.first.code;
+
+        return AfabCard(
+          topAccentColor: colors.primary,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  Text(
+                    isAr
+                        ? 'تنبيهات السحابة والتقلبات (إيميل وإشعارات)'
+                        : 'Cloud FX & Volatility Alerts (Email + Push)',
+                    style: Theme.of(context).textTheme.titleSmall,
+                  ),
+                  Wrap(
+                    spacing: 6,
+                    children: [
+                      AfabButton(
+                        label: isAr ? 'فحص الآن' : 'Evaluate',
+                        compact: true,
+                        variant: AfabButtonVariant.secondary,
+                        isLoading: _evaluating,
+                        onPressed: alerts.isEmpty
+                            ? null
+                            : () async {
+                                setState(() => _evaluating = true);
+                                try {
+                                  final res = await ref
+                                      .read(cloudFxAlertsProvider.notifier)
+                                      .evaluateNow();
+                                  if (context.mounted) {
+                                    AfabToast.showSuccess(
+                                      context,
+                                      isAr
+                                          ? 'تم فحص ${res.evaluatedCount} · تم تفعيل ${res.triggeredCount}'
+                                          : 'Checked ${res.evaluatedCount} · Triggered ${res.triggeredCount}',
+                                    );
+                                  }
+                                } finally {
+                                  if (mounted) {
+                                    setState(() => _evaluating = false);
+                                  }
+                                }
+                              },
+                      ),
+                      AfabButton(
+                        label: _showForm
+                            ? (isAr ? 'إلغاء' : 'Cancel')
+                            : (isAr ? 'قاعدة جديدة' : 'Add Cloud Rule'),
+                        compact: true,
+                        onPressed: () =>
+                            setState(() => _showForm = !_showForm),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              if (_showForm) ...[
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  initialValue: effectiveTarget,
+                  decoration: InputDecoration(
+                    labelText: isAr ? 'العملة' : 'Pair Target',
+                    isDense: true,
+                  ),
+                  items: [
+                    for (final t in targets)
+                      DropdownMenuItem(
+                        value: t.code,
+                        child: Text('${widget.baseCurrency}/${t.code}'),
+                      ),
+                  ],
+                  onChanged: (v) {
+                    if (v != null) setState(() => _target = v);
+                  },
+                ),
+                const SizedBox(height: 8),
+                DropdownButtonFormField<String>(
+                  initialValue: _type,
+                  decoration: InputDecoration(
+                    labelText: isAr ? 'النوع' : 'Rule Type',
+                    isDense: true,
+                  ),
+                  items: [
+                    DropdownMenuItem(
+                      value: 'TARGET_ABOVE',
+                      child: Text(isAr ? 'السعر ≥ الهدف' : 'Rate ≥ Target'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'TARGET_BELOW',
+                      child: Text(isAr ? 'السعر ≤ الهدف' : 'Rate ≤ Target'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'VOLATILITY_SPIKE_PCT',
+                      child: Text(isAr ? 'تقلب 24س ≥ %' : '24h Move ≥ %'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'EXPOSURE_THRESHOLD',
+                      child: Text(isAr ? 'حد التعرض المفتوح' : 'Exposure Limit'),
+                    ),
+                  ],
+                  onChanged: (v) {
+                    if (v != null) setState(() => _type = v);
+                  },
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: _valCtrl,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  decoration: InputDecoration(
+                    labelText: isAr ? 'القيمة المستهدفة' : 'Threshold',
+                    isDense: true,
+                  ),
+                ),
+                SwitchListTile.adaptive(
+                  contentPadding: EdgeInsets.zero,
+                  value: _email,
+                  onChanged: (v) => setState(() => _email = v),
+                  title: Text(
+                    isAr ? 'إرسال عبر البريد الإلكتروني' : 'Notify by Email',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ),
+                AfabButton(
+                  label: isAr ? 'حفظ القاعدة' : 'Save Cloud Rule',
+                  onPressed: () async {
+                    final parsed = double.tryParse(_valCtrl.text.trim());
+                    if (parsed == null || parsed <= 0) return;
+                    await ref.read(cloudFxAlertsProvider.notifier).addAlert(
+                          baseCurrency: widget.baseCurrency,
+                          targetCurrency: effectiveTarget,
+                          alertType: _type,
+                          thresholdValue: parsed,
+                          notifyEmail: _email,
+                        );
+                    _valCtrl.clear();
+                    if (mounted) setState(() => _showForm = false);
+                  },
+                ),
+              ],
+              const SizedBox(height: 10),
+              for (final a in alerts)
+                ListTile(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  title: Text('${a.pairSymbol} · ${a.alertType} (${a.thresholdValue})'),
+                  subtitle: Text('Now: ${a.currentObservedValue}'),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Switch.adaptive(
+                        value: a.active,
+                        onChanged: (v) => ref
+                            .read(cloudFxAlertsProvider.notifier)
+                            .toggleAlert(a.id, v),
+                      ),
+                      IconButton(
+                        icon: Icon(LucideIcons.trash2,
+                            size: 16, color: colors.danger),
+                        onPressed: () => ref
+                            .read(cloudFxAlertsProvider.notifier)
+                            .deleteAlert(a.id),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

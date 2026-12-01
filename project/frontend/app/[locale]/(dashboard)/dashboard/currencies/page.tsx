@@ -16,7 +16,13 @@ import {
   Zap,
 } from "lucide-react";
 import { PageHeader } from "@/components/dashboard/PageHeader";
-import { CurrencyService, CurrencyPair, HistoricalRatePoint } from "@/lib/api/currencies";
+import {
+  CurrencyService,
+  CurrencyPair,
+  HistoricalRatePoint,
+  DetailedHistoryResponse,
+  CurrencyIntelligenceResponse,
+} from "@/lib/api/currencies";
 import { DashboardService } from "@/lib/api/dashboard";
 import { LiveMarketTicker } from "@/components/currencies/LiveMarketTicker";
 import { FeaturedPairCard } from "@/components/currencies/FeaturedPairCard";
@@ -26,7 +32,9 @@ import { BusinessPortfolioImpactCard } from "@/components/currencies/BusinessPor
 import { BinanceLiveChart } from "@/components/currencies/BinanceLiveChart";
 import { FxInvoiceRiskSimulator } from "@/components/currencies/FxInvoiceRiskSimulator";
 import { FxRateAlerts } from "@/components/currencies/FxRateAlerts";
+import { CurrencyIntelligenceDeck } from "@/components/currencies/CurrencyIntelligenceDeck";
 import { CurrencyMigrationModal } from "@/components/settings/CurrencyMigrationModal";
+import { ShieldAlert } from "lucide-react";
 
 interface CurrencyInfo {
   code: string;
@@ -62,9 +70,12 @@ export default function CurrenciesPage() {
   const [marketPairs, setMarketPairs] = useState<CurrencyPair[]>([]);
   const [selectedPair, setSelectedPair] = useState<CurrencyPair | null>(null);
   const [chartHistory, setChartHistory] = useState<HistoricalRatePoint[]>([]);
+  const [detailedHistory, setDetailedHistory] = useState<DetailedHistoryResponse | null>(null);
   const [timeframe, setTimeframe] = useState<string>("1M");
   const [chartLoading, setChartLoading] = useState<boolean>(false);
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
+  const [intelligence, setIntelligence] = useState<CurrencyIntelligenceResponse | null>(null);
+  const [intelLoading, setIntelLoading] = useState<boolean>(true);
 
   // Business profile & view state
   const [businessName, setBusinessName] = useState<string>("My Business");
@@ -75,8 +86,8 @@ export default function CurrenciesPage() {
   const [lastUpdated, setLastUpdated] = useState<string>("");
 
   // Active sub-view tab
-  const [activeTab, setActiveTab] = useState<"markets" | "binance" | "risk" | "alerts" | "directory">("markets");
-  const [chartMode, setChartMode] = useState<"binance" | "macro">("binance");
+  const [activeTab, setActiveTab] = useState<"markets" | "intelligence" | "binance" | "risk" | "alerts" | "directory">("markets");
+  const [chartMode, setChartMode] = useState<"macro" | "binance">("macro");
 
   // Search filter for table
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -184,27 +195,79 @@ export default function CurrenciesPage() {
     };
   }, [viewBaseCurrency]);
 
+  // Load Currency Intelligence + AI Advisor brief
+  const loadIntelligence = useCallback(
+    async (refreshAi: boolean = false) => {
+      try {
+        const res = await CurrencyService.getIntelligence(isArabic ? "ar" : "en", refreshAi);
+        setIntelligence(res);
+      } catch (err) {
+        console.warn("Could not load currency intelligence:", err);
+      } finally {
+        setIntelLoading(false);
+      }
+    },
+    [isArabic]
+  );
+
+  useEffect(() => {
+    void loadIntelligence(false);
+  }, [loadIntelligence]);
+
+  useEffect(() => {
+    if (intelligence?.aiBriefStatus !== "GENERATING") return;
+    let cancelled = false;
+    let attempts = 0;
+    const timerRef = { current: null as ReturnType<typeof setTimeout> | null };
+    const poll = async () => {
+      if (cancelled || attempts >= 10) return;
+      attempts += 1;
+      try {
+        const res = await CurrencyService.getIntelligence(isArabic ? "ar" : "en", false);
+        if (!cancelled) {
+          setIntelligence(res);
+          if (res.aiBriefStatus === "GENERATING" && attempts < 10) {
+            timerRef.current = setTimeout(() => void poll(), 3000);
+          }
+        }
+      } catch {
+        // Non-fatal
+      }
+    };
+    timerRef.current = setTimeout(() => void poll(), 2500);
+    return () => {
+      cancelled = true;
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, [intelligence?.aiBriefStatus, isArabic]);
+
   // Load chart history whenever selectedPair or timeframe changes
   useEffect(() => {
     if (!selectedPair) return;
 
     let isMounted = true;
-    // This state transition is tied to the async fetch lifecycle and is intentionally
-    // kept in the effect to avoid stale chart loading state when the pair or timeframe changes.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setChartLoading(true);
 
-    CurrencyService.getHistoricalRates(selectedPair.base, selectedPair.target, timeframe)
-      .then((history) => {
+    CurrencyService.getDetailedHistory(selectedPair.base, selectedPair.target, timeframe)
+      .then((detailed) => {
         if (isMounted) {
-          setChartHistory(history);
+          setDetailedHistory(detailed);
+          setChartHistory(detailed.points || []);
           setChartLoading(false);
         }
       })
-      .catch((err) => {
-        if (isMounted) {
-          console.error("Failed to fetch historical rates:", err);
-          setChartLoading(false);
+      .catch(async () => {
+        try {
+          const fallback = await CurrencyService.getHistoricalRates(selectedPair.base, selectedPair.target, timeframe);
+          if (isMounted) {
+            setDetailedHistory(null);
+            setChartHistory(fallback);
+          }
+        } catch {
+          // ignore
+        } finally {
+          if (isMounted) setChartLoading(false);
         }
       });
 
@@ -375,12 +438,25 @@ export default function CurrenciesPage() {
 
         <button
           type="button"
+          onClick={() => setActiveTab("intelligence")}
+          className={`afab-segment ${activeTab === "intelligence" ? "afab-segment-active" : ""}`}
+        >
+          <ShieldAlert className="h-4 w-4 text-[var(--primary)]" />
+          <span>{isArabic ? "ذكاء العملات والمخاطر" : "Exposure & Stress Lab"}</span>
+          {intelligence && intelligence.exposures.length > 0 && (
+            <span className="rounded-full bg-[var(--primary)]/15 px-1.5 py-0.5 text-[10px] font-bold">
+              {intelligence.exposures.length}
+            </span>
+          )}
+        </button>
+
+        <button
+          type="button"
           onClick={() => setActiveTab("binance")}
           className={`afab-segment ${activeTab === "binance" ? "afab-segment-active" : ""}`}
         >
           <Zap className="h-4 w-4 text-amber-400" />
-          <span>{isArabic ? "مخطط بينانس اللحظي (ثانية بثانية)" : "Live Binance Ticker (1s)"}</span>
-          <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+          <span>{isArabic ? "محاكاة النبض الفوري (1ث)" : "1s Tick Replay (Sim)"}</span>
         </button>
 
         <button
@@ -448,20 +524,19 @@ export default function CurrenciesPage() {
                 <div className="afab-segmented">
                   <button
                     type="button"
-                    onClick={() => setChartMode("binance")}
-                    className={`afab-segment ${chartMode === "binance" ? "afab-segment-active" : ""}`}
-                  >
-                    <Zap className="h-3.5 w-3.5 text-amber-400" />
-                    <span>{isArabic ? "بينانس اللحظي (ثانية بثانية)" : "Binance Live (1s Ticks)"}</span>
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-ping" />
-                  </button>
-                  <button
-                    type="button"
                     onClick={() => setChartMode("macro")}
                     className={`afab-segment ${chartMode === "macro" ? "afab-segment-active" : ""}`}
                   >
                     <TrendingUp className={`h-3.5 w-3.5 ${chartMode === "macro" ? "text-white" : "text-[var(--primary)] dark:text-[var(--primary)]"}`} />
-                    <span>{isArabic ? "المسار التاريخي (1M - 1Y)" : "Historical Trajectory"}</span>
+                    <span>{isArabic ? "المسار التاريخي الفعلي" : "Real Historical Trajectory"}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setChartMode("binance")}
+                    className={`afab-segment ${chartMode === "binance" ? "afab-segment-active" : ""}`}
+                  >
+                    <Zap className="h-3.5 w-3.5 text-amber-400" />
+                    <span>{isArabic ? "محاكاة 1ث (مرجعي)" : "1s Replay (Spot Sim)"}</span>
                   </button>
                 </div>
                 {selectedPair && (
@@ -489,6 +564,10 @@ export default function CurrenciesPage() {
                   onTimeframeChange={setTimeframe}
                   isLoading={chartLoading}
                   isArabic={isArabic}
+                  sourceLabel={detailedHistory?.source}
+                  isSynthetic={detailedHistory?.isSynthetic}
+                  annualizedVolPct={detailedHistory?.annualizedVolatilityPct}
+                  maxDrawdownPct={detailedHistory?.maxDrawdownPct}
                 />
               )}
             </div>
@@ -517,6 +596,16 @@ export default function CurrenciesPage() {
             isArabic={isArabic}
           />
         </div>
+      )}
+
+      {/* Tab 2: Advanced Currency Intelligence & Multi-Shock Stress Lab */}
+      {activeTab === "intelligence" && (
+        <CurrencyIntelligenceDeck
+          intelligence={intelligence}
+          loading={intelLoading}
+          isArabic={isArabic}
+          onRefreshAi={() => loadIntelligence(true)}
+        />
       )}
 
       {/* Tab: Full-Width Binance Live Candlestick & Ticker Station */}

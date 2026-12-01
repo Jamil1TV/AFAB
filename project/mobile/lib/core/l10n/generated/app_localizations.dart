@@ -9411,6 +9411,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Currency Exposure'**
   String get healthDimCurrencyExposure;
+
+  /// No description provided for @notificationsClearRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear read'**
+  String get notificationsClearRead;
+
+  /// No description provided for @notificationsDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get notificationsDismiss;
+
+  /// No description provided for @notificationsSwipeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe left or right to dismiss'**
+  String get notificationsSwipeHint;
+
+  /// No description provided for @pulseSeverityHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get pulseSeverityHigh;
+
+  /// No description provided for @pulseSeverityMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get pulseSeverityMedium;
+
+  /// No description provided for @pulseSeverityInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Info'**
+  String get pulseSeverityInfo;
+
+  /// No description provided for @pulseStrengthHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Strong'**
+  String get pulseStrengthHigh;
+
+  /// No description provided for @pulseStrengthMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get pulseStrengthMedium;
+
+  /// No description provided for @pulseStrengthLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get pulseStrengthLow;
+
+  /// No description provided for @pulseCalculationMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Formula'**
+  String get pulseCalculationMethod;
+
+  /// No description provided for @healthEvidenceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Supporting records'**
+  String get healthEvidenceLabel;
+
+  /// No description provided for @pulseAiNarrativeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'AI Executive Synthesis'**
+  String get pulseAiNarrativeLabel;
+
+  /// No description provided for @pulseAiNarrativeGenerating.
+  ///
+  /// In en, this message translates to:
+  /// **'Synthesizing ledger context & Business Memory with Gemma 4...'**
+  String get pulseAiNarrativeGenerating;
+
+  /// No description provided for @pulseAiNarrativeRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Regenerate'**
+  String get pulseAiNarrativeRefresh;
+
+  /// No description provided for @healthAiSynthesisLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'AI Health Synthesis'**
+  String get healthAiSynthesisLabel;
+
+  /// No description provided for @navDecisionLab.
+  ///
+  /// In en, this message translates to:
+  /// **'Decision Lab'**
+  String get navDecisionLab;
+
+  /// No description provided for @currenciesTabIntel.
+  ///
+  /// In en, this message translates to:
+  /// **'FX Intelligence'**
+  String get currenciesTabIntel;
+
+  /// No description provided for @decisionLabTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Decision Lab'**
+  String get decisionLabTitle;
+
+  /// No description provided for @decisionLabSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Monte Carlo scenarios, sensitivity & plan vs actuals'**
+  String get decisionLabSubtitle;
 }
 
 class _AppLocalizationsDelegate

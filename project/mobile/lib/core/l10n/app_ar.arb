@@ -32,7 +32,6 @@
   "periodVsLastWeek": "مقارنة بالأسبوع الماضي",
   "periodVsLastMonth": "مقارنة بالشهر الماضي",
   "periodVsLastYear": "مقارنة بالعام الماضي",
-
   "authLoginTab": "تسجيل الدخول",
   "authSignupTab": "إنشاء حساب",
   "authLoginTitle": "تسجيل الدخول إلى حسابك",
@@ -119,7 +118,6 @@
   "authUseTotpCode": "استخدام رمز المصادقة المكون من 6 أرقام",
   "authBackupCodeLabel": "رمز الاسترداد الاحتياطي",
   "authBackupCodePlaceholder": "مثال: ABCD-1234",
-
   "authErrorInvalidCredentials": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
   "authErrorAccountDisabled": "حسابك غير نشط.",
   "authErrorAccountLocked": "تم قفل حسابك مؤقتاً بسبب محاولات تسجيل دخول فاشلة.",
@@ -128,7 +126,6 @@
   "authErrorServerFailure": "حدث خطأ ما. يرجى المحاولة مرة أخرى لاحقاً.",
   "authErrorInvalid2FaCode": "رمز المصادقة أو رمز الاسترداد الاحتياطي غير صالح.",
   "authErrorSessionExpired": "انتهت جلستك. يرجى تسجيل الدخول مجدداً.",
-
   "onboardingStep": "الخطوة {step} من 3",
   "onboardingStep1Tab": "معلومات الشركة",
   "onboardingStep2Tab": "الإعداد المالي",
@@ -153,13 +150,11 @@
   "onboardingSummaryFiscalYear": "بداية السنة المالية",
   "onboardingSearchHint": "بحث...",
   "onboardingLaunchDashboard": "الانتقال للوحة التحكم",
-
   "splashTagline": "المساعد المالي الذكي للأعمال",
   "splashRestoring": "جاري استعادة مساحة عملك الآمنة...",
   "splashOfflineTitle": "مشكلة في الاتصال",
   "splashOfflineSubtitle": "تعذر الوصول إلى خوادم AFAB للتحقق من جلستك.",
   "splashContinueToLogin": "الانتقال لتسجيل الدخول",
-
   "navHome": "الرئيسية",
   "navFinance": "المالية",
   "navCopilot": "المساعد",
@@ -180,7 +175,6 @@
   "navPlans": "الخطط والفوترة",
   "navNewBadge": "جديد",
   "navLogout": "تسجيل الخروج",
-
   "dashboardGoodMorning": "صباح الخير، {name}",
   "dashboardGoodAfternoon": "مساء الخير، {name}",
   "dashboardGoodEvening": "مساء الخير، {name}",
@@ -225,7 +219,6 @@
   "dashboardUpgradeBtn": "الترقية الآن",
   "dashboardUpgradeProCta": "الترقية إلى Pro",
   "dashboardLoadError": "تعذر تحميل لوحة التحكم المالية.",
-
   "businessSwitcherTitle": "مساحات العمل",
   "businessSwitcherCapacity": "{editable} / {limit} نشطة",
   "businessSwitcherAddNew": "إضافة شركة",
@@ -244,18 +237,15 @@
   "businessRoleOwner": "المالك",
   "businessRoleAdmin": "مدير",
   "businessRoleMember": "عضو",
-
   "notificationsTitle": "الإشعارات",
   "notificationsMarkAllRead": "تحديد الكل كمقروء",
-  "notificationsEmpty": "لا توجد إشعارات غير مقروءة",
+  "notificationsEmpty": "لا توجد إشعارات حالياً",
   "notificationsEmptyDesc": "ستظهر هنا تنبيهات الفوترة ومساحة العمل والحساب الجديدة.",
-
   "bannerPastDueTitle": "تأخر السداد — متبقي {hours} ساعة مهلة",
   "bannerPastDueDesc": "حدّث وسيلة الدفع للحفاظ على ميزات Plus/Pro ومساحات العمل نشطة.",
   "bannerAllocationTitle": "مطلوب تخصيص مساحات العمل",
   "bannerAllocationDesc": "اختر الشركات التي تبقى نشطة ضمن حد خطتك الحالية.",
   "bannerManageAction": "إدارة",
-
   "moreHubSectionOperations": "المال والعمليات",
   "moreHubSectionIntelligence": "الذكاء المالي",
   "moreHubSectionWorkspace": "مساحة العمل والتفضيلات",
@@ -263,12 +253,10 @@
   "moreHubThemeMode": "مظهر التطبيق",
   "moreHubLanguage": "اللغة",
   "moreHubAskCopilotTooltip": "اسأل مساعد AFAB",
-
   "planLimitTitle": "تم الوصول إلى حد الخطة",
   "planLimitMessage": "لقد بلغت الحد الشهري لميزة {feature} ({used}/{limit}). قم بالترقية إلى {plan} للمتابعة.",
   "planReadOnlyTitle": "مساحة العمل للقراءة فقط",
   "planReadOnlyMessage": "مساحة العمل {name} مقفلة حالياً للقراءة فقط وفق تخصيص خطتك.",
-
   "maintenanceTitle": "الموقع قيد الصيانة",
   "maintenanceDesc": "خدمات AFAB غير متاحة مؤقتاً أثناء إجراء التحديثات المجدولة. بياناتك المالية محفوظة بأمان.",
   "maintenanceCheckStatus": "فحص حالة الخادم",
@@ -279,7 +267,6 @@
   "notFoundGoHome": "العودة للوحة التحكم",
   "errorGenericTitle": "حدث خطأ ما",
   "errorGenericDesc": "حدث خطأ غير متوقع أثناء عرض هذه الصفحة.",
-
   "navCategories": "الفئات",
   "periodAllTime": "الكل",
   "commonAll": "الكل",
@@ -293,7 +280,6 @@
   "commonKeepEditing": "متابعة التعديل",
   "commonReadOnlyNotice": "مساحة العمل هذه في وضع الخزينة للقراءة فقط. تم تعطيل التعديل والحذف.",
   "commonCopiedToClipboard": "تم النسخ إلى الحافظة",
-
   "txTitle": "المعاملات",
   "txSubtitle": "ابحث وصفّ وقسّم وطابق السجل النقدي لشركتك.",
   "txAddButton": "إضافة معاملة",
@@ -352,7 +338,6 @@
   "txCsvExportChoiceTitle": "تصدير المعاملات CSV",
   "txCsvExportCurrentPage": "تصدير الصفحة الحالية ({count} صفوف)",
   "txCsvExportUpTo100": "تصدير حتى 100 نتيجة مطابقة",
-
   "txDetailsTitle": "تفاصيل المعاملة",
   "txDetailsUnavailable": "المعاملة غير متاحة في مساحة العمل الحالية",
   "txDetailsUnavailableDesc": "ربما تم حذفها أو تنتمي إلى شركة أخرى.",
@@ -371,7 +356,6 @@
   "txDetailsNotes": "ملاحظات",
   "txDetailsAuditId": "الرقم المرجعي",
   "txDetailsUncategorized": "غير مصنف",
-
   "txFormAddTitle": "إضافة معاملة",
   "txFormDuplicateTitle": "تكرار معاملة",
   "txFormEditTitle": "تعديل معاملة",
@@ -393,7 +377,6 @@
   "txFormSubmitCreate": "تسجيل المعاملة",
   "txFormSubmitEdit": "حفظ التغييرات",
   "txFormSavedToast": "تم حفظ المعاملة.",
-
   "txSplitTitle": "تقسيم المعاملة",
   "txSplitSubtitle": "توزيع دفعة واحدة على عدة فئات",
   "txSplitVendorLabel": "الوصف الرئيسي / المورد",
@@ -408,7 +391,6 @@
   "txSplitMinLinesError": "تتطلب المعاملة المقسمة بندين على الأقل.",
   "txSplitUnbalancedError": "يجب أن يساوي مجموع البنود الإجمالي تماماً.",
   "txSplitConfirmBtn": "تأكيد المعاملة المقسمة",
-
   "txCatTitle": "إدارة الفئات",
   "txCatExpenseTab": "فئات المصروفات",
   "txCatIncomeTab": "فئات الإيرادات",
@@ -427,7 +409,6 @@
   "txCatDuplicateError": "توجد فئة بهذا الاسم بالفعل.",
   "txCatInUseWithCount": "{count, plural, =1{لا يمكن الحذف: مستخدمة في معاملة واحدة.} other{لا يمكن الحذف: مستخدمة في {count} معاملات.}}",
   "txCatInUseGeneric": "لا يمكن حذف الفئة لوجود معاملات مرتبطة بها.",
-
   "receiptsSectionTitle": "الإيصالات ({count})",
   "receiptsAttachBtn": "إرفاق إيصال",
   "receiptsEmptyDesc": "لا توجد إيصالات مرفقة. ارفع PDF أو PNG أو JPEG أو WEBP (بحد أقصى 10 ميجابايت).",
@@ -450,7 +431,6 @@
   "receiptsPdfHint": "افتحه عبر قائمة المشاركة أو عارض النظام.",
   "receiptsDeleteConfirmTitle": "حذف الإيصال؟",
   "receiptsDeleteConfirmDesc": "سيتم حذف \"{filename}\" نهائياً من التخزين المشفر.",
-
   "expensesTitle": "المصروفات",
   "expensesSubtitle": "تحليل مرئي للإنفاق وتكاليف التشغيل.",
   "expensesCreateBtn": "مصروف جديد",
@@ -468,7 +448,6 @@
   "expensesRecurringEmpty": "تُدار قواعد المصروفات المتكررة في صفحة المعاملات المتكررة.",
   "expensesManageRecurring": "إدارة المعاملات المتكررة",
   "expensesListHeader": "جميع سجلات المصروفات",
-
   "revenueTitle": "الإيرادات",
   "revenueSubtitle": "تتبع سرعة التدفقات النقدية ومصادر الدخل.",
   "revenueCreateBtn": "إيراد جديد",
@@ -490,7 +469,6 @@
   "revenueTopProductsEmpty": "يعتمد توزيع المنتجات على بنود الفواتير.",
   "revenueViewInvoices": "عرض الفواتير",
   "revenueListHeader": "جميع قيود الإيرادات",
-
   "customersTitle": "العملاء",
   "customersSubtitle": "إدارة علاقات العملاء والفواتير والإيرادات المفوترة.",
   "customersAddBtn": "إضافة عميل",
@@ -565,7 +543,6 @@
   "customersPickerTitle": "اختر العميل",
   "customersPickerWalkIn": "عميل عابر / بدون عميل",
   "customersPickerWalkInDesc": "إنشاء فاتورة دون ربطها بملف عميل",
-
   "invoicesTitle": "الفواتير",
   "invoicesSubtitle": "أنشئ المسودات وأصدر الفواتير وتابع الأرصدة والمدفوعات.",
   "invoicesCreateBtn": "إنشاء فاتورة",
@@ -634,7 +611,6 @@
   "invoicesFormUpdateDraftBtn": "تحديث المسودة",
   "invoicesFormDiscountExceedsError": "لا يمكن أن يتجاوز الخصم المجموع الفرعي والضريبة.",
   "invoicesFormSavedToast": "تم حفظ الفاتورة {number}.",
-
   "paymentSheetTitle": "تسجيل دفعة",
   "paymentRemainingLabel": "{number} · المتبقي: {amount}",
   "paymentLedgerNotice": "تسجيل هذه الدفعة ينشئ تلقائياً معاملة دخل مكتملة مطابقة في سجلك المالي ويحدث رصيد الفاتورة.",
@@ -651,7 +627,6 @@
   "paymentOverBalanceError": "لا يمكن أن يتجاوز المبلغ الرصيد المتبقي.",
   "paymentRateInvalidError": "يجب أن يكون سعر الصرف 0.000001 على الأقل.",
   "paymentSuccessToast": "تم تسجيل الدفعة وإنشاء معاملة الدخل بنجاح.",
-
   "budgetsTitle": "الميزانيات",
   "budgetsSubtitle": "راقب حدود الإنفاق مع تنبيهات فورية من السجل المالي.",
   "budgetsNewBtn": "ميزانية جديدة",
@@ -692,7 +667,6 @@
   "budgetsCustomDatesRequired": "تاريخ البداية والنهاية مطلوبان للميزانيات المخصصة.",
   "budgetsEndBeforeStart": "يجب أن يكون تاريخ النهاية في أو بعد تاريخ البداية.",
   "budgetsThresholdInvalid": "أدخل نسبة بين 1 و 100.",
-
   "recurringTitle": "المعاملات المتكررة",
   "recurringSubtitle": "أتمتة الإيرادات والمصروفات الدورية المتكررة.",
   "recurringNewBtn": "جدول جديد",
@@ -723,7 +697,6 @@
   "recurringCreateFirstBtn": "إنشاء أول جدول",
   "recurringFieldFrequency": "التكرار",
   "recurringFieldEndDate": "تاريخ الانتهاء (اختياري)",
-
   "calendarTitle": "التقويم المالي",
   "calendarSubtitle": "استعرض التدفقات النقدية اليومية والمستحقات المالية المجدولة.",
   "calendarTodayBtn": "اليوم",
@@ -740,7 +713,6 @@
   "calendarEntriesCount": "{count, plural, =0{0 سجلات} =1{سجل واحد} other{{count} سجلات}}",
   "calendarNoActivityDate": "لا توجد معاملات أو أحداث في هذا التاريخ.",
   "calendarTruncatedNotice": "يتم عرض أول 1,000 سجل لهذا الشهر.",
-
   "currenciesTitle": "العملات وأسواق الصرف",
   "currenciesSubtitle": "أسعار الصرف المباشرة وتأثير العملات ومحاكي المخاطر.",
   "currenciesLiveActive": "الأسعار المباشرة نشطة",
@@ -800,7 +772,6 @@
   "currenciesDirectorySearchHint": "ابحث عن العملة أو الرمز...",
   "currenciesDirectoryEmpty": "لا توجد عملات تطابق \"{query}\"",
   "currenciesDirectoryConvertBtn": "تحويل",
-
   "migrationTitle": "تغيير العملة الأساسية للشركة",
   "migrationSubtitle": "ينطبق على المعاملات المستقبلية مع معاينة سعر الصرف",
   "migrationTargetLabel": "العملة الأساسية الجديدة",
@@ -816,7 +787,6 @@
   "migrationUpdating": "جارٍ التحديث...",
   "migrationPermissionNotice": "يمكن لمالكي أو مدراء مساحة العمل النشطة فقط تغيير العملة الأساسية.",
   "migrationSuccessToast": "تم تحديث العملة الأساسية إلى {newCurrency} مع حفظ السجلات التاريخية.",
-
   "reportsTitle": "التقارير المالية",
   "reportsSubtitle": "تحليل قائمة الأرباح والخسائر والتدفقات النقدية ومقارنة الفترات.",
   "reportsMonthlyQuota": "التصديرات الشهرية: {used} / {limit}",
@@ -860,7 +830,6 @@
   "reportsCompExpChange": "تغير المصروفات",
   "reportsCompNetChange": "تغير صافي الدخل",
   "reportsSelectDateRange": "اختر النطاق الزمني",
-
   "aiTitle": "مساعد AFAB الذكي",
   "aiLoading": "جاري تحميل مساعد AFAB...",
   "aiSubtitle": "ذكاء مالي خاص ومحلي مبني على سجلاتك الفعلية.",
@@ -1096,7 +1065,6 @@
   "aiIncompleteStreamError": "انقطع بث المساعد الذكي قبل اكتمال الإجابة. يرجى المحاولة مرة أخرى.",
   "aiAlreadyRespondingToast": "المساعد الذكي يجيب حالياً. اضغط إيقاف أولاً إذا أردت الإلغاء.",
   "aiDismissError": "إخفاء",
-
   "plansPageTitle": "الخطط والاشتراكات",
   "plansHeaderManage": "إدارة الاشتراك والخطط",
   "plansActiveBusinesses": "الشركات النشطة: {count} / {limit}",
@@ -1169,7 +1137,6 @@
   "plansTierProSub": "منظومة المدير المالي المتعددة",
   "plansTierProDesc": "أقصى سعة مع 5 شركات نشطة وتصدير غير محدود وتقارير مخصصة.",
   "plansFeaturesHeader": "ما تتضمنه الخطة:",
-
   "allocationTitleDowngrade": "اختر الشركات النشطة لخطة {plan}",
   "allocationTitlePending": "تحديث التوزيع المجدول لخطة {plan}",
   "allocationTitleManage": "إدارة توزيع الشركات النشطة",
@@ -1183,7 +1150,6 @@
   "allocationSubmitDowngrade": "تأكيد التخفيض إلى {plan}",
   "allocationSubmitSave": "حفظ توزيع الشركات",
   "allocationUpdatedSuccess": "تم تحديث توزيع مساحات العمل بنجاح.",
-
   "cancelSubTrialTitle": "إلغاء تجربة {plan} المجانية (7 أيام)؟",
   "cancelSubPaidTitle": "إلغاء اشتراك {plan}؟",
   "cancelSubSubtitle": "يرجى مراجعة موعد انتهاء الصلاحيات وكيفية الحفاظ على بيانات شركاتك.",
@@ -1200,7 +1166,6 @@
   "cancelSubKeepBtn": "الإبقاء على الاشتراك",
   "cancelSubConfirmBtn": "تأكيد الإلغاء",
   "cancelSubScheduledSuccess": "تمت جدولة إلغاء الاشتراك لنهاية الفترة الحالية.",
-
   "settingsHubSubtitle": "إدارة الحساب، إعدادات مساحة العمل، الأمان، والتفضيلات.",
   "settingsGroupAccountWorkspace": "الحساب ومساحة العمل",
   "settingsGroupSecurityPrefs": "الأمان والتفضيلات",
@@ -1236,7 +1201,6 @@
   "settingsSignOutConfirmTitle": "تسجيل الخروج من AFAB؟",
   "settingsSignOutConfirmDesc": "ستنتهي جلستك على هذا الجهاز وسيتم مسح رموز الدخول المحلية.",
   "settingsAppVersion": "AFAB Mobile v1.0.0",
-
   "generalSettingsTitle": "الإعدادات العامة",
   "generalSettingsUnsavedBadge": "تغييرات غير محفوظة",
   "generalSettingsMemberNotice": "يقتصر تعديل إعدادات الشركة على المالكين والمسؤولين. تبقى التفضيلات الشخصية أدناه قابلة للتعديل.",
@@ -1273,7 +1237,6 @@
   "generalSettingsDiscardTitle": "تجاهل التغييرات غير المحفوظة؟",
   "generalSettingsDiscardDesc": "لديك تعديلات غير محفوظة في الإعدادات. هل تريد تجاهلها والمغادرة؟",
   "generalSettingsDiscardBtn": "تجاهل",
-
   "editProfileTitle": "تعديل الملف الشخصي",
   "editProfileUploadPhoto": "رفع صورة",
   "editProfileRemovePhoto": "إزالة",
@@ -1286,7 +1249,6 @@
   "editProfileSave": "حفظ الملف",
   "editProfileSaved": "تم تحديث الملف الشخصي.",
   "editProfileInvalidPhoto": "تعذر معالجة الصورة المختارة.",
-
   "deleteAccountTitle": "حذف حساب {name}",
   "deleteAccountStepOf": "{step} / 3",
   "deleteAccountExportBtn": "تصدير بياناتي أولاً (.json)",
@@ -1315,7 +1277,6 @@
   "deleteAccountPhrasePrompt": "للتأكيد، اكتب \"{phrase}\" أدناه:",
   "deleteAccountFinalBtn": "حذف هذا الحساب",
   "deleteAccountSuccessToast": "تم تعطيل حسابك وإخفاء بياناته الشخصية بأمان.",
-
   "businessProfileTitle": "ملف الشركة",
   "businessProfileSummaryCard": "ملخص مساحة العمل",
   "businessProfileLogoCard": "شعار الشركة",
@@ -1337,7 +1298,6 @@
   "businessProfileMemberSince": "تاريخ التأسيس",
   "businessProfileLocation": "الموقع",
   "businessProfileSavedToast": "تم تحديث ملف الشركة بنجاح.",
-
   "securityTitle": "الأمان والتحقق الثنائي",
   "securityOverviewSecure": "حسابك محمي بالمصادقة الثنائية",
   "securityOverviewRecommend": "إجراء موصى به: فعّل المصادقة الثنائية",
@@ -1389,7 +1349,6 @@
   "securityTip3Desc": "ألغِ أي جلسات أو أجهزة غير معروفة فوراً.",
   "securityTip4Title": "احفظ رموز الاسترداد دون اتصال",
   "securityTip4Desc": "احتفظ برموز الطوارئ بعيداً عن هاتف المصادقة.",
-
   "appearanceTitle": "المظهر والسمات",
   "appearanceDeviceLocalNote": "تُطبق السمات والألوان والخطوط والأسطح فوراً على هذا الجهاز؛ كما يتزامن الوضع المضغوط مع حسابك.",
   "appearanceLivePreviewJump": "معاينة حية",
@@ -1418,7 +1377,6 @@
   "appearanceEnableGlow": "توهج نيون محيطي",
   "appearanceSmoothTransitions": "انتقالات سلسة",
   "appearanceLivePreviewTitle": "معاينة حية فورية",
-
   "signatureTitle": "خزنة التوقيع الحي",
   "signatureSavedCount": "{count} محفوظ",
   "signatureDeviceLocalNotice": "تُحفظ التوقيعات محلياً على هذا الجهاز فقط للشركة النشطة ولا تتزامن مع الخوادم السحابية أو الأجهزة الأخرى.",
@@ -1449,7 +1407,6 @@
   "signatureDeleteConfirm": "حذف التوقيع \"{label}\"؟",
   "signatureTooLarge": "حجم الصورة كبير جداً (الحد الأقصى 5 ميغابايت).",
   "signatureSavedToast": "تم حفظ التوقيع في الخزنة المحلية.",
-
   "dataExportTitle": "البيانات والتصدير",
   "dataExportTruncationBanner": "يتم عرض {loaded} من أصل {total} سجل للتصدير (الحد الأقصى 1,000 لكل مجموعة). ضيّق الفترة الزمنية أو صدّر JSON الكامل من الإعدادات العامة.",
   "dataExportPeriodLabel": "الفترة",
@@ -1478,7 +1435,6 @@
   "dataExportIncludeLogo": "تضمين بيانات شعار الشركة",
   "dataExportIncludeSig": "تضمين التوقيع الحي النشط",
   "dataExportGenerateShare": "إنشاء ومشاركة",
-
   "languageSettingsTitle": "اللغة",
   "languageSystemTitle": "لغة النظام الافتراضية",
   "languageSystemSub": "اتّباع لغة نظام التشغيل (مع الرجوع إلى الإنجليزية)",
@@ -1488,7 +1444,6 @@
   "languagePreviewDir": "الاتجاه: {dir}",
   "languageCopilotNote": "لغة واجهة التطبيق مستقلة عن لغات استجابة المساعد الذكي الخمس (الإنجليزية والفرنسية والعربية الفصحى والدارجة التونسية والعربيزي) التي يمكنك اختيارها داخل المساعد.",
   "languageUpdatedToast": "تم تحديث لغة الواجهة.",
-
   "comingSoonBadge": "قريباً",
   "comingSoonBackBtn": "العودة إلى الإعدادات",
   "comingSoonUsersDesc": "دعوة أعضاء الفريق وتعديل الأدوار وإدارة الصلاحيات الدقيقة قيد التطوير لإصدار قادم.",
@@ -1497,7 +1452,6 @@
   "comingSoonNotificationsDesc": "ستتوفر قريباً إعدادات تفصيلية لجداول ملخص البريد وقواعد التنبيهات الفورية.",
   "comingSoonOpenNotifCenter": "عرض مركز الإشعارات",
   "comingSoonIntegrationsDesc": "ستتوفر قريباً تكاملات الحسابات البنكية وواجهات Webhook الخارجية هنا.",
-
   "aiPinConversation": "تثبيت المحادثة",
   "aiUnpinConversation": "إلغاء التثبيت",
   "aiPinnedGroup": "المثبتة",
@@ -1540,7 +1494,6 @@
   "txQuickAddOutlier": "مبلغ مرتفع بشكل غير معتاد",
   "txFormAiSuggestedCat": "مقترح: {category}",
   "txFormApplySuggestion": "تطبيق",
-
   "navPulseHealth": "النبض والصحة المالية",
   "aiToolFinancialHealth": "حارس الصحة المالية",
   "pulseHubTitle": "النبض والصحة المالية",
@@ -1596,5 +1549,24 @@
   "healthDimTransactionQuality": "جودة المعاملات",
   "healthDimProfitability": "الربحية",
   "healthDimLiquidityCoverage": "تغطية السيولة والالتزامات",
-  "healthDimCurrencyExposure": "التعرض للعملات الأجنبية"
+  "healthDimCurrencyExposure": "التعرض للعملات الأجنبية",
+  "notificationsClearRead": "مسح المقروء",
+  "notificationsDismiss": "إخفاء",
+  "notificationsSwipeHint": "اسحب يميناً أو يساراً للإخفاء",
+  "pulseSeverityHigh": "عالي",
+  "pulseSeverityMedium": "متوسط",
+  "pulseSeverityInfo": "معلومة",
+  "pulseStrengthHigh": "قوية",
+  "pulseStrengthMedium": "متوسطة",
+  "pulseStrengthLow": "منخفضة",
+  "pulseCalculationMethod": "المعادلة",
+  "healthEvidenceLabel": "السجلات الداعمة",
+  "pulseAiNarrativeLabel": "الخلاصة التنفيذية بالذكاء الاصطناعي",
+  "pulseAiNarrativeGenerating": "جاري صياغة الخلاصة وربطها بذاكرة العمل عبر Gemma 4...",
+  "pulseAiNarrativeRefresh": "إعادة الصياغة",
+  "healthAiSynthesisLabel": "التحليل الموجز بالذكاء الاصطناعي",
+  "navDecisionLab": "مختبر القرارات",
+  "currenciesTabIntel": "ذكاء العملات",
+  "decisionLabTitle": "مختبر القرارات المالية",
+  "decisionLabSubtitle": "محاكاة مونت كارلو، محركات الحساسية والخطة مقابل الواقع"
 }

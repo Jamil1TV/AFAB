@@ -32,7 +32,6 @@
   "periodVsLastWeek": "vs last week",
   "periodVsLastMonth": "vs last month",
   "periodVsLastYear": "vs last year",
-
   "authLoginTab": "Log In",
   "authSignupTab": "Sign Up",
   "authLoginTitle": "Log in to your account",
@@ -60,7 +59,9 @@
   "authVerifyEmailSubtitle": "We sent a 6-digit code to {email}",
   "@authVerifyEmailSubtitle": {
     "placeholders": {
-      "email": { "type": "String" }
+      "email": {
+        "type": "String"
+      }
     }
   },
   "authVerifyButton": "Verify Email",
@@ -69,7 +70,9 @@
   "authResendIn": "Resend in {seconds}s",
   "@authResendIn": {
     "placeholders": {
-      "seconds": { "type": "int" }
+      "seconds": {
+        "type": "int"
+      }
     }
   },
   "authCodeResent": "Verification code sent! Check your inbox.",
@@ -80,7 +83,9 @@
   "authDevOtpNotice": "Development verification code: {code}",
   "@authDevOtpNotice": {
     "placeholders": {
-      "code": { "type": "String" }
+      "code": {
+        "type": "String"
+      }
     }
   },
   "authForgotPasswordTitle": "Forgot your password?",
@@ -94,7 +99,9 @@
   "authResetEmailSentSubtitle": "We've sent a password reset link to {email}",
   "@authResetEmailSentSubtitle": {
     "placeholders": {
-      "email": { "type": "String" }
+      "email": {
+        "type": "String"
+      }
     }
   },
   "authHaveResetToken": "Already have a reset token?",
@@ -139,7 +146,6 @@
   "authUseTotpCode": "Use 6-digit authenticator code",
   "authBackupCodeLabel": "Backup Recovery Code",
   "authBackupCodePlaceholder": "e.g. ABCD-1234",
-
   "authErrorInvalidCredentials": "Invalid email or password.",
   "authErrorAccountDisabled": "Your account is not active.",
   "authErrorAccountLocked": "Your account has been temporarily locked due to failed attempts.",
@@ -148,11 +154,12 @@
   "authErrorServerFailure": "Something went wrong. Please try again later.",
   "authErrorInvalid2FaCode": "Invalid authentication code or backup recovery code.",
   "authErrorSessionExpired": "Your session has expired. Please sign in again.",
-
   "onboardingStep": "Step {step} of 3",
   "@onboardingStep": {
     "placeholders": {
-      "step": { "type": "int" }
+      "step": {
+        "type": "int"
+      }
     }
   },
   "onboardingStep1Tab": "Business Info",
@@ -178,13 +185,11 @@
   "onboardingSummaryFiscalYear": "Fiscal Year Starts",
   "onboardingSearchHint": "Search...",
   "onboardingLaunchDashboard": "Launch Dashboard",
-
   "splashTagline": "AI Finance Assistant for Business",
   "splashRestoring": "Restoring your secure workspace...",
   "splashOfflineTitle": "Connection Issue",
   "splashOfflineSubtitle": "We couldn't reach AFAB servers to verify your session.",
   "splashContinueToLogin": "Go to Sign In",
-
   "navHome": "Home",
   "navFinance": "Finance",
   "navCopilot": "Copilot",
@@ -205,23 +210,28 @@
   "navPlans": "Plans & Billing",
   "navNewBadge": "New",
   "navLogout": "Logout",
-
   "dashboardGoodMorning": "Good Morning, {name}",
   "@dashboardGoodMorning": {
     "placeholders": {
-      "name": { "type": "String" }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "dashboardGoodAfternoon": "Good Afternoon, {name}",
   "@dashboardGoodAfternoon": {
     "placeholders": {
-      "name": { "type": "String" }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "dashboardGoodEvening": "Good Evening, {name}",
   "@dashboardGoodEvening": {
     "placeholders": {
-      "name": { "type": "String" }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "dashboardSubtitle": "Here's what's happening with your business today.",
@@ -249,9 +259,15 @@
   "dashboardBudgetsSubtitleActive": "{active} active • {over} over budget • {approaching} approaching",
   "@dashboardBudgetsSubtitleActive": {
     "placeholders": {
-      "active": { "type": "int" },
-      "over": { "type": "int" },
-      "approaching": { "type": "int" }
+      "active": {
+        "type": "int"
+      },
+      "over": {
+        "type": "int"
+      },
+      "approaching": {
+        "type": "int"
+      }
     }
   },
   "dashboardBudgetsSubtitleEmpty": "Set monthly or category spending caps to track business costs.",
@@ -272,13 +288,16 @@
   "dashboardUpgradeBtn": "Upgrade Now",
   "dashboardUpgradeProCta": "Upgrade to Pro",
   "dashboardLoadError": "Unable to load your financial dashboard.",
-
   "businessSwitcherTitle": "Workspaces",
   "businessSwitcherCapacity": "{editable} / {limit} active",
   "@businessSwitcherCapacity": {
     "placeholders": {
-      "editable": { "type": "int" },
-      "limit": { "type": "int" }
+      "editable": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
     }
   },
   "businessSwitcherAddNew": "Add Business",
@@ -291,44 +310,49 @@
   "businessSwitcherSwitched": "Switched to {name}",
   "@businessSwitcherSwitched": {
     "placeholders": {
-      "name": { "type": "String" }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "businessSwitcherLockedTitle": "Workspace Locked (Read-Only)",
   "businessSwitcherLockedDesc": "Your current plan allows fewer active workspaces. Data for {name} is safely preserved, but edits and switching require swapping active workspaces or upgrading your plan.",
   "@businessSwitcherLockedDesc": {
     "placeholders": {
-      "name": { "type": "String" }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "businessSwitcherLimitTitle": "Workspace Limit Reached",
   "businessSwitcherLimitDesc": "Your plan allows up to {limit} active owned business workspaces. Upgrade to Plus or Pro to unlock more workspaces.",
   "@businessSwitcherLimitDesc": {
     "placeholders": {
-      "limit": { "type": "int" }
+      "limit": {
+        "type": "int"
+      }
     }
   },
   "businessSwitcherManagePlans": "View Plans & Allocations",
   "businessRoleOwner": "Owner",
   "businessRoleAdmin": "Admin",
   "businessRoleMember": "Member",
-
   "notificationsTitle": "Notifications",
   "notificationsMarkAllRead": "Mark all read",
   "notificationsEmpty": "You're all caught up",
   "notificationsEmptyDesc": "New billing, workspace, and account alerts will appear here.",
-
   "bannerPastDueTitle": "Payment Past Due — {hours}h Grace Remaining",
   "@bannerPastDueTitle": {
     "placeholders": {
-      "hours": { "type": "int" }
+      "hours": {
+        "type": "int"
+      }
     }
   },
   "bannerPastDueDesc": "Update your payment method to keep Plus/Pro features and workspaces active.",
   "bannerAllocationTitle": "Workspace Allocation Required",
   "bannerAllocationDesc": "Select which businesses remain active under your current plan limit.",
   "bannerManageAction": "Manage",
-
   "moreHubSectionOperations": "Money & Operations",
   "moreHubSectionIntelligence": "Financial Intelligence",
   "moreHubSectionWorkspace": "Workspace & Preferences",
@@ -336,25 +360,33 @@
   "moreHubThemeMode": "Theme Mode",
   "moreHubLanguage": "Language",
   "moreHubAskCopilotTooltip": "Ask AFAB Copilot",
-
   "planLimitTitle": "Plan Limit Reached",
   "planLimitMessage": "You've reached your monthly {feature} limit ({used}/{limit}). Upgrade to {plan} to continue.",
   "@planLimitMessage": {
     "placeholders": {
-      "feature": { "type": "String" },
-      "used": { "type": "int" },
-      "limit": { "type": "int" },
-      "plan": { "type": "String" }
+      "feature": {
+        "type": "String"
+      },
+      "used": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      },
+      "plan": {
+        "type": "String"
+      }
     }
   },
   "planReadOnlyTitle": "Workspace is Read-Only",
   "planReadOnlyMessage": "{name} is currently read-only under your active subscription allocation.",
   "@planReadOnlyMessage": {
     "placeholders": {
-      "name": { "type": "String" }
+      "name": {
+        "type": "String"
+      }
     }
   },
-
   "maintenanceTitle": "We're Under Maintenance",
   "maintenanceDesc": "AFAB services are temporarily unavailable while we complete scheduled updates. Your financial records remain safe.",
   "maintenanceCheckStatus": "Check Server Health",
@@ -365,7 +397,6 @@
   "notFoundGoHome": "Go to Dashboard",
   "errorGenericTitle": "Something Went Wrong",
   "errorGenericDesc": "An unexpected error occurred while rendering this view.",
-
   "navCategories": "Categories",
   "periodAllTime": "ALL",
   "commonAll": "All",
@@ -379,7 +410,6 @@
   "commonKeepEditing": "Keep Editing",
   "commonReadOnlyNotice": "This workspace is in read-only vault mode. Editing and deletions are disabled.",
   "commonCopiedToClipboard": "Copied to clipboard",
-
   "txTitle": "Transactions",
   "txSubtitle": "Search, filter, split, and reconcile your business cash ledger.",
   "txAddButton": "Add Transaction",
@@ -389,7 +419,9 @@
   "txFilteredResultsCount": "{count} matching",
   "@txFilteredResultsCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "txKpiInflow": "Total Inflow",
@@ -429,17 +461,27 @@
   "txPageSummary": "Page {page} of {total}",
   "@txPageSummary": {
     "placeholders": {
-      "page": { "type": "int" },
-      "total": { "type": "int" }
+      "page": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "txPageOnlySortHint": "Sorting applies to the currently loaded page.",
   "txShowingRange": "Showing {start}–{end} of {total} results",
   "@txShowingRange": {
     "placeholders": {
-      "start": { "type": "int" },
-      "end": { "type": "int" },
-      "total": { "type": "int" }
+      "start": {
+        "type": "int"
+      },
+      "end": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "txEmptyTitle": "No transactions found",
@@ -451,7 +493,9 @@
   "txBadgePriceHike": "+{pct}% spike",
   "@txBadgePriceHike": {
     "placeholders": {
-      "pct": { "type": "String" }
+      "pct": {
+        "type": "String"
+      }
     }
   },
   "txActionDuplicate": "Duplicate",
@@ -459,8 +503,12 @@
   "txDeleteConfirmDesc": "This will remove \"{description}\" ({amount}) and any split child allocations.",
   "@txDeleteConfirmDesc": {
     "placeholders": {
-      "description": { "type": "String" },
-      "amount": { "type": "String" }
+      "description": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
     }
   },
   "txDeletedToast": "Transaction deleted.",
@@ -468,11 +516,12 @@
   "txCsvExportCurrentPage": "Export current page ({count} rows)",
   "@txCsvExportCurrentPage": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "txCsvExportUpTo100": "Export up to 100 matching rows",
-
   "txDetailsTitle": "Transaction Details",
   "txDetailsUnavailable": "Transaction unavailable in this workspace",
   "txDetailsUnavailableDesc": "It may have been deleted or belongs to another business.",
@@ -480,10 +529,18 @@
   "txDetailsOriginalFx": "Original: {origAmount} @ {rate} {origCurr}/{baseCurr}",
   "@txDetailsOriginalFx": {
     "placeholders": {
-      "origAmount": { "type": "String" },
-      "rate": { "type": "String" },
-      "origCurr": { "type": "String" },
-      "baseCurr": { "type": "String" }
+      "origAmount": {
+        "type": "String"
+      },
+      "rate": {
+        "type": "String"
+      },
+      "origCurr": {
+        "type": "String"
+      },
+      "baseCurr": {
+        "type": "String"
+      }
     }
   },
   "txDetailsDuplicateAlertTitle": "Potential Duplicate Charge",
@@ -491,7 +548,9 @@
   "txDetailsPriceHikeTitle": "Price Increase Detected (+{pct}%)",
   "@txDetailsPriceHikeTitle": {
     "placeholders": {
-      "pct": { "type": "String" }
+      "pct": {
+        "type": "String"
+      }
     }
   },
   "txDetailsPriceHikeDesc": "This expense is noticeably higher than the previous charge with the same description.",
@@ -499,7 +558,9 @@
   "txDetailsLegacyFx": "Legacy ({currency})",
   "@txDetailsLegacyFx": {
     "placeholders": {
-      "currency": { "type": "String" }
+      "currency": {
+        "type": "String"
+      }
     }
   },
   "txDetailsTaxRate": "VAT / Tax Rate",
@@ -509,7 +570,6 @@
   "txDetailsNotes": "Notes",
   "txDetailsAuditId": "Reference ID",
   "txDetailsUncategorized": "Uncategorized",
-
   "txFormAddTitle": "Add Transaction",
   "txFormDuplicateTitle": "Duplicate Transaction",
   "txFormEditTitle": "Edit Transaction",
@@ -521,7 +581,9 @@
   "txFormCustomRateLabel": "Exchange Rate to {base}",
   "@txFormCustomRateLabel": {
     "placeholders": {
-      "base": { "type": "String" }
+      "base": {
+        "type": "String"
+      }
     }
   },
   "txFormFxOfflineHint": "Live FX quote unavailable offline — enter custom rate or submit online.",
@@ -536,7 +598,6 @@
   "txFormSubmitCreate": "Record Transaction",
   "txFormSubmitEdit": "Save Changes",
   "txFormSavedToast": "Transaction saved.",
-
   "txSplitTitle": "Split Transaction",
   "txSplitSubtitle": "Allocate a single payment across multiple categories",
   "txSplitVendorLabel": "Master Description / Vendor",
@@ -544,7 +605,9 @@
   "txSplitLinesHeader": "Split Lines ({count})",
   "@txSplitLinesHeader": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "txSplitAddLine": "Add Line",
@@ -555,13 +618,14 @@
   "txSplitBalanced": "Balanced ({zero})",
   "@txSplitBalanced": {
     "placeholders": {
-      "zero": { "type": "String" }
+      "zero": {
+        "type": "String"
+      }
     }
   },
   "txSplitMinLinesError": "A split transaction requires at least 2 lines.",
   "txSplitUnbalancedError": "Split lines must equal the parent total exactly.",
   "txSplitConfirmBtn": "Confirm Split Transaction",
-
   "txCatTitle": "Manage Categories",
   "txCatExpenseTab": "Expense Categories",
   "txCatIncomeTab": "Income Categories",
@@ -576,7 +640,9 @@
   "txCatDeleteConfirm": "Delete category \"{name}\"? This cannot be undone.",
   "@txCatDeleteConfirm": {
     "placeholders": {
-      "name": { "type": "String" }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "txCatCreatedToast": "Category created.",
@@ -586,15 +652,18 @@
   "txCatInUseWithCount": "{count, plural, =1{Cannot delete: used by 1 transaction.} other{Cannot delete: used by {count} transactions.}}",
   "@txCatInUseWithCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "txCatInUseGeneric": "Cannot delete category while transactions reference it.",
-
   "receiptsSectionTitle": "Receipts ({count})",
   "@receiptsSectionTitle": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "receiptsAttachBtn": "Attach Receipt",
@@ -616,7 +685,9 @@
   "receiptsPresignedNotice": "Temporary link copied (expires in {seconds}s).",
   "@receiptsPresignedNotice": {
     "placeholders": {
-      "seconds": { "type": "int" }
+      "seconds": {
+        "type": "int"
+      }
     }
   },
   "receiptsPdfReady": "Private PDF Receipt Ready",
@@ -625,10 +696,11 @@
   "receiptsDeleteConfirmDesc": "This permanently removes \"{filename}\" from encrypted private storage.",
   "@receiptsDeleteConfirmDesc": {
     "placeholders": {
-      "filename": { "type": "String" }
+      "filename": {
+        "type": "String"
+      }
     }
   },
-
   "expensesTitle": "Expenses",
   "expensesSubtitle": "Visual analysis of business spend and operating costs.",
   "expensesCreateBtn": "New Expense",
@@ -646,7 +718,6 @@
   "expensesRecurringEmpty": "Recurring expense schedules are managed on the Recurring page.",
   "expensesManageRecurring": "Manage Recurring Rules",
   "expensesListHeader": "All Expense Entries",
-
   "revenueTitle": "Revenue",
   "revenueSubtitle": "Track cash inflow velocity and top income streams.",
   "revenueCreateBtn": "New Revenue",
@@ -668,7 +739,6 @@
   "revenueTopProductsEmpty": "Product-level attribution uses invoice line items.",
   "revenueViewInvoices": "View Invoices",
   "revenueListHeader": "All Income Entries",
-
   "customersTitle": "Customers",
   "customersSubtitle": "Manage client relationships, invoices, and billed revenue.",
   "customersAddBtn": "Add Customer",
@@ -685,7 +755,9 @@
   "customersNewPeriod": "{count} new",
   "@customersNewPeriod": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "customersOverviewTitle": "Customer Segments",
@@ -723,7 +795,9 @@
   "customersArchiveDesc": "Archive \"{name}\"? Historical invoices and ledger entries remain preserved.",
   "@customersArchiveDesc": {
     "placeholders": {
-      "name": { "type": "String" }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "customersArchiveAction": "Archive",
@@ -741,7 +815,9 @@
   "customersOrdersCount": "{count} orders",
   "@customersOrdersCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "customersOrderModalTitle": "Add Customer Order",
@@ -749,7 +825,9 @@
   "customersOrderAmountLabel": "Amount ({currency}) *",
   "@customersOrderAmountLabel": {
     "placeholders": {
-      "currency": { "type": "String" }
+      "currency": {
+        "type": "String"
+      }
     }
   },
   "customersOrderDateLabel": "Order Date",
@@ -763,7 +841,6 @@
   "customersPickerTitle": "Select Customer",
   "customersPickerWalkIn": "Walk-in / No Customer",
   "customersPickerWalkInDesc": "Create invoice without linking a customer profile",
-
   "invoicesTitle": "Invoices",
   "invoicesSubtitle": "Create drafts, issue bills, track balances, and record payments.",
   "invoicesCreateBtn": "Create Invoice",
@@ -777,7 +854,9 @@
   "invoicesDueDateLabel": "Due {date}",
   "@invoicesDueDateLabel": {
     "placeholders": {
-      "date": { "type": "String" }
+      "date": {
+        "type": "String"
+      }
     }
   },
   "invoicesSearchHint": "Search invoice # or customer...",
@@ -801,14 +880,20 @@
   "invoicesQtyPrice": "Qty {qty} × {price}",
   "@invoicesQtyPrice": {
     "placeholders": {
-      "qty": { "type": "String" },
-      "price": { "type": "String" }
+      "qty": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
     }
   },
   "invoicesTaxRateBadge": "Tax {rate}%",
   "@invoicesTaxRateBadge": {
     "placeholders": {
-      "rate": { "type": "String" }
+      "rate": {
+        "type": "String"
+      }
     }
   },
   "invoicesSubtotal": "Subtotal",
@@ -833,7 +918,9 @@
   "invoicesCancelConfirmDesc": "Cancel {number}? Cancelled invoices cannot receive payments.",
   "@invoicesCancelConfirmDesc": {
     "placeholders": {
-      "number": { "type": "String" }
+      "number": {
+        "type": "String"
+      }
     }
   },
   "invoicesCancelledToast": "Invoice cancelled.",
@@ -841,7 +928,9 @@
   "invoicesFormEditTitle": "Edit Draft {number}",
   "@invoicesFormEditTitle": {
     "placeholders": {
-      "number": { "type": "String" }
+      "number": {
+        "type": "String"
+      }
     }
   },
   "invoicesFormOnlyDraftError": "Only DRAFT invoices can be edited.",
@@ -860,16 +949,21 @@
   "invoicesFormSavedToast": "Invoice {number} saved.",
   "@invoicesFormSavedToast": {
     "placeholders": {
-      "number": { "type": "String" }
+      "number": {
+        "type": "String"
+      }
     }
   },
-
   "paymentSheetTitle": "Record Payment",
   "paymentRemainingLabel": "{number} · Remaining: {amount}",
   "@paymentRemainingLabel": {
     "placeholders": {
-      "number": { "type": "String" },
-      "amount": { "type": "String" }
+      "number": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
     }
   },
   "paymentLedgerNotice": "Recording this payment automatically creates a 1:1 COMPLETED Income transaction in your ledger and updates the invoice balance.",
@@ -878,21 +972,29 @@
   "paymentAmountHelper": "Supports full or partial payment up to {max}.",
   "@paymentAmountHelper": {
     "placeholders": {
-      "max": { "type": "String" }
+      "max": {
+        "type": "String"
+      }
     }
   },
   "paymentDateLabel": "Payment Date *",
   "paymentFxLabel": "Exchange Rate (1 {from} = ? {to})",
   "@paymentFxLabel": {
     "placeholders": {
-      "from": { "type": "String" },
-      "to": { "type": "String" }
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
     }
   },
   "paymentFxHelper": "Optional manual FX rate for the linked {base} income transaction. Leave blank for live spot rate.",
   "@paymentFxHelper": {
     "placeholders": {
-      "base": { "type": "String" }
+      "base": {
+        "type": "String"
+      }
     }
   },
   "paymentReferenceLabel": "Reference",
@@ -902,7 +1004,6 @@
   "paymentOverBalanceError": "Amount cannot exceed outstanding balance.",
   "paymentRateInvalidError": "Exchange rate must be at least 0.000001.",
   "paymentSuccessToast": "Payment recorded and income transaction created.",
-
   "budgetsTitle": "Budgets",
   "budgetsSubtitle": "Monitor expense limits with real-time ledger alerts.",
   "budgetsNewBtn": "New Budget",
@@ -916,7 +1017,9 @@
   "budgetsTotalLimitHint": "Limit: {amount}",
   "@budgetsTotalLimitHint": {
     "placeholders": {
-      "amount": { "type": "String" }
+      "amount": {
+        "type": "String"
+      }
     }
   },
   "budgetsAggregationTip": "Totals sum all active budgets; overall and category budgets may count the same expenses.",
@@ -932,7 +1035,9 @@
   "budgetsAlertAt": "Alert at {pct}%",
   "@budgetsAlertAt": {
     "placeholders": {
-      "pct": { "type": "int" }
+      "pct": {
+        "type": "int"
+      }
     }
   },
   "budgetsAskCopilot": "Ask Copilot",
@@ -940,7 +1045,9 @@
   "budgetsArchiveConfirmDesc": "Archive \"{name}\"? Archived budgets stop tracking active alerts while preserving historical records.",
   "@budgetsArchiveConfirmDesc": {
     "placeholders": {
-      "name": { "type": "String" }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "budgetsArchivedToast": "Budget archived.",
@@ -953,7 +1060,9 @@
   "budgetsFieldAmount": "Spending Limit ({currency}) *",
   "@budgetsFieldAmount": {
     "placeholders": {
-      "currency": { "type": "String" }
+      "currency": {
+        "type": "String"
+      }
     }
   },
   "budgetsFieldThreshold": "Alert Threshold (%)",
@@ -963,7 +1072,6 @@
   "budgetsCustomDatesRequired": "Start date and end date are required for custom budgets.",
   "budgetsEndBeforeStart": "End date must be on or after start date.",
   "budgetsThresholdInvalid": "Enter a threshold between 1 and 100.",
-
   "recurringTitle": "Recurring Schedules",
   "recurringSubtitle": "Automate repeating income and operating expenses.",
   "recurringNewBtn": "New Schedule",
@@ -977,19 +1085,25 @@
   "recurringNextRun": "Next run: {date}",
   "@recurringNextRun": {
     "placeholders": {
-      "date": { "type": "String" }
+      "date": {
+        "type": "String"
+      }
     }
   },
   "recurringLastRun": "Last run: {date}",
   "@recurringLastRun": {
     "placeholders": {
-      "date": { "type": "String" }
+      "date": {
+        "type": "String"
+      }
     }
   },
   "recurringEndDate": "Ends: {date}",
   "@recurringEndDate": {
     "placeholders": {
-      "date": { "type": "String" }
+      "date": {
+        "type": "String"
+      }
     }
   },
   "recurringRunDueBtn": "Run Due",
@@ -998,7 +1112,9 @@
   "recurringGeneratedToast": "{count, plural, =1{Generated 1 due transaction.} other{Generated {count} due transactions.}}",
   "@recurringGeneratedToast": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "recurringNoneDueToast": "No occurrences are currently due for this schedule.",
@@ -1008,7 +1124,9 @@
   "recurringDeleteDesc": "If \"{name}\" has already generated transactions, it will be deactivated (paused) to preserve ledger history. If it has never run, it will be permanently deleted.",
   "@recurringDeleteDesc": {
     "placeholders": {
-      "name": { "type": "String" }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "recurringDeactivatedToast": "Schedule deactivated to preserve ledger history.",
@@ -1019,7 +1137,6 @@
   "recurringCreateFirstBtn": "Create First Schedule",
   "recurringFieldFrequency": "Frequency",
   "recurringFieldEndDate": "End Date (Optional)",
-
   "calendarTitle": "Financial Calendar",
   "calendarSubtitle": "Inspect daily inflows, outflows, and scheduled financial events.",
   "calendarTodayBtn": "Today",
@@ -1036,12 +1153,13 @@
   "calendarEntriesCount": "{count, plural, =0{0 entries} =1{1 entry} other{{count} entries}}",
   "@calendarEntriesCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "calendarNoActivityDate": "No transactions or events on this date.",
   "calendarTruncatedNotice": "Showing the first 1,000 entries for this month.",
-
   "currenciesTitle": "Currencies & FX Markets",
   "currenciesSubtitle": "Live mid-market rates, multi-currency impact, and risk tools.",
   "currenciesLiveActive": "Live Rates Active",
@@ -1050,7 +1168,9 @@
   "currenciesBasePrefix": "Base: {code}",
   "@currenciesBasePrefix": {
     "placeholders": {
-      "code": { "type": "String" }
+      "code": {
+        "type": "String"
+      }
     }
   },
   "currenciesRegionAll": "All Pairs",
@@ -1089,7 +1209,9 @@
   "currenciesRiskNetDays": "Net {days} Days",
   "@currenciesRiskNetDays": {
     "placeholders": {
-      "days": { "type": "int" }
+      "days": {
+        "type": "int"
+      }
     }
   },
   "currenciesRiskSpotCardTitle": "Today's Spot Valuation",
@@ -1110,18 +1232,21 @@
   "currenciesAlertsAwayPct": "{pct}% away",
   "@currenciesAlertsAwayPct": {
     "placeholders": {
-      "pct": { "type": "String" }
+      "pct": {
+        "type": "String"
+      }
     }
   },
   "currenciesDirectorySearchHint": "Search currency or code...",
   "currenciesDirectoryEmpty": "No currencies match \"{query}\"",
   "@currenciesDirectoryEmpty": {
     "placeholders": {
-      "query": { "type": "String" }
+      "query": {
+        "type": "String"
+      }
     }
   },
   "currenciesDirectoryConvertBtn": "Convert",
-
   "migrationTitle": "Change Business Base Currency",
   "migrationSubtitle": "Applies to future transactions with live FX preview",
   "migrationTargetLabel": "Target Base Currency",
@@ -1133,15 +1258,21 @@
   "migrationPreservedCount": "{count} transaction(s)",
   "@migrationPreservedCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "migrationImmutabilityTitle": "Historical Financial Immutability Enforced",
   "migrationImmutabilityBody": "Updating your business base currency to {newCurrency} applies to future transactions only. All {count} existing historical transaction(s) preserve their original currency and locked FX snapshots.",
   "@migrationImmutabilityBody": {
     "placeholders": {
-      "newCurrency": { "type": "String" },
-      "count": { "type": "int" }
+      "newCurrency": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
     }
   },
   "migrationConfirmBtn": "Confirm Currency Change",
@@ -1150,17 +1281,22 @@
   "migrationSuccessToast": "Base currency updated to {newCurrency}. Historical records preserved.",
   "@migrationSuccessToast": {
     "placeholders": {
-      "newCurrency": { "type": "String" }
+      "newCurrency": {
+        "type": "String"
+      }
     }
   },
-
   "reportsTitle": "Financial Reports",
   "reportsSubtitle": "Analyze P&L statements, cash flow velocity, and period comparisons.",
   "reportsMonthlyQuota": "Monthly Exports: {used} / {limit}",
   "@reportsMonthlyQuota": {
     "placeholders": {
-      "used": { "type": "int" },
-      "limit": { "type": "int" }
+      "used": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
     }
   },
   "reportsMonthlyUnlimited": "Monthly Exports: Unlimited",
@@ -1203,7 +1339,6 @@
   "reportsCompExpChange": "Expense Change",
   "reportsCompNetChange": "Net Income Change",
   "reportsSelectDateRange": "Select Date Range",
-
   "aiTitle": "AFAB Copilot",
   "aiLoading": "Loading AFAB Copilot...",
   "aiSubtitle": "Private local intelligence grounded in your business ledger.",
@@ -1230,7 +1365,9 @@
   "aiDeleteConvConfirmDesc": "Remove \"{title}\" from conversation history? This cannot be undone.",
   "@aiDeleteConvConfirmDesc": {
     "placeholders": {
-      "title": { "type": "String" }
+      "title": {
+        "type": "String"
+      }
     }
   },
   "aiMemoryButton": "Business Memory",
@@ -1239,8 +1376,12 @@
   "aiSyncSuccess": "RAG index synced ({indexed} updated, {embeddings} embedded).",
   "@aiSyncSuccess": {
     "placeholders": {
-      "indexed": { "type": "int" },
-      "embeddings": { "type": "int" }
+      "indexed": {
+        "type": "int"
+      },
+      "embeddings": {
+        "type": "int"
+      }
     }
   },
   "aiSyncError": "Failed to sync RAG index.",
@@ -1259,8 +1400,12 @@
   "aiQuotaRatio": "{used} / {limit}",
   "@aiQuotaRatio": {
     "placeholders": {
-      "used": { "type": "String" },
-      "limit": { "type": "String" }
+      "used": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
     }
   },
   "aiWelcomeTitle": "Financial clarity for every decision",
@@ -1278,7 +1423,9 @@
   "aiSourcesCount": "{count} verified",
   "@aiSourcesCount": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "aiSend": "Send",
@@ -1290,7 +1437,9 @@
   "aiElapsedSeconds": "{seconds}s",
   "@aiElapsedSeconds": {
     "placeholders": {
-      "seconds": { "type": "String" }
+      "seconds": {
+        "type": "String"
+      }
     }
   },
   "aiPhaseMemory": "Recalling Business Memory & semantic context...",
@@ -1410,7 +1559,9 @@
   "aiTokensUsedBadge": "{tokens} tokens",
   "@aiTokensUsedBadge": {
     "placeholders": {
-      "tokens": { "type": "String" }
+      "tokens": {
+        "type": "String"
+      }
     }
   },
   "aiPulseMonthNet": "Month Net",
@@ -1460,7 +1611,9 @@
   "aiMemoryDeleteConfirmDesc": "Copilot will stop using \"{title}\" for future answers.",
   "@aiMemoryDeleteConfirmDesc": {
     "placeholders": {
-      "title": { "type": "String" }
+      "title": {
+        "type": "String"
+      }
     }
   },
   "aiMemoryFilterAll": "All",
@@ -1476,14 +1629,28 @@
   "aiIncompleteStreamError": "Copilot stream ended unexpectedly before completing. Please try again.",
   "aiAlreadyRespondingToast": "Copilot is already responding. Tap Stop first if you want to cancel.",
   "aiDismissError": "Dismiss",
-
   "plansPageTitle": "Plans & Subscription",
   "plansHeaderManage": "Manage Subscription & Plans",
   "plansActiveBusinesses": "Active Businesses: {count} / {limit}",
-  "@plansActiveBusinesses": { "placeholders": { "count": { "type": "int" }, "limit": { "type": "int" } } },
+  "@plansActiveBusinesses": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
   "plansActiveBusinessesHint": "Additional businesses stay safely locked until you upgrade or swap.",
   "plansCurrentPlanLabel": "Current Plan: {name}",
-  "@plansCurrentPlanLabel": { "placeholders": { "name": { "type": "String" } } },
+  "@plansCurrentPlanLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "plansIntervalMonthly": "Monthly Billing",
   "plansIntervalYearly": "Yearly Billing",
   "plansStatusTrialing": "Trialing",
@@ -1491,13 +1658,40 @@
   "plansStatusPastDue": "Past Due",
   "plansStatusCanceled": "Canceled",
   "plansTrialCountdown": "7-Day Plus Trial: {days} day(s) remaining (expires {date})",
-  "@plansTrialCountdown": { "placeholders": { "days": { "type": "int" }, "date": { "type": "String" } } },
+  "@plansTrialCountdown": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "plansRenewsOn": "Renews on {date}",
-  "@plansRenewsOn": { "placeholders": { "date": { "type": "String" } } },
+  "@plansRenewsOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "plansEndsOn": "Paid access ends on {date}",
-  "@plansEndsOn": { "placeholders": { "date": { "type": "String" } } },
+  "@plansEndsOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "plansScheduledDowngradeBadge": "Scheduled: {plan}",
-  "@plansScheduledDowngradeBadge": { "placeholders": { "plan": { "type": "String" } } },
+  "@plansScheduledDowngradeBadge": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
   "plansScheduledCancelBadge": "Canceling at period end",
   "plansUpgradeToPro": "Upgrade to Pro",
   "plansHideOptions": "Hide Plan Options",
@@ -1509,12 +1703,39 @@
   "plansCancelSubscription": "Cancel Subscription",
   "plansAiMeterTitle": "Monthly AFAB Copilot Allowance",
   "plansAiMeterSummary": "{tokensUsed} / {tokensLimit} tokens · {queriesUsed} / {queriesLimit} queries",
-  "@plansAiMeterSummary": { "placeholders": { "tokensUsed": { "type": "String" }, "tokensLimit": { "type": "String" }, "queriesUsed": { "type": "String" }, "queriesLimit": { "type": "String" } } },
+  "@plansAiMeterSummary": {
+    "placeholders": {
+      "tokensUsed": {
+        "type": "String"
+      },
+      "tokensLimit": {
+        "type": "String"
+      },
+      "queriesUsed": {
+        "type": "String"
+      },
+      "queriesLimit": {
+        "type": "String"
+      }
+    }
+  },
   "plansPendingChangeDesc": "You keep full current entitlements until {date}.",
-  "@plansPendingChangeDesc": { "placeholders": { "date": { "type": "String" } } },
+  "@plansPendingChangeDesc": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "plansConfigureFutureBusinesses": "Configure Future Businesses",
   "plansGracePeriodTitle": "Payment Failed — 3-Day Grace Period ({hours}h remaining)",
-  "@plansGracePeriodTitle": { "placeholders": { "hours": { "type": "int" } } },
+  "@plansGracePeriodTitle": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
   "plansGracePeriodDesc": "Update your payment method in Stripe Billing Portal before paid workspaces lock.",
   "plansUpdatePaymentMethod": "Update Payment Method",
   "plansOwnedWorkspacesTitle": "Owned Workspace Allocation",
@@ -1535,9 +1756,21 @@
   "plansCurrentPlanBtn": "Current Plan",
   "plansStartTrialBtn": "Start 7-Day Free Trial",
   "plansUpgradeToBtn": "Upgrade to {plan}",
-  "@plansUpgradeToBtn": { "placeholders": { "plan": { "type": "String" } } },
+  "@plansUpgradeToBtn": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
   "plansDowngradeToBtn": "Downgrade to {plan}",
-  "@plansDowngradeToBtn": { "placeholders": { "plan": { "type": "String" } } },
+  "@plansDowngradeToBtn": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
   "plansCompareTitle": "Compare Plans",
   "plansHistorySubTitle": "Subscription Change History",
   "plansHistoryPayTitle": "Payment & Invoice History",
@@ -1547,14 +1780,38 @@
   "plansCheckoutCanceled": "Checkout was canceled. No charges were made.",
   "plansCheckoutVerifying": "Verifying your Stripe subscription...",
   "plansCheckoutVerified": "Subscription updated to {plan}!",
-  "@plansCheckoutVerified": { "placeholders": { "plan": { "type": "String" } } },
+  "@plansCheckoutVerified": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
   "plansDirectUpgradeSuccess": "Upgraded directly to {plan}!",
-  "@plansDirectUpgradeSuccess": { "placeholders": { "plan": { "type": "String" } } },
+  "@plansDirectUpgradeSuccess": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
   "plansResumedSuccess": "Subscription resumed. Scheduled change canceled.",
   "plansImmediateDowngradeSuccess": "Plan switched immediately to {plan}.",
-  "@plansImmediateDowngradeSuccess": { "placeholders": { "plan": { "type": "String" } } },
+  "@plansImmediateDowngradeSuccess": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
   "plansScheduledDowngradeSuccess": "Downgrade to {plan} scheduled for period end.",
-  "@plansScheduledDowngradeSuccess": { "placeholders": { "plan": { "type": "String" } } },
+  "@plansScheduledDowngradeSuccess": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
   "plansBillingNotConfigured": "Billing service is not configured in this environment.",
   "plansLoading": "Loading subscription details...",
   "plansTierFreeSub": "Starter Ledger",
@@ -1564,48 +1821,111 @@
   "plansTierProSub": "Multi-Entity CFO Suite",
   "plansTierProDesc": "Maximum scale with 5 active businesses, unlimited exports, and custom reporting.",
   "plansFeaturesHeader": "What's included:",
-
   "allocationTitleDowngrade": "Select Editable Businesses for {plan}",
-  "@allocationTitleDowngrade": { "placeholders": { "plan": { "type": "String" } } },
+  "@allocationTitleDowngrade": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
   "allocationTitlePending": "Update Scheduled {plan} Allocation",
-  "@allocationTitlePending": { "placeholders": { "plan": { "type": "String" } } },
+  "@allocationTitlePending": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
   "allocationTitleManage": "Manage Editable Business Allocation",
   "allocationSubtitle": "Choose up to {max} business(es) to stay Active (Unlocked). Remaining businesses keep all records safely stored in Read-Only mode.",
-  "@allocationSubtitle": { "placeholders": { "max": { "type": "int" } } },
+  "@allocationSubtitle": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
   "allocationSelectedCounter": "Selected {count} / {max}",
-  "@allocationSelectedCounter": { "placeholders": { "count": { "type": "int" }, "max": { "type": "int" } } },
+  "@allocationSelectedCounter": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
   "allocationCurrentUnlocked": "Current: Active (Unlocked)",
   "allocationCurrentLocked": "Current: Locked (Data Saved)",
   "allocationOutcomeActive": "Will remain Active (Unlocked):",
   "allocationOutcomeLocked": "Will be Locked (all data safely vaulted):",
   "allocationExactError": "Please select exactly {count} business(es) to continue.",
-  "@allocationExactError": { "placeholders": { "count": { "type": "int" } } },
+  "@allocationExactError": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "allocationSubmitDowngrade": "Confirm Downgrade to {plan}",
-  "@allocationSubmitDowngrade": { "placeholders": { "plan": { "type": "String" } } },
+  "@allocationSubmitDowngrade": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
   "allocationSubmitSave": "Save Business Allocation",
   "allocationUpdatedSuccess": "Business workspace allocation updated.",
-
   "cancelSubTrialTitle": "Cancel Your {plan} 7-Day Free Trial?",
-  "@cancelSubTrialTitle": { "placeholders": { "plan": { "type": "String" } } },
+  "@cancelSubTrialTitle": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
   "cancelSubPaidTitle": "Cancel Your {plan} Subscription?",
-  "@cancelSubPaidTitle": { "placeholders": { "plan": { "type": "String" } } },
+  "@cancelSubPaidTitle": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
   "cancelSubSubtitle": "Please review when your access ends and how your businesses will be preserved.",
   "cancelSubEndAccessLabel": "When paid access ends",
   "cancelSubEndAccessDesc": "Keep full {plan} access until {date}.",
-  "@cancelSubEndAccessDesc": { "placeholders": { "plan": { "type": "String" }, "date": { "type": "String" } } },
+  "@cancelSubEndAccessDesc": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "cancelSubFuturePayLabel": "Future payments & billing",
   "cancelSubTrialNoCharge": "No payment will be collected when your trial ends.",
   "cancelSubPaidNoRenew": "Will not renew and no additional charges will be collected.",
   "cancelSubBizSafeLabel": "What happens to your businesses",
   "cancelSubBizSafeDesc": "Zero data is deleted. 1 business remains active; additional businesses are locked with all financial data safely stored until you upgrade or swap.",
   "cancelSubSelectOne": "Select the 1 business to keep Editable on Free (1 of {total}):",
-  "@cancelSubSelectOne": { "placeholders": { "total": { "type": "int" } } },
+  "@cancelSubSelectOne": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "cancelSubRemainsActive": "Remains Active",
   "cancelSubBecomesLocked": "Becomes Locked",
   "cancelSubKeepBtn": "Keep Subscription",
   "cancelSubConfirmBtn": "Confirm Cancellation",
   "cancelSubScheduledSuccess": "Cancellation scheduled for end of billing period.",
-
   "settingsHubSubtitle": "Manage your account, workspace configuration, security, and preferences.",
   "settingsGroupAccountWorkspace": "Account & Workspace",
   "settingsGroupSecurityPrefs": "Security & Preferences",
@@ -1641,7 +1961,6 @@
   "settingsSignOutConfirmTitle": "Sign out of AFAB?",
   "settingsSignOutConfirmDesc": "Your session on this device will end and local access tokens will be cleared.",
   "settingsAppVersion": "AFAB Mobile v1.0.0",
-
   "generalSettingsTitle": "General Settings",
   "generalSettingsUnsavedBadge": "Unsaved changes",
   "generalSettingsMemberNotice": "Only workspace Owners and Admins can modify business settings. Personal preferences below remain editable.",
@@ -1670,17 +1989,34 @@
   "generalSettingsExportData": "Export My Data",
   "generalSettingsExportDataSub": "Download a complete GDPR JSON snapshot of your account & ledgers",
   "generalSettingsExportComplete": "Exported {bizCount} workspace(s), {txCount} transactions & {sessCount} session(s).",
-  "@generalSettingsExportComplete": { "placeholders": { "bizCount": { "type": "int" }, "txCount": { "type": "int" }, "sessCount": { "type": "int" } } },
+  "@generalSettingsExportComplete": {
+    "placeholders": {
+      "bizCount": {
+        "type": "int"
+      },
+      "txCount": {
+        "type": "int"
+      },
+      "sessCount": {
+        "type": "int"
+      }
+    }
+  },
   "generalSettingsDeleteAccount": "Delete Account",
   "generalSettingsDeleteAccountSub": "Anonymize personal profile and revoke all access sessions",
   "generalSettingsSaveChanges": "Save Changes",
   "generalSettingsSavedToast": "Settings saved successfully.",
   "generalSettingsPartialSaveError": "Some changes could not be saved: {msg}",
-  "@generalSettingsPartialSaveError": { "placeholders": { "msg": { "type": "String" } } },
+  "@generalSettingsPartialSaveError": {
+    "placeholders": {
+      "msg": {
+        "type": "String"
+      }
+    }
+  },
   "generalSettingsDiscardTitle": "Discard unsaved changes?",
   "generalSettingsDiscardDesc": "You have unsaved edits in Settings. Discard them and leave?",
   "generalSettingsDiscardBtn": "Discard",
-
   "editProfileTitle": "Edit Profile",
   "editProfileUploadPhoto": "Upload Photo",
   "editProfileRemovePhoto": "Remove",
@@ -1693,20 +2029,49 @@
   "editProfileSave": "Save Profile",
   "editProfileSaved": "Profile updated.",
   "editProfileInvalidPhoto": "Could not process selected photo.",
-
   "deleteAccountTitle": "Delete {name}",
-  "@deleteAccountTitle": { "placeholders": { "name": { "type": "String" } } },
+  "@deleteAccountTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "deleteAccountStepOf": "{step} / 3",
-  "@deleteAccountStepOf": { "placeholders": { "step": { "type": "int" } } },
+  "@deleteAccountStepOf": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      }
+    }
+  },
   "deleteAccountExportBtn": "Export My Data First (.json)",
   "deleteAccountExportDone": "Account backup ready ({txCount} transactions, {bizCount} workspaces).",
-  "@deleteAccountExportDone": { "placeholders": { "txCount": { "type": "int" }, "bizCount": { "type": "int" } } },
+  "@deleteAccountExportDone": {
+    "placeholders": {
+      "txCount": {
+        "type": "int"
+      },
+      "bizCount": {
+        "type": "int"
+      }
+    }
+  },
   "deleteAccountShareAgain": "Share / Save Again",
   "deleteAccountContinueBtn": "Continue to Delete Account",
   "deleteAccountSkipExportBtn": "Skip Export — I want to delete this account",
   "deleteAccountWarningBanner": "Unexpected bad things will happen if you don't read this!",
   "deleteAccountConsequence1": "Personal identity ({name}, {email}) will be permanently deactivated and anonymized into a tombstone record.",
-  "@deleteAccountConsequence1": { "placeholders": { "name": { "type": "String" }, "email": { "type": "String" } } },
+  "@deleteAccountConsequence1": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "email": {
+        "type": "String"
+      }
+    }
+  },
   "deleteAccountConsequence2": "All active device sessions, 2FA keys, and team memberships will be revoked immediately, and any active subscription canceled best-effort.",
   "deleteAccountConsequence3": "Existing business financial ledgers and audit trails are preserved safely — owned active businesses must be archived or transferred first.",
   "deleteAccountIrreversible": "This action is permanent and cannot be undone.",
@@ -1714,24 +2079,53 @@
   "deleteAccountPreflightError": "Unable to verify blocking workspaces right now.",
   "deleteAccountBlockingTitle": "Resolve Active Owned Workspaces First",
   "deleteAccountMembersBadge": "{count} member(s)",
-  "@deleteAccountMembersBadge": { "placeholders": { "count": { "type": "int" } } },
+  "@deleteAccountMembersBadge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "deleteAccountReadOnlyDeadlock": "This workspace is currently Read-Only after a plan downgrade and cannot be archived or transferred while locked. Reallocate an active slot or upgrade your plan first.",
   "deleteAccountManageAllocBtn": "Manage Allocations",
   "deleteAccountArchiveBizBtn": "Archive Business",
   "deleteAccountArchiveConfirmTitle": "Archive \"{name}\"?",
-  "@deleteAccountArchiveConfirmTitle": { "placeholders": { "name": { "type": "String" } } },
+  "@deleteAccountArchiveConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "deleteAccountArchiveConfirmDesc": "Archiving removes this workspace from active use so your account deletion can proceed.",
   "deleteAccountTransferBtn": "Transfer Ownership",
   "deleteAccountTransferTitle": "Transfer Ownership of {name}",
-  "@deleteAccountTransferTitle": { "placeholders": { "name": { "type": "String" } } },
+  "@deleteAccountTransferTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "deleteAccountTransferWarning": "You will become an Admin and permanently lose Owner privileges for {name}.",
-  "@deleteAccountTransferWarning": { "placeholders": { "name": { "type": "String" } } },
+  "@deleteAccountTransferWarning": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "deleteAccountNoEligibleMembers": "No other active members available to receive ownership.",
   "deleteAccountPhrasePrompt": "To confirm, type \"{phrase}\" below:",
-  "@deleteAccountPhrasePrompt": { "placeholders": { "phrase": { "type": "String" } } },
+  "@deleteAccountPhrasePrompt": {
+    "placeholders": {
+      "phrase": {
+        "type": "String"
+      }
+    }
+  },
   "deleteAccountFinalBtn": "Delete this account",
   "deleteAccountSuccessToast": "Your account has been deactivated and anonymized.",
-
   "businessProfileTitle": "Business Profile",
   "businessProfileSummaryCard": "Workspace Summary",
   "businessProfileLogoCard": "Brand Logo",
@@ -1753,17 +2147,28 @@
   "businessProfileMemberSince": "Member Since",
   "businessProfileLocation": "Location",
   "businessProfileSavedToast": "Business profile updated.",
-
   "securityTitle": "Security & 2FA",
   "securityOverviewSecure": "Your account is protected with 2FA",
   "securityOverviewRecommend": "Action recommended: Enable 2FA",
   "securityTwoFactorLabel": "Two-Factor Auth",
   "securityPasswordLabel": "Password",
   "securityPasswordChanged": "Changed {date}",
-  "@securityPasswordChanged": { "placeholders": { "date": { "type": "String" } } },
+  "@securityPasswordChanged": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "securityPasswordStrong": "Configured",
   "securityActiveSessionsCount": "{count} Active Session(s)",
-  "@securityActiveSessionsCount": { "placeholders": { "count": { "type": "int" } } },
+  "@securityActiveSessionsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "securityChangePasswordBtn": "Change Password",
   "securityEnable2faBtn": "Enable 2FA",
   "securityManage2faBtn": "Manage 2FA",
@@ -1807,7 +2212,6 @@
   "securityTip3Desc": "Revoke unrecognized browsers or old devices promptly.",
   "securityTip4Title": "Store recovery codes offline",
   "securityTip4Desc": "Keep backup codes separate from your authenticator phone.",
-
   "appearanceTitle": "Appearance & Theme",
   "appearanceDeviceLocalNote": "Visual theme, colors, fonts, and surfaces apply live on this device; Compact Mode also syncs to your AFAB account.",
   "appearanceLivePreviewJump": "Live Preview",
@@ -1836,10 +2240,15 @@
   "appearanceEnableGlow": "Ambient Neon Glow",
   "appearanceSmoothTransitions": "Smooth Theme Transitions",
   "appearanceLivePreviewTitle": "Real-Time Live Preview",
-
   "signatureTitle": "Wet Signature Vault",
   "signatureSavedCount": "{count} Saved",
-  "@signatureSavedCount": { "placeholders": { "count": { "type": "int" } } },
+  "@signatureSavedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "signatureDeviceLocalNotice": "Stored locally on this device for your active business. Signatures do not sync across devices or AFAB cloud servers.",
   "signatureVaultTitle": "Saved Signatures Vault",
   "signatureEmptyTitle": "No signatures saved yet",
@@ -1847,7 +2256,13 @@
   "signatureActiveBadge": "Active & In Use",
   "signatureSetActive": "Set as Active",
   "signatureEditingBanner": "Editing: {label}",
-  "@signatureEditingBanner": { "placeholders": { "label": { "type": "String" } } },
+  "@signatureEditingBanner": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
   "signatureTabDraw": "Draw Pad",
   "signatureTabUpload": "Upload Image",
   "signatureInkBlack": "Ink Black",
@@ -1867,13 +2282,27 @@
   "signaturePreviewTitle": "Certified Document Preview",
   "signatureCertifiedStamp": "CERTIFIED",
   "signatureDeleteConfirm": "Delete signature \"{label}\"?",
-  "@signatureDeleteConfirm": { "placeholders": { "label": { "type": "String" } } },
+  "@signatureDeleteConfirm": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
   "signatureTooLarge": "Image file is too large (max 5 MB).",
   "signatureSavedToast": "Signature saved to local vault.",
-
   "dataExportTitle": "Data & Export",
   "dataExportTruncationBanner": "Showing {loaded} of {total} total records for export pagination (max 1,000 per dataset). Narrow the period filter or export full JSON from General Settings.",
-  "@dataExportTruncationBanner": { "placeholders": { "loaded": { "type": "int" }, "total": { "type": "int" } } },
+  "@dataExportTruncationBanner": {
+    "placeholders": {
+      "loaded": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "dataExportPeriodLabel": "Period",
   "dataExportCurrencyLabel": "Display Currency",
   "dataExportCurrencyNote": "Amounts reflect original ledger currencies without FX conversion.",
@@ -1900,7 +2329,6 @@
   "dataExportIncludeLogo": "Include Business Logo Details",
   "dataExportIncludeSig": "Include Active Wet Signature",
   "dataExportGenerateShare": "Generate & Share",
-
   "languageSettingsTitle": "Language",
   "languageSystemTitle": "System Default",
   "languageSystemSub": "Follow your device operating system language (falls back to English)",
@@ -1908,10 +2336,15 @@
   "languageArabicSub": "Right-to-Left (RTL) · Gregorian Calendar · Western Digits (0-9)",
   "languagePreviewTitle": "Live Directionality & Format Preview",
   "languagePreviewDir": "Direction: {dir}",
-  "@languagePreviewDir": { "placeholders": { "dir": { "type": "String" } } },
+  "@languagePreviewDir": {
+    "placeholders": {
+      "dir": {
+        "type": "String"
+      }
+    }
+  },
   "languageCopilotNote": "App interface language is independent of AI Copilot's 5 response languages (English, French, Arabic MSA, Derja, Arabizi), which you can select inside Copilot.",
   "languageUpdatedToast": "Interface language updated.",
-
   "comingSoonBadge": "Coming Soon",
   "comingSoonBackBtn": "Back to Settings",
   "comingSoonUsersDesc": "Team member invitations, role assignment, and fine-grained permissions are in development for an upcoming release.",
@@ -1920,7 +2353,6 @@
   "comingSoonNotificationsDesc": "Granular email digest schedules and push alert rules will be configurable here soon.",
   "comingSoonOpenNotifCenter": "View In-App Notifications",
   "comingSoonIntegrationsDesc": "Direct bank feeds, payment gateways, and automated webhooks will be available here in a future release.",
-
   "aiPinConversation": "Pin chat",
   "aiUnpinConversation": "Unpin chat",
   "aiPinnedGroup": "Pinned",
@@ -1962,9 +2394,14 @@
   "txQuickAddAiParsing": "Parsing...",
   "txQuickAddOutlier": "Unusually large amount",
   "txFormAiSuggestedCat": "Suggested: {category}",
-  "@txFormAiSuggestedCat": { "placeholders": { "category": { "type": "String" } } },
+  "@txFormAiSuggestedCat": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
   "txFormApplySuggestion": "Apply",
-
   "navPulseHealth": "Pulse & Health",
   "aiToolFinancialHealth": "Financial Health Guardian",
   "pulseHubTitle": "Pulse & Financial Health",
@@ -1985,9 +2422,21 @@
   "pulseFilterResolved": "Resolved",
   "pulseIncompletePeriod": "Incomplete period",
   "pulseEvidenceStrength": "Evidence: {strength}",
-  "@pulseEvidenceStrength": { "placeholders": { "strength": { "type": "String" } } },
+  "@pulseEvidenceStrength": {
+    "placeholders": {
+      "strength": {
+        "type": "String"
+      }
+    }
+  },
   "pulseShowEvidence": "Calculation & Evidence ({count})",
-  "@pulseShowEvidence": { "placeholders": { "count": { "type": "int" } } },
+  "@pulseShowEvidence": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "pulseHideEvidence": "Hide details",
   "pulseInvestigate": "Investigate",
   "pulseMarkUseful": "Useful",
@@ -2005,7 +2454,16 @@
   "pulseEmptyFeed": "No Pulse insights found for this filter.",
   "healthOverallStatus": "Overall Condition",
   "healthDimensionsCovered": "{covered} / {total} dimensions covered",
-  "@healthDimensionsCovered": { "placeholders": { "covered": { "type": "int" }, "total": { "type": "int" } } },
+  "@healthDimensionsCovered": {
+    "placeholders": {
+      "covered": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "healthStatusStable": "Stable",
   "healthStatusWatch": "Watch",
   "healthStatusNeedsAttention": "Needs Attention",
@@ -2023,5 +2481,24 @@
   "healthDimTransactionQuality": "Transaction Quality",
   "healthDimProfitability": "Profitability",
   "healthDimLiquidityCoverage": "Liquidity & Obligations Coverage",
-  "healthDimCurrencyExposure": "Currency Exposure"
+  "healthDimCurrencyExposure": "Currency Exposure",
+  "notificationsClearRead": "Clear read",
+  "notificationsDismiss": "Dismiss",
+  "notificationsSwipeHint": "Swipe left or right to dismiss",
+  "pulseSeverityHigh": "High",
+  "pulseSeverityMedium": "Medium",
+  "pulseSeverityInfo": "Info",
+  "pulseStrengthHigh": "Strong",
+  "pulseStrengthMedium": "Medium",
+  "pulseStrengthLow": "Low",
+  "pulseCalculationMethod": "Formula",
+  "healthEvidenceLabel": "Supporting records",
+  "pulseAiNarrativeLabel": "AI Executive Synthesis",
+  "pulseAiNarrativeGenerating": "Synthesizing ledger context & Business Memory with Gemma 4...",
+  "pulseAiNarrativeRefresh": "Regenerate",
+  "healthAiSynthesisLabel": "AI Health Synthesis",
+  "navDecisionLab": "Decision Lab",
+  "currenciesTabIntel": "FX Intelligence",
+  "decisionLabTitle": "Decision Lab",
+  "decisionLabSubtitle": "Monte Carlo scenarios, sensitivity & plan vs actuals"
 }

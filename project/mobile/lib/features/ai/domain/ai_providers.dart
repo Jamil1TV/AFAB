@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:afab_mobile/core/error/app_failure.dart';
+import 'package:afab_mobile/core/theme/appearance_settings.dart';
 import 'package:afab_mobile/features/ai/data/ai_dtos.dart';
 import 'package:afab_mobile/features/ai/data/ai_repository.dart';
 import 'package:afab_mobile/features/ai/data/sse_parser.dart';
@@ -15,6 +16,7 @@ import 'package:afab_mobile/features/customers/domain/customers_providers.dart';
 import 'package:afab_mobile/features/dashboard/domain/dashboard_providers.dart';
 import 'package:afab_mobile/features/expenses/domain/expense_providers.dart';
 import 'package:afab_mobile/features/invoices/domain/invoices_providers.dart';
+import 'package:afab_mobile/features/notifications/domain/notifications_provider.dart';
 import 'package:afab_mobile/features/reports/domain/reports_providers.dart';
 import 'package:afab_mobile/features/revenue/domain/revenue_providers.dart';
 import 'package:afab_mobile/features/transactions/domain/transaction_providers.dart';
@@ -961,20 +963,31 @@ class AiInsightsNotifier extends AsyncNotifier<List<AiInsightDto>> {
   AiInsightsNotifier(this.statusFilter);
   final String statusFilter;
 
+  String _resolveLang({bool watch = false}) {
+    return watch
+        ? ref.watch(localeNotifierProvider.select((l) => l.languageCode))
+        : ref.read(localeNotifierProvider).languageCode;
+  }
+
   @override
   Future<List<AiInsightDto>> build() async {
     final session = ref.watch(authNotifierProvider);
+    final lang = _resolveLang(watch: true);
     if (!session.isAuthenticated ||
         session.needsEmailVerification ||
         session.needsOnboarding) {
       return const [];
     }
     ref.watch(activeBusinessIdProvider);
-    return ref.read(aiRepositoryProvider).listInsights(status: statusFilter);
+    return ref
+        .read(aiRepositoryProvider)
+        .listInsights(status: statusFilter, lang: lang);
   }
 
   Future<void> refreshScan() async {
-    final fresh = await ref.read(aiRepositoryProvider).refreshInsights();
+    final lang = _resolveLang();
+    final fresh =
+        await ref.read(aiRepositoryProvider).refreshInsights(lang: lang);
     if (statusFilter == 'ACTIVE') {
       state = AsyncValue.data(fresh);
     } else {
@@ -982,6 +995,7 @@ class AiInsightsNotifier extends AsyncNotifier<List<AiInsightDto>> {
     }
     ref.invalidate(aiPulseProvider);
     ref.invalidate(aiWeeklyBriefingProvider);
+    ref.invalidate(notificationsProvider);
   }
 
   Future<void> submitFeedback({
@@ -999,6 +1013,7 @@ class AiInsightsNotifier extends AsyncNotifier<List<AiInsightDto>> {
           dismiss: dismiss,
           snoozeDays: snoozeDays,
           saveToMemory: saveToMemory,
+          lang: _resolveLang(),
         );
     ref.invalidate(aiInsightsProvider);
     ref.invalidate(aiPulseProvider);
@@ -1017,6 +1032,7 @@ class AiInsightsNotifier extends AsyncNotifier<List<AiInsightDto>> {
           insightId,
           status: status,
           snoozeDays: snoozeDays,
+          lang: _resolveLang(),
         );
     ref.invalidate(aiInsightsProvider);
     ref.invalidate(aiPulseProvider);
@@ -1031,23 +1047,25 @@ final aiInsightsProvider = AsyncNotifierProvider.family<AiInsightsNotifier,
 final aiWeeklyBriefingProvider =
     FutureProvider<AiWeeklyBriefingDto>((ref) async {
   final session = ref.watch(authNotifierProvider);
+  final lang = ref.watch(localeNotifierProvider.select((l) => l.languageCode));
   if (!session.isAuthenticated ||
       session.needsEmailVerification ||
       session.needsOnboarding) {
     throw StateError('Unauthenticated');
   }
   ref.watch(activeBusinessIdProvider);
-  return ref.read(aiRepositoryProvider).getWeeklyBriefing();
+  return ref.read(aiRepositoryProvider).getWeeklyBriefing(lang: lang);
 });
 
 final aiHealthGuardianProvider =
     FutureProvider<AiHealthGuardianDto>((ref) async {
   final session = ref.watch(authNotifierProvider);
+  final lang = ref.watch(localeNotifierProvider.select((l) => l.languageCode));
   if (!session.isAuthenticated ||
       session.needsEmailVerification ||
       session.needsOnboarding) {
     throw StateError('Unauthenticated');
   }
   ref.watch(activeBusinessIdProvider);
-  return ref.read(aiRepositoryProvider).getHealthGuardian();
+  return ref.read(aiRepositoryProvider).getHealthGuardian(lang: lang);
 });

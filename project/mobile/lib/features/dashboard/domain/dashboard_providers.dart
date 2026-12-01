@@ -1,3 +1,4 @@
+import 'package:afab_mobile/core/theme/appearance_settings.dart';
 import 'package:afab_mobile/features/auth/domain/auth_notifier.dart';
 import 'package:afab_mobile/features/business/domain/business_providers.dart';
 import 'package:afab_mobile/features/dashboard/data/dashboard_dtos.dart';
@@ -37,8 +38,9 @@ final aiPulseProvider = FutureProvider<AiPulseDto?>((ref) async {
     return null;
   }
   ref.watch(activeBusinessIdProvider);
+  final lang = ref.watch(localeNotifierProvider.select((l) => l.languageCode));
   try {
-    return await ref.read(dashboardRepositoryProvider).getAiPulse();
+    return await ref.read(dashboardRepositoryProvider).getAiPulse(lang: lang);
   } catch (_) {
     // Gracefully fall back to summary insights if AI / Ollama is offline.
     return null;

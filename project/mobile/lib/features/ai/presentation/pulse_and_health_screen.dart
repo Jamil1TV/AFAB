@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:afab_mobile/core/error/app_failure.dart';
 import 'package:afab_mobile/core/l10n/l10n_extension.dart';
 import 'package:afab_mobile/core/money/money_formatter.dart';
 import 'package:afab_mobile/core/theme/afab_colors.dart';
 import 'package:afab_mobile/features/ai/data/ai_dtos.dart';
+import 'package:afab_mobile/features/ai/data/ai_repository.dart';
 import 'package:afab_mobile/features/ai/domain/ai_providers.dart';
 import 'package:afab_mobile/features/ai/domain/message_direction_resolver.dart';
 import 'package:afab_mobile/features/business/domain/business_providers.dart';
@@ -36,6 +39,10 @@ class _PulseAndHealthScreenState extends ConsumerState<PulseAndHealthScreen> {
   bool _refreshing = false;
   final Map<String, bool> _expandedInsights = {};
   String? _busyInsightId;
+  AiWeeklyBriefingDto? _briefingOverride;
+  AiHealthGuardianDto? _healthOverride;
+  Timer? _aiPollTimer;
+  int _aiPollAttempts = 0;
 
   @override
   void initState() {
@@ -43,9 +50,79 @@ class _PulseAndHealthScreenState extends ConsumerState<PulseAndHealthScreen> {
     _tabIndex = widget.initialTab.clamp(0, 1);
   }
 
+  @override
+  void dispose() {
+    _aiPollTimer?.cancel();
+    super.dispose();
+  }
+
+  void _ensureAiPoll(
+    String locale, {
+    required bool briefGenerating,
+    required bool healthGenerating,
+  }) {
+    if (!briefGenerating && !healthGenerating) {
+      _aiPollTimer?.cancel();
+      _aiPollTimer = null;
+      return;
+    }
+    if (_aiPollTimer != null || _aiPollAttempts >= 10) return;
+    _aiPollTimer = Timer(const Duration(seconds: 3), () async {
+      _aiPollTimer = null;
+      if (!mounted) return;
+      _aiPollAttempts += 1;
+      try {
+        final repo = ref.read(aiRepositoryProvider);
+        if (briefGenerating) {
+          final nextBrief = await repo.getWeeklyBriefing(lang: locale);
+          if (mounted) setState(() => _briefingOverride = nextBrief);
+        }
+        if (healthGenerating) {
+          final nextHealth = await repo.getHealthGuardian(lang: locale);
+          if (mounted) setState(() => _healthOverride = nextHealth);
+        }
+      } catch (_) {}
+    });
+  }
+
+  Future<void> _regenerateBriefingAi(String locale) async {
+    _aiPollTimer?.cancel();
+    _aiPollTimer = null;
+    _aiPollAttempts = 0;
+    try {
+      final next = await ref
+          .read(aiRepositoryProvider)
+          .getWeeklyBriefing(lang: locale, refreshAi: true);
+      if (mounted) setState(() => _briefingOverride = next);
+    } on AppFailure catch (e) {
+      if (mounted) AfabToast.showError(context, e.message);
+    }
+  }
+
+  Future<void> _regenerateHealthAi(String locale) async {
+    _aiPollTimer?.cancel();
+    _aiPollTimer = null;
+    _aiPollAttempts = 0;
+    try {
+      final next = await ref
+          .read(aiRepositoryProvider)
+          .getHealthGuardian(lang: locale, refreshAi: true);
+      if (mounted) setState(() => _healthOverride = next);
+    } on AppFailure catch (e) {
+      if (mounted) AfabToast.showError(context, e.message);
+    }
+  }
+
   Future<void> _refreshAll() async {
     if (_refreshing) return;
-    setState(() => _refreshing = true);
+    _aiPollTimer?.cancel();
+    _aiPollTimer = null;
+    _aiPollAttempts = 0;
+    setState(() {
+      _refreshing = true;
+      _briefingOverride = null;
+      _healthOverride = null;
+    });
     try {
       final filter = ref.read(aiInsightsFilterProvider);
       await ref.read(aiInsightsProvider(filter).notifier).refreshScan();
@@ -75,6 +152,11 @@ class _PulseAndHealthScreenState extends ConsumerState<PulseAndHealthScreen> {
       appBar: AppBar(
         title: Text(l10n.pulseHubTitle),
         actions: [
+          IconButton(
+            tooltip: l10n.navDecisionLab,
+            onPressed: () => context.push('/decision-lab'),
+            icon: const Icon(LucideIcons.flaskConical, size: 19),
+          ),
           IconButton(
             tooltip: l10n.pulseRefreshScan,
             onPressed: _refreshing ? null : _refreshAll,
@@ -132,17 +214,32 @@ class _PulseAndHealthScreenState extends ConsumerState<PulseAndHealthScreen> {
           briefingAsync.when(
             loading: () => _shimmerBox(colors, height: 150),
             error: (_, _) => const SizedBox.shrink(),
-            data: (briefing) => _WeeklyBriefingCard(
-              briefing: briefing,
-              onNarrate: () => _openCopilotWithPrompt(
-                'Narrate my weekly executive briefing (${briefing.periodFrom} to ${briefing.periodTo}) clearly in my active language using verified figures.',
-                const {'source': 'WeeklyBriefing'},
-              ),
-              onAskHighlight: (h) => _openCopilotWithPrompt(
-                h.copilotPrompt,
-                {'source': 'WeeklyHighlight', 'kind': h.kind},
-              ),
-            ),
+            data: (rawBriefing) {
+              final briefing = _briefingOverride ?? rawBriefing;
+              final locale = Localizations.localeOf(context).languageCode;
+              _ensureAiPoll(
+                locale,
+                briefGenerating: briefing.aiNarrativeStatus == 'GENERATING',
+                healthGenerating: false,
+              );
+              return _WeeklyBriefingCard(
+                briefing: briefing,
+                onNarrate: () {
+                  final isAr = locale == 'ar';
+                  _openCopilotWithPrompt(
+                    isAr
+                        ? 'لخّص واشرح ملخصي التنفيذي الأسبوعي (${briefing.periodFrom} إلى ${briefing.periodTo}) بوضوح باللغة العربية اعتماداً على الأرقام الموثّقة.'
+                        : 'Narrate my weekly executive briefing (${briefing.periodFrom} to ${briefing.periodTo}) clearly in my active language using verified figures.',
+                    const {'source': 'WeeklyBriefing'},
+                  );
+                },
+                onRegenerateAi: () => _regenerateBriefingAi(locale),
+                onAskHighlight: (h) => _openCopilotWithPrompt(
+                  h.copilotPrompt,
+                  {'source': 'WeeklyHighlight', 'kind': h.kind},
+                ),
+              );
+            },
           ),
           const SizedBox(height: 14),
           SingleChildScrollView(
@@ -267,83 +364,108 @@ class _PulseAndHealthScreenState extends ConsumerState<PulseAndHealthScreen> {
             ),
           ],
         ),
-        data: (report) => ListView(
-          padding: const EdgeInsets.fromLTRB(16, 6, 16, 32),
-          children: [
-            AfabCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Wrap(
-                    alignment: WrapAlignment.spaceBetween,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 8,
-                    runSpacing: 6,
-                    children: [
-                      Text(
-                        l10n.healthOverallStatus,
-                        style: Theme.of(context).textTheme.labelMedium,
-                      ),
-                      AfabStatusBadge(
-                        label: _localizedHealthStatus(context, report.overallStatus),
-                        variant: _healthBadgeVariant(report.overallStatus),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 6,
-                    children: [
-                      Text(
-                        l10n.healthDimensionsCovered(
-                          report.coveredDimensionsCount,
-                          report.totalDimensionsCount,
+        data: (rawReport) {
+          final report = _healthOverride ?? rawReport;
+          final locale = Localizations.localeOf(context).languageCode;
+          _ensureAiPoll(
+            locale,
+            briefGenerating: false,
+            healthGenerating: report.aiDiagnosisStatus == 'GENERATING',
+          );
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(16, 6, 16, 32),
+            children: [
+              AfabCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 8,
+                      runSpacing: 6,
+                      children: [
+                        Text(
+                          l10n.healthOverallStatus,
+                          style: Theme.of(context).textTheme.labelMedium,
                         ),
-                        style: Theme.of(context).textTheme.titleSmall,
-                      ),
-                      Directionality(
-                        textDirection: TextDirection.ltr,
-                        child: Text(
-                          '${report.analysisVersion} · ${report.currency}',
-                          style: Theme.of(context)
-                              .textTheme
-                              .labelSmall
-                              ?.copyWith(color: colors.textMuted),
+                        AfabStatusBadge(
+                          label: _localizedHealthStatus(context, report.overallStatus),
+                          variant: _healthBadgeVariant(report.overallStatus),
                         ),
-                      ),
-                    ],
-                  ),
-                  if (report.disclaimer.isNotEmpty) ...[
-                    const SizedBox(height: 10),
-                    AfabInsetPanel(
-                      borderColor: colors.warning.withValues(alpha: 0.35),
-                      child: Text(
-                        report.disclaimer,
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
+                      ],
                     ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      children: [
+                        Text(
+                          l10n.healthDimensionsCovered(
+                            report.coveredDimensionsCount,
+                            report.totalDimensionsCount,
+                          ),
+                          style: Theme.of(context).textTheme.titleSmall,
+                        ),
+                        Directionality(
+                          textDirection: TextDirection.ltr,
+                          child: Text(
+                            '${report.analysisVersion} · ${report.currency}',
+                            style: Theme.of(context)
+                                .textTheme
+                                .labelSmall
+                                ?.copyWith(color: colors.textMuted),
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (report.aiDiagnosisStatus == 'READY' ||
+                        report.aiDiagnosisStatus == 'GENERATING') ...[
+                      const SizedBox(height: 10),
+                      _AiSynthesisPanel(
+                        title: l10n.healthAiSynthesisLabel,
+                        text: report.aiDiagnosis,
+                        model: report.aiDiagnosisModel,
+                        status: report.aiDiagnosisStatus,
+                        generatingLabel: l10n.pulseAiNarrativeGenerating,
+                        refreshLabel: l10n.pulseAiNarrativeRefresh,
+                        onRefresh: () => _regenerateHealthAi(locale),
+                      ),
+                    ],
+                    if (report.disclaimer.isNotEmpty) ...[
+                      const SizedBox(height: 10),
+                      AfabInsetPanel(
+                        borderColor: colors.warning.withValues(alpha: 0.35),
+                        child: Text(
+                          report.disclaimer,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ),
+                    ],
                   ],
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-            for (final dim in report.dimensions) ...[
-              _HealthDimensionCard(
-                dimension: dim,
-                title: _localizedDimTitle(context, dim.key),
-                statusLabel: _localizedHealthStatus(context, dim.status),
-                badgeVariant: _healthBadgeVariant(dim.status),
-                coverageLabel: _localizedCoverage(context, dim.dataCoverage),
-                onAskCopilot: () => _openCopilotWithPrompt(
-                  dim.copilotPrompt,
-                  {'source': 'HealthGuardian', 'dimension': dim.key},
                 ),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 12),
+              for (final dim in report.dimensions) ...[
+                _HealthDimensionCard(
+                  dimension: dim,
+                  title: _localizedDimTitle(context, dim.key),
+                  statusLabel: _localizedHealthStatus(context, dim.status),
+                  badgeVariant: _healthBadgeVariant(dim.status),
+                  coverageLabel: _localizedCoverage(context, dim.dataCoverage),
+                  baseCurrency: report.currency,
+                  onAskCopilot: () => _openCopilotWithPrompt(
+                    dim.copilotPrompt,
+                    {'source': 'HealthGuardian', 'dimension': dim.key},
+                  ),
+                  onOpenEvidenceRoute: (href) =>
+                      context.go(mapWebHrefToMobileRoute(href)),
+                ),
+                const SizedBox(height: 10),
+              ],
             ],
-          ],
-        ),
+          );
+        },
       ),
     );
   }
@@ -528,11 +650,13 @@ class _WeeklyBriefingCard extends StatelessWidget {
   const _WeeklyBriefingCard({
     required this.briefing,
     required this.onNarrate,
+    required this.onRegenerateAi,
     required this.onAskHighlight,
   });
 
   final AiWeeklyBriefingDto briefing;
   final VoidCallback onNarrate;
+  final VoidCallback onRegenerateAi;
   final ValueChanged<AiBriefingHighlightDto> onAskHighlight;
 
   @override
@@ -628,6 +752,19 @@ class _WeeklyBriefingCard extends StatelessWidget {
               );
             },
           ),
+          if (briefing.aiNarrativeStatus == 'READY' ||
+              briefing.aiNarrativeStatus == 'GENERATING') ...[
+            const SizedBox(height: 12),
+            _AiSynthesisPanel(
+              title: l10n.pulseAiNarrativeLabel,
+              text: briefing.aiNarrative,
+              model: briefing.aiNarrativeModel,
+              status: briefing.aiNarrativeStatus,
+              generatingLabel: l10n.pulseAiNarrativeGenerating,
+              refreshLabel: l10n.pulseAiNarrativeRefresh,
+              onRefresh: onRegenerateAi,
+            ),
+          ],
           if (briefing.highlights.isNotEmpty) ...[
             const SizedBox(height: 12),
             for (final h in briefing.highlights.take(3)) ...[
@@ -657,6 +794,27 @@ class _WeeklyBriefingCard extends StatelessWidget {
               ),
               const SizedBox(height: 6),
             ],
+          ],
+          if (briefing.topExpenseCategory != null &&
+              briefing.topExpenseCategory!.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(
+              '${l10n.pulseWeeklyTopSpend}: ${briefing.topExpenseCategory!}',
+              style: Theme.of(context)
+                  .textTheme
+                  .labelMedium
+                  ?.copyWith(color: colors.textMuted),
+            ),
+          ],
+          if (briefing.dataCoverageNote.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(
+              briefing.dataCoverageNote,
+              style: Theme.of(context)
+                  .textTheme
+                  .bodySmall
+                  ?.copyWith(color: colors.textMuted),
+            ),
           ],
         ],
       ),
@@ -779,7 +937,11 @@ class _InsightCard extends StatelessWidget {
             runSpacing: 6,
             children: [
               AfabStatusBadge(
-                label: insight.severity.toUpperCase(),
+                label: switch (insight.severity.toUpperCase()) {
+                  'HIGH' => l10n.pulseSeverityHigh,
+                  'MEDIUM' => l10n.pulseSeverityMedium,
+                  _ => l10n.pulseSeverityInfo,
+                },
                 variant: switch (insight.severity.toUpperCase()) {
                   'HIGH' => AfabBadgeVariant.danger,
                   'MEDIUM' => AfabBadgeVariant.warning,
@@ -787,7 +949,13 @@ class _InsightCard extends StatelessWidget {
                 },
               ),
               AfabStatusBadge(
-                label: l10n.pulseEvidenceStrength(insight.evidenceStrength),
+                label: l10n.pulseEvidenceStrength(
+                  switch (insight.evidenceStrength.toUpperCase()) {
+                    'HIGH' => l10n.pulseStrengthHigh,
+                    'LOW' => l10n.pulseStrengthLow,
+                    _ => l10n.pulseStrengthMedium,
+                  },
+                ),
                 variant: AfabBadgeVariant.neutral,
               ),
               if (insight.periodIncomplete)
@@ -797,6 +965,19 @@ class _InsightCard extends StatelessWidget {
                 ),
             ],
           ),
+          if (insight.periodFrom != null && insight.periodTo != null) ...[
+            const SizedBox(height: 6),
+            Directionality(
+              textDirection: TextDirection.ltr,
+              child: Text(
+                '${insight.periodFrom} → ${insight.periodTo}',
+                style: Theme.of(context)
+                    .textTheme
+                    .labelSmall
+                    ?.copyWith(color: colors.textMuted),
+              ),
+            ),
+          ],
           const SizedBox(height: 8),
           Text(
             insight.title,
@@ -816,6 +997,29 @@ class _InsightCard extends StatelessWidget {
                   .textTheme
                   .labelSmall
                   ?.copyWith(color: colors.primary),
+            ),
+          ],
+          if (insight.memoryAnnotation != null &&
+              insight.memoryAnnotation!.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            AfabInsetPanel(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              borderColor: colors.success.withValues(alpha: 0.35),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(LucideIcons.brain, size: 15, color: colors.success),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      insight.memoryAnnotation!,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: colors.success,
+                          ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ],
           const SizedBox(height: 10),
@@ -875,16 +1079,38 @@ class _InsightCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Directionality(
-                    textDirection: TextDirection.ltr,
-                    child: Text(
-                      insight.calculationMethod,
-                      style: Theme.of(context)
-                          .textTheme
-                          .labelSmall
-                          ?.copyWith(fontWeight: FontWeight.w700),
-                    ),
+                  Text(
+                    '${l10n.pulseCalculationMethod}: ${_localizedCalcMethod(context, insight.calculationMethod)}',
+                    style: Theme.of(context)
+                        .textTheme
+                        .labelSmall
+                        ?.copyWith(fontWeight: FontWeight.w700),
                   ),
+                  if (insight.calculation.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: [
+                        for (final entry in insight.calculation.entries)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: colors.surface,
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(color: colors.border),
+                            ),
+                            child: Text(
+                              '${_localizedCalcKey(context, entry.key)}: ${entry.value}',
+                              style: Theme.of(context).textTheme.labelSmall,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ],
                   if (insight.evidence.isNotEmpty) const SizedBox(height: 8),
                   for (final ev in insight.evidence)
                     InkWell(
@@ -942,7 +1168,9 @@ class _HealthDimensionCard extends StatelessWidget {
     required this.statusLabel,
     required this.badgeVariant,
     required this.coverageLabel,
+    required this.baseCurrency,
     required this.onAskCopilot,
+    required this.onOpenEvidenceRoute,
   });
 
   final AiHealthDimensionDto dimension;
@@ -950,7 +1178,9 @@ class _HealthDimensionCard extends StatelessWidget {
   final String statusLabel;
   final AfabBadgeVariant badgeVariant;
   final String coverageLabel;
+  final String baseCurrency;
   final VoidCallback onAskCopilot;
+  final ValueChanged<String> onOpenEvidenceRoute;
 
   @override
   Widget build(BuildContext context) {
@@ -1021,6 +1251,49 @@ class _HealthDimensionCard extends StatelessWidget {
               ],
             ),
           ),
+          if (dimension.evidence.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(
+              l10n.healthEvidenceLabel,
+              style: Theme.of(context)
+                  .textTheme
+                  .labelSmall
+                  ?.copyWith(color: colors.textMuted, fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 4),
+            for (final ev in dimension.evidence.take(3))
+              InkWell(
+                onTap: ev.href != null
+                    ? () => onOpenEvidenceRoute(ev.href!)
+                    : null,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          ev.subtitle != null && ev.subtitle!.isNotEmpty
+                              ? '${ev.title} (${ev.subtitle})'
+                              : ev.title,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ),
+                      if (ev.amount != null)
+                        Directionality(
+                          textDirection: TextDirection.ltr,
+                          child: Text(
+                            MoneyFormatter.formatDecimal(
+                              ev.amount!,
+                              currency: ev.currency ?? baseCurrency,
+                            ),
+                            style: Theme.of(context).textTheme.labelMedium,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
           const SizedBox(height: 6),
           Align(
             alignment: AlignmentDirectional.centerEnd,
@@ -1030,6 +1303,200 @@ class _HealthDimensionCard extends StatelessWidget {
               label: Text(l10n.healthAskCopilot),
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+String _localizedCalcMethod(BuildContext context, String method) {
+  final isAr = Localizations.localeOf(context).languageCode == 'ar';
+  return switch (method) {
+    'mom_category_3mo_baseline' => isAr
+        ? 'الشهر الحالي مقابل متوسط آخر 3 أشهر للفئة'
+        : 'This month vs 3-month category average',
+    'mtd_vs_prior_month_same_days' => isAr
+        ? 'إيرادات الشهر حتى اليوم مقابل نفس الأيام من الشهر الماضي'
+        : 'Month-to-date vs prior month same days',
+    'category_median_outlier' => isAr
+        ? 'المعاملة مقابل الوسيط التاريخي للفئة'
+        : 'Transaction vs category historical median',
+    'exact_amount_desc_3d_window' => isAr
+        ? 'تطابق المبلغ والوصف خلال 3 أيام'
+        : 'Exact amount & description within 3 days',
+    'historical_merchant_category_mode' => isAr
+        ? 'نمط تصنيف التاجر تاريخياً'
+        : 'Merchant historical category pattern',
+    'unattached_expense_60d_ratio' => isAr
+        ? 'المصروفات بدون إيصالات خلال 60 يوماً'
+        : 'Expenses missing receipts over 60 days',
+    'uncategorized_ratio_90d' => isAr
+        ? 'نسبة المعاملات غير المصنفة خلال 90 يوماً'
+        : 'Uncategorized share over 90 days',
+    'budget_actual_vs_limit' => isAr
+        ? 'الإنفاق الفعلي مقابل حد الميزانية'
+        : 'Actual budget spend vs target limit',
+    'budget_daily_velocity' => isAr
+        ? 'الإنفاق المتوقع وفق وتيرة الصرف اليومية'
+        : 'Projected spend at current daily burn rate',
+    'overdue_invoices_aging' => isAr
+        ? 'أعمار الفواتير المتأخرة والرصيد غير المدفوع'
+        : 'Overdue invoices aging & unpaid balance',
+    _ => method,
+  };
+}
+
+String _localizedCalcKey(BuildContext context, String key) {
+  final isAr = Localizations.localeOf(context).languageCode == 'ar';
+  return switch (key) {
+    'currentSpend' => isAr ? 'الإنفاق الحالي' : 'Current spend',
+    'threeMonthAverage' => isAr ? 'متوسط 3 أشهر' : '3-mo average',
+    'deltaPercent' => isAr ? 'نسبة التغير %' : 'Change %',
+    'category' => isAr ? 'الفئة' : 'Category',
+    'mtdRevenue' => isAr ? 'إيرادات الشهر حتى الآن' : 'MTD revenue',
+    'priorMonthSameDaysRevenue' =>
+      isAr ? 'نفس الأيام الشهر الماضي' : 'Prior month same days',
+    'elapsedDays' => isAr ? 'الأيام المنقضية' : 'Elapsed days',
+    'dropPercent' => isAr ? 'نسبة التراجع %' : 'Drop %',
+    'transactionAmount' => isAr ? 'مبلغ المعاملة' : 'Transaction amount',
+    'transactionDescription' => isAr ? 'الوصف' : 'Description',
+    'categoryMedian' => isAr ? 'وسيط الفئة' : 'Category median',
+    'sampleSize' => isAr ? 'حجم العينة' : 'Sample size',
+    'amount' => isAr ? 'المبلغ' : 'Amount',
+    'daysApart' => isAr ? 'الفارق بالأيام' : 'Days apart',
+    'description' => isAr ? 'الوصف' : 'Description',
+    'currentCategory' => isAr ? 'التصنيف الحالي' : 'Current category',
+    'historicalCategory' => isAr ? 'التصنيف المعتاد' : 'Usual category',
+    'historicalCount' => isAr ? 'مرات سابقة' : 'Historical matches',
+    'totalMatches' => isAr ? 'إجمالي المطابقات' : 'Total matches',
+    'missingReceiptCount' => isAr ? 'إيصالات ناقصة' : 'Missing receipts',
+    'missingReceiptTotal' => isAr ? 'إجمالي بدون إيصال' : 'Unreceipted total',
+    'windowDays' => isAr ? 'الفترة (أيام)' : 'Window (days)',
+    'uncategorizedCount' => isAr ? 'غير مصنفة' : 'Uncategorized',
+    'scannedCount' => isAr ? 'إجمالي المفحوص' : 'Scanned total',
+    'uncategorizedPercent' => isAr ? 'نسبة غير المصنف %' : 'Uncategorized %',
+    'actualSpending' => isAr ? 'الإنفاق الفعلي' : 'Actual spend',
+    'budgetAmount' => isAr ? 'حد الميزانية' : 'Budget limit',
+    'percentageConsumed' => isAr ? 'النسبة المستهلكة %' : 'Consumed %',
+    'budgetName' => isAr ? 'الميزانية' : 'Budget',
+    'dailyBurnRate' => isAr ? 'معدل الصرف اليومي' : 'Daily burn rate',
+    'projectedSpend' => isAr ? 'الإنفاق المتوقع' : 'Projected spend',
+    'projectedExhaustDay' => isAr ? 'يوم النفاد المتوقع' : 'Exhaust day',
+    'overdueCount' => isAr ? 'عدد المتأخرة' : 'Overdue count',
+    'overdueTotal' => isAr ? 'إجمالي المتأخرة' : 'Overdue total',
+    'topOverdueDays' => isAr ? 'أقصى تأخير (أيام)' : 'Max days overdue',
+    'topInvoiceNumber' => isAr ? 'أكبر فاتورة متأخرة' : 'Top overdue invoice',
+    'topCustomerName' => isAr ? 'العميل' : 'Customer',
+    _ => key,
+  };
+}
+
+class _AiSynthesisPanel extends StatelessWidget {
+  const _AiSynthesisPanel({
+    required this.title,
+    required this.text,
+    required this.model,
+    required this.status,
+    required this.generatingLabel,
+    required this.refreshLabel,
+    required this.onRefresh,
+  });
+
+  final String title;
+  final String? text;
+  final String? model;
+  final String status;
+  final String generatingLabel;
+  final String refreshLabel;
+  final VoidCallback onRefresh;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.afabColors;
+    return AfabInsetPanel(
+      padding: const EdgeInsets.all(12),
+      borderColor: colors.primary.withValues(alpha: 0.35),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(LucideIcons.sparkles, size: 15, color: colors.primary),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  title,
+                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                ),
+              ),
+              if (model != null && model!.isNotEmpty) ...[
+                AfabStatusBadge(
+                  label: model!,
+                  variant: AfabBadgeVariant.primary,
+                ),
+                const SizedBox(width: 6),
+              ],
+              InkWell(
+                onTap: onRefresh,
+                borderRadius: BorderRadius.circular(6),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        LucideIcons.refreshCw,
+                        size: 12,
+                        color: colors.primary,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        refreshLabel,
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                              color: colors.primary,
+                              fontWeight: FontWeight.w700,
+                            ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          if (status == 'READY' && text != null && text!.isNotEmpty)
+            Text(
+              text!.replaceAll('**', ''),
+              style: Theme.of(context).textTheme.bodySmall,
+            )
+          else
+            Row(
+              children: [
+                SizedBox(
+                  width: 14,
+                  height: 14,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: colors.primary,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    generatingLabel,
+                    style: Theme.of(context)
+                        .textTheme
+                        .bodySmall
+                        ?.copyWith(color: colors.textMuted),
+                  ),
+                ),
+              ],
+            ),
         ],
       ),
     );

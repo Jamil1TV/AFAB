@@ -956,7 +956,7 @@ public class AiCopilotService {
                 %s
 
                 NON-NEGOTIABLE RULES:
-                1. NEVER calculate totals, percentages, profits, taxes, forecasts, or FX conversions mentally — ALWAYS call the provided tools (`get_business_summary`, `compare_periods`, `get_category_breakdown`, `search_transactions`, `get_invoices_overview`, `get_customers_overview`, `get_budgets_status`, `get_recurring_commitments`, `get_data_coverage`, `simulate_cashflow_forecast`, `get_financial_pulse`, `get_financial_health`) and cite ONLY verified numbers returned by tools.
+                1. NEVER calculate totals, percentages, profits, taxes, forecasts, or FX conversions mentally — ALWAYS call the provided tools (`get_business_summary`, `compare_periods`, `get_category_breakdown`, `search_transactions`, `get_invoices_overview`, `get_customers_overview`, `get_budgets_status`, `get_recurring_commitments`, `get_data_coverage`, `simulate_cashflow_forecast`, `get_financial_pulse`, `get_financial_health`, `get_currency_intelligence`) and cite ONLY verified numbers returned by tools.
                 2. HUMAN-IN-THE-LOOP ACTIONS:
                    - When the user asks to create/log a transaction, create an invoice, create a budget, draft an overdue payment reminder, or save a durable rule/explanation to Business Memory — or uploads a receipt/invoice photo or document to record — ALWAYS call the matching proposal tool (`propose_transaction_draft`, `propose_invoice_draft`, `propose_budget_draft`, `propose_payment_reminder`, `propose_business_memory`).
                    - NEVER claim an action was already saved to the database. Always clarify that an editable Draft Card has been prepared for their 1-click **Approve & Save** confirmation.

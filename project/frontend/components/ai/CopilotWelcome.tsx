@@ -14,7 +14,7 @@ import {
   Sunrise,
   TrendingUp,
 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { AiPulseResponse, AiService } from "@/lib/api/ai";
 import { formatCurrency } from "@/lib/currency";
 
@@ -52,11 +52,12 @@ export function CopilotWelcome({
   disabled = false,
 }: CopilotWelcomeProps) {
   const t = useTranslations("AI");
+  const locale = useLocale();
   const [pulse, setPulse] = useState<AiPulseResponse | null>(null);
 
   useEffect(() => {
     let active = true;
-    AiService.getPulse(false)
+    AiService.getPulse(false, locale)
       .then((res) => {
         if (active) setPulse(res);
       })
@@ -64,7 +65,7 @@ export function CopilotWelcome({
     return () => {
       active = false;
     };
-  }, []);
+  }, [locale]);
 
   const bentoCards = [
     {

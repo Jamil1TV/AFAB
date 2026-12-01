@@ -6,6 +6,8 @@ import {
   AlertCircle,
   AlertTriangle,
   ArrowRight,
+  Brain,
+  FlaskConical,
   Calendar,
   Check,
   ChevronDown,
@@ -71,6 +73,66 @@ function healthStatusStyle(status: string): string {
   }
 }
 
+function AiSynthesisBanner({
+  title,
+  text,
+  model,
+  status,
+  generatingLabel,
+  refreshLabel,
+  onRefresh,
+}: {
+  title: string;
+  text?: string | null;
+  model?: string | null;
+  status?: string;
+  generatingLabel: string;
+  refreshLabel: string;
+  onRefresh: () => void;
+}) {
+  if (status !== "READY" && status !== "GENERATING") return null;
+  return (
+    <div className="rounded-xl border border-[var(--primary)]/25 bg-[var(--primary)]/[0.06] px-4 py-3 space-y-1.5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <Sparkles className="h-3.5 w-3.5 shrink-0 text-[var(--primary)]" />
+          <span className="text-xs font-bold text-gray-900 dark:text-white">
+            {title}
+          </span>
+          {model && (
+            <span
+              className="rounded-full border border-[var(--primary)]/30 bg-[var(--primary)]/10 px-2 py-0.5 text-[10px] font-semibold text-[var(--primary)]"
+              dir="ltr"
+            >
+              {model}
+            </span>
+          )}
+        </div>
+        <button
+          type="button"
+          onClick={onRefresh}
+          className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--primary)] hover:underline whitespace-nowrap"
+        >
+          <RefreshCw
+            className={`h-3 w-3 shrink-0 ${status === "GENERATING" ? "animate-spin" : ""}`}
+          />
+          <span>{refreshLabel}</span>
+        </button>
+      </div>
+      {status === "READY" && text ? (
+        <p className="text-xs leading-relaxed text-gray-700 dark:text-gray-200 whitespace-pre-line">
+          {text.replace(/\*\*/g, "")}
+        </p>
+      ) : (
+        <p className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-2">
+          <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-[var(--primary)]" />
+          <span>{generatingLabel}</span>
+        </p>
+      )}
+    </div>
+  );
+}
+
 export default function PulseAndHealthPage() {
   const tPulse = useTranslations("AI.pulse");
   const tHealth = useTranslations("AI.healthGuardian");
@@ -100,38 +162,95 @@ export default function PulseAndHealthPage() {
       try {
         const [insList, briefRes, healthRes] = await Promise.all([
           isRefresh && filter === "ACTIVE"
-            ? AiService.refreshInsights()
-            : AiService.listInsights(filter),
-          AiService.getWeeklyBriefing(),
-          AiService.getHealthGuardian(),
+            ? AiService.refreshInsights(locale)
+            : AiService.listInsights(filter, locale),
+          AiService.getWeeklyBriefing(locale),
+          AiService.getHealthGuardian(locale),
         ]);
         setInsights(insList);
         setBriefing(briefRes);
         setHealth(healthRes);
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Failed to load Pulse data.");
+        toast.error(err instanceof Error ? err.message : tPulse("actionFeedbackFailed"));
       } finally {
         setLoading(false);
         setRefreshing(false);
       }
     },
-    []
+    [locale, tPulse]
   );
 
   useEffect(() => {
     void loadAll(statusFilter, false);
   }, [loadAll, statusFilter]);
 
+  useEffect(() => {
+    const needBrief = briefing?.aiNarrativeStatus === "GENERATING";
+    const needHealth = health?.aiDiagnosisStatus === "GENERATING";
+    if (!needBrief && !needHealth) return;
+
+    let cancelled = false;
+    let attempts = 0;
+    const poll = async () => {
+      if (cancelled || attempts >= 10) return;
+      attempts += 1;
+      try {
+        const [nextBrief, nextHealth] = await Promise.all([
+          needBrief ? AiService.getWeeklyBriefing(locale) : Promise.resolve(null),
+          needHealth ? AiService.getHealthGuardian(locale) : Promise.resolve(null),
+        ]);
+        if (cancelled) return;
+        if (nextBrief) setBriefing(nextBrief);
+        if (nextHealth) setHealth(nextHealth);
+        const stillGenerating =
+          nextBrief?.aiNarrativeStatus === "GENERATING" ||
+          nextHealth?.aiDiagnosisStatus === "GENERATING";
+        if (stillGenerating && attempts < 10) {
+          timer = setTimeout(() => void poll(), 3000);
+        }
+      } catch {
+        // Non-fatal polling skip
+      }
+    };
+    let timer = setTimeout(() => void poll(), 2500);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [briefing?.aiNarrativeStatus, health?.aiDiagnosisStatus, locale]);
+
+  const handleRegenerateBriefingAi = async () => {
+    try {
+      const next = await AiService.getWeeklyBriefing(locale, true);
+      setBriefing(next);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : tPulse("actionFeedbackFailed"));
+    }
+  };
+
+  const handleRegenerateHealthAi = async () => {
+    try {
+      const next = await AiService.getHealthGuardian(locale, true);
+      setHealth(next);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : tPulse("actionFeedbackFailed"));
+    }
+  };
+
   const handleUseful = async (insight: AiInsightItem) => {
     setBusyInsightId(insight.id);
     try {
-      await AiService.submitInsightFeedback(insight.id, {
-        feedbackType: "USEFUL",
-      });
+      await AiService.submitInsightFeedback(
+        insight.id,
+        {
+          feedbackType: "USEFUL",
+        },
+        locale
+      );
       toast.success(tPulse("feedbackSaved"));
       await loadAll(statusFilter, false);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to submit feedback.");
+      toast.error(err instanceof Error ? err.message : tPulse("actionFeedbackFailed"));
     } finally {
       setBusyInsightId(null);
     }
@@ -140,14 +259,18 @@ export default function PulseAndHealthPage() {
   const handleSnooze = async (insight: AiInsightItem) => {
     setBusyInsightId(insight.id);
     try {
-      await AiService.updateInsightStatus(insight.id, {
-        status: "SNOOZED",
-        snoozeDays: 7,
-      });
+      await AiService.updateInsightStatus(
+        insight.id,
+        {
+          status: "SNOOZED",
+          snoozeDays: 7,
+        },
+        locale
+      );
       toast.success(tPulse("feedbackSaved"));
       await loadAll(statusFilter, false);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to snooze insight.");
+      toast.error(err instanceof Error ? err.message : tPulse("actionFeedbackFailed"));
     } finally {
       setBusyInsightId(null);
     }
@@ -156,10 +279,10 @@ export default function PulseAndHealthPage() {
   const handleRestore = async (insight: AiInsightItem) => {
     setBusyInsightId(insight.id);
     try {
-      await AiService.updateInsightStatus(insight.id, { status: "ACTIVE" });
+      await AiService.updateInsightStatus(insight.id, { status: "ACTIVE" }, locale);
       await loadAll(statusFilter, false);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to restore insight.");
+      toast.error(err instanceof Error ? err.message : tPulse("actionFeedbackFailed"));
     } finally {
       setBusyInsightId(null);
     }
@@ -168,22 +291,54 @@ export default function PulseAndHealthPage() {
   const handleSubmitDismissFeedback = async (insight: AiInsightItem) => {
     setBusyInsightId(insight.id);
     try {
-      await AiService.submitInsightFeedback(insight.id, {
-        feedbackType: fbReason,
-        note: fbNote.trim() || undefined,
-        dismiss: true,
-        saveToMemory: fbSaveMemory,
-      });
+      await AiService.submitInsightFeedback(
+        insight.id,
+        {
+          feedbackType: fbReason,
+          note: fbNote.trim() || undefined,
+          dismiss: true,
+          saveToMemory: fbSaveMemory,
+        },
+        locale
+      );
       toast.success(tPulse("feedbackSaved"));
       setFeedbackOpenId(null);
       setFbNote("");
       setFbSaveMemory(false);
       await loadAll(statusFilter, false);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to dismiss insight.");
+      toast.error(err instanceof Error ? err.message : tPulse("actionFeedbackFailed"));
     } finally {
       setBusyInsightId(null);
     }
+  };
+
+  const severityLabel = (sev: string): string => {
+    const key = sev?.toUpperCase() || "INFO";
+    if (key === "HIGH" || key === "MEDIUM" || key === "INFO") {
+      return tPulse(`severityLabels.${key}` as never);
+    }
+    return sev;
+  };
+
+  const strengthLabel = (strength: string): string => {
+    const key = strength?.toUpperCase() || "MEDIUM";
+    if (key === "HIGH" || key === "MEDIUM" || key === "LOW") {
+      return tPulse(`strengthLabels.${key}` as never);
+    }
+    return strength;
+  };
+
+  const calcMethodLabel = (method: string): string => {
+    return tPulse.has(`calcMethods.${method}` as never)
+      ? tPulse(`calcMethods.${method}` as never)
+      : method;
+  };
+
+  const calcKeyLabel = (k: string): string => {
+    return tPulse.has(`calcKeys.${k}` as never)
+      ? tPulse(`calcKeys.${k}` as never)
+      : k;
   };
 
   const healthLabel = (status: string): string => {
@@ -240,15 +395,25 @@ export default function PulseAndHealthPage() {
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => void loadAll(statusFilter, true)}
-          disabled={refreshing}
-          className="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-[var(--card)] px-4 py-2 text-xs font-semibold text-gray-800 dark:text-gray-200 hover:border-[var(--primary)]/50 hover:text-[var(--primary)] disabled:opacity-60 transition-colors"
-        >
-          <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
-          <span>{refreshing ? tPulse("scanning") : tPulse("refreshScan")}</span>
-        </button>
+        <div className="flex items-center gap-2 flex-wrap">
+          <Link
+            href="/dashboard/decision-lab"
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--primary)]/30 bg-[var(--primary)]/10 px-4 py-2 text-xs font-semibold text-[var(--primary)] hover:bg-[var(--primary)]/15 transition-colors"
+          >
+            <FlaskConical className="h-3.5 w-3.5" />
+            <span>{locale === "ar" ? "مختبر القرارات" : "Decision Lab"}</span>
+          </Link>
+
+          <button
+            type="button"
+            onClick={() => void loadAll(statusFilter, true)}
+            disabled={refreshing}
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 dark:border-gray-700 bg-[var(--card)] px-4 py-2 text-xs font-semibold text-gray-800 dark:text-gray-200 hover:border-[var(--primary)]/50 hover:text-[var(--primary)] disabled:opacity-60 transition-colors"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
+            <span>{refreshing ? tPulse("scanning") : tPulse("refreshScan")}</span>
+          </button>
+        </div>
       </div>
 
       {/* Tab Switcher */}
@@ -262,7 +427,7 @@ export default function PulseAndHealthPage() {
               : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
           }`}
         >
-          <Sparkles className="h-3.5 w-3.5" />
+          <Sparkles className="h-3.5 w-3.5 shrink-0" />
           <span>{tPulse("tabPulse")}</span>
         </button>
         <button
@@ -274,7 +439,7 @@ export default function PulseAndHealthPage() {
               : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
           }`}
         >
-          <ShieldCheck className="h-3.5 w-3.5" />
+          <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
           <span>{tPulse("tabHealth")}</span>
         </button>
       </div>
@@ -291,25 +456,30 @@ export default function PulseAndHealthPage() {
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h2 className="text-sm font-bold text-gray-900 dark:text-white flex items-center gap-2">
-                    <Calendar className="h-4 w-4 text-[var(--primary)]" />
+                    <Calendar className="h-4 w-4 shrink-0 text-[var(--primary)]" />
                     <span>{tPulse("weeklyTitle")}</span>
                   </h2>
-                  <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5" dir="ltr">
-                    {briefing.periodFrom} → {briefing.periodTo}
+                  <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">
+                    <span dir="ltr" className="inline-block">
+                      {briefing.periodFrom} → {briefing.periodTo}
+                    </span>
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() =>
                     openCopilot({
-                      prompt: `Narrate my weekly executive briefing (${briefing.periodFrom} to ${briefing.periodTo}) clearly in my active language using verified figures.`,
+                      prompt:
+                        locale === "ar"
+                          ? `لخّص واشرح ملخصي التنفيذي الأسبوعي للفترة من ${briefing.periodFrom} إلى ${briefing.periodTo} باللغة العربية اعتماداً على الأرقام الموثّقة.`
+                          : `Narrate my weekly executive briefing (${briefing.periodFrom} to ${briefing.periodTo}) clearly in my active language using verified figures.`,
                       autoSend: true,
                       screenContext: { source: "WeeklyBriefing", locale },
                     })
                   }
-                  className="afab-btn-primary px-3.5 py-2 text-xs"
+                  className="afab-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs whitespace-nowrap"
                 >
-                  <Sparkles className="h-3.5 w-3.5" />
+                  <Sparkles className="h-3.5 w-3.5 shrink-0" />
                   <span>{tPulse("weeklyNarrateBtn")}</span>
                 </button>
               </div>
@@ -319,18 +489,21 @@ export default function PulseAndHealthPage() {
                   <p className="text-[11px] text-gray-500 dark:text-gray-400">
                     {tPulse("weeklyRevenue")}
                   </p>
-                  <p className="mt-1 text-base font-bold text-gray-900 dark:text-white" dir="ltr">
-                    {formatCurrency(briefing.weekRevenue, briefing.currency)}
+                  <p className="mt-1 text-base font-bold text-gray-900 dark:text-white tabular-nums">
+                    <span dir="ltr" className="inline-block">
+                      {formatCurrency(briefing.weekRevenue, briefing.currency)}
+                    </span>
                   </p>
                   {briefing.revenueDeltaPct != null && (
                     <p
-                      className={`text-[11px] font-semibold mt-0.5 ${
+                      className={`text-[11px] font-semibold mt-0.5 tabular-nums ${
                         briefing.revenueDeltaPct >= 0 ? "text-emerald-600" : "text-rose-600"
                       }`}
-                      dir="ltr"
                     >
-                      {briefing.revenueDeltaPct >= 0 ? "+" : ""}
-                      {briefing.revenueDeltaPct}%
+                      <span dir="ltr" className="inline-block">
+                        {briefing.revenueDeltaPct >= 0 ? "+" : ""}
+                        {briefing.revenueDeltaPct}%
+                      </span>
                     </p>
                   )}
                 </div>
@@ -339,18 +512,21 @@ export default function PulseAndHealthPage() {
                   <p className="text-[11px] text-gray-500 dark:text-gray-400">
                     {tPulse("weeklyExpenses")}
                   </p>
-                  <p className="mt-1 text-base font-bold text-gray-900 dark:text-white" dir="ltr">
-                    {formatCurrency(briefing.weekExpenses, briefing.currency)}
+                  <p className="mt-1 text-base font-bold text-gray-900 dark:text-white tabular-nums">
+                    <span dir="ltr" className="inline-block">
+                      {formatCurrency(briefing.weekExpenses, briefing.currency)}
+                    </span>
                   </p>
                   {briefing.expenseDeltaPct != null && (
                     <p
-                      className={`text-[11px] font-semibold mt-0.5 ${
+                      className={`text-[11px] font-semibold mt-0.5 tabular-nums ${
                         briefing.expenseDeltaPct <= 0 ? "text-emerald-600" : "text-amber-600"
                       }`}
-                      dir="ltr"
                     >
-                      {briefing.expenseDeltaPct >= 0 ? "+" : ""}
-                      {briefing.expenseDeltaPct}%
+                      <span dir="ltr" className="inline-block">
+                        {briefing.expenseDeltaPct >= 0 ? "+" : ""}
+                        {briefing.expenseDeltaPct}%
+                      </span>
                     </p>
                   )}
                 </div>
@@ -359,8 +535,10 @@ export default function PulseAndHealthPage() {
                   <p className="text-[11px] text-gray-500 dark:text-gray-400">
                     {tPulse("weeklyNet")}
                   </p>
-                  <p className="mt-1 text-base font-bold text-gray-900 dark:text-white" dir="ltr">
-                    {formatCurrency(briefing.weekNet, briefing.currency)}
+                  <p className="mt-1 text-base font-bold text-gray-900 dark:text-white tabular-nums">
+                    <span dir="ltr" className="inline-block">
+                      {formatCurrency(briefing.weekNet, briefing.currency)}
+                    </span>
                   </p>
                 </div>
 
@@ -368,8 +546,10 @@ export default function PulseAndHealthPage() {
                   <p className="text-[11px] text-gray-500 dark:text-gray-400">
                     {tPulse("weeklyOverdue")}
                   </p>
-                  <p className="mt-1 text-base font-bold text-gray-900 dark:text-white" dir="ltr">
-                    {briefing.overdueCount} ({formatCurrency(briefing.overdueTotal, briefing.currency)})
+                  <p className="mt-1 text-base font-bold text-gray-900 dark:text-white tabular-nums">
+                    <span dir="ltr" className="inline-block">
+                      {briefing.overdueCount} ({formatCurrency(briefing.overdueTotal, briefing.currency)})
+                    </span>
                   </p>
                   {briefing.topExpenseCategory && (
                     <p className="text-[11px] text-gray-500 dark:text-gray-400 truncate mt-0.5">
@@ -378,6 +558,16 @@ export default function PulseAndHealthPage() {
                   )}
                 </div>
               </div>
+
+              <AiSynthesisBanner
+                title={tPulse("aiNarrativeLabel")}
+                text={briefing.aiNarrative}
+                model={briefing.aiNarrativeModel}
+                status={briefing.aiNarrativeStatus}
+                generatingLabel={tPulse("aiNarrativeGenerating")}
+                refreshLabel={tPulse("aiNarrativeRefresh")}
+                onRefresh={() => void handleRegenerateBriefingAi()}
+              />
 
               {briefing.highlights.length > 0 && (
                 <div className="space-y-2">
@@ -403,10 +593,10 @@ export default function PulseAndHealthPage() {
                             screenContext: { source: "WeeklyHighlight", kind: h.kind },
                           })
                         }
-                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--primary)] hover:underline shrink-0"
+                        className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[var(--primary)] hover:underline shrink-0 whitespace-nowrap"
                       >
                         <span>{tPulse("investigate")}</span>
-                        <ArrowRight className="h-3 w-3 rtl:rotate-180" />
+                        <ArrowRight className="h-3 w-3 shrink-0 rtl:rotate-180" />
                       </button>
                     </div>
                   ))}
@@ -465,21 +655,21 @@ export default function PulseAndHealthPage() {
                       <div className="space-y-1 min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <span
-                            className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase ${severityStyle(
+                            className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase ${severityStyle(
                               ins.severity
                             )}`}
                           >
                             {ins.severity === "HIGH" ? (
-                              <AlertCircle className="h-3 w-3" />
+                              <AlertCircle className="h-3 w-3 shrink-0" />
                             ) : ins.severity === "MEDIUM" ? (
-                              <AlertTriangle className="h-3 w-3" />
+                              <AlertTriangle className="h-3 w-3 shrink-0" />
                             ) : (
-                              <Info className="h-3 w-3" />
+                              <Info className="h-3 w-3 shrink-0" />
                             )}
-                            <span>{ins.severity}</span>
+                            <span>{severityLabel(ins.severity)}</span>
                           </span>
                           <span className="rounded-full border border-gray-200 dark:border-gray-700 px-2 py-0.5 text-[10px] font-medium text-gray-600 dark:text-gray-300">
-                            {tPulse("evidenceStrength", { strength: ins.evidenceStrength })}
+                            {tPulse("evidenceStrength", { strength: strengthLabel(ins.evidenceStrength) })}
                           </span>
                           {ins.periodIncomplete && (
                             <span className="rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold text-amber-600 dark:text-amber-400">
@@ -503,6 +693,12 @@ export default function PulseAndHealthPage() {
                             {ins.recommendedNextStep}
                           </p>
                         )}
+                        {ins.memoryAnnotation && (
+                          <div className="mt-2 inline-flex max-w-full items-start gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/[0.07] px-2.5 py-1.5 text-[11px] text-emerald-700 dark:text-emerald-300">
+                            <Brain className="h-3.5 w-3.5 shrink-0 mt-0.5" />
+                            <span className="leading-snug">{ins.memoryAnnotation}</span>
+                          </div>
+                        )}
                       </div>
                     </div>
 
@@ -513,12 +709,12 @@ export default function PulseAndHealthPage() {
                         onClick={() =>
                           setExpandedIds((prev) => ({ ...prev, [ins.id]: !isExpanded }))
                         }
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-gray-600 dark:text-gray-300 hover:text-[var(--primary)]"
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-600 dark:text-gray-300 hover:text-[var(--primary)] whitespace-nowrap"
                       >
                         {isExpanded ? (
-                          <ChevronUp className="h-3.5 w-3.5" />
+                          <ChevronUp className="h-3.5 w-3.5 shrink-0" />
                         ) : (
-                          <ChevronDown className="h-3.5 w-3.5" />
+                          <ChevronDown className="h-3.5 w-3.5 shrink-0" />
                         )}
                         <span>
                           {isExpanded
@@ -538,9 +734,9 @@ export default function PulseAndHealthPage() {
                                 screenContext: { source: "PulseInsight", insightId: ins.id },
                               })
                             }
-                            className="inline-flex items-center gap-1 rounded-lg bg-[var(--primary)]/10 px-2.5 py-1.5 text-xs font-semibold text-[var(--primary)] hover:bg-[var(--primary)]/20"
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--primary)]/10 px-2.5 py-1.5 text-xs font-semibold text-[var(--primary)] hover:bg-[var(--primary)]/20 whitespace-nowrap"
                           >
-                            <Sparkles className="h-3.5 w-3.5" />
+                            <Sparkles className="h-3.5 w-3.5 shrink-0" />
                             <span>{tPulse("investigate")}</span>
                           </button>
                         )}
@@ -550,9 +746,9 @@ export default function PulseAndHealthPage() {
                             type="button"
                             disabled={isBusy}
                             onClick={() => void handleRestore(ins)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-gray-200 dark:border-gray-700 px-2.5 py-1.5 text-xs font-semibold text-gray-700 dark:text-gray-200 hover:border-[var(--primary)]"
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 dark:border-gray-700 px-2.5 py-1.5 text-xs font-semibold text-gray-700 dark:text-gray-200 hover:border-[var(--primary)] whitespace-nowrap"
                           >
-                            <RotateCcw className="h-3.5 w-3.5" />
+                            <RotateCcw className="h-3.5 w-3.5 shrink-0" />
                             <span>{tPulse("restore")}</span>
                           </button>
                         ) : (
@@ -561,18 +757,18 @@ export default function PulseAndHealthPage() {
                               type="button"
                               disabled={isBusy}
                               onClick={() => void handleUseful(ins)}
-                              className="inline-flex items-center gap-1 rounded-lg border border-gray-200 dark:border-gray-700 px-2.5 py-1.5 text-xs font-semibold text-gray-700 dark:text-gray-200 hover:border-emerald-500 hover:text-emerald-600"
+                              className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 dark:border-gray-700 px-2.5 py-1.5 text-xs font-semibold text-gray-700 dark:text-gray-200 hover:border-emerald-500 hover:text-emerald-600 whitespace-nowrap"
                             >
-                              <ThumbsUp className="h-3.5 w-3.5" />
+                              <ThumbsUp className="h-3.5 w-3.5 shrink-0" />
                               <span>{tPulse("markUseful")}</span>
                             </button>
                             <button
                               type="button"
                               disabled={isBusy}
                               onClick={() => void handleSnooze(ins)}
-                              className="inline-flex items-center gap-1 rounded-lg border border-gray-200 dark:border-gray-700 px-2.5 py-1.5 text-xs font-semibold text-gray-700 dark:text-gray-200 hover:border-amber-500 hover:text-amber-600"
+                              className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 dark:border-gray-700 px-2.5 py-1.5 text-xs font-semibold text-gray-700 dark:text-gray-200 hover:border-amber-500 hover:text-amber-600 whitespace-nowrap"
                             >
-                              <Clock className="h-3.5 w-3.5" />
+                              <Clock className="h-3.5 w-3.5 shrink-0" />
                               <span>{tPulse("snooze7d")}</span>
                             </button>
                             <button
@@ -581,9 +777,9 @@ export default function PulseAndHealthPage() {
                               onClick={() =>
                                 setFeedbackOpenId(isFeedbackOpen ? null : ins.id)
                               }
-                              className="inline-flex items-center gap-1 rounded-lg border border-gray-200 dark:border-gray-700 px-2.5 py-1.5 text-xs font-semibold text-gray-700 dark:text-gray-200 hover:border-rose-500 hover:text-rose-600"
+                              className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 dark:border-gray-700 px-2.5 py-1.5 text-xs font-semibold text-gray-700 dark:text-gray-200 hover:border-rose-500 hover:text-rose-600 whitespace-nowrap"
                             >
-                              <ThumbsDown className="h-3.5 w-3.5" />
+                              <ThumbsDown className="h-3.5 w-3.5 shrink-0" />
                               <span>{tPulse("dismiss")}</span>
                             </button>
                           </>
@@ -660,18 +856,22 @@ export default function PulseAndHealthPage() {
                     {/* Collapsible Calculation + Evidence */}
                     {isExpanded && (
                       <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-[var(--surface-inset)] p-3.5 space-y-3">
-                        <div className="text-[11px] text-gray-600 dark:text-gray-300 flex flex-wrap gap-2">
+                        <div className="text-[11px] text-gray-600 dark:text-gray-300 flex flex-wrap items-center gap-2">
                           <span className="font-bold">{tPulse("calculationMethod")}:</span>
-                          <code className="rounded bg-black/5 dark:bg-white/5 px-1.5 py-0.5">
-                            {ins.calculationMethod}
-                          </code>
+                          <span className="rounded bg-black/5 dark:bg-white/5 px-2 py-0.5 font-medium">
+                            {calcMethodLabel(ins.calculationMethod)}
+                          </span>
                           {Object.entries(ins.calculation || {}).map(([k, v]) => (
                             <span
                               key={k}
-                              className="rounded border border-gray-200 dark:border-gray-700 px-1.5 py-0.5"
-                              dir="ltr"
+                              className="rounded border border-gray-200 dark:border-gray-700 px-2 py-0.5 inline-flex items-center gap-1"
                             >
-                              {k}: {String(v)}
+                              <span className="text-gray-500 dark:text-gray-400">
+                                {calcKeyLabel(k)}:
+                              </span>
+                              <span dir="ltr" className="font-semibold inline-block">
+                                {String(v)}
+                              </span>
                             </span>
                           ))}
                         </div>
@@ -688,11 +888,11 @@ export default function PulseAndHealthPage() {
                                     {ev.title}
                                   </p>
                                   <p className="text-[11px] text-gray-500 dark:text-gray-400 truncate">
-                                    {ev.type} {ev.subtitle ? `· ${ev.subtitle}` : ""}
+                                    {[ev.subtitle, ev.date].filter(Boolean).join(" · ")}
                                   </p>
                                 </div>
                                 {ev.amount != null && (
-                                  <span className="text-xs font-bold text-gray-900 dark:text-white shrink-0" dir="ltr">
+                                  <span className="text-xs font-bold text-gray-900 dark:text-white shrink-0 tabular-nums" dir="ltr">
                                     {formatCurrency(ev.amount, ev.currency || ins.currency || "USD")}
                                   </span>
                                 )}
@@ -739,6 +939,16 @@ export default function PulseAndHealthPage() {
                 </span>
               </div>
 
+              <AiSynthesisBanner
+                title={tHealth("aiSynthesisLabel")}
+                text={health.aiDiagnosis}
+                model={health.aiDiagnosisModel}
+                status={health.aiDiagnosisStatus}
+                generatingLabel={tPulse("aiNarrativeGenerating")}
+                refreshLabel={tPulse("aiNarrativeRefresh")}
+                onRefresh={() => void handleRegenerateHealthAi()}
+              />
+
               <div className="rounded-xl border border-amber-500/25 bg-amber-500/5 px-3.5 py-2.5 text-xs text-gray-700 dark:text-gray-300">
                 {health.disclaimer}
               </div>
@@ -756,7 +966,7 @@ export default function PulseAndHealthPage() {
                         <h3 className="text-sm font-bold text-gray-900 dark:text-white">
                           {dimLabel(dim)}
                         </h3>
-                        <p className="text-base font-extrabold text-[var(--primary)] mt-0.5" dir="ltr">
+                        <p className="text-base font-extrabold text-[var(--primary)] mt-0.5">
                           {dim.headlineValue}
                         </p>
                       </div>
@@ -799,6 +1009,40 @@ export default function PulseAndHealthPage() {
                         </p>
                       )}
                     </div>
+
+                    {dim.evidence && dim.evidence.length > 0 && (
+                      <div className="space-y-1.5">
+                        <p className="text-[10.5px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+                          {tHealth("evidenceLabel")}
+                        </p>
+                        <div className="space-y-1">
+                          {dim.evidence.slice(0, 3).map((ev, idx) => (
+                            <Link
+                              key={`${ev.id}-${idx}`}
+                              href={sanitizeWebHref(ev.href || "/dashboard/transactions")}
+                              className="flex items-center justify-between gap-2 rounded-lg border border-gray-200/70 dark:border-gray-800 bg-[var(--surface-inset)] px-2.5 py-1.5 text-[11px] hover:border-[var(--primary)]/50 transition-colors"
+                            >
+                              <div className="min-w-0">
+                                <p className="font-semibold text-gray-800 dark:text-gray-200 truncate">
+                                  {ev.title}
+                                </p>
+                                <p className="text-[10px] text-gray-500 dark:text-gray-400 truncate">
+                                  {[ev.subtitle, ev.date].filter(Boolean).join(" · ")}
+                                </p>
+                              </div>
+                              {ev.amount != null && (
+                                <span
+                                  className="font-bold text-gray-900 dark:text-white shrink-0 tabular-nums"
+                                  dir="ltr"
+                                >
+                                  {formatCurrency(ev.amount, ev.currency || health.currency || "USD")}
+                                </span>
+                              )}
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
 
                   <div className="flex items-center justify-end pt-1">
@@ -811,9 +1055,9 @@ export default function PulseAndHealthPage() {
                           screenContext: { source: "HealthGuardian", dimension: dim.key },
                         })
                       }
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--primary)] hover:underline"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--primary)] hover:underline whitespace-nowrap"
                     >
-                      <Sparkles className="h-3.5 w-3.5" />
+                      <Sparkles className="h-3.5 w-3.5 shrink-0" />
                       <span>{tHealth("askCopilot")}</span>
                     </button>
                   </div>

@@ -780,7 +780,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notificationsMarkAllRead => 'تحديد الكل كمقروء';
 
   @override
-  String get notificationsEmpty => 'لا توجد إشعارات غير مقروءة';
+  String get notificationsEmpty => 'لا توجد إشعارات حالياً';
 
   @override
   String get notificationsEmptyDesc =>
@@ -5125,4 +5125,63 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get healthDimCurrencyExposure => 'التعرض للعملات الأجنبية';
+
+  @override
+  String get notificationsClearRead => 'مسح المقروء';
+
+  @override
+  String get notificationsDismiss => 'إخفاء';
+
+  @override
+  String get notificationsSwipeHint => 'اسحب يميناً أو يساراً للإخفاء';
+
+  @override
+  String get pulseSeverityHigh => 'عالي';
+
+  @override
+  String get pulseSeverityMedium => 'متوسط';
+
+  @override
+  String get pulseSeverityInfo => 'معلومة';
+
+  @override
+  String get pulseStrengthHigh => 'قوية';
+
+  @override
+  String get pulseStrengthMedium => 'متوسطة';
+
+  @override
+  String get pulseStrengthLow => 'منخفضة';
+
+  @override
+  String get pulseCalculationMethod => 'المعادلة';
+
+  @override
+  String get healthEvidenceLabel => 'السجلات الداعمة';
+
+  @override
+  String get pulseAiNarrativeLabel => 'الخلاصة التنفيذية بالذكاء الاصطناعي';
+
+  @override
+  String get pulseAiNarrativeGenerating =>
+      'جاري صياغة الخلاصة وربطها بذاكرة العمل عبر Gemma 4...';
+
+  @override
+  String get pulseAiNarrativeRefresh => 'إعادة الصياغة';
+
+  @override
+  String get healthAiSynthesisLabel => 'التحليل الموجز بالذكاء الاصطناعي';
+
+  @override
+  String get navDecisionLab => 'مختبر القرارات';
+
+  @override
+  String get currenciesTabIntel => 'ذكاء العملات';
+
+  @override
+  String get decisionLabTitle => 'مختبر القرارات المالية';
+
+  @override
+  String get decisionLabSubtitle =>
+      'محاكاة مونت كارلو، محركات الحساسية والخطة مقابل الواقع';
 }

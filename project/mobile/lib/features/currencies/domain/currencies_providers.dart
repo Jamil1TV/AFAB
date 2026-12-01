@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:afab_mobile/core/error/app_failure.dart';
 import 'package:afab_mobile/core/network/dio_client.dart';
+import 'package:afab_mobile/core/theme/appearance_settings.dart';
 import 'package:afab_mobile/features/business/domain/business_providers.dart';
 import 'package:afab_mobile/features/currencies/data/currencies_repository.dart';
 import 'package:afab_mobile/features/currencies/data/currency_dtos.dart';
@@ -266,4 +267,81 @@ class LocalFxAlertsNotifier extends AsyncNotifier<List<FxRateAlert>> {
 final localFxAlertsProvider =
     AsyncNotifierProvider<LocalFxAlertsNotifier, List<FxRateAlert>>(
   LocalFxAlertsNotifier.new,
+);
+
+final detailedHistoricalRatesProvider = FutureProvider.autoDispose
+    .family<DetailedHistoryDto, HistoryQueryKey>((ref, key) async {
+  final cancelToken = CancelToken();
+  ref.onDispose(cancelToken.cancel);
+  return ref.read(currenciesRepositoryProvider).getDetailedHistory(
+        from: key.from,
+        to: key.to,
+        timeframe: key.timeframe,
+        cancelToken: cancelToken,
+      );
+});
+
+final currencyIntelligenceProvider =
+    FutureProvider.autoDispose<CurrencyIntelligenceDto>((ref) async {
+  ref.watch(activeBusinessIdProvider);
+  final lang = ref.watch(localeNotifierProvider.select((l) => l.languageCode));
+  return ref.read(currenciesRepositoryProvider).getIntelligence(lang: lang);
+});
+
+class CloudFxAlertsNotifier extends AsyncNotifier<List<CloudFxAlertDto>> {
+  @override
+  Future<List<CloudFxAlertDto>> build() async {
+    ref.watch(activeBusinessIdProvider);
+    return ref.read(currenciesRepositoryProvider).listCloudAlerts();
+  }
+
+  Future<void> addAlert({
+    required String baseCurrency,
+    required String targetCurrency,
+    required String alertType,
+    required double thresholdValue,
+    bool notifyEmail = true,
+    String? notes,
+  }) async {
+    final created = await ref.read(currenciesRepositoryProvider).createCloudAlert(
+          baseCurrency: baseCurrency,
+          targetCurrency: targetCurrency,
+          alertType: alertType,
+          thresholdValue: thresholdValue,
+          notifyEmail: notifyEmail,
+          notes: notes,
+        );
+    final current = state.value ?? const [];
+    state = AsyncValue.data([created, ...current]);
+  }
+
+  Future<void> toggleAlert(String id, bool active) async {
+    final updated =
+        await ref.read(currenciesRepositoryProvider).toggleCloudAlert(id, active);
+    final current = state.value ?? const [];
+    state = AsyncValue.data([
+      for (final a in current)
+        if (a.id == id) updated else a,
+    ]);
+  }
+
+  Future<void> deleteAlert(String id) async {
+    await ref.read(currenciesRepositoryProvider).deleteCloudAlert(id);
+    final current = state.value ?? const [];
+    state = AsyncValue.data(current.where((a) => a.id != id).toList());
+  }
+
+  Future<FxAlertEvaluationSummaryDto> evaluateNow() async {
+    final lang = ref.read(localeNotifierProvider).languageCode;
+    final res = await ref
+        .read(currenciesRepositoryProvider)
+        .evaluateCloudAlerts(lang: lang);
+    state = AsyncValue.data(res.alerts);
+    return res;
+  }
+}
+
+final cloudFxAlertsProvider =
+    AsyncNotifierProvider<CloudFxAlertsNotifier, List<CloudFxAlertDto>>(
+  CloudFxAlertsNotifier.new,
 );

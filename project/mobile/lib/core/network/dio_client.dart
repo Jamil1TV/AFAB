@@ -76,6 +76,7 @@ final authInterceptorProvider = Provider<AuthInterceptor>((ref) {
   );
   retryDio.interceptors.addAll([
     if (!kIsWeb) CookieManager(ref.watch(cookieJarProvider)),
+    LocaleInterceptor(ref.watch(prefsStoreProvider)),
     TenantInterceptor(ref.watch(activeBusinessHolderProvider)),
     ErrorInterceptor(
       eventBus: ref.watch(globalEventBusProvider),
@@ -106,6 +107,7 @@ final dioProvider = Provider<Dio>((ref) {
   dio.interceptors.addAll([
     if (!kIsWeb) CookieManager(ref.watch(cookieJarProvider)),
     ref.watch(authInterceptorProvider),
+    LocaleInterceptor(ref.watch(prefsStoreProvider)),
     TenantInterceptor(ref.watch(activeBusinessHolderProvider)),
     ErrorInterceptor(
       eventBus: ref.watch(globalEventBusProvider),
@@ -130,6 +132,7 @@ final sseDioProvider = Provider<Dio>((ref) {
   dio.interceptors.addAll([
     if (!kIsWeb) CookieManager(ref.watch(cookieJarProvider)),
     ref.watch(authInterceptorProvider),
+    LocaleInterceptor(ref.watch(prefsStoreProvider)),
     TenantInterceptor(ref.watch(activeBusinessHolderProvider)),
     ErrorInterceptor(
       eventBus: ref.watch(globalEventBusProvider),

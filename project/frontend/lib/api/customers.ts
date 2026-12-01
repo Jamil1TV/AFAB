@@ -1,6 +1,6 @@
 import { fetchClient, ApiError } from "./client";
 
-export type CustomerGroup = "Standard" | "Business" | "Premium" | "Enterprise";
+export type CustomerGroup = "Standard" | "Business" | "Premium" | "Enterprise" | "VIP" | "Startup" | (string & {});
 export type CustomerStatus = "Active" | "Inactive" | "New" | "Lead" | "Archived";
 export type OrderStatus = "COMPLETED" | "PENDING" | "PROCESSING" | "CANCELLED" | "PAID" | "PARTIALLY_PAID" | "UNPAID" | "OVERDUE" | "DRAFT" | "SENT";
 

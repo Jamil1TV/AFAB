@@ -166,5 +166,14 @@ class AiFinancialHealthServiceTest {
                 .filter(d -> "CURRENCY_EXPOSURE".equals(d.key())).findFirst().orElseThrow();
         assertThat(fx.status()).isEqualTo("NEEDS_ATTENTION"); // 50.0% >= 40%
         assertThat(fx.headlineValue()).isEqualTo("50.0% non-TND");
+
+        AiHealthGuardianDTO reportAr = healthService.getHealthGuardian("nadia@afab.io", "ar");
+        assertThat(reportAr.disclaimer()).contains("ملاحظات مالية استرشادية");
+        HealthDimensionDTO profAr = reportAr.dimensions().stream()
+                .filter(d -> "PROFITABILITY".equals(d.key())).findFirst().orElseThrow();
+        assertThat(profAr.headlineValue()).contains("هامش نقدي");
+        HealthDimensionDTO fxAr = reportAr.dimensions().stream()
+                .filter(d -> "CURRENCY_EXPOSURE".equals(d.key())).findFirst().orElseThrow();
+        assertThat(fxAr.headlineValue()).isEqualTo("50.0% بغير TND");
     }
 }

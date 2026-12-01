@@ -180,11 +180,16 @@ class AiRepository {
     }
   }
 
-  Future<List<AiInsightDto>> listInsights({String status = 'ACTIVE'}) async {
+  Future<List<AiInsightDto>> listInsights({
+    String status = 'ACTIVE',
+    String? lang,
+  }) async {
     try {
+      final qp = <String, dynamic>{'status': status};
+      if (lang != null && lang.isNotEmpty) qp['lang'] = lang;
       final res = await dio.get<List<dynamic>>(
         '/ai/insights',
-        queryParameters: {'status': status},
+        queryParameters: qp,
       );
       return (res.data ?? const [])
           .whereType<Map<dynamic, dynamic>>()
@@ -195,9 +200,13 @@ class AiRepository {
     }
   }
 
-  Future<List<AiInsightDto>> refreshInsights() async {
+  Future<List<AiInsightDto>> refreshInsights({String? lang}) async {
     try {
-      final res = await dio.post<List<dynamic>>('/ai/insights/refresh');
+      final res = await dio.post<List<dynamic>>(
+        '/ai/insights/refresh',
+        queryParameters:
+            (lang != null && lang.isNotEmpty) ? {'lang': lang} : null,
+      );
       return (res.data ?? const [])
           .whereType<Map<dynamic, dynamic>>()
           .map((e) => AiInsightDto.fromJson(Map<String, dynamic>.from(e)))
@@ -214,10 +223,13 @@ class AiRepository {
     bool? dismiss,
     int? snoozeDays,
     bool? saveToMemory,
+    String? lang,
   }) async {
     try {
       final res = await dio.post<Map<String, dynamic>>(
         '/ai/insights/$insightId/feedback',
+        queryParameters:
+            (lang != null && lang.isNotEmpty) ? {'lang': lang} : null,
         data: {
           'feedbackType': feedbackType,
           'note': ?note,
@@ -236,10 +248,13 @@ class AiRepository {
     String insightId, {
     required String status,
     int? snoozeDays,
+    String? lang,
   }) async {
     try {
       final res = await dio.patch<Map<String, dynamic>>(
         '/ai/insights/$insightId/status',
+        queryParameters:
+            (lang != null && lang.isNotEmpty) ? {'lang': lang} : null,
         data: {
           'status': status,
           'snoozeDays': ?snoozeDays,
@@ -251,18 +266,36 @@ class AiRepository {
     }
   }
 
-  Future<AiWeeklyBriefingDto> getWeeklyBriefing() async {
+  Future<AiWeeklyBriefingDto> getWeeklyBriefing({
+    String? lang,
+    bool refreshAi = false,
+  }) async {
     try {
-      final res = await dio.get<Map<String, dynamic>>('/ai/pulse/briefing');
+      final qp = <String, dynamic>{};
+      if (lang != null && lang.isNotEmpty) qp['lang'] = lang;
+      if (refreshAi) qp['refreshAi'] = true;
+      final res = await dio.get<Map<String, dynamic>>(
+        '/ai/pulse/briefing',
+        queryParameters: qp.isNotEmpty ? qp : null,
+      );
       return AiWeeklyBriefingDto.fromJson(res.data ?? const {});
     } on DioException catch (e) {
       throw ErrorMapper.fromDio(e);
     }
   }
 
-  Future<AiHealthGuardianDto> getHealthGuardian() async {
+  Future<AiHealthGuardianDto> getHealthGuardian({
+    String? lang,
+    bool refreshAi = false,
+  }) async {
     try {
-      final res = await dio.get<Map<String, dynamic>>('/ai/health-guardian');
+      final qp = <String, dynamic>{};
+      if (lang != null && lang.isNotEmpty) qp['lang'] = lang;
+      if (refreshAi) qp['refreshAi'] = true;
+      final res = await dio.get<Map<String, dynamic>>(
+        '/ai/health-guardian',
+        queryParameters: qp.isNotEmpty ? qp : null,
+      );
       return AiHealthGuardianDto.fromJson(res.data ?? const {});
     } on DioException catch (e) {
       throw ErrorMapper.fromDio(e);
@@ -653,6 +686,137 @@ class AiRepository {
   Future<void> deleteMemory(String id) async {
     try {
       await dio.delete<void>('/ai/memory/$id');
+    } on DioException catch (e) {
+      throw ErrorMapper.fromDio(e);
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Decision Lab API
+  // ---------------------------------------------------------------------------
+
+  Future<DecisionLabContextDto> getDecisionLabContext({
+    String lang = 'en',
+  }) async {
+    try {
+      final res = await dio.get<Map<String, dynamic>>(
+        '/ai/scenarios/context',
+        queryParameters: {'lang': lang},
+      );
+      return DecisionLabContextDto.fromJson(res.data ?? const {});
+    } on DioException catch (e) {
+      throw ErrorMapper.fromDio(e);
+    }
+  }
+
+  Future<DecisionLabSimulationResultDto> simulateScenario(
+    Map<String, dynamic> payload, {
+    String lang = 'en',
+  }) async {
+    try {
+      final res = await dio.post<Map<String, dynamic>>(
+        '/ai/scenarios/simulate',
+        queryParameters: {'lang': lang},
+        data: payload,
+      );
+      return DecisionLabSimulationResultDto.fromJson(res.data ?? const {});
+    } on DioException catch (e) {
+      throw ErrorMapper.fromDio(e);
+    }
+  }
+
+  Future<DecisionLabSimulationResultDto> saveScenario(
+    Map<String, dynamic> payload, {
+    String lang = 'en',
+  }) async {
+    try {
+      final res = await dio.post<Map<String, dynamic>>(
+        '/ai/scenarios',
+        queryParameters: {'lang': lang},
+        data: payload,
+      );
+      return DecisionLabSimulationResultDto.fromJson(res.data ?? const {});
+    } on DioException catch (e) {
+      throw ErrorMapper.fromDio(e);
+    }
+  }
+
+  Future<List<ScenarioSummaryDto>> listScenarios({
+    bool archived = false,
+  }) async {
+    try {
+      final res = await dio.get<List<dynamic>>(
+        '/ai/scenarios',
+        queryParameters: {'archived': archived},
+      );
+      return (res.data ?? const [])
+          .whereType<Map<dynamic, dynamic>>()
+          .map(
+            (e) => ScenarioSummaryDto.fromJson(Map<String, dynamic>.from(e)),
+          )
+          .toList();
+    } on DioException catch (e) {
+      throw ErrorMapper.fromDio(e);
+    }
+  }
+
+  Future<DecisionLabSimulationResultDto> getScenario(
+    String id, {
+    String lang = 'en',
+    bool refreshAi = false,
+  }) async {
+    try {
+      final res = await dio.get<Map<String, dynamic>>(
+        '/ai/scenarios/$id',
+        queryParameters: {'lang': lang, 'refreshAi': refreshAi},
+      );
+      return DecisionLabSimulationResultDto.fromJson(res.data ?? const {});
+    } on DioException catch (e) {
+      throw ErrorMapper.fromDio(e);
+    }
+  }
+
+  Future<ScenarioSummaryDto> updateScenario(
+    String id, {
+    String? name,
+    bool? pinned,
+    bool? archived,
+  }) async {
+    try {
+      final res = await dio.patch<Map<String, dynamic>>(
+        '/ai/scenarios/$id',
+        data: {
+          'name': ?name,
+          'pinned': ?pinned,
+          'archived': ?archived,
+        },
+      );
+      return ScenarioSummaryDto.fromJson(res.data ?? const {});
+    } on DioException catch (e) {
+      throw ErrorMapper.fromDio(e);
+    }
+  }
+
+  Future<CompareScenariosResponseDto> compareScenarios(
+    List<String> scenarioIds, {
+    String lang = 'en',
+    bool refreshAi = false,
+  }) async {
+    try {
+      final res = await dio.post<Map<String, dynamic>>(
+        '/ai/scenarios/compare',
+        queryParameters: {'lang': lang},
+        data: {'scenarioIds': scenarioIds, 'refreshAi': refreshAi},
+      );
+      return CompareScenariosResponseDto.fromJson(res.data ?? const {});
+    } on DioException catch (e) {
+      throw ErrorMapper.fromDio(e);
+    }
+  }
+
+  Future<void> deleteScenario(String id) async {
+    try {
+      await dio.delete<void>('/ai/scenarios/$id');
     } on DioException catch (e) {
       throw ErrorMapper.fromDio(e);
     }

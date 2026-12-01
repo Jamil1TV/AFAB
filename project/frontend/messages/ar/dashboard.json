@@ -22,6 +22,7 @@
     "workspace": "مساحة العمل",
     "aiAssistant": "المساعد الذكي",
     "pulseHealth": "النبض والصحة المالية",
+    "decisionLab": "مختبر القرارات",
     "calendar": "التقويم",
     "settings": "الإعدادات",
     "new": "جديد",
@@ -42,7 +43,15 @@
     "search": "ابحث عن أي شيء...",
     "upgradeToPro": "الترقية إلى برو",
     "thisMonth": "هذا الشهر",
-    "create": "إنشاء"
+    "create": "إنشاء",
+    "notifications": {
+      "title": "الإشعارات",
+      "markAllRead": "تحديد الكل كمقروء",
+      "clearRead": "مسح المقروء",
+      "dismiss": "إخفاء",
+      "swipeHint": "اسحب الإشعار لإخفائه",
+      "empty": "لا توجد إشعارات حالياً"
+    }
   },
   "kpi": {
     "vsLastMonth": "مقارنة بالشهر الماضي",

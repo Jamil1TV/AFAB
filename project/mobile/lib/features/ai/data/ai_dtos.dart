@@ -946,6 +946,10 @@ class AiInsightDto {
     this.updatedAt,
     this.lastFeedbackType,
     this.feedbackCount = 0,
+    this.matchedMemoryId,
+    this.matchedMemoryType,
+    this.matchedMemoryTitle,
+    this.memoryAnnotation,
   });
 
   final String id;
@@ -976,6 +980,10 @@ class AiInsightDto {
   final DateTime? updatedAt;
   final String? lastFeedbackType;
   final int feedbackCount;
+  final String? matchedMemoryId;
+  final String? matchedMemoryType;
+  final String? matchedMemoryTitle;
+  final String? memoryAnnotation;
 
   factory AiInsightDto.fromJson(Map<String, dynamic> json) {
     final rawCalc = json['calculation'];
@@ -1018,6 +1026,10 @@ class AiInsightDto {
       updatedAt: DateTime.tryParse((json['updatedAt'] ?? '').toString()),
       lastFeedbackType: json['lastFeedbackType']?.toString(),
       feedbackCount: (json['feedbackCount'] as num?)?.toInt() ?? 0,
+      matchedMemoryId: json['matchedMemoryId']?.toString(),
+      matchedMemoryType: json['matchedMemoryType']?.toString(),
+      matchedMemoryTitle: json['matchedMemoryTitle']?.toString(),
+      memoryAnnotation: json['memoryAnnotation']?.toString(),
     );
   }
 }
@@ -1075,6 +1087,9 @@ class AiWeeklyBriefingDto {
     required this.dataCoverageNote,
     this.generatedAt,
     this.highlights = const [],
+    this.aiNarrative,
+    this.aiNarrativeModel,
+    this.aiNarrativeStatus = 'UNAVAILABLE',
   });
 
   final String currency;
@@ -1100,6 +1115,9 @@ class AiWeeklyBriefingDto {
   final String dataCoverageNote;
   final DateTime? generatedAt;
   final List<AiBriefingHighlightDto> highlights;
+  final String? aiNarrative;
+  final String? aiNarrativeModel;
+  final String aiNarrativeStatus;
 
   factory AiWeeklyBriefingDto.fromJson(Map<String, dynamic> json) {
     final rawHighlights = json['highlights'] as List<dynamic>? ?? const [];
@@ -1135,6 +1153,10 @@ class AiWeeklyBriefingDto {
                 AiBriefingHighlightDto.fromJson(Map<String, dynamic>.from(e)),
           )
           .toList(),
+      aiNarrative: json['aiNarrative']?.toString(),
+      aiNarrativeModel: json['aiNarrativeModel']?.toString(),
+      aiNarrativeStatus:
+          (json['aiNarrativeStatus'] ?? 'UNAVAILABLE').toString().toUpperCase(),
     );
   }
 }
@@ -1211,6 +1233,9 @@ class AiHealthGuardianDto {
     this.noDataCount = 6,
     required this.disclaimer,
     this.dimensions = const [],
+    this.aiDiagnosis,
+    this.aiDiagnosisModel,
+    this.aiDiagnosisStatus = 'UNAVAILABLE',
   });
 
   final String currency;
@@ -1225,6 +1250,9 @@ class AiHealthGuardianDto {
   final int noDataCount;
   final String disclaimer;
   final List<AiHealthDimensionDto> dimensions;
+  final String? aiDiagnosis;
+  final String? aiDiagnosisModel;
+  final String aiDiagnosisStatus;
 
   factory AiHealthGuardianDto.fromJson(Map<String, dynamic> json) {
     final rawDims = json['dimensions'] as List<dynamic>? ?? const [];
@@ -1252,6 +1280,410 @@ class AiHealthGuardianDto {
                 AiHealthDimensionDto.fromJson(Map<String, dynamic>.from(e)),
           )
           .toList(),
+      aiDiagnosis: json['aiDiagnosis']?.toString(),
+      aiDiagnosisModel: json['aiDiagnosisModel']?.toString(),
+      aiDiagnosisStatus:
+          (json['aiDiagnosisStatus'] ?? 'UNAVAILABLE').toString().toUpperCase(),
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Decision Lab DTOs
+// ---------------------------------------------------------------------------
+
+@immutable
+class ScenarioCustomerOptionDto {
+  const ScenarioCustomerOptionDto({
+    required this.id,
+    required this.name,
+    required this.estimatedMonthlyRevenue,
+    required this.openReceivables,
+    required this.primaryCurrency,
+  });
+
+  final String id;
+  final String name;
+  final Decimal estimatedMonthlyRevenue;
+  final Decimal openReceivables;
+  final String primaryCurrency;
+
+  factory ScenarioCustomerOptionDto.fromJson(Map<String, dynamic> json) {
+    return ScenarioCustomerOptionDto(
+      id: (json['id'] ?? '').toString(),
+      name: (json['name'] ?? '').toString(),
+      estimatedMonthlyRevenue:
+          MoneyFormatter.parseDecimal(json['estimatedMonthlyRevenue']),
+      openReceivables: MoneyFormatter.parseDecimal(json['openReceivables']),
+      primaryCurrency: (json['primaryCurrency'] ?? 'USD').toString(),
+    );
+  }
+}
+
+@immutable
+class ScenarioCurrencyOptionDto {
+  const ScenarioCurrencyOptionDto({
+    required this.currency,
+    required this.spotRateToBase,
+    required this.openReceivablesBase,
+    required this.recurringAnnualNetBase,
+  });
+
+  final String currency;
+  final Decimal spotRateToBase;
+  final Decimal openReceivablesBase;
+  final Decimal recurringAnnualNetBase;
+
+  factory ScenarioCurrencyOptionDto.fromJson(Map<String, dynamic> json) {
+    return ScenarioCurrencyOptionDto(
+      currency: (json['currency'] ?? 'USD').toString(),
+      spotRateToBase: MoneyFormatter.parseDecimal(json['spotRateToBase']),
+      openReceivablesBase:
+          MoneyFormatter.parseDecimal(json['openReceivablesBase']),
+      recurringAnnualNetBase:
+          MoneyFormatter.parseDecimal(json['recurringAnnualNetBase']),
+    );
+  }
+}
+
+@immutable
+class DecisionLabContextDto {
+  const DecisionLabContextDto({
+    required this.baseCurrency,
+    required this.baselineMonthlyRevenueAvg,
+    required this.baselineMonthlyExpenseAvg,
+    required this.totalOpenReceivables,
+    required this.historicalRevenueSigma,
+    required this.sigmaSource,
+    this.customers = const [],
+    this.exposedCurrencies = const [],
+    required this.dataCoverageNote,
+  });
+
+  final String baseCurrency;
+  final Decimal baselineMonthlyRevenueAvg;
+  final Decimal baselineMonthlyExpenseAvg;
+  final Decimal totalOpenReceivables;
+  final Decimal historicalRevenueSigma;
+  final String sigmaSource;
+  final List<ScenarioCustomerOptionDto> customers;
+  final List<ScenarioCurrencyOptionDto> exposedCurrencies;
+  final String dataCoverageNote;
+
+  factory DecisionLabContextDto.fromJson(Map<String, dynamic> json) {
+    final rawCust = json['customers'] as List<dynamic>? ?? const [];
+    final rawCurrs = json['exposedCurrencies'] as List<dynamic>? ?? const [];
+    return DecisionLabContextDto(
+      baseCurrency: (json['baseCurrency'] ?? 'USD').toString(),
+      baselineMonthlyRevenueAvg:
+          MoneyFormatter.parseDecimal(json['baselineMonthlyRevenueAvg']),
+      baselineMonthlyExpenseAvg:
+          MoneyFormatter.parseDecimal(json['baselineMonthlyExpenseAvg']),
+      totalOpenReceivables:
+          MoneyFormatter.parseDecimal(json['totalOpenReceivables']),
+      historicalRevenueSigma:
+          MoneyFormatter.parseDecimal(json['historicalRevenueSigma']),
+      sigmaSource: (json['sigmaSource'] ?? 'FALLBACK_CV_12PCT').toString(),
+      customers: rawCust
+          .whereType<Map<dynamic, dynamic>>()
+          .map(
+            (e) =>
+                ScenarioCustomerOptionDto.fromJson(Map<String, dynamic>.from(e)),
+          )
+          .toList(),
+      exposedCurrencies: rawCurrs
+          .whereType<Map<dynamic, dynamic>>()
+          .map(
+            (e) =>
+                ScenarioCurrencyOptionDto.fromJson(Map<String, dynamic>.from(e)),
+          )
+          .toList(),
+      dataCoverageNote: (json['dataCoverageNote'] ?? '').toString(),
+    );
+  }
+}
+
+@immutable
+class MonthlyProjectionRowDto {
+  const MonthlyProjectionRowDto({
+    required this.month,
+    required this.monthIndex,
+    required this.cumulativeBaseline,
+    required this.cumulativeScenario,
+    required this.mcP10Cumulative,
+    required this.mcP50Cumulative,
+    required this.mcP90Cumulative,
+  });
+
+  final String month;
+  final int monthIndex;
+  final double cumulativeBaseline;
+  final double cumulativeScenario;
+  final double mcP10Cumulative;
+  final double mcP50Cumulative;
+  final double mcP90Cumulative;
+
+  factory MonthlyProjectionRowDto.fromJson(Map<String, dynamic> json) {
+    return MonthlyProjectionRowDto(
+      month: (json['month'] ?? '').toString(),
+      monthIndex: (json['monthIndex'] as num?)?.toInt() ?? 0,
+      cumulativeBaseline:
+          (json['cumulativeBaseline'] as num?)?.toDouble() ?? 0.0,
+      cumulativeScenario:
+          (json['cumulativeScenario'] as num?)?.toDouble() ?? 0.0,
+      mcP10Cumulative: (json['mcP10Cumulative'] as num?)?.toDouble() ?? 0.0,
+      mcP50Cumulative: (json['mcP50Cumulative'] as num?)?.toDouble() ?? 0.0,
+      mcP90Cumulative: (json['mcP90Cumulative'] as num?)?.toDouble() ?? 0.0,
+    );
+  }
+}
+
+@immutable
+class SensitivityDriverDto {
+  const SensitivityDriverDto({
+    required this.driverKey,
+    required this.label,
+    required this.downsideImpactEndingCash,
+    required this.upsideImpactEndingCash,
+    required this.maxSwingEndingCash,
+  });
+
+  final String driverKey;
+  final String label;
+  final double downsideImpactEndingCash;
+  final double upsideImpactEndingCash;
+  final double maxSwingEndingCash;
+
+  factory SensitivityDriverDto.fromJson(Map<String, dynamic> json) {
+    return SensitivityDriverDto(
+      driverKey: (json['driverKey'] ?? '').toString(),
+      label: (json['label'] ?? '').toString(),
+      downsideImpactEndingCash:
+          (json['downsideImpactEndingCash'] as num?)?.toDouble() ?? 0.0,
+      upsideImpactEndingCash:
+          (json['upsideImpactEndingCash'] as num?)?.toDouble() ?? 0.0,
+      maxSwingEndingCash:
+          (json['maxSwingEndingCash'] as num?)?.toDouble() ?? 0.0,
+    );
+  }
+}
+
+@immutable
+class ForecastVsActualRowDto {
+  const ForecastVsActualRowDto({
+    required this.month,
+    required this.projectedNet,
+    required this.actualNet,
+    required this.netVariance,
+  });
+
+  final String month;
+  final Decimal projectedNet;
+  final Decimal actualNet;
+  final Decimal netVariance;
+
+  factory ForecastVsActualRowDto.fromJson(Map<String, dynamic> json) {
+    return ForecastVsActualRowDto(
+      month: (json['month'] ?? '').toString(),
+      projectedNet: MoneyFormatter.parseDecimal(json['projectedNet']),
+      actualNet: MoneyFormatter.parseDecimal(json['actualNet']),
+      netVariance: MoneyFormatter.parseDecimal(json['netVariance']),
+    );
+  }
+}
+
+@immutable
+class DecisionLabSimulationResultDto {
+  const DecisionLabSimulationResultDto({
+    this.scenarioId,
+    required this.name,
+    required this.presetType,
+    required this.baseCurrency,
+    required this.horizonMonths,
+    required this.verdict,
+    required this.endingBaseline,
+    required this.endingScenario,
+    required this.netScenarioImpact,
+    required this.lowestCashPoint,
+    required this.lowestCashMonth,
+    required this.deficitProbabilityPct,
+    required this.valueAtRiskP10,
+    this.breakevenMonth,
+    required this.requiredMonthlyRevenueUplift,
+    this.runwayMonths,
+    this.aiBrief,
+    this.aiModel,
+    this.aiBriefStatus,
+    required this.copilotPrompt,
+    required this.dataCoverageNote,
+    this.monthlyProjections = const [],
+    this.sensitivityDrivers = const [],
+    this.forecastVsActual = const [],
+    this.normalizedAssumptions = const {},
+  });
+
+  final String? scenarioId;
+  final String name;
+  final String presetType;
+  final String baseCurrency;
+  final int horizonMonths;
+  final String verdict;
+  final Decimal endingBaseline;
+  final Decimal endingScenario;
+  final Decimal netScenarioImpact;
+  final Decimal lowestCashPoint;
+  final String lowestCashMonth;
+  final double deficitProbabilityPct;
+  final Decimal valueAtRiskP10;
+  final int? breakevenMonth;
+  final Decimal requiredMonthlyRevenueUplift;
+  final double? runwayMonths;
+  final String? aiBrief;
+  final String? aiModel;
+  final String? aiBriefStatus;
+  final String copilotPrompt;
+  final String dataCoverageNote;
+  final List<MonthlyProjectionRowDto> monthlyProjections;
+  final List<SensitivityDriverDto> sensitivityDrivers;
+  final List<ForecastVsActualRowDto> forecastVsActual;
+  final Map<String, dynamic> normalizedAssumptions;
+
+  factory DecisionLabSimulationResultDto.fromJson(Map<String, dynamic> json) {
+    final rawRows = json['monthlyProjections'] as List<dynamic>? ?? const [];
+    final rawDrivers = json['sensitivityDrivers'] as List<dynamic>? ?? const [];
+    final rawFva = json['forecastVsActual'] as List<dynamic>? ?? const [];
+    final rawAssump = json['normalizedAssumptions'];
+    return DecisionLabSimulationResultDto(
+      scenarioId: json['scenarioId']?.toString(),
+      name: (json['name'] ?? '').toString(),
+      presetType: (json['presetType'] ?? 'CUSTOM_COMPOSITE').toString(),
+      baseCurrency: (json['baseCurrency'] ?? 'USD').toString(),
+      horizonMonths: (json['horizonMonths'] as num?)?.toInt() ?? 6,
+      verdict: (json['verdict'] ?? 'AFFORDABLE').toString().toUpperCase(),
+      endingBaseline: MoneyFormatter.parseDecimal(json['endingBaseline']),
+      endingScenario: MoneyFormatter.parseDecimal(json['endingScenario']),
+      netScenarioImpact: MoneyFormatter.parseDecimal(json['netScenarioImpact']),
+      lowestCashPoint: MoneyFormatter.parseDecimal(json['lowestCashPoint']),
+      lowestCashMonth: (json['lowestCashMonth'] ?? '').toString(),
+      deficitProbabilityPct:
+          (json['deficitProbabilityPct'] as num?)?.toDouble() ?? 0.0,
+      valueAtRiskP10: MoneyFormatter.parseDecimal(json['valueAtRiskP10']),
+      breakevenMonth: (json['breakevenMonth'] as num?)?.toInt(),
+      requiredMonthlyRevenueUplift:
+          MoneyFormatter.parseDecimal(json['requiredMonthlyRevenueUplift']),
+      runwayMonths: (json['runwayMonths'] as num?)?.toDouble(),
+      aiBrief: json['aiBrief']?.toString(),
+      aiModel: json['aiModel']?.toString(),
+      aiBriefStatus: json['aiBriefStatus']?.toString(),
+      copilotPrompt: (json['copilotPrompt'] ?? '').toString(),
+      dataCoverageNote: (json['dataCoverageNote'] ?? '').toString(),
+      monthlyProjections: rawRows
+          .whereType<Map<dynamic, dynamic>>()
+          .map(
+            (e) => MonthlyProjectionRowDto.fromJson(Map<String, dynamic>.from(e)),
+          )
+          .toList(),
+      sensitivityDrivers: rawDrivers
+          .whereType<Map<dynamic, dynamic>>()
+          .map(
+            (e) => SensitivityDriverDto.fromJson(Map<String, dynamic>.from(e)),
+          )
+          .toList(),
+      forecastVsActual: rawFva
+          .whereType<Map<dynamic, dynamic>>()
+          .map(
+            (e) => ForecastVsActualRowDto.fromJson(Map<String, dynamic>.from(e)),
+          )
+          .toList(),
+      normalizedAssumptions: rawAssump is Map
+          ? Map<String, dynamic>.from(rawAssump)
+          : const {},
+    );
+  }
+}
+
+@immutable
+class ScenarioSummaryDto {
+  const ScenarioSummaryDto({
+    required this.id,
+    required this.name,
+    required this.presetType,
+    required this.baseCurrency,
+    required this.horizonMonths,
+    required this.baselineStartYm,
+    required this.verdict,
+    required this.endingScenario,
+    required this.netImpact,
+    required this.deficitProbabilityPct,
+    required this.pinned,
+    required this.archived,
+  });
+
+  final String id;
+  final String name;
+  final String presetType;
+  final String baseCurrency;
+  final int horizonMonths;
+  final String baselineStartYm;
+  final String verdict;
+  final Decimal endingScenario;
+  final Decimal netImpact;
+  final double deficitProbabilityPct;
+  final bool pinned;
+  final bool archived;
+
+  factory ScenarioSummaryDto.fromJson(Map<String, dynamic> json) {
+    return ScenarioSummaryDto(
+      id: (json['id'] ?? '').toString(),
+      name: (json['name'] ?? '').toString(),
+      presetType: (json['presetType'] ?? 'CUSTOM_COMPOSITE').toString(),
+      baseCurrency: (json['baseCurrency'] ?? 'USD').toString(),
+      horizonMonths: (json['horizonMonths'] as num?)?.toInt() ?? 6,
+      baselineStartYm: (json['baselineStartYm'] ?? '').toString(),
+      verdict: (json['verdict'] ?? 'AFFORDABLE').toString().toUpperCase(),
+      endingScenario: MoneyFormatter.parseDecimal(json['endingScenario']),
+      netImpact: MoneyFormatter.parseDecimal(json['netImpact']),
+      deficitProbabilityPct:
+          (json['deficitProbabilityPct'] as num?)?.toDouble() ?? 0.0,
+      pinned: json['pinned'] as bool? ?? false,
+      archived: json['archived'] as bool? ?? false,
+    );
+  }
+}
+
+@immutable
+class CompareScenariosResponseDto {
+  const CompareScenariosResponseDto({
+    required this.baseCurrency,
+    this.scenarios = const [],
+    this.comparisonChart = const [],
+    this.aiComparisonBrief,
+    this.aiModel,
+  });
+
+  final String baseCurrency;
+  final List<ScenarioSummaryDto> scenarios;
+  final List<Map<String, dynamic>> comparisonChart;
+  final String? aiComparisonBrief;
+  final String? aiModel;
+
+  factory CompareScenariosResponseDto.fromJson(Map<String, dynamic> json) {
+    final rawSc = json['scenarios'] as List<dynamic>? ?? const [];
+    final rawChart = json['comparisonChart'] as List<dynamic>? ?? const [];
+    return CompareScenariosResponseDto(
+      baseCurrency: (json['baseCurrency'] ?? 'USD').toString(),
+      scenarios: rawSc
+          .whereType<Map<dynamic, dynamic>>()
+          .map(
+            (e) => ScenarioSummaryDto.fromJson(Map<String, dynamic>.from(e)),
+          )
+          .toList(),
+      comparisonChart: rawChart
+          .whereType<Map<dynamic, dynamic>>()
+          .map((e) => Map<String, dynamic>.from(e))
+          .toList(),
+      aiComparisonBrief: json['aiComparisonBrief']?.toString(),
+      aiModel: json['aiModel']?.toString(),
     );
   }
 }

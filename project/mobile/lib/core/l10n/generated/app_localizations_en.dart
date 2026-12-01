@@ -5160,4 +5160,63 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get healthDimCurrencyExposure => 'Currency Exposure';
+
+  @override
+  String get notificationsClearRead => 'Clear read';
+
+  @override
+  String get notificationsDismiss => 'Dismiss';
+
+  @override
+  String get notificationsSwipeHint => 'Swipe left or right to dismiss';
+
+  @override
+  String get pulseSeverityHigh => 'High';
+
+  @override
+  String get pulseSeverityMedium => 'Medium';
+
+  @override
+  String get pulseSeverityInfo => 'Info';
+
+  @override
+  String get pulseStrengthHigh => 'Strong';
+
+  @override
+  String get pulseStrengthMedium => 'Medium';
+
+  @override
+  String get pulseStrengthLow => 'Low';
+
+  @override
+  String get pulseCalculationMethod => 'Formula';
+
+  @override
+  String get healthEvidenceLabel => 'Supporting records';
+
+  @override
+  String get pulseAiNarrativeLabel => 'AI Executive Synthesis';
+
+  @override
+  String get pulseAiNarrativeGenerating =>
+      'Synthesizing ledger context & Business Memory with Gemma 4...';
+
+  @override
+  String get pulseAiNarrativeRefresh => 'Regenerate';
+
+  @override
+  String get healthAiSynthesisLabel => 'AI Health Synthesis';
+
+  @override
+  String get navDecisionLab => 'Decision Lab';
+
+  @override
+  String get currenciesTabIntel => 'FX Intelligence';
+
+  @override
+  String get decisionLabTitle => 'Decision Lab';
+
+  @override
+  String get decisionLabSubtitle =>
+      'Monte Carlo scenarios, sensitivity & plan vs actuals';
 }

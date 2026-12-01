@@ -56,21 +56,30 @@
     "standard": "Standard",
     "business": "Business",
     "premium": "Premium",
-    "enterprise": "Enterprise"
+    "enterprise": "Enterprise",
+    "vip": "VIP",
+    "startup": "Startup"
   },
   "statuses": {
     "all": "All Status",
     "active": "Active",
     "inactive": "Inactive",
     "new": "New",
-    "lead": "Lead"
+    "lead": "Lead",
+    "archived": "Archived"
   },
   "orderStatuses": {
     "all": "All Orders",
     "completed": "Completed",
     "pending": "Pending",
     "processing": "Processing",
-    "cancelled": "Cancelled"
+    "cancelled": "Cancelled",
+    "paid": "Paid",
+    "partially_paid": "Partially Paid",
+    "unpaid": "Unpaid",
+    "overdue": "Overdue",
+    "draft": "Draft",
+    "sent": "Sent"
   },
   "paymentMethods": {
     "bankTransfer": "Bank Transfer",

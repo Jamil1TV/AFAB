@@ -8,11 +8,13 @@ import com.afab.user.User;
 import com.afab.user.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
 @Service
@@ -47,7 +49,7 @@ public class NotificationService {
         if (user == null || user.getId() == null) {
             return;
         }
-        Notification notification = new Notification(user, type, severity, title, message, actionUrl);
+        Notification notification = new Notification(user, type, severity, title, null, message, null, actionUrl);
         notificationRepository.save(notification);
 
         if (sendEmail && user.getEmail() != null && !user.getEmail().isBlank()) {
@@ -74,45 +76,169 @@ public class NotificationService {
         }
     }
 
+    @Transactional
+    public void notifyUserBilingual(
+            User user,
+            String type,
+            String severity,
+            String titleEn,
+            String titleAr,
+            String messageEn,
+            String messageAr,
+            String actionUrl
+    ) {
+        if (user == null || user.getId() == null) {
+            return;
+        }
+        Notification notification = new Notification(
+                user, type, severity, titleEn, titleAr, messageEn, messageAr, actionUrl
+        );
+        notificationRepository.save(notification);
+    }
+
+    @Async("aiIndexExecutor")
+    public void sendPulseDigestEmailAsync(
+            String toEmail,
+            String firstName,
+            String businessName,
+            List<String> alertSummaries,
+            String lang
+    ) {
+        if (toEmail == null || toEmail.isBlank() || alertSummaries == null || alertSummaries.isEmpty()) {
+            return;
+        }
+        try {
+            emailService.sendPulseHighAlertDigest(toEmail, firstName, businessName, alertSummaries, lang);
+        } catch (Exception e) {
+            log.warn("Non-fatal failure sending Pulse high-alert digest email to {}: {}", toEmail, e.getMessage());
+        }
+    }
+
+    @Async("aiIndexExecutor")
+    public void sendFxAlertEmailAsync(
+            String toEmail,
+            String firstName,
+            String businessName,
+            String alertTitle,
+            String alertMessage,
+            String lang
+    ) {
+        if (toEmail == null || toEmail.isBlank() || alertTitle == null || alertTitle.isBlank()) {
+            return;
+        }
+        try {
+            emailService.sendFxAlertEmail(toEmail, firstName, businessName, alertTitle, alertMessage, lang);
+        } catch (Exception e) {
+            log.warn("Non-fatal failure sending FX alert email to {}: {}", toEmail, e.getMessage());
+        }
+    }
+
     @Transactional(readOnly = true)
     public NotificationsResponse getNotifications(String userEmail) {
+        return getNotifications(userEmail, "en");
+    }
+
+    @Transactional(readOnly = true)
+    public NotificationsResponse getNotifications(String userEmail, String lang) {
+        boolean isAr = lang != null && lang.trim().toLowerCase(Locale.ROOT).startsWith("ar");
         User user = userRepository.findByEmail(userEmail)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found: " + userEmail));
-        List<NotificationDTO> dtos = notificationRepository.findTop30ByUserIdOrderByCreatedAtDesc(user.getId())
+        List<NotificationDTO> dtos = notificationRepository
+                .findTop30ByUserIdAndDismissedAtIsNullOrderByCreatedAtDesc(user.getId())
                 .stream()
-                .map(n -> new NotificationDTO(
-                        n.getId(),
-                        n.getType(),
-                        n.getSeverity(),
-                        n.getTitle(),
-                        n.getMessage(),
-                        n.getActionUrl(),
-                        n.getReadAt(),
-                        n.getCreatedAt()
-                ))
+                .map(n -> toDTO(n, isAr))
                 .toList();
-        long unreadCount = notificationRepository.countByUserIdAndReadAtIsNull(user.getId());
+        long unreadCount = notificationRepository.countByUserIdAndReadAtIsNullAndDismissedAtIsNull(user.getId());
         return new NotificationsResponse(unreadCount, dtos);
     }
 
     @Transactional
     public NotificationsResponse markAsRead(String userEmail, UUID notificationId) {
+        return markAsRead(userEmail, notificationId, "en");
+    }
+
+    @Transactional
+    public NotificationsResponse markAsRead(String userEmail, UUID notificationId, String lang) {
         User user = userRepository.findByEmail(userEmail)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found: " + userEmail));
-        Notification n = notificationRepository.findByIdAndUserId(notificationId, user.getId())
+        Notification n = notificationRepository.findByIdAndUserIdAndDismissedAtIsNull(notificationId, user.getId())
                 .orElseThrow(() -> new ResourceNotFoundException("Notification not found"));
         if (n.getReadAt() == null) {
             n.setReadAt(Instant.now());
             notificationRepository.save(n);
         }
-        return getNotifications(userEmail);
+        return getNotifications(userEmail, lang);
     }
 
     @Transactional
     public NotificationsResponse markAllAsRead(String userEmail) {
+        return markAllAsRead(userEmail, "en");
+    }
+
+    @Transactional
+    public NotificationsResponse markAllAsRead(String userEmail, String lang) {
         User user = userRepository.findByEmail(userEmail)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found: " + userEmail));
         notificationRepository.markAllReadByUserId(user.getId(), Instant.now());
-        return getNotifications(userEmail);
+        return getNotifications(userEmail, lang);
+    }
+
+    @Transactional
+    public NotificationsResponse dismissNotification(String userEmail, UUID notificationId, String lang) {
+        User user = userRepository.findByEmail(userEmail)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found: " + userEmail));
+        Notification n = notificationRepository.findByIdAndUserIdAndDismissedAtIsNull(notificationId, user.getId())
+                .orElseThrow(() -> new ResourceNotFoundException("Notification not found"));
+        Instant now = Instant.now();
+        if (n.getReadAt() == null) {
+            n.setReadAt(now);
+        }
+        n.setDismissedAt(now);
+        notificationRepository.save(n);
+        return getNotifications(userEmail, lang);
+    }
+
+    @Transactional
+    public NotificationsResponse clearReadNotifications(String userEmail, String lang) {
+        User user = userRepository.findByEmail(userEmail)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found: " + userEmail));
+        notificationRepository.dismissAllReadByUserId(user.getId(), Instant.now());
+        return getNotifications(userEmail, lang);
+    }
+
+    private NotificationDTO toDTO(Notification n, boolean isAr) {
+        String title = n.getTitle();
+        String message = n.getMessage();
+        if (isAr) {
+            if (n.getTitleAr() != null && !n.getTitleAr().isBlank()) {
+                title = n.getTitleAr();
+            } else if ("TRIAL_EXPIRING".equalsIgnoreCase(n.getType())) {
+                title = "تنتهي تجربتك المجانية لخطة Plus قريباً";
+            } else if ("TRIAL_STARTED".equalsIgnoreCase(n.getType())) {
+                title = "بدأت تجربتك المجانية لخطة Plus لمدة 7 أيام";
+            } else if ("GRACE_PERIOD_EXPIRING".equalsIgnoreCase(n.getType())) {
+                title = "تنبيه عاجل: مهلة الدفع تنتهي خلال 24 ساعة";
+            }
+
+            if (n.getMessageAr() != null && !n.getMessageAr().isBlank()) {
+                message = n.getMessageAr();
+            } else if ("TRIAL_EXPIRING".equalsIgnoreCase(n.getType())) {
+                message = "تنتهي تجربتك المجانية لخطة Plus خلال 48 ساعة. سيتجدد اشتراكك تلقائياً ما لم تقم بالإلغاء قبل ذلك.";
+            } else if ("TRIAL_STARTED".equalsIgnoreCase(n.getType())) {
+                message = "مرحباً بك في AFAB Plus! يمكنك إدارة ما يصل إلى 3 شركات مجاناً خلال فترة التجربة لمدة 7 أيام.";
+            } else if ("GRACE_PERIOD_EXPIRING".equalsIgnoreCase(n.getType())) {
+                message = "تنتهي مهلة السماح للدفع الفاشل خلال أقل من 24 ساعة. يرجى تحديث وسيلة الدفع لتجنب التراجع إلى الخطة المجانية.";
+            }
+        }
+        return new NotificationDTO(
+                n.getId(),
+                n.getType(),
+                n.getSeverity(),
+                title,
+                message,
+                n.getActionUrl(),
+                n.getReadAt(),
+                n.getCreatedAt()
+        );
     }
 }

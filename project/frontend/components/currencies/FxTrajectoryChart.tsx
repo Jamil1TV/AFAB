@@ -17,6 +17,10 @@ interface FxTrajectoryChartProps {
   onTimeframeChange: (tf: string) => void;
   isLoading?: boolean;
   isArabic?: boolean;
+  sourceLabel?: string;
+  isSynthetic?: boolean;
+  annualizedVolPct?: number;
+  maxDrawdownPct?: number;
 }
 
 export function FxTrajectoryChart({
@@ -27,6 +31,10 @@ export function FxTrajectoryChart({
   onTimeframeChange,
   isLoading = false,
   isArabic = false,
+  sourceLabel,
+  isSynthetic = false,
+  annualizedVolPct,
+  maxDrawdownPct,
 }: FxTrajectoryChartProps) {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [showMovingAverage, setShowMovingAverage] = useState<boolean>(true);
@@ -186,15 +194,24 @@ export function FxTrajectoryChart({
       {/* Top Header & Stat Controls */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-gray-100 dark:border-gray-800/60">
         <div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <span className="afab-card-title tracking-tight">
               {fromCurrency} / {toCurrency}
             </span>
-            <span className="afab-badge afab-badge-primary">
-              Spot Market
+            <span className={`afab-badge ${isSynthetic ? "afab-badge-warning" : "afab-badge-primary"}`}>
+              {sourceLabel === "REAL_HISTORICAL_ECB"
+                ? (isArabic ? "سجل البنك المركزي الأوروبي" : "ECB Historical")
+                : sourceLabel === "REAL_HISTORICAL_MARKET"
+                ? (isArabic ? "بيانات السوق التاريخية" : "Market History")
+                : isSynthetic
+                ? (isArabic ? "تقديري (بدون إنترنت)" : "Offline Fallback")
+                : "Spot Market"}
             </span>
             <span className="text-[10px] font-mono text-gray-400 dark:text-gray-500">
-              Vol: {volatility.toFixed(2)}%
+              {annualizedVolPct !== undefined
+                ? `Ann.Vol: ${annualizedVolPct.toFixed(1)}%`
+                : `Range: ${volatility.toFixed(2)}%`}
+              {maxDrawdownPct !== undefined && ` • DD: -${maxDrawdownPct.toFixed(2)}%`}
             </span>
           </div>
 

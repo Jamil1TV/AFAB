@@ -22,6 +22,7 @@
     "workspace": "WORKSPACE",
     "aiAssistant": "AI Assistant",
     "pulseHealth": "Pulse & Health",
+    "decisionLab": "Decision Lab",
     "calendar": "Calendar",
     "settings": "Settings",
     "new": "New",
@@ -42,7 +43,15 @@
     "search": "Search anything...",
     "upgradeToPro": "Upgrade to Pro",
     "thisMonth": "This Month",
-    "create": "Create"
+    "create": "Create",
+    "notifications": {
+      "title": "Notifications",
+      "markAllRead": "Mark all read",
+      "clearRead": "Clear read",
+      "dismiss": "Dismiss",
+      "swipeHint": "Swipe a notification to dismiss",
+      "empty": "No notifications yet"
+    }
   },
   "kpi": {
     "vsLastMonth": "vs last month",

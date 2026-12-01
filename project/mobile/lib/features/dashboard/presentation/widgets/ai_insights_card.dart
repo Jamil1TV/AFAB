@@ -64,7 +64,11 @@ class AiInsightsCard extends ConsumerWidget {
                     Row(
                       children: [
                         AfabStatusBadge(
-                          label: alert.severity.toUpperCase(),
+                          label: switch (alert.severity.toUpperCase()) {
+                            'HIGH' => l10n.pulseSeverityHigh,
+                            'MEDIUM' => l10n.pulseSeverityMedium,
+                            _ => l10n.pulseSeverityInfo,
+                          },
                           variant: switch (alert.severity.toUpperCase()) {
                             'HIGH' => AfabBadgeVariant.danger,
                             'MEDIUM' => AfabBadgeVariant.warning,

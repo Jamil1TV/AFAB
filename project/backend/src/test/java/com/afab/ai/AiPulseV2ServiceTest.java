@@ -12,11 +12,15 @@ import com.afab.ai.dto.AiWeeklyBriefingDTO;
 import com.afab.ai.service.AiPulseService;
 import com.afab.budgets.service.BudgetService;
 import com.afab.business.Business;
+import com.afab.business.BusinessMemberRepository;
 import com.afab.business.CurrentBusinessService;
 import com.afab.finance.domain.Category;
 import com.afab.finance.domain.Transaction;
 import com.afab.finance.repository.TransactionRepository;
+import com.afab.invoices.domain.Invoice;
+import com.afab.invoices.domain.InvoiceStatus;
 import com.afab.invoices.repository.InvoiceRepository;
+import com.afab.notification.NotificationService;
 import com.afab.receipts.repository.ReceiptRepository;
 import com.afab.user.User;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -206,6 +210,82 @@ class AiPulseV2ServiceTest {
         assertThat(briefing.weekNet()).isEqualByComparingTo("1500.00");
         assertThat(briefing.topExpenseCategory()).isEqualTo("Fuel");
         assertThat(briefing.highlights()).isNotEmpty();
+
+        AiWeeklyBriefingDTO briefingAr = pulseService.getWeeklyBriefing("sam@afab.io", "ar");
+        assertThat(briefingAr.dataCoverageNote()).contains("تستند هذه الأرقام");
+        assertThat(briefingAr.highlights().get(0).headline()).contains("إيرادات 7 أيام");
+    }
+
+    @Test
+    void dispatchesHighAlertInAppAndEmailOnceAndTranslatesToArabic() {
+        NotificationService notificationService = mock(NotificationService.class);
+        BusinessMemberRepository memberRepository = mock(BusinessMemberRepository.class);
+        AiPulseService notifyingPulse = new AiPulseService(
+                currentBusinessService,
+                transactionRepository,
+                budgetService,
+                invoiceRepository,
+                receiptRepository,
+                insightRepository,
+                feedbackRepository,
+                memoryRepository,
+                new ObjectMapper().findAndRegisterModules(),
+                notificationService,
+                memberRepository
+        );
+
+        LocalDate today = LocalDate.now();
+        Invoice overdueInv = mock(Invoice.class);
+        when(overdueInv.getId()).thenReturn(UUID.randomUUID());
+        when(overdueInv.getInvoiceNumber()).thenReturn("INV-900");
+        when(overdueInv.getOutstandingBalance()).thenReturn(new BigDecimal("1250.00"));
+        when(overdueInv.getCurrency()).thenReturn("TND");
+        when(overdueInv.getDueDate()).thenReturn(today.minusDays(8));
+        when(overdueInv.computeEffectiveStatus(today)).thenReturn(InvoiceStatus.OVERDUE);
+        when(invoiceRepository.findAllByBusinessIdWithCustomer(business.getId())).thenReturn(List.of(overdueInv));
+        when(transactionRepository.searchTransactionsWithCategory(eq(business.getId()), any(), any(), any(), isNull(), any()))
+                .thenReturn(List.of());
+        when(memberRepository.findAllActiveMembersWithUserByBusinessId(business.getId())).thenReturn(List.of());
+        when(insightRepository.findByBusinessIdOrderByUpdatedAtDesc(business.getId())).thenReturn(List.of());
+
+        List<AiInsight> persisted = new java.util.ArrayList<>();
+        when(insightRepository.save(any(AiInsight.class))).thenAnswer(inv -> {
+            AiInsight i = inv.getArgument(0);
+            if (i.getId() == null) i.setId(UUID.randomUUID());
+            persisted.add(i);
+            return i;
+        });
+
+        List<AiInsightDTO> arInsights = notifyingPulse.listInsights("sam@afab.io", "ACTIVE", "ar");
+        assertThat(arInsights).isNotEmpty();
+        AiInsightDTO overdueDto = arInsights.stream()
+                .filter(i -> "OVERDUE_INVOICES".equals(i.kind()))
+                .findFirst().orElseThrow();
+        assertThat(overdueDto.title()).contains("فواتير متأخرة");
+        assertThat(overdueDto.summary()).contains("INV-900");
+
+        verify(notificationService, times(1)).notifyUserBilingual(
+                eq(owner),
+                eq("PULSE_HIGH_ALERT"),
+                eq("HIGH"),
+                contains("overdue invoice"),
+                contains("فواتير متأخرة"),
+                anyString(),
+                contains("INV-900"),
+                eq("/dashboard/pulse")
+        );
+        verify(notificationService, times(1)).sendPulseDigestEmailAsync(
+                eq("sam@afab.io"),
+                eq("Sam"),
+                eq("Tunis Logistics"),
+                anyList(),
+                eq("ar")
+        );
+
+        // Second scan with unchanged evidence must not resend notifications or email
+        when(insightRepository.findByBusinessIdOrderByUpdatedAtDesc(business.getId())).thenReturn(List.copyOf(persisted));
+        notifyingPulse.listInsights("sam@afab.io", "ACTIVE", "ar");
+        verifyNoMoreInteractions(notificationService);
     }
 
     private Transaction tx(String desc, BigDecimal amount, Category category, LocalDate date, String receiptUrl) {

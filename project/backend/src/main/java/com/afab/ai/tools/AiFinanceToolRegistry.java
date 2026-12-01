@@ -24,6 +24,8 @@ import com.afab.customers.repository.CustomerRepository;
 import com.afab.customers.service.CustomerFinancialMetricsProvider;
 import com.afab.customers.service.CustomerFinancialMetricsProvider.CustomerMetrics;
 import com.afab.dashboard.dto.DashboardSummaryDTO;
+import com.afab.finance.currency.CurrencyIntelligenceDTOs.CurrencyIntelligenceResponseDTO;
+import com.afab.finance.currency.CurrencyIntelligenceService;
 import com.afab.finance.domain.Category;
 import com.afab.finance.domain.Transaction;
 import com.afab.finance.repository.CategoryRepository;
@@ -88,6 +90,7 @@ public class AiFinanceToolRegistry {
     private final AiCashflowSimulatorService cashflowSimulatorService;
     private final AiPulseService pulseService;
     private final AiFinancialHealthService healthService;
+    private final CurrencyIntelligenceService currencyIntelligenceService;
     private final ObjectMapper objectMapper = new ObjectMapper().findAndRegisterModules();
 
     public AiFinanceToolRegistry(
@@ -136,7 +139,6 @@ public class AiFinanceToolRegistry {
         );
     }
 
-    @Autowired
     public AiFinanceToolRegistry(
             FinanceStatsService financeStatsService,
             TransactionRepository transactionRepository,
@@ -154,6 +156,34 @@ public class AiFinanceToolRegistry {
             @Autowired(required = false) AiPulseService pulseService,
             @Autowired(required = false) AiFinancialHealthService healthService
     ) {
+        this(
+                financeStatsService, transactionRepository, invoiceRepository,
+                customerRepository, customerMetricsProvider, budgetService,
+                recurringRepository, receiptRepository, memoryRepository,
+                vectorRepository, toolAuditRepository, categoryRepository,
+                cashflowSimulatorService, pulseService, healthService, null
+        );
+    }
+
+    @Autowired
+    public AiFinanceToolRegistry(
+            FinanceStatsService financeStatsService,
+            TransactionRepository transactionRepository,
+            InvoiceRepository invoiceRepository,
+            CustomerRepository customerRepository,
+            @Autowired(required = false) CustomerFinancialMetricsProvider customerMetricsProvider,
+            BudgetService budgetService,
+            RecurringTransactionRepository recurringRepository,
+            ReceiptRepository receiptRepository,
+            BusinessMemoryRepository memoryRepository,
+            AiVectorRepository vectorRepository,
+            AiToolAuditRepository toolAuditRepository,
+            @Autowired(required = false) CategoryRepository categoryRepository,
+            @Autowired(required = false) AiCashflowSimulatorService cashflowSimulatorService,
+            @Autowired(required = false) AiPulseService pulseService,
+            @Autowired(required = false) AiFinancialHealthService healthService,
+            @Autowired(required = false) CurrencyIntelligenceService currencyIntelligenceService
+    ) {
         this.financeStatsService = financeStatsService;
         this.transactionRepository = transactionRepository;
         this.invoiceRepository = invoiceRepository;
@@ -169,6 +199,7 @@ public class AiFinanceToolRegistry {
         this.cashflowSimulatorService = cashflowSimulatorService;
         this.pulseService = pulseService;
         this.healthService = healthService;
+        this.currencyIntelligenceService = currencyIntelligenceService;
     }
 
     public List<GatewayToolDefinition> getToolDefinitions() {
@@ -267,6 +298,11 @@ public class AiFinanceToolRegistry {
                 new GatewayToolDefinition(
                         "get_financial_health",
                         "Get the 6-dimension Financial Health Guardian assessment (Revenue Stability, Expense Control, Transaction Quality, Profitability, Liquidity Coverage, Currency Exposure) with transparent formulas, caveats, and evidence.",
+                        schema(Map.of(), List.of())
+                ),
+                new GatewayToolDefinition(
+                        "get_currency_intelligence",
+                        "Get multi-currency FX exposure matrix, settled vs. open receivables FX risk, historical FX volatility, shock impacts (±1%, ±5%, ±10%), and FX snapshot provenance audit.",
                         schema(Map.of(), List.of())
                 ),
                 new GatewayToolDefinition(
@@ -379,6 +415,7 @@ public class AiFinanceToolRegistry {
                 case "simulate_cashflow_forecast" -> runSimulateCashflow(business, args, evidence, charts);
                 case "get_financial_pulse" -> runGetFinancialPulse(business, evidence);
                 case "get_financial_health" -> runGetFinancialHealth(business, evidence);
+                case "get_currency_intelligence" -> runGetCurrencyIntelligence(business, evidence);
                 case "propose_transaction_draft" -> runProposeTransactionDraft(business, args, stagedReceiptAttachmentId, drafts);
                 case "propose_invoice_draft" -> runProposeInvoiceDraft(business, args, drafts);
                 case "propose_budget_draft" -> runProposeBudgetDraft(business, args, drafts);
@@ -1039,6 +1076,38 @@ public class AiFinanceToolRegistry {
                 "totalDimensionsCount", report.totalDimensionsCount(),
                 "disclaimer", report.disclaimer(),
                 "dimensions", report.dimensions()
+        );
+    }
+
+    private Map<String, Object> runGetCurrencyIntelligence(
+            Business business,
+            List<AiEvidenceItem> evidence
+    ) {
+        if (currencyIntelligenceService == null) {
+            return Map.of("error", "Currency intelligence service is unavailable.");
+        }
+        CurrencyIntelligenceResponseDTO intel = currencyIntelligenceService.buildIntelligenceForBusiness(
+                business, false, false
+        );
+        evidence.add(new AiEvidenceItem(
+                "REPORT",
+                "fx-intel-" + LocalDate.now(),
+                "Currency Intelligence (" + intel.overallRiskLevel() + " Risk)",
+                intel.exposures().size() + " foreign currencies • " + intel.settledForeignSharePct() + "% FX volume share",
+                intel.totalOpenForeignReceivablesBase(),
+                intel.baseCurrency(),
+                LocalDate.now().toString(),
+                "/dashboard/currencies"
+        ));
+        return Map.of(
+                "baseCurrency", intel.baseCurrency(),
+                "overallRiskLevel", intel.overallRiskLevel(),
+                "settledForeignSharePct", intel.settledForeignSharePct(),
+                "totalOpenForeignReceivablesBase", intel.totalOpenForeignReceivablesBase(),
+                "totalSettledRevaluationDeltaBase", intel.totalSettledRevaluationDeltaBase(),
+                "portfolioWeightedVolatilityPct", intel.portfolioWeightedVolatilityPct(),
+                "exposures", intel.exposures(),
+                "disclaimer", intel.disclaimer()
         );
     }
 

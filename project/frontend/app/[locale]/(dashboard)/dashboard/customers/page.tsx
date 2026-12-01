@@ -409,15 +409,30 @@ export default function CustomersPage() {
     );
   };
 
+  // Safe dynamic enum translation helper (never throws MISSING_MESSAGE for custom backend values)
+  const translateEnum = (
+    translator: ((key: string) => string) & { has: (key: string) => boolean },
+    value?: string | null
+  ) => {
+    const normalized = (value ?? "").trim().toLowerCase();
+    if (normalized && translator.has(normalized)) {
+      return translator(normalized);
+    }
+    return value || "—";
+  };
+
   // Group & Status badge colors
   const getGroupBadge = (group: CustomerGroup) => {
     switch (group) {
       case "Premium":
+      case "VIP":
         return "afab-badge afab-badge-primary";
       case "Business":
         return "afab-badge afab-badge-info";
       case "Enterprise":
         return "afab-badge afab-badge-success";
+      case "Startup":
+        return "afab-badge afab-badge-warning";
       case "Standard":
       default:
         return "afab-badge afab-badge-neutral";
@@ -429,6 +444,7 @@ export default function CustomersPage() {
       case "Active":
         return "afab-badge afab-badge-success";
       case "Inactive":
+      case "Archived":
         return "afab-badge afab-badge-neutral";
       case "New":
         return "afab-badge afab-badge-primary";
@@ -628,6 +644,8 @@ export default function CustomersPage() {
                 <option value="Business">{tGroups("business")}</option>
                 <option value="Premium">{tGroups("premium")}</option>
                 <option value="Enterprise">{tGroups("enterprise")}</option>
+                <option value="VIP">{tGroups("vip")}</option>
+                <option value="Startup">{tGroups("startup")}</option>
               </select>
 
               {/* Status Filter */}
@@ -733,7 +751,7 @@ export default function CustomersPage() {
                               <Copy className="h-2 w-2 opacity-60" />
                             </span>
                             <span className={getStatusBadge(cust.status)}>
-                              {tStatuses(cust.status.toLowerCase()) || cust.status}
+                              {translateEnum(tStatuses, cust.status)}
                             </span>
                           </div>
                         </div>
@@ -741,7 +759,7 @@ export default function CustomersPage() {
 
                       {/* Group pill */}
                       <span className={getGroupBadge(cust.group)}>
-                        {tGroups(cust.group.toLowerCase()) || cust.group}
+                        {translateEnum(tGroups, cust.group)}
                       </span>
                     </div>
 
@@ -939,7 +957,7 @@ export default function CustomersPage() {
                         {/* Group */}
                         <td className="afab-td px-4 whitespace-nowrap">
                           <span className={getGroupBadge(cust.group)}>
-                            {tGroups(cust.group.toLowerCase()) || cust.group}
+                            {translateEnum(tGroups, cust.group)}
                           </span>
                         </td>
 
@@ -966,7 +984,7 @@ export default function CustomersPage() {
                         {/* Status */}
                         <td className="afab-td px-4 text-center whitespace-nowrap">
                           <span className={getStatusBadge(cust.status)}>
-                            {tStatuses(cust.status.toLowerCase()) || cust.status}
+                            {translateEnum(tStatuses, cust.status)}
                           </span>
                         </td>
 
@@ -1438,7 +1456,7 @@ export default function CustomersPage() {
                                   ? "afab-badge-info"
                                   : "afab-badge-danger"
                             }`}>
-                            {tOrderStatuses(ord.status.toLowerCase()) || ord.status}
+                            {translateEnum(tOrderStatuses, ord.status)}
                           </span>
                         </div>
 
@@ -1617,6 +1635,8 @@ export default function CustomersPage() {
                     <option value="Business">{tGroups("business")}</option>
                     <option value="Premium">{tGroups("premium")}</option>
                     <option value="Enterprise">{tGroups("enterprise")}</option>
+                    <option value="VIP">{tGroups("vip")}</option>
+                    <option value="Startup">{tGroups("startup")}</option>
                   </select>
                 </div>
                 <div>

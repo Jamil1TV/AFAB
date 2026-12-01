@@ -93,6 +93,12 @@ public class AiInsight extends BaseEntity {
     @Column(name = "expires_at")
     private Instant expiresAt;
 
+    @Column(name = "notified_evidence_hash", length = 64)
+    private String notifiedEvidenceHash;
+
+    @Column(name = "notified_at")
+    private Instant notifiedAt;
+
     public AiInsight() {}
 
     public UUID getId() { return id; }
@@ -172,4 +178,10 @@ public class AiInsight extends BaseEntity {
 
     public Instant getExpiresAt() { return expiresAt; }
     public void setExpiresAt(Instant expiresAt) { this.expiresAt = expiresAt; }
+
+    public String getNotifiedEvidenceHash() { return notifiedEvidenceHash; }
+    public void setNotifiedEvidenceHash(String notifiedEvidenceHash) { this.notifiedEvidenceHash = notifiedEvidenceHash; }
+
+    public Instant getNotifiedAt() { return notifiedAt; }
+    public void setNotifiedAt(Instant notifiedAt) { this.notifiedAt = notifiedAt; }
 }

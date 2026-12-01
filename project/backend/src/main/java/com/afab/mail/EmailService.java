@@ -83,4 +83,28 @@ public interface EmailService {
             String ctaUrl,
             String accentColor
     ) {}
+
+    /**
+     * Send an aggregated high-priority AFAB Pulse alert digest email when new HIGH severity
+     * financial anomalies or thresholds are detected.
+     */
+    default void sendPulseHighAlertDigest(
+            String to,
+            String firstName,
+            String businessName,
+            java.util.List<String> alertSummaries,
+            String lang
+    ) {}
+
+    /**
+     * Send a triggered FX rate, volatility, or currency exposure alert notification email.
+     */
+    default void sendFxAlertEmail(
+            String to,
+            String firstName,
+            String businessName,
+            String alertTitle,
+            String alertMessage,
+            String lang
+    ) {}
 }

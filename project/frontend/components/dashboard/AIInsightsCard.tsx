@@ -42,6 +42,7 @@ export function AIInsightsCard({
   currency?: string;
 }) {
   const tAi = useTranslations("Dashboard.ai");
+  const tPulse = useTranslations("AI.pulse");
   const locale = useLocale();
   const isAr = locale === "ar";
   const { openCopilot } = useCopilot();
@@ -50,7 +51,7 @@ export function AIInsightsCard({
 
   useEffect(() => {
     let active = true;
-    AiService.getPulse(false)
+    AiService.getPulse(false, locale)
       .then((res) => {
         if (active) setPulse(res);
       })
@@ -58,7 +59,7 @@ export function AIInsightsCard({
     return () => {
       active = false;
     };
-  }, []);
+  }, [locale]);
 
   const rawRev = summary?.kpiData?.revenue?.rawValue ?? 0;
   const rawExp = summary?.kpiData?.expenses?.rawValue ?? 0;
@@ -113,7 +114,9 @@ export function AIInsightsCard({
                       al.severity
                     )}`}
                   >
-                    {al.severity}
+                    {tPulse.has(`severityLabels.${al.severity}`)
+                      ? tPulse(`severityLabels.${al.severity}`)
+                      : al.severity}
                   </span>
                 </div>
                 <p className="text-[11.5px] leading-relaxed text-gray-600 dark:text-gray-400">
@@ -129,10 +132,10 @@ export function AIInsightsCard({
                         screenContext: { source: "AIInsightsCard", alertType: al.type },
                       })
                     }
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--primary)] hover:underline"
+                    className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[var(--primary)] hover:underline"
                   >
-                    <Sparkles className="h-3 w-3" />
-                    <span>{isAr ? "تحليل مع المساعد" : "Investigate in Copilot"}</span>
+                    <Sparkles className="h-3 w-3 shrink-0" />
+                    <span>{tPulse("investigate")}</span>
                   </button>
                 </div>
               </div>

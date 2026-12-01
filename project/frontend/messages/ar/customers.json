@@ -56,21 +56,30 @@
     "standard": "قياسي",
     "business": "أعمال",
     "premium": "مميز",
-    "enterprise": "شركات"
+    "enterprise": "شركات",
+    "vip": "كبار الشخصيات (VIP)",
+    "startup": "شركة ناشئة"
   },
   "statuses": {
     "all": "جميع الحالات",
     "active": "نشط",
     "inactive": "غير نشط",
     "new": "جديد",
-    "lead": "محتمل"
+    "lead": "محتمل",
+    "archived": "مؤرشف"
   },
   "orderStatuses": {
     "all": "جميع الطلبات",
     "completed": "مكتمل",
     "pending": "معلق",
     "processing": "قيد التنفيذ",
-    "cancelled": "ملغي"
+    "cancelled": "ملغي",
+    "paid": "مدفوع",
+    "partially_paid": "مدفوع جزئياً",
+    "unpaid": "غير مدفوع",
+    "overdue": "متأخر",
+    "draft": "مسودة",
+    "sent": "مُرسل"
   },
   "paymentMethods": {
     "bankTransfer": "تحويل بنكي",

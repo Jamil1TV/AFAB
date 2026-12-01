@@ -20,6 +20,8 @@ import com.afab.budgets.dto.BudgetSummaryDTO;
 import com.afab.budgets.service.BudgetService;
 import com.afab.business.Business;
 import com.afab.business.BusinessAccessGuard;
+import com.afab.business.BusinessMember;
+import com.afab.business.BusinessMemberRepository;
 import com.afab.business.CurrentBusinessService;
 import com.afab.common.exception.ResourceNotFoundException;
 import com.afab.finance.domain.Transaction;
@@ -27,6 +29,7 @@ import com.afab.finance.repository.TransactionRepository;
 import com.afab.invoices.domain.Invoice;
 import com.afab.invoices.domain.InvoiceStatus;
 import com.afab.invoices.repository.InvoiceRepository;
+import com.afab.notification.NotificationService;
 import com.afab.receipts.repository.ReceiptRepository;
 import com.afab.user.User;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -68,6 +71,9 @@ public class AiPulseService {
     private final AiInsightFeedbackRepository feedbackRepository;
     private final BusinessMemoryRepository memoryRepository;
     private final ObjectMapper objectMapper;
+    private final NotificationService notificationService;
+    private final BusinessMemberRepository businessMemberRepository;
+    private final AiPulseNarrativeService narrativeService;
 
     public AiPulseService(
             CurrentBusinessService currentBusinessService,
@@ -85,6 +91,65 @@ public class AiPulseService {
                 null,
                 null,
                 null,
+                null,
+                null,
+                null,
+                null
+        );
+    }
+
+    public AiPulseService(
+            CurrentBusinessService currentBusinessService,
+            TransactionRepository transactionRepository,
+            BudgetService budgetService,
+            InvoiceRepository invoiceRepository,
+            ReceiptRepository receiptRepository,
+            AiInsightRepository insightRepository,
+            AiInsightFeedbackRepository feedbackRepository,
+            BusinessMemoryRepository memoryRepository,
+            ObjectMapper objectMapper
+    ) {
+        this(
+                currentBusinessService,
+                transactionRepository,
+                budgetService,
+                invoiceRepository,
+                receiptRepository,
+                insightRepository,
+                feedbackRepository,
+                memoryRepository,
+                objectMapper,
+                null,
+                null,
+                null
+        );
+    }
+
+    public AiPulseService(
+            CurrentBusinessService currentBusinessService,
+            TransactionRepository transactionRepository,
+            BudgetService budgetService,
+            InvoiceRepository invoiceRepository,
+            ReceiptRepository receiptRepository,
+            AiInsightRepository insightRepository,
+            AiInsightFeedbackRepository feedbackRepository,
+            BusinessMemoryRepository memoryRepository,
+            ObjectMapper objectMapper,
+            NotificationService notificationService,
+            BusinessMemberRepository businessMemberRepository
+    ) {
+        this(
+                currentBusinessService,
+                transactionRepository,
+                budgetService,
+                invoiceRepository,
+                receiptRepository,
+                insightRepository,
+                feedbackRepository,
+                memoryRepository,
+                objectMapper,
+                notificationService,
+                businessMemberRepository,
                 null
         );
     }
@@ -99,7 +164,10 @@ public class AiPulseService {
             @Autowired(required = false) AiInsightRepository insightRepository,
             @Autowired(required = false) AiInsightFeedbackRepository feedbackRepository,
             @Autowired(required = false) BusinessMemoryRepository memoryRepository,
-            @Autowired(required = false) ObjectMapper objectMapper
+            @Autowired(required = false) ObjectMapper objectMapper,
+            @Autowired(required = false) NotificationService notificationService,
+            @Autowired(required = false) BusinessMemberRepository businessMemberRepository,
+            @Autowired(required = false) AiPulseNarrativeService narrativeService
     ) {
         this.currentBusinessService = currentBusinessService;
         this.transactionRepository = transactionRepository;
@@ -110,16 +178,30 @@ public class AiPulseService {
         this.feedbackRepository = feedbackRepository;
         this.memoryRepository = memoryRepository;
         this.objectMapper = objectMapper != null ? objectMapper : new ObjectMapper().findAndRegisterModules();
+        this.notificationService = notificationService;
+        this.businessMemberRepository = businessMemberRepository;
+        this.narrativeService = narrativeService;
     }
 
     @Transactional
     public AiPulseDTO getPulse(String userEmail) {
+        return getPulse(userEmail, "en");
+    }
+
+    @Transactional
+    public AiPulseDTO getPulse(String userEmail, String lang) {
         Business business = currentBusinessService.getCurrentBusiness(userEmail);
-        return buildPulseForBusiness(business);
+        return buildPulseForBusiness(business, lang);
     }
 
     @Transactional
     public AiPulseDTO buildPulseForBusiness(Business business) {
+        return buildPulseForBusiness(business, "en");
+    }
+
+    @Transactional
+    public AiPulseDTO buildPulseForBusiness(Business business, String lang) {
+        boolean isAr = AiPulseLocalizer.isArabic(lang);
         LocalDate today = LocalDate.now();
         YearMonth ym = YearMonth.from(today);
         LocalDate monthStart = ym.atDay(1);
@@ -133,7 +215,7 @@ public class AiPulseService {
         BigDecimal monthNet = monthRev.subtract(monthExp);
 
         ScanOutcome scan = scanCandidates(business, today);
-        List<AiInsight> synced = persistAndSync(business, scan.candidates());
+        List<AiInsight> synced = persistAndSync(business, scan.candidates(), lang);
 
         List<PulseAlert> activeAlerts = synced.stream()
                 .filter(ins -> "ACTIVE".equals(ins.getStatus()) || "ACKNOWLEDGED".equals(ins.getStatus()))
@@ -141,17 +223,11 @@ public class AiPulseService {
                         .comparingInt((AiInsight a) -> severityRank(a.getSeverity()))
                         .thenComparing(AiInsight::getUpdatedAt, Comparator.nullsLast(Comparator.reverseOrder())))
                 .limit(8)
-                .map(ins -> new PulseAlert(
-                        ins.getFingerprint(),
-                        ins.getKind(),
-                        ins.getSeverity(),
-                        ins.getTitle(),
-                        ins.getSummary(),
-                        ins.getMetricValue(),
-                        ins.getCurrency(),
-                        ins.getActionLabel() != null ? ins.getActionLabel() : "Review",
-                        ins.getCopilotPrompt() != null ? ins.getCopilotPrompt() : ins.getTitle(),
-                        ins.getHref() != null ? ins.getHref() : "/dashboard/transactions"
+                .map(ins -> AiPulseLocalizer.toPulseAlert(
+                        ins,
+                        readCalculation(ins.getCalculationJson()),
+                        readEvidence(ins.getEvidenceJson()),
+                        isAr
                 ))
                 .toList();
 
@@ -177,16 +253,26 @@ public class AiPulseService {
 
     @Transactional
     public List<AiInsightDTO> listInsights(String userEmail, String statusFilter) {
+        return listInsights(userEmail, statusFilter, "en");
+    }
+
+    @Transactional
+    public List<AiInsightDTO> listInsights(String userEmail, String statusFilter, String lang) {
+        boolean isAr = AiPulseLocalizer.isArabic(lang);
         Business business = currentBusinessService.getCurrentBusiness(userEmail);
         String normalized = normalizeFilterStatus(statusFilter);
         List<AiInsight> rows;
         if ("ALL".equals(normalized) || "ACTIVE".equals(normalized) || "VISIBLE".equals(normalized)) {
-            rows = persistAndSync(business, scanCandidates(business, LocalDate.now()).candidates());
+            rows = persistAndSync(business, scanCandidates(business, LocalDate.now()).candidates(), lang);
         } else if (insightRepository != null) {
             rows = safeList(insightRepository.findByBusinessIdAndStatusOrderByUpdatedAtDesc(business.getId(), normalized));
         } else {
             rows = List.of();
         }
+
+        List<BusinessMemory> approvedMemories = narrativeService != null
+                ? narrativeService.loadApprovedMemories(business.getId())
+                : List.of();
 
         return rows.stream()
                 .filter(ins -> switch (normalized) {
@@ -197,25 +283,44 @@ public class AiPulseService {
                 .sorted(Comparator
                         .comparingInt((AiInsight a) -> severityRank(a.getSeverity()))
                         .thenComparing(AiInsight::getUpdatedAt, Comparator.nullsLast(Comparator.reverseOrder())))
-                .map(ins -> toDTO(business.getId(), ins))
+                .map(ins -> toDTO(business.getId(), ins, isAr, approvedMemories))
                 .toList();
     }
 
     @Transactional
     public List<AiInsightDTO> refreshInsights(String userEmail) {
+        return refreshInsights(userEmail, "en");
+    }
+
+    @Transactional
+    public List<AiInsightDTO> refreshInsights(String userEmail, String lang) {
+        boolean isAr = AiPulseLocalizer.isArabic(lang);
         Business business = currentBusinessService.getCurrentBusiness(userEmail);
-        List<AiInsight> rows = persistAndSync(business, scanCandidates(business, LocalDate.now()).candidates());
+        List<AiInsight> rows = persistAndSync(business, scanCandidates(business, LocalDate.now()).candidates(), lang);
+        List<BusinessMemory> approvedMemories = narrativeService != null
+                ? narrativeService.loadApprovedMemories(business.getId())
+                : List.of();
         return rows.stream()
                 .filter(ins -> "ACTIVE".equals(ins.getStatus()) || "ACKNOWLEDGED".equals(ins.getStatus()))
                 .sorted(Comparator
                         .comparingInt((AiInsight a) -> severityRank(a.getSeverity()))
                         .thenComparing(AiInsight::getUpdatedAt, Comparator.nullsLast(Comparator.reverseOrder())))
-                .map(ins -> toDTO(business.getId(), ins))
+                .map(ins -> toDTO(business.getId(), ins, isAr, approvedMemories))
                 .toList();
     }
 
     @Transactional
     public AiInsightDTO submitInsightFeedback(String userEmail, UUID insightId, AiInsightFeedbackRequest request) {
+        return submitInsightFeedback(userEmail, insightId, request, "en");
+    }
+
+    @Transactional
+    public AiInsightDTO submitInsightFeedback(
+            String userEmail,
+            UUID insightId,
+            AiInsightFeedbackRequest request,
+            String lang
+    ) {
         User user = currentBusinessService.getCurrentUser(userEmail);
         Business business = currentBusinessService.getCurrentBusiness(userEmail);
         BusinessAccessGuard.assertEditable(business);
@@ -286,11 +391,21 @@ public class AiPulseService {
             }
         }
 
-        return toDTO(business.getId(), saved);
+        return toDTO(business.getId(), saved, AiPulseLocalizer.isArabic(lang));
     }
 
     @Transactional
     public AiInsightDTO updateInsightStatus(String userEmail, UUID insightId, AiInsightStatusRequest request) {
+        return updateInsightStatus(userEmail, insightId, request, "en");
+    }
+
+    @Transactional
+    public AiInsightDTO updateInsightStatus(
+            String userEmail,
+            UUID insightId,
+            AiInsightStatusRequest request,
+            String lang
+    ) {
         Business business = currentBusinessService.getCurrentBusiness(userEmail);
         BusinessAccessGuard.assertEditable(business);
 
@@ -316,16 +431,35 @@ public class AiPulseService {
         }
 
         AiInsight saved = insightRepository.save(insight);
-        return toDTO(business.getId(), saved != null ? saved : insight);
+        return toDTO(business.getId(), saved != null ? saved : insight, AiPulseLocalizer.isArabic(lang));
     }
 
     @Transactional(readOnly = true)
     public AiWeeklyBriefingDTO getWeeklyBriefing(String userEmail) {
+        return getWeeklyBriefing(userEmail, "en", false);
+    }
+
+    @Transactional(readOnly = true)
+    public AiWeeklyBriefingDTO getWeeklyBriefing(String userEmail, String lang) {
+        return getWeeklyBriefing(userEmail, lang, false);
+    }
+
+    @Transactional(readOnly = true)
+    public AiWeeklyBriefingDTO getWeeklyBriefing(String userEmail, String lang, boolean forceAiRefresh) {
         Business business = currentBusinessService.getCurrentBusiness(userEmail);
-        return buildWeeklyBriefingForBusiness(business);
+        return buildWeeklyBriefingForBusiness(business, lang, forceAiRefresh);
     }
 
     public AiWeeklyBriefingDTO buildWeeklyBriefingForBusiness(Business business) {
+        return buildWeeklyBriefingForBusiness(business, "en", false);
+    }
+
+    public AiWeeklyBriefingDTO buildWeeklyBriefingForBusiness(Business business, String lang) {
+        return buildWeeklyBriefingForBusiness(business, lang, false);
+    }
+
+    public AiWeeklyBriefingDTO buildWeeklyBriefingForBusiness(Business business, String lang, boolean forceAiRefresh) {
+        boolean isAr = AiPulseLocalizer.isArabic(lang);
         UUID bizId = business.getId();
         String currency = resolveCurrency(business);
         LocalDate today = LocalDate.now();
@@ -376,47 +510,55 @@ public class AiPulseService {
 
         List<BriefingHighlight> highlights = new ArrayList<>();
         if (revDeltaPct != null) {
-            String dir = revDeltaPct.compareTo(BigDecimal.ZERO) >= 0 ? "up" : "down";
-            highlights.add(new BriefingHighlight(
-                    "REVENUE_DELTA",
-                    revDeltaPct.compareTo(new BigDecimal("-15")) <= 0 ? "MEDIUM" : "INFO",
-                    "7-day revenue " + dir + " " + revDeltaPct.abs().toPlainString() + "%",
-                    weekRev + " " + currency + " vs " + prevRev + " " + currency + " in the prior 7 days.",
-                    "Compare my revenue over the last 7 days against the prior week and explain what changed."
-            ));
+            highlights.add(AiPulseLocalizer.revenueDeltaHighlight(revDeltaPct, weekRev, prevRev, currency, isAr));
         }
         if (topCat != null && topCatAmt.compareTo(BigDecimal.ZERO) > 0) {
-            highlights.add(new BriefingHighlight(
-                    "TOP_SPEND_DRIVER",
-                    "INFO",
-                    "Top 7-day spend: " + topCat,
-                    topCatAmt + " " + currency + " spent in " + topCat + " during the last 7 days.",
-                    "Break down my " + topCat + " expenses for the last 7 days."
-            ));
+            highlights.add(AiPulseLocalizer.topSpendHighlight(topCat, topCatAmt, currency, isAr));
         }
         if (overdueCount > 0) {
-            highlights.add(new BriefingHighlight(
-                    "OVERDUE_RECEIVABLES",
-                    "HIGH",
-                    overdueCount + " overdue invoice(s) need follow-up",
-                    overdueTotal + " " + currency + " remains unpaid past due date.",
-                    "List my overdue invoices and prepare polite payment reminders."
-            ));
+            highlights.add(AiPulseLocalizer.overdueHighlight(overdueCount, overdueTotal, currency, isAr));
         }
         for (CandidateInsight c : candidates) {
             if (highlights.size() >= 5) break;
             if ("OVERDUE_INVOICES".equals(c.kind())) continue;
+            AiInsight transientIns = toTransientEntity(business, c);
+            AiPulseLocalizer.LocalizedText txt = AiPulseLocalizer.formatInsight(transientIns, c.calculation(), c.evidence(), isAr);
             highlights.add(new BriefingHighlight(
                     c.kind(),
                     c.severity(),
-                    c.title(),
-                    c.summary(),
-                    c.copilotPrompt()
+                    txt.title(),
+                    txt.summary(),
+                    txt.copilotPrompt()
             ));
         }
 
-        String coverageNote = "Cash-basis completed transactions and issued invoices (" + weekStart + " to " + today
-                + "). Bank opening balances and supplier AP bills are excluded until configured.";
+        String displayTopCat = (isAr && topCat != null) ? AiPulseLocalizer.categoryDisplayAr(topCat) : topCat;
+        String coverageNote = AiPulseLocalizer.formatCoverageNote(weekStart, today, isAr);
+        List<BusinessMemory> approvedMemories = narrativeService != null
+                ? narrativeService.loadApprovedMemories(bizId)
+                : List.of();
+        AiPulseNarrativeService.NarrativeResult narrative = narrativeService != null
+                ? narrativeService.resolveWeeklyNarrative(
+                        bizId,
+                        business.getName(),
+                        currency,
+                        weekStart,
+                        today,
+                        weekRev,
+                        prevRev,
+                        weekExp,
+                        prevExp,
+                        weekNet,
+                        overdueCount,
+                        overdueTotal,
+                        displayTopCat,
+                        highAlerts,
+                        highlights,
+                        approvedMemories,
+                        isAr,
+                        forceAiRefresh
+                )
+                : AiPulseNarrativeService.NarrativeResult.unavailable();
 
         return new AiWeeklyBriefingDTO(
                 currency,
@@ -437,11 +579,14 @@ public class AiPulseService {
                 overdueTotal,
                 highAlerts,
                 medAlerts,
-                topCat,
+                displayTopCat,
                 topCatAmt,
                 coverageNote,
                 Instant.now(),
-                highlights
+                highlights,
+                narrative.text(),
+                narrative.model(),
+                narrative.status()
         );
     }
 
@@ -635,6 +780,8 @@ public class AiPulseService {
                 calc.put("transactionAmount", tx.getAmount().setScale(2, RoundingMode.HALF_UP));
                 calc.put("categoryMedian", med.setScale(2, RoundingMode.HALF_UP));
                 calc.put("sampleSize", hist.size());
+                calc.put("transactionDescription", tx.getDescription());
+                calc.put("category", catName);
                 out.add(new CandidateInsight(
                         "unusual-tx-" + tx.getId().toString().substring(0, 8),
                         "UNUSUAL_TRANSACTION",
@@ -677,6 +824,7 @@ public class AiPulseService {
                         Map<String, Object> calc = new LinkedHashMap<>();
                         calc.put("amount", a.getAmount().setScale(2, RoundingMode.HALF_UP));
                         calc.put("daysApart", Math.abs(ChronoUnit.DAYS.between(a.getTransactionDate(), b.getTransactionDate())));
+                        calc.put("description", a.getDescription());
                         out.add(new CandidateInsight(
                                 "dup-" + slug(a.getDescription()) + "-" + a.getAmount().stripTrailingZeros().toPlainString(),
                                 "DUPLICATE_EXPENSE",
@@ -729,6 +877,7 @@ public class AiPulseService {
                 calc.put("historicalCategory", expectedCat);
                 calc.put("historicalCount", top.getValue());
                 calc.put("totalMatches", totalPast);
+                calc.put("description", tx.getDescription());
                 out.add(new CandidateInsight(
                         "cat-mismatch-" + tx.getId().toString().substring(0, 8),
                         "CATEGORY_INCONSISTENCY",
@@ -867,6 +1016,7 @@ public class AiPulseService {
                     calc.put("actualSpending", b.actualSpending().setScale(2, RoundingMode.HALF_UP));
                     calc.put("budgetAmount", b.budgetAmount().setScale(2, RoundingMode.HALF_UP));
                     calc.put("percentageConsumed", b.percentageConsumed().setScale(1, RoundingMode.HALF_UP));
+                    calc.put("budgetName", b.name());
                     out.add(new CandidateInsight(
                             "budget-over-" + b.id().toString().substring(0, 8),
                             "BUDGET_BURN",
@@ -902,6 +1052,7 @@ public class AiPulseService {
                             calc.put("dailyBurnRate", dailyBurn.setScale(2, RoundingMode.HALF_UP));
                             calc.put("projectedSpend", projectedSpend.setScale(2, RoundingMode.HALF_UP));
                             calc.put("projectedExhaustDay", Math.min((int) totalDays, projectedFullDay));
+                            calc.put("budgetName", b.name());
                             out.add(new CandidateInsight(
                                     "budget-vel-" + b.id().toString().substring(0, 8),
                                     "BUDGET_BURN",
@@ -968,6 +1119,8 @@ public class AiPulseService {
             calc.put("overdueCount", overdueCount);
             calc.put("overdueTotal", overdueTotal.setScale(2, RoundingMode.HALF_UP));
             calc.put("topOverdueDays", topOverdueDays);
+            calc.put("topInvoiceNumber", topOverdue.getInvoiceNumber());
+            calc.put("topCustomerName", custName);
             out.add(new CandidateInsight(
                     "overdue-invoices",
                     "OVERDUE_INVOICES",
@@ -999,6 +1152,10 @@ public class AiPulseService {
     // -------------------------------------------------------------------------
 
     List<AiInsight> persistAndSync(Business business, List<CandidateInsight> candidates) {
+        return persistAndSync(business, candidates, "en");
+    }
+
+    List<AiInsight> persistAndSync(Business business, List<CandidateInsight> candidates, String lang) {
         if (insightRepository == null) {
             return candidates.stream().map(c -> toTransientEntity(business, c)).toList();
         }
@@ -1013,6 +1170,7 @@ public class AiPulseService {
 
         Set<String> seenFingerprints = new HashSet<>();
         List<AiInsight> result = new ArrayList<>();
+        List<AiInsight> newlyAlertedHigh = new ArrayList<>();
         for (CandidateInsight c : candidates) {
             seenFingerprints.add(c.fingerprint());
             String evidenceHash = computeEvidenceHash(c);
@@ -1045,8 +1203,20 @@ public class AiPulseService {
             }
 
             applyCandidate(entity, c, evidenceHash);
+            boolean shouldNotifyHigh = notificationService != null
+                    && "HIGH".equalsIgnoreCase(entity.getSeverity())
+                    && "ACTIVE".equalsIgnoreCase(entity.getStatus())
+                    && !evidenceHash.equals(entity.getNotifiedEvidenceHash());
+            if (shouldNotifyHigh) {
+                entity.setNotifiedEvidenceHash(evidenceHash);
+                entity.setNotifiedAt(now);
+            }
             AiInsight saved = insightRepository.save(entity);
-            result.add(saved != null ? saved : entity);
+            AiInsight finalEntity = saved != null ? saved : entity;
+            if (shouldNotifyHigh) {
+                newlyAlertedHigh.add(finalEntity);
+            }
+            result.add(finalEntity);
         }
 
         for (AiInsight existing : existingList) {
@@ -1062,7 +1232,84 @@ public class AiPulseService {
                 }
             }
         }
+
+        if (!newlyAlertedHigh.isEmpty()) {
+            dispatchHighAlertNotifications(business, newlyAlertedHigh, lang);
+        }
         return result;
+    }
+
+    private void dispatchHighAlertNotifications(
+            Business business,
+            List<AiInsight> highInsights,
+            String lang
+    ) {
+        if (notificationService == null || highInsights == null || highInsights.isEmpty()) {
+            return;
+        }
+        Map<UUID, User> recipients = new LinkedHashMap<>();
+        if (businessMemberRepository != null && business.getId() != null) {
+            for (BusinessMember m : safeList(businessMemberRepository.findAllActiveMembersWithUserByBusinessId(business.getId()))) {
+                if (m.getUser() != null && m.getUser().getId() != null) {
+                    recipients.put(m.getUser().getId(), m.getUser());
+                }
+            }
+        }
+        if (business.getUser() != null && business.getUser().getId() != null) {
+            recipients.putIfAbsent(business.getUser().getId(), business.getUser());
+        }
+        if (recipients.isEmpty()) {
+            return;
+        }
+
+        boolean isAr = AiPulseLocalizer.isArabic(lang);
+        List<String> emailSummaries = new ArrayList<>();
+        for (AiInsight ins : highInsights) {
+            Map<String, Object> calc = readCalculation(ins.getCalculationJson());
+            List<AiEvidenceItem> evEn = readEvidence(ins.getEvidenceJson());
+            List<AiEvidenceItem> evAr = AiPulseLocalizer.localizeEvidence(evEn, true);
+            AiPulseLocalizer.LocalizedText enTxt = AiPulseLocalizer.formatInsight(ins, calc, evEn, false);
+            AiPulseLocalizer.LocalizedText arTxt = AiPulseLocalizer.formatInsight(ins, calc, evAr, true);
+
+            emailSummaries.add(isAr
+                    ? (arTxt.title() + " — " + arTxt.summary())
+                    : (enTxt.title() + " — " + enTxt.summary()));
+
+            for (User recipient : recipients.values()) {
+                if (Boolean.FALSE.equals(recipient.getEnableAiInsights())) {
+                    continue;
+                }
+                notificationService.notifyUserBilingual(
+                        recipient,
+                        "PULSE_HIGH_ALERT",
+                        "HIGH",
+                        enTxt.title(),
+                        arTxt.title(),
+                        enTxt.summary(),
+                        arTxt.summary(),
+                        "/dashboard/pulse"
+                );
+            }
+        }
+
+        if (emailSummaries.isEmpty()) {
+            return;
+        }
+        String bizName = business.getName() != null ? business.getName() : "AFAB";
+        for (User recipient : recipients.values()) {
+            if (Boolean.FALSE.equals(recipient.getEnableAiInsights())) {
+                continue;
+            }
+            if (recipient.getEmail() != null && !recipient.getEmail().isBlank()) {
+                notificationService.sendPulseDigestEmailAsync(
+                        recipient.getEmail(),
+                        recipient.getFirstName(),
+                        bizName,
+                        emailSummaries,
+                        lang
+                );
+            }
+        }
     }
 
     private AiInsight toTransientEntity(Business business, CandidateInsight c) {
@@ -1109,8 +1356,28 @@ public class AiPulseService {
     }
 
     private AiInsightDTO toDTO(UUID bizId, AiInsight ins) {
+        return toDTO(bizId, ins, false);
+    }
+
+    private AiInsightDTO toDTO(UUID bizId, AiInsight ins, boolean isAr) {
+        List<BusinessMemory> memories = narrativeService != null
+                ? narrativeService.loadApprovedMemories(bizId)
+                : List.of();
+        return toDTO(bizId, ins, isAr, memories);
+    }
+
+    private AiInsightDTO toDTO(
+            UUID bizId,
+            AiInsight ins,
+            boolean isAr,
+            List<BusinessMemory> approvedMemories
+    ) {
         Map<String, Object> calc = readCalculation(ins.getCalculationJson());
-        List<AiEvidenceItem> ev = readEvidence(ins.getEvidenceJson());
+        List<AiEvidenceItem> ev = AiPulseLocalizer.localizeEvidence(readEvidence(ins.getEvidenceJson()), isAr);
+        AiPulseLocalizer.LocalizedText txt = AiPulseLocalizer.formatInsight(ins, calc, ev, isAr);
+        AiPulseNarrativeService.MemoryMatch memMatch = narrativeService != null
+                ? narrativeService.matchMemoryForInsight(ins, calc, ev, approvedMemories, isAr)
+                : null;
         String lastFb = null;
         long fbCount = 0L;
         if (feedbackRepository != null && ins.getId() != null) {
@@ -1126,8 +1393,8 @@ public class AiPulseService {
                 ins.getFingerprint(),
                 ins.getKind(),
                 ins.getSeverity(),
-                ins.getTitle(),
-                ins.getSummary(),
+                txt.title(),
+                txt.summary(),
                 ins.getPeriodFrom(),
                 ins.getPeriodTo(),
                 ins.isPeriodIncomplete(),
@@ -1138,9 +1405,9 @@ public class AiPulseService {
                 ev,
                 ins.getEvidenceStrength(),
                 ins.getDataCoverage(),
-                ins.getRecommendedNextStep(),
-                ins.getActionLabel(),
-                ins.getCopilotPrompt(),
+                txt.recommendedNextStep(),
+                txt.actionLabel(),
+                txt.copilotPrompt(),
                 ins.getHref(),
                 ins.getAnalysisVersion(),
                 ins.getStatus(),
@@ -1149,7 +1416,11 @@ public class AiPulseService {
                 ins.getCreatedAt(),
                 ins.getUpdatedAt(),
                 lastFb,
-                fbCount
+                fbCount,
+                memMatch != null ? memMatch.memoryId() : null,
+                memMatch != null ? memMatch.memoryType() : null,
+                memMatch != null ? memMatch.memoryTitle() : null,
+                memMatch != null ? memMatch.annotation() : null
         );
     }
 

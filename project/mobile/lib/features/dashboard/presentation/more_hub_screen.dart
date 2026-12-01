@@ -32,6 +32,7 @@ class MoreHubScreen extends ConsumerWidget {
 
     final intelligenceItems = [
       (l10n.navPulseHealth, LucideIcons.activity, '/pulse', colors.primary),
+      (l10n.navDecisionLab, LucideIcons.flaskConical, '/decision-lab', colors.primary),
       (l10n.navCurrencies, LucideIcons.coins, '/currencies', colors.warning),
       (l10n.navReports, LucideIcons.chartBar, '/reports', colors.primary),
     ];
