@@ -7,6 +7,7 @@ import 'package:afab_mobile/core/error/error_mapper.dart';
 import 'package:afab_mobile/core/network/dio_client.dart';
 import 'package:afab_mobile/core/network/global_events.dart';
 import 'package:afab_mobile/features/ai/data/ai_dtos.dart';
+import 'package:afab_mobile/features/ai/data/decision_studio_dtos.dart';
 import 'package:afab_mobile/features/ai/data/sse_parser.dart';
 import 'package:afab_mobile/features/ai/domain/message_direction_resolver.dart';
 import 'package:dio/dio.dart';
@@ -817,6 +818,344 @@ class AiRepository {
   Future<void> deleteScenario(String id) async {
     try {
       await dio.delete<void>('/ai/scenarios/$id');
+    } on DioException catch (e) {
+      throw ErrorMapper.fromDio(e);
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Decision Flow Studio Endpoints (/ai/studios/**)
+  // ---------------------------------------------------------------------------
+
+  Future<NodeCatalogResponseDto> getStudioCatalog() async {
+    try {
+      final res = await dio.get<Map<String, dynamic>>('/ai/studios/catalog');
+      return NodeCatalogResponseDto.fromJson(res.data ?? const {});
+    } on DioException catch (e) {
+      throw ErrorMapper.fromDio(e);
+    }
+  }
+
+  Future<List<StudioSummaryDto>> listStudios({bool archived = false}) async {
+    try {
+      final res = await dio.get<List<dynamic>>(
+        '/ai/studios',
+        queryParameters: {'archived': archived},
+      );
+      return (res.data ?? const [])
+          .whereType<Map<dynamic, dynamic>>()
+          .map(
+            (e) => StudioSummaryDto.fromJson(Map<String, dynamic>.from(e)),
+          )
+          .toList();
+    } on DioException catch (e) {
+      throw ErrorMapper.fromDio(e);
+    }
+  }
+
+  Future<StudioDetailDto> createStudio({
+    String? name,
+    String? description,
+    required String sourceType,
+    String? templateKey,
+    String? legacyScenarioId,
+    StudioGraphDocumentDto? graph,
+  }) async {
+    try {
+      final res = await dio.post<Map<String, dynamic>>(
+        '/ai/studios',
+        data: {
+          'name': ?name,
+          'description': ?description,
+          'sourceType': sourceType,
+          'templateKey': ?templateKey,
+          'legacyScenarioId': ?legacyScenarioId,
+          if (graph != null) 'graph': graph.toJson(),
+        },
+      );
+      return StudioDetailDto.fromJson(res.data ?? const {});
+    } on DioException catch (e) {
+      throw ErrorMapper.fromDio(e);
+    }
+  }
+
+  Future<StudioDetailDto> getStudio(String studioId) async {
+    try {
+      final res = await dio.get<Map<String, dynamic>>('/ai/studios/$studioId');
+      return StudioDetailDto.fromJson(res.data ?? const {});
+    } on DioException catch (e) {
+      throw ErrorMapper.fromDio(e);
+    }
+  }
+
+  Future<void> deleteStudio(String studioId) async {
+    try {
+      await dio.delete<void>('/ai/studios/$studioId');
+    } on DioException catch (e) {
+      throw ErrorMapper.fromDio(e);
+    }
+  }
+
+  Future<StudioDetailDto> saveStudioDraft(
+    String studioId, {
+    String? name,
+    String? description,
+    int? expectedDraftVersion,
+    bool createVersionSnapshot = false,
+    String? changeSummary,
+    required StudioGraphDocumentDto graph,
+  }) async {
+    try {
+      final res = await dio.put<Map<String, dynamic>>(
+        '/ai/studios/$studioId/draft',
+        data: {
+          'name': ?name,
+          'description': ?description,
+          'expectedDraftVersion': ?expectedDraftVersion,
+          'createVersionSnapshot': createVersionSnapshot,
+          'changeSummary': ?changeSummary,
+          'graph': graph.toJson(),
+        },
+      );
+      return StudioDetailDto.fromJson(res.data ?? const {});
+    } on DioException catch (e) {
+      throw ErrorMapper.fromDio(e);
+    }
+  }
+
+  Future<GraphValidationReportDto> validateStudioGraph(
+    String studioId, {
+    StudioGraphDocumentDto? graphOverride,
+  }) async {
+    try {
+      final res = await dio.post<Map<String, dynamic>>(
+        '/ai/studios/$studioId/validate',
+        data: graphOverride?.toJson(),
+      );
+      return GraphValidationReportDto.fromJson(res.data ?? const {});
+    } on DioException catch (e) {
+      throw ErrorMapper.fromDio(e);
+    }
+  }
+
+  Future<List<StudioVersionDto>> listStudioVersions(String studioId) async {
+    try {
+      final res = await dio.get<List<dynamic>>('/ai/studios/$studioId/versions');
+      return (res.data ?? const [])
+          .whereType<Map<dynamic, dynamic>>()
+          .map(
+            (e) => StudioVersionDto.fromJson(Map<String, dynamic>.from(e)),
+          )
+          .toList();
+    } on DioException catch (e) {
+      throw ErrorMapper.fromDio(e);
+    }
+  }
+
+  Future<StudioDetailDto> restoreStudioVersion(
+    String studioId,
+    String versionId,
+  ) async {
+    try {
+      final res = await dio.post<Map<String, dynamic>>(
+        '/ai/studios/$studioId/restore/$versionId',
+      );
+      return StudioDetailDto.fromJson(res.data ?? const {});
+    } on DioException catch (e) {
+      throw ErrorMapper.fromDio(e);
+    }
+  }
+
+  Future<StudioRunDto> runStudio(
+    String studioId, {
+    StudioGraphDocumentDto? graphOverride,
+    String? variantId,
+    int? seed,
+    int? monteCarloPaths,
+    bool includeAiBrief = true,
+    String lang = 'en',
+  }) async {
+    try {
+      final res = await dio.post<Map<String, dynamic>>(
+        '/ai/studios/$studioId/runs',
+        queryParameters: {'lang': lang},
+        data: {
+          if (graphOverride != null) 'graphOverride': graphOverride.toJson(),
+          'variantId': ?variantId,
+          'seed': ?seed,
+          'monteCarloPaths': ?monteCarloPaths,
+          'includeAiBrief': includeAiBrief,
+        },
+      );
+      return StudioRunDto.fromJson(res.data ?? const {});
+    } on DioException catch (e) {
+      throw ErrorMapper.fromDio(e);
+    }
+  }
+
+  Future<List<StudioRunDto>> listStudioRuns(String studioId) async {
+    try {
+      final res = await dio.get<List<dynamic>>('/ai/studios/$studioId/runs');
+      return (res.data ?? const [])
+          .whereType<Map<dynamic, dynamic>>()
+          .map((e) => StudioRunDto.fromJson(Map<String, dynamic>.from(e)))
+          .toList();
+    } on DioException catch (e) {
+      throw ErrorMapper.fromDio(e);
+    }
+  }
+
+  Future<List<StudioNodeTraceDto>> getStudioRunTrace(
+    String studioId,
+    String runId,
+  ) async {
+    try {
+      final res = await dio.get<List<dynamic>>(
+        '/ai/studios/$studioId/runs/$runId/trace',
+      );
+      return (res.data ?? const [])
+          .whereType<Map<dynamic, dynamic>>()
+          .map(
+            (e) => StudioNodeTraceDto.fromJson(Map<String, dynamic>.from(e)),
+          )
+          .toList();
+    } on DioException catch (e) {
+      throw ErrorMapper.fromDio(e);
+    }
+  }
+
+  Future<StudioCompareResponseDto> compareStudioRuns(
+    String studioId, {
+    required List<String> runIds,
+    bool includeAiNarrative = true,
+    String lang = 'en',
+  }) async {
+    try {
+      final res = await dio.post<Map<String, dynamic>>(
+        '/ai/studios/$studioId/compare',
+        queryParameters: {'lang': lang},
+        data: {'runIds': runIds, 'includeAiNarrative': includeAiNarrative},
+      );
+      return StudioCompareResponseDto.fromJson(res.data ?? const {});
+    } on DioException catch (e) {
+      throw ErrorMapper.fromDio(e);
+    }
+  }
+
+  Future<StudioAiProposalDto> aiComposeStudio(
+    String studioId, {
+    required String prompt,
+    StudioGraphDocumentDto? currentGraph,
+    String lang = 'en',
+  }) async {
+    try {
+      final res = await dio.post<Map<String, dynamic>>(
+        '/ai/studios/$studioId/ai/compose',
+        queryParameters: {'lang': lang},
+        data: {
+          'prompt': prompt,
+          if (currentGraph != null) 'currentGraph': currentGraph.toJson(),
+        },
+      );
+      return StudioAiProposalDto.fromJson(res.data ?? const {});
+    } on DioException catch (e) {
+      throw ErrorMapper.fromDio(e);
+    }
+  }
+
+  Future<StudioAiProposalDto> aiExplainStudio(
+    String studioId, {
+    String? nodeId,
+    String? runId,
+    String? question,
+    StudioGraphDocumentDto? currentGraph,
+    String lang = 'en',
+  }) async {
+    try {
+      final res = await dio.post<Map<String, dynamic>>(
+        '/ai/studios/$studioId/ai/explain',
+        queryParameters: {'lang': lang},
+        data: {
+          'nodeId': ?nodeId,
+          'runId': ?runId,
+          'question': ?question,
+          if (currentGraph != null) 'currentGraph': currentGraph.toJson(),
+        },
+      );
+      return StudioAiProposalDto.fromJson(res.data ?? const {});
+    } on DioException catch (e) {
+      throw ErrorMapper.fromDio(e);
+    }
+  }
+
+  Future<StudioAiProposalDto> aiSuggestStudio(
+    String studioId, {
+    String? goal,
+    String? runId,
+    StudioGraphDocumentDto? currentGraph,
+    String lang = 'en',
+  }) async {
+    try {
+      final res = await dio.post<Map<String, dynamic>>(
+        '/ai/studios/$studioId/ai/suggest',
+        queryParameters: {'lang': lang},
+        data: {
+          'goal': ?goal,
+          'runId': ?runId,
+          if (currentGraph != null) 'currentGraph': currentGraph.toJson(),
+        },
+      );
+      return StudioAiProposalDto.fromJson(res.data ?? const {});
+    } on DioException catch (e) {
+      throw ErrorMapper.fromDio(e);
+    }
+  }
+
+  Future<StudioDetailDto> aiApplyStudioProposal(
+    String studioId, {
+    required String proposalId,
+    StudioGraphDocumentDto? baseGraph,
+    StudioGraphDocumentDto? approvedGraphDraft,
+    List<StudioAiPatchOpDto>? approvedPatches,
+    bool saveVersionSnapshot = true,
+    String? changeSummary,
+  }) async {
+    try {
+      final res = await dio.post<Map<String, dynamic>>(
+        '/ai/studios/$studioId/ai/apply-proposal',
+        data: {
+          'proposalId': proposalId,
+          if (baseGraph != null) 'baseGraph': baseGraph.toJson(),
+          if (approvedGraphDraft != null)
+            'approvedGraphDraft': approvedGraphDraft.toJson(),
+          if (approvedPatches != null)
+            'approvedPatches': approvedPatches.map((e) => e.toJson()).toList(),
+          'saveVersionSnapshot': saveVersionSnapshot,
+          'changeSummary': ?changeSummary,
+        },
+      );
+      return StudioDetailDto.fromJson(res.data ?? const {});
+    } on DioException catch (e) {
+      throw ErrorMapper.fromDio(e);
+    }
+  }
+
+  Future<StudioAiProposalDto> aiDocumentStudio(
+    String studioId, {
+    String? runId,
+    StudioGraphDocumentDto? currentGraph,
+    String lang = 'en',
+  }) async {
+    try {
+      final res = await dio.post<Map<String, dynamic>>(
+        '/ai/studios/$studioId/ai/document',
+        queryParameters: {'lang': lang},
+        data: {
+          'runId': ?runId,
+          if (currentGraph != null) 'currentGraph': currentGraph.toJson(),
+        },
+      );
+      return StudioAiProposalDto.fromJson(res.data ?? const {});
     } on DioException catch (e) {
       throw ErrorMapper.fromDio(e);
     }

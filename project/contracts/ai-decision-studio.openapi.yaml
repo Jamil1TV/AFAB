@@ -1,0 +1,198 @@
+openapi: 3.0.3
+info:
+  title: AFAB Decision Flow Studio API
+  version: 1.0.0
+  description: |
+    Visual node-based financial modeling, deterministic DAG execution, Monte Carlo simulation,
+    variant comparison, certified exports, authenticated read-only snapshots, and structured Gemma 4 AI assistance.
+    All financial execution runs server-side with BigDecimal precision against read-only tenant-scoped snapshots.
+servers:
+  - url: http://localhost:8080
+security:
+  - bearerAuth: []
+paths:
+  /api/v1/ai/studios/catalog:
+    get:
+      summary: Get registered node catalog, port compatibility rules, and starter templates
+      parameters:
+        - name: lang
+          in: query
+          schema:
+            type: string
+            enum: [en, ar]
+      responses:
+        '200':
+          description: Node catalog and templates
+  /api/v1/ai/studios:
+    get:
+      summary: List decision studios for the active authenticated business
+      parameters:
+        - name: archived
+          in: query
+          schema:
+            type: boolean
+            default: false
+      responses:
+        '200':
+          description: Studio summaries
+    post:
+      summary: Create a studio from blank, template key, legacy scenario ID, or validated graph draft
+      responses:
+        '201':
+          description: Studio created
+  /api/v1/ai/studios/{studioId}:
+    get:
+      summary: Retrieve studio metadata and active draft graph document
+      parameters:
+        - name: studioId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Studio detail
+    patch:
+      summary: Update studio metadata (name, description, pinned, archived)
+      responses:
+        '200':
+          description: Updated studio summary
+    delete:
+      summary: Permanently delete a studio scoped to current business
+      responses:
+        '204':
+          description: Deleted
+  /api/v1/ai/studios/{studioId}/draft:
+    put:
+      summary: Save studio draft with optimistic lock check and optional immutable version snapshot
+      responses:
+        '200':
+          description: Saved studio detail
+        '409':
+          description: Optimistic draft version conflict
+  /api/v1/ai/studios/{studioId}/validate:
+    post:
+      summary: Validate a graph document against node registry, port types, currency rules, ranges, and DAG acyclicity
+      responses:
+        '200':
+          description: Validation diagnostics report
+  /api/v1/ai/studios/{studioId}/runs:
+    get:
+      summary: List execution runs for a studio
+      responses:
+        '200':
+          description: Run summaries
+    post:
+      summary: Execute saved or ad-hoc graph deterministically (sync by default, or async queued job)
+      responses:
+        '200':
+          description: Synchronous run result or async job handle
+  /api/v1/ai/studios/{studioId}/runs/{runId}:
+    get:
+      summary: Get run status and full financial outputs (KPIs, monthly projection, Monte Carlo bands, sensitivity)
+      responses:
+        '200':
+          description: Run result
+  /api/v1/ai/studios/{studioId}/runs/{runId}/trace:
+    get:
+      summary: Get topological per-node execution trace, inputs/outputs metadata, warnings, and evidence refs
+      responses:
+        '200':
+          description: Per-node execution trace
+  /api/v1/ai/studios/{studioId}/runs/{runId}/cancel:
+    post:
+      summary: Cancel a queued/running async studio run where safe
+      responses:
+        '200':
+          description: Updated run status
+  /api/v1/ai/studios/{studioId}/versions:
+    get:
+      summary: List immutable saved versions of a studio
+      responses:
+        '200':
+          description: Version history
+  /api/v1/ai/studios/{studioId}/restore/{versionId}:
+    post:
+      summary: Restore a historical version as the active studio draft
+      responses:
+        '200':
+          description: Restored studio detail
+  /api/v1/ai/studios/{studioId}/duplicate:
+    post:
+      summary: Duplicate studio into an editable variant copy
+      responses:
+        '201':
+          description: Duplicated studio detail
+  /api/v1/ai/studios/{studioId}/compare:
+    post:
+      summary: Compare 2 to 4 completed runs or variants side by side
+      responses:
+        '200':
+          description: Run comparison result
+  /api/v1/ai/studios/{studioId}/export:
+    post:
+      summary: Export studio run table/report as CSV, XLSX, or branded OpenPDF
+      responses:
+        '200':
+          description: Binary report stream
+  /api/v1/ai/studios/{studioId}/shares:
+    post:
+      summary: Create an authenticated expiring read-only run snapshot share link
+      responses:
+        '201':
+          description: Share snapshot metadata and token
+  /api/v1/ai/studios/{studioId}/shares/{shareId}:
+    delete:
+      summary: Revoke an active share snapshot
+      responses:
+        '204':
+          description: Revoked
+  /api/v1/ai/studios/shares/{token}:
+    get:
+      summary: Retrieve an authenticated read-only share snapshot without exposing raw ledger transactions
+      responses:
+        '200':
+          description: Sanitized read-only share snapshot
+  /api/v1/ai/studios/{studioId}/ai/compose:
+    post:
+      summary: Draft or extend a graph fragment from natural language using Gemma 4 (requires user approval)
+      responses:
+        '200':
+          description: Validated AI graph draft proposal
+  /api/v1/ai/studios/{studioId}/ai/explain:
+    post:
+      summary: Explain a selected node calculation, inputs, formula, and evidence refs
+      responses:
+        '200':
+          description: Grounded AI explanation
+  /api/v1/ai/studios/{studioId}/ai/suggest:
+    post:
+      summary: Diagnose graph issues or propose ranked parameter patches with before/after preview
+      responses:
+        '200':
+          description: Structured AI diagnostic and patch proposal
+  /api/v1/ai/studios/{studioId}/ai/apply-proposal:
+    post:
+      summary: Apply an explicitly approved and server-validated AI graph or patch proposal
+      responses:
+        '200':
+          description: Updated studio draft
+  /api/v1/ai/studios/{studioId}/ai/document:
+    post:
+      summary: Generate grounded model documentation and executive risk notes from a completed run
+      responses:
+        '200':
+          description: Documented executive brief
+  /api/v1/ai/studios/{studioId}/ai/map-import:
+    post:
+      summary: Preview an uploaded staged CSV/XLSX/PDF attachment and propose typed field mappings
+      responses:
+        '200':
+          description: Proposed tabular preview and column mapping
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

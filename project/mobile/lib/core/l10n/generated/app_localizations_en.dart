@@ -5214,9 +5214,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get currenciesTabIntel => 'FX Intelligence';
 
   @override
-  String get decisionLabTitle => 'Decision Lab';
+  String get decisionLabTitle => 'Decision Lab & Studio';
 
   @override
   String get decisionLabSubtitle =>
-      'Monte Carlo scenarios, sensitivity & plan vs actuals';
+      'Visual flow studio, Monte Carlo scenarios, sensitivity & plan vs actuals';
+
+  @override
+  String get decisionLabTabStudio => 'Visual Studio';
+
+  @override
+  String get decisionLabTabQuickBuilder => 'Quick Builder';
+
+  @override
+  String get decisionLabTabVault => 'Vault & Compare';
+
+  @override
+  String get openInVisualStudio => 'Open in Visual Studio';
 }

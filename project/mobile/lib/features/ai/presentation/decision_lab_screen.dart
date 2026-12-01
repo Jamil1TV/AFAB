@@ -4,6 +4,7 @@ import 'package:afab_mobile/core/theme/afab_colors.dart';
 import 'package:afab_mobile/core/theme/appearance_settings.dart';
 import 'package:afab_mobile/features/ai/data/ai_dtos.dart';
 import 'package:afab_mobile/features/ai/data/ai_repository.dart';
+import 'package:afab_mobile/features/ai/presentation/studio/studio_workspace_tab.dart';
 import 'package:afab_mobile/shared/widgets/afab_button.dart';
 import 'package:afab_mobile/shared/widgets/afab_card.dart';
 import 'package:afab_mobile/shared/widgets/afab_loader.dart';
@@ -25,7 +26,9 @@ class DecisionLabScreen extends ConsumerStatefulWidget {
 }
 
 class _DecisionLabScreenState extends ConsumerState<DecisionLabScreen> {
-  int _tab = 0; // 0: Builder, 1: Saved & Compare
+  int _tab = 0; // 0: Visual Studio, 1: Quick Builder, 2: Vault & Compare
+  String? _activeStudioId;
+  bool _convertingStudio = false;
   DecisionLabContextDto? _context;
   DecisionLabSimulationResultDto? _result;
   List<ScenarioSummaryDto> _saved = const [];
@@ -172,7 +175,7 @@ class _DecisionLabScreenState extends ConsumerState<DecisionLabScreen> {
 
   Future<void> _loadSaved(String id) async {
     setState(() {
-      _tab = 0;
+      _tab = 1;
       _simulating = true;
     });
     try {
@@ -184,6 +187,39 @@ class _DecisionLabScreenState extends ConsumerState<DecisionLabScreen> {
       if (mounted) AfabToast.showError(context, e.toString());
     } finally {
       if (mounted) setState(() => _simulating = false);
+    }
+  }
+
+  Future<void> _openLegacyInStudio({
+    String? legacyScenarioId,
+    String? overrideName,
+  }) async {
+    setState(() => _convertingStudio = true);
+    try {
+      final repo = ref.read(aiRepositoryProvider);
+      var scId = legacyScenarioId;
+      if (scId == null || scId.isEmpty) {
+        final saved = await repo.saveScenario(_buildPayload(), lang: _lang());
+        scId = saved.scenarioId;
+        if (mounted) setState(() => _result = saved);
+      }
+      if (scId == null || scId.isEmpty) {
+        throw Exception('Missing scenario id');
+      }
+      final created = await repo.createStudio(
+        sourceType: 'LEGACY_SCENARIO',
+        legacyScenarioId: scId,
+        name: overrideName,
+      );
+      if (!mounted) return;
+      setState(() {
+        _activeStudioId = created.id;
+        _tab = 0;
+      });
+    } catch (e) {
+      if (mounted) AfabToast.showError(context, e.toString());
+    } finally {
+      if (mounted) setState(() => _convertingStudio = false);
     }
   }
 
@@ -206,7 +242,8 @@ class _DecisionLabScreenState extends ConsumerState<DecisionLabScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final colors = context.afabColors;
-    final isAr = _lang().startsWith('ar');
+    final localeCode = Localizations.localeOf(context).languageCode;
+    final isAr = localeCode.startsWith('ar');
 
     return Scaffold(
       appBar: AppBar(
@@ -232,12 +269,15 @@ class _DecisionLabScreenState extends ConsumerState<DecisionLabScreen> {
                   items: [
                     AfabSegmentItem(
                       value: 0,
-                      label: isAr ? 'بناء السيناريو' : 'Simulator',
+                      label: l10n.decisionLabTabStudio,
                     ),
                     AfabSegmentItem(
                       value: 1,
-                      label:
-                          '${isAr ? 'المحفوظة والمقارنة' : 'Vault & Compare'} (${_saved.length})',
+                      label: l10n.decisionLabTabQuickBuilder,
+                    ),
+                    AfabSegmentItem(
+                      value: 2,
+                      label: '${l10n.decisionLabTabVault} (${_saved.length})',
                     ),
                   ],
                   selectedValue: _tab,
@@ -245,6 +285,12 @@ class _DecisionLabScreenState extends ConsumerState<DecisionLabScreen> {
                 ),
                 const SizedBox(height: 14),
                 if (_tab == 0)
+                  StudioWorkspaceTab(
+                    isArabic: isAr,
+                    langCode: localeCode,
+                    initialStudioId: _activeStudioId,
+                  )
+                else if (_tab == 1)
                   _buildSimulatorTab(context, colors, isAr)
                 else
                   _buildVaultAndCompareTab(context, colors, isAr),
@@ -488,6 +534,18 @@ class _DecisionLabScreenState extends ConsumerState<DecisionLabScreen> {
                           : (res.verdict == 'TIGHT'
                               ? AfabBadgeVariant.warning
                               : AfabBadgeVariant.success),
+                    ),
+                    const SizedBox(width: 6),
+                    IconButton(
+                      tooltip: context.l10n.openInVisualStudio,
+                      onPressed: _convertingStudio
+                          ? null
+                          : () => _openLegacyInStudio(
+                                legacyScenarioId: res.scenarioId,
+                                overrideName: res.name,
+                              ),
+                      icon: Icon(LucideIcons.workflow,
+                          size: 17, color: colors.primary),
                     ),
                   ],
                 ),
@@ -802,10 +860,25 @@ class _DecisionLabScreenState extends ConsumerState<DecisionLabScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      AfabButton(
-                        label: isAr ? 'فتح' : 'Inspect',
-                        compact: true,
-                        onPressed: () => _loadSaved(sc.id),
+                      Wrap(
+                        spacing: 6,
+                        children: [
+                          AfabButton(
+                            label: isAr ? 'فتح' : 'Inspect',
+                            compact: true,
+                            onPressed: () => _loadSaved(sc.id),
+                          ),
+                          OutlinedButton.icon(
+                            onPressed: _convertingStudio
+                                ? null
+                                : () => _openLegacyInStudio(
+                                      legacyScenarioId: sc.id,
+                                      overrideName: sc.name,
+                                    ),
+                            icon: const Icon(LucideIcons.workflow, size: 14),
+                            label: Text(isAr ? 'استوديو' : 'Flow'),
+                          ),
+                        ],
                       ),
                       IconButton(
                         icon: Icon(LucideIcons.trash2,

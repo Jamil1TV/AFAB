@@ -1567,6 +1567,10 @@
   "healthAiSynthesisLabel": "التحليل الموجز بالذكاء الاصطناعي",
   "navDecisionLab": "مختبر القرارات",
   "currenciesTabIntel": "ذكاء العملات",
-  "decisionLabTitle": "مختبر القرارات المالية",
-  "decisionLabSubtitle": "محاكاة مونت كارلو، محركات الحساسية والخطة مقابل الواقع"
+  "decisionLabTitle": "مختبر القرارات والاستوديو",
+  "decisionLabSubtitle": "استوديو التدفقات البصري، محاكاة مونت كارلو، الحساسية والخطة مقابل الواقع",
+  "decisionLabTabStudio": "الاستوديو البصري",
+  "decisionLabTabQuickBuilder": "البناء السريع",
+  "decisionLabTabVault": "الأرشيف والمقارنة",
+  "openInVisualStudio": "فتح في الاستوديو البصري"
 }

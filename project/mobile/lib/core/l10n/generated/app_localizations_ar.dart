@@ -5179,9 +5179,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get currenciesTabIntel => 'ذكاء العملات';
 
   @override
-  String get decisionLabTitle => 'مختبر القرارات المالية';
+  String get decisionLabTitle => 'مختبر القرارات والاستوديو';
 
   @override
   String get decisionLabSubtitle =>
-      'محاكاة مونت كارلو، محركات الحساسية والخطة مقابل الواقع';
+      'استوديو التدفقات البصري، محاكاة مونت كارلو، الحساسية والخطة مقابل الواقع';
+
+  @override
+  String get decisionLabTabStudio => 'الاستوديو البصري';
+
+  @override
+  String get decisionLabTabQuickBuilder => 'البناء السريع';
+
+  @override
+  String get decisionLabTabVault => 'الأرشيف والمقارنة';
+
+  @override
+  String get openInVisualStudio => 'فتح في الاستوديو البصري';
 }

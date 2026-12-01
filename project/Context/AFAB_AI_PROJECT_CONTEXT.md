@@ -1,7 +1,7 @@
 # AFAB — AI Project Context
 > **Purpose:** Read this file before changing AFAB. It is the shared source of truth for AI coding agents working across the frontend and backend.
 >
-> **Last updated:** 23 November 2026 (post P0 Security Hardening & P1 Business Finance Foundation execution; verified with automated backend unit + PostgreSQL 16 / Redis 7 / MinIO integration tests and Next.js production build).
+> **Last updated:** 01 December 2026 (post **AFAB Decision Flow Studio**, Decision Lab Quick Builder, Currency Intelligence, Pulse v2 & Financial Health Guardian, and Mobile Studio implementation; verified against backend integration/unit tests, Next.js build, and Flutter test suite).
 
 ## 1. Product identity
 **AFAB** means **AI Finance Assistant for Business**. It is a SaaS financial-management platform for small businesses. Its core purpose is to help owners organize income and expenses, monitor financial performance, and make informed decisions from a clear dashboard.
@@ -28,16 +28,10 @@ Read this file and the relevant specialized context before editing:
 
 ## 3. Verified technology stack
 
-### Frontend
-From `frontend/package.json` and source:
-- Next.js 16.2.10 App Router
-- React 19.2.4, TypeScript
-- Tailwind CSS v4
-- shadcn component ecosystem
-- `next-intl` for English/Arabic routing and translations
-- `next-themes`
-- `lucide-react`, Recharts, Framer Motion
-- ESLint 9 and npm lockfile
+### Frontend & Mobile
+From `project/frontend/package.json` and `project/mobile/pubspec.yaml`:
+- Web: Next.js 16.4.6 App Router, React 19.2.4, TypeScript, Tailwind CSS v4, `@xyflow/react ^13.0.3`, `elkjs ^0.12.2`, Recharts, `next-intl` (EN/AR RTL)
+- Mobile: Flutter 3.44.8 / Dart 3.12.2, Riverpod, Dio, `fl_chart`, `lucide_icons_flutter`, `decimal`, EN/AR RTL localization (`l10n`)
 
 **Important:** This repository uses **Next.js, not Vite**. Do not migrate frameworks unless explicitly requested.
 
@@ -87,15 +81,19 @@ This is a modular monolith organized mainly by backend feature/package. Keep bus
 - Public landing page, auth flows (memory-only access tokens, HttpOnly cookie refresh with single-flight deduplication, zero `localStorage` tokens), onboarding, English/Arabic RTL support.
 - Dashboard (with live KPIs, Budget Progress widget, deterministic budget & overdue invoice reminders, real top customers), Transactions (with FX snapshot preview/lock & private receipt attach/download/delete drawer), Expenses, Revenue, Invoices (real lifecycle & payment recording UI), Customers (backend-only with explicit error states), Budgets (`/dashboard/budgets`), Recurring Transactions (`/dashboard/recurring`), Reports, Currencies, Settings (including account deletion preflight modal).
 
-### Deferred to P2 / P3 (not yet implemented)
-- Self-hosted AI features (**Gemma 4 E4B via Ollama, EmbeddingGemma 2, pgvector**), Savings Goals, Investments, Calendar/Notifications, Team Invitations, Billing/Payment Gateway, and external bank/accounting integrations.
+### Self-Hosted AI, Decision Lab & Flow Studio (`V24`–`V34`)
+- **AFAB AI Copilot & Business Memory (`V24`–`V26`, `gemma4:e4b` + `embeddinggemma-2:270m` via Ollama):** Tenant-scoped RAG over pgvector + lexical hybrid search, streaming SSE chat, file attachment staging (`AiAttachmentService`), read-only tool calls, and explicit confirmation gates for writes. Third-party external LLM APIs remain prohibited.
+- **AFAB Pulse v2 & Financial Health Guardian (`V29`–`V31`):** Deterministic financial rules, weekly executive briefing, dismiss/snooze feedback learning loop, 6-dimension health scoring with `NO_DATA` / coverage distinction, and optional cached AI narrative synthesis.
+- **Currency Intelligence & Decision Lab Quick Builder (`V27`–`V28`):** Multi-currency FX risk simulator, live rate feeds, deterministic 7-preset what-if cashflow scenarios (`/api/v1/ai/scenarios/**`), 1,000-path seeded Monte Carlo simulation, sensitivity drivers, and plan-vs-actual variance.
+- **AFAB Decision Flow Studio (`V33`, `project/contracts/ai-decision-studio.openapi.yaml`):** Canonical `schemaVersion: 1` visual node-based financial DAG modeling shared across Spring Boot, Web (`@xyflow/react` + `elkjs`), and Flutter Mobile (`InteractiveViewer` Canvas + accessible Outline mode). Includes 36 registered node types across 7 categories, 17 typed ports with widening rules, 8 runnable industry templates, AST-safe `BigDecimal` formula parser (`SafeFormulaEvaluator`), optimistic `draftVersion` locking (`409 Conflict`), immutable version history/restore, 2–4 run/variant comparison, CSV/XLSX/OpenPDF/PNG export, expiring authenticated read-only share links, and Gemma 4 JSON-Schema structured Studio Assistant with human approval gates (`apply-proposal`).
+- **Remaining future items:** Savings Goals, Investments, Team Invitations (beyond ownership transfer), Billing/Payment Gateway, and external open-banking/ERP connectors.
 
 ## 6. Product decisions and inconsistencies
 
-### 6.1 AI scope
-Product summaries and rules say AI is excluded from MVP and prohibit third-party AI/LLM APIs; future AI is envisioned as self-hosted/internal. The frontend contains AI-themed UI, but the inspected backend does not show a complete AI inference service.
+### 6.1 Self-Hosted AI Scope & Boundaries
+AFAB integrates self-hosted AI via Ollama (`gemma4:e4b` for chat/synthesis/studio drafting, `embeddinggemma-2:270m` 768-dim vectors in PostgreSQL pgvector). Third-party external LLM APIs (OpenAI, Anthropic, Gemini) remain strictly prohibited.
 
-**Agent rule:** Do not integrate OpenAI, Anthropic, Gemini, or another third-party AI API unless the owner explicitly changes this rule. Distinguish UI, placeholders, deterministic analytics, and actual model-backed capabilities. Never fabricate AI outputs or imply a model is connected when it is not.
+**Agent rule:** All monetary calculations, ratios, taxes, FX conversions, and Monte Carlo simulations run deterministically on the Java backend with `BigDecimal` precision. LLMs only summarize grounded server outputs or propose drafts/patches that pass strict server validation and require explicit user approval before persistence or mutation.
 
 ### 6.2 Multi-business support (Implemented in Phase 4)
 Multi-business support is active:
@@ -145,13 +143,14 @@ Controllers found in source:
 - `/api/v1/reports/**` (P&L, Cash Flow, comparisons, CSV & OpenPDF exports)
 - `/api/v1/subscription/**` (plans, trials, entitlements, atomic usage quotas)
 - `/api/v1/currencies/**` (live FX quotes, rate alerts, non-destructive base currency updates)
+- `/api/v1/ai/**` (Copilot conversations, memories, attachments, Pulse v2 `/pulse/briefing`, Health Guardian `/health-guardian`, Decision Lab `/scenarios/**`, and Decision Flow Studio `/studios/**`)
 - `/api/v1/user/**` (profile, sessions, deletion preflight, safe account deletion)
 - `/api/v1/health`
 
-See `AFAB_BACKEND_CONTEXT.md` for endpoint details.
+See `AFAB_BACKEND_CONTEXT.md` and `project/contracts/ai-decision-studio.openapi.yaml` for endpoint details.
 
 ## 8. Database and tenant isolation
-- Flyway migrations are in `backend/src/main/resources/db/migration/`; migrations **V1 through V23** are active and verified on PostgreSQL 16.
+- Flyway migrations are in `backend/src/main/resources/db/migration/`; migrations **V1 through V34** (`V33__decision_flow_studio.sql`, `V34__add_auth_provider_to_users.sql`) are forward-only and verified on PostgreSQL 16 + pgvector.
 - `business_members` table provides many-to-many user-to-business mappings with roles (`OWNER`, `ADMIN`, `MEMBER`).
 - Every financial record (`Transaction`, `Category`, `Customer`, `Invoice`, `Payment`, `RecurringTransaction`, `Receipt`, `Budget`) is strictly scoped by `business_id`.
 - Tenant isolation is strictly enforced server-side: foreign `X-Business-Id` or direct cross-tenant entity IDs return `403 Forbidden`.

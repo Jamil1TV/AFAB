@@ -2499,6 +2499,10 @@
   "healthAiSynthesisLabel": "AI Health Synthesis",
   "navDecisionLab": "Decision Lab",
   "currenciesTabIntel": "FX Intelligence",
-  "decisionLabTitle": "Decision Lab",
-  "decisionLabSubtitle": "Monte Carlo scenarios, sensitivity & plan vs actuals"
+  "decisionLabTitle": "Decision Lab & Studio",
+  "decisionLabSubtitle": "Visual flow studio, Monte Carlo scenarios, sensitivity & plan vs actuals",
+  "decisionLabTabStudio": "Visual Studio",
+  "decisionLabTabQuickBuilder": "Quick Builder",
+  "decisionLabTabVault": "Vault & Compare",
+  "openInVisualStudio": "Open in Visual Studio"
 }

@@ -370,6 +370,10 @@ public class OllamaModelGateway implements AiModelGateway {
             root.put("tools", tools);
         }
 
+        if (request.responseFormatSchema() != null && !request.responseFormatSchema().isEmpty()) {
+            root.put("format", request.responseFormatSchema());
+        }
+
         Map<String, Object> options = new LinkedHashMap<>();
         options.put("num_ctx", request.numCtx() > 0 ? request.numCtx() : properties.getNumCtx());
         options.put("num_predict", request.maxTokens() > 0 ? request.maxTokens() : properties.getMaxOutputTokens());

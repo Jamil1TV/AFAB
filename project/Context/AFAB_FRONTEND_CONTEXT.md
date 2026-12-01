@@ -6,10 +6,11 @@
 The frontend provides public marketing pages, authentication/onboarding, dashboard and finance views, settings, and plan UI. It must call Spring Boot for persisted user/financial data. It is not the source of truth for financial calculations, permissions, business limits, or subscription entitlements.
 
 ## 2. Actual stack
-- Next.js 16.2.10 App Router
+- Next.js 16.4.6 App Router
 - React 19.2.4, TypeScript
 - Tailwind CSS 4
 - shadcn component ecosystem and local primitives
+- `@xyflow/react ^13.0.3` & `elkjs ^0.12.2` (Decision Flow Studio visual DAG editor & layout)
 - `next-intl` for English/Arabic locale routing
 - `next-themes`, `lucide-react`, Recharts, Framer Motion
 - `date-fns`, Sonner, ESLint 9
@@ -215,13 +216,11 @@ npm run build
 ```
 Also verify English/Arabic, RTL, responsive widths, empty/loading/error states, unauthorized behavior, and console output. Do not claim a check passed unless it was run.
 
-## 13. Known gaps
-- AI UI exists, but no complete backend AI service was found; product notes exclude third-party AI APIs from MVP.
-- Plan UI is local/presentation-oriented; no verified payment/subscription API was found in the backend controller inventory.
-- Multi-business limits are requested, but backend currently models one business per user.
-- Some widgets/sample data may be illustrative; inspect each data path.
+## 13. Feature Coverage Notes
+- `/dashboard/decision-lab` integrates both the **Visual Decision Flow Studio** (`components/ai/studio/*`, `lib/api/decision-studio.ts`) and **Quick Builder / Vault / Compare Arena**, preserving existing scenario workflows and providing one-click "Open in Visual Studio" conversion.
+- `/dashboard/pulse` integrates Pulse v2 weekly executive briefing, dismissal/snooze feedback loop, and 6-dimension Financial Health Guardian.
+- `/dashboard/currencies` integrates FX Intelligence, live rate converter, risk simulator, and base currency migration.
 - `proxy.ts` uses a readable cookie and must never replace backend authorization.
-- Do not assume each settings screen has matching backend endpoints; compare service methods with controllers.
 
 ## 14. Frontend change checklist
 - [ ] Read shared context and inspect component, service, and adjacent patterns.

@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
 import {
   Activity,
@@ -13,6 +14,7 @@ import {
   FlaskConical,
   GitCompare,
   Layers,
+  LayoutTemplate,
   Loader2,
   Pin,
   PinOff,
@@ -27,6 +29,7 @@ import {
   Users,
   Clock,
   Globe,
+  Workflow,
 } from "lucide-react";
 import {
   Area,
@@ -55,11 +58,24 @@ import {
   DecisionPresetType,
   ScenarioSummary,
 } from "@/lib/api/ai";
+import {
+  DecisionStudioApi,
+  type NodeCatalogResponse,
+  type StudioSummary,
+} from "@/lib/api/decision-studio";
 import { formatCurrency } from "@/lib/currency";
 import { chartTooltipStyle, CHART_PALETTE } from "@/lib/design-tokens";
 import { toast } from "sonner";
 
-type LabTab = "builder" | "saved" | "compare";
+const StudioWorkspace = dynamic(
+  () =>
+    import("@/components/ai/studio/StudioWorkspace").then(
+      (m) => m.StudioWorkspace
+    ),
+  { ssr: false }
+);
+
+type LabTab = "studio" | "templates" | "builder" | "saved" | "compare";
 
 interface PresetMeta {
   key: DecisionPresetType;
@@ -146,7 +162,13 @@ export default function DecisionLabPage() {
   const t = useTranslations("AI.decisionLab");
   const { openCopilot } = useCopilot();
 
-  const [tab, setTab] = useState<LabTab>("builder");
+  const [tab, setTab] = useState<LabTab>("studio");
+  const [activeStudioId, setActiveStudioId] = useState<string | null>(null);
+  const [pendingTemplateKey, setPendingTemplateKey] = useState<string | null>(null);
+  const [studioCatalog, setStudioCatalog] = useState<NodeCatalogResponse | null>(null);
+  const [savedStudios, setSavedStudios] = useState<StudioSummary[]>([]);
+  const [loadingStudioGallery, setLoadingStudioGallery] = useState(false);
+  const [convertingToStudio, setConvertingToStudio] = useState(false);
   const [context, setContext] = useState<DecisionLabContext | null>(null);
   const [loadingContext, setLoadingContext] = useState(true);
 
@@ -171,7 +193,12 @@ export default function DecisionLabPage() {
   const [fxShockPct, setFxShockPct] = useState<string>("-8");
 
   const [result, setResult] = useState<DecisionLabSimulationResult | null>(null);
+  const resultRef = useRef<DecisionLabSimulationResult | null>(null);
   const [simulating, setSimulating] = useState(false);
+
+  useEffect(() => {
+    resultRef.current = result;
+  }, [result]);
   const [savingScenario, setSavingScenario] = useState(false);
   const [savingMemory, setSavingMemory] = useState(false);
 
@@ -256,6 +283,68 @@ export default function DecisionLabPage() {
     }
   }, []);
 
+  const loadStudioGallery = useCallback(async () => {
+    setLoadingStudioGallery(true);
+    try {
+      const [cat, list] = await Promise.all([
+        DecisionStudioApi.getCatalog(),
+        DecisionStudioApi.listStudios(false),
+      ]);
+      setStudioCatalog(cat);
+      setSavedStudios(list);
+    } catch {
+      // non-fatal
+    } finally {
+      setLoadingStudioGallery(false);
+    }
+  }, []);
+
+  const handleOpenLegacyInStudio = useCallback(
+    async (legacyScenarioId?: string, overrideName?: string) => {
+      setConvertingToStudio(true);
+      try {
+        let scId = legacyScenarioId;
+        if (!scId) {
+          const saved = await AiService.saveScenario(buildRequest(false), locale);
+          setResult(saved);
+          scId = saved.scenarioId || undefined;
+          await loadVault(false);
+        }
+        if (!scId) {
+          throw new Error("Missing saved scenario ID");
+        }
+        const created = await DecisionStudioApi.createStudio({
+          sourceType: "LEGACY_SCENARIO",
+          legacyScenarioId: scId,
+          name: overrideName,
+        });
+        setPendingTemplateKey(null);
+        setActiveStudioId(created.id);
+        setTab("studio");
+        toast.success(t("openedInStudioToast"));
+      } catch (err) {
+        toast.error(
+          err instanceof Error ? err.message : "Failed to open in Visual Studio"
+        );
+      } finally {
+        setConvertingToStudio(false);
+      }
+    },
+    [buildRequest, locale, loadVault, t]
+  );
+
+  const handleStudioActivated = useCallback((id: string) => {
+    setActiveStudioId(id);
+    setPendingTemplateKey(null);
+  }, []);
+
+  const handleStudioAskCopilot = useCallback(
+    (q: string) => {
+      openCopilot({ prompt: q, autoSend: true });
+    },
+    [openCopilot]
+  );
+
   useEffect(() => {
     let active = true;
     const init = async () => {
@@ -274,20 +363,6 @@ export default function DecisionLabPage() {
         if (ctx.exposedCurrencies.length > 0) {
           setFxShockCurrency(ctx.exposedCurrencies[0].currency);
         }
-        // Run initial simulation cleanly so page opens with a full visual chart
-        const initialRes = await AiService.simulateScenario(
-          {
-            presetType: "HIRE_EMPLOYEE",
-            horizonMonths: 6,
-            extraMonthlyExpense: 2500,
-            employerOverheadPct: 15,
-            startMonth: 1,
-            oneTimeExpense: 1000,
-            oneTimeExpenseMonth: 1,
-          },
-          locale
-        );
-        if (active) setResult(initialRes);
       } catch (err) {
         if (active) {
           toast.error(err instanceof Error ? err.message : "Failed to initialize Decision Lab");
@@ -301,6 +376,39 @@ export default function DecisionLabPage() {
       active = false;
     };
   }, [locale]);
+
+  useEffect(() => {
+    if (tab !== "builder" || !context || resultRef.current) return;
+    let active = true;
+    const seedBuilder = async () => {
+      await Promise.resolve();
+      if (!active || resultRef.current) return;
+      setSimulating(true);
+      try {
+        const initialRes = await AiService.simulateScenario(
+          {
+            presetType: "HIRE_EMPLOYEE",
+            horizonMonths: 6,
+            extraMonthlyExpense: 2500,
+            employerOverheadPct: 15,
+            startMonth: 1,
+            oneTimeExpense: 1000,
+            oneTimeExpenseMonth: 1,
+          },
+          locale
+        );
+        if (active) setResult(initialRes);
+      } catch {
+        // Non-fatal: builder form remains ready for manual simulation
+      } finally {
+        if (active) setSimulating(false);
+      }
+    };
+    void seedBuilder();
+    return () => {
+      active = false;
+    };
+  }, [tab, context, locale]);
 
   // Poll when Gemma 4 brief is generating
   useEffect(() => {
@@ -492,18 +600,49 @@ export default function DecisionLabPage() {
   };
 
   return (
-    <div className="afab-page animate-in fade-in duration-500">
-      <PageHeader
-        title={t("title")}
-        subtitle={t("subtitle")}
-        actions={
-          <div className="afab-segmented">
+    <div
+      className={
+        tab === "studio"
+          ? "h-full min-h-[540px] flex flex-col gap-2 px-3 py-2 sm:px-5 sm:py-2.5 overflow-hidden animate-in fade-in duration-300"
+          : "afab-page animate-in fade-in duration-500"
+      }
+    >
+      {tab === "studio" ? (
+        <div className="shrink-0 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <h1 className="text-base sm:text-lg font-bold tracking-tight text-gray-900 dark:text-white truncate">
+              {t("title")}
+            </h1>
+            <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#E5A93D]/15 text-[#b77c15] dark:text-[#E5A93D]">
+              Flow Studio
+            </span>
+          </div>
+          <div className="afab-segmented overflow-x-auto max-w-full">
+            <button
+              type="button"
+              onClick={() => setTab("studio")}
+              className="afab-segment afab-segment-active text-xs py-1"
+            >
+              <Workflow className="h-3.5 w-3.5" />
+              <span>{t("tabStudio")}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setTab("templates");
+                void loadStudioGallery();
+              }}
+              className="afab-segment text-xs py-1"
+            >
+              <LayoutTemplate className="h-3.5 w-3.5" />
+              <span>{t("tabTemplates")}</span>
+            </button>
             <button
               type="button"
               onClick={() => setTab("builder")}
-              className={`afab-segment ${tab === "builder" ? "afab-segment-active" : ""}`}
+              className="afab-segment text-xs py-1"
             >
-              <FlaskConical className="h-4 w-4" />
+              <FlaskConical className="h-3.5 w-3.5" />
               <span>{t("tabBuilder")}</span>
             </button>
             <button
@@ -512,13 +651,10 @@ export default function DecisionLabPage() {
                 setTab("saved");
                 void loadVault(showArchived);
               }}
-              className={`afab-segment ${tab === "saved" ? "afab-segment-active" : ""}`}
+              className="afab-segment text-xs py-1"
             >
-              <Bookmark className="h-4 w-4" />
+              <Bookmark className="h-3.5 w-3.5" />
               <span>{t("tabSaved")}</span>
-              <span className="rounded-full bg-[var(--primary)]/15 px-1.5 py-0.5 text-[10px] font-bold">
-                {savedScenarios.length}
-              </span>
             </button>
             <button
               type="button"
@@ -528,17 +664,203 @@ export default function DecisionLabPage() {
                   setCompareIds(savedScenarios.slice(0, 2).map((s) => s.id));
                 }
               }}
-              className={`afab-segment ${tab === "compare" ? "afab-segment-active" : ""}`}
+              className="afab-segment text-xs py-1"
             >
-              <GitCompare className="h-4 w-4" />
+              <GitCompare className="h-3.5 w-3.5" />
               <span>{t("tabCompare")}</span>
             </button>
           </div>
-        }
-      />
+        </div>
+      ) : (
+        <PageHeader
+          title={t("title")}
+          subtitle={t("subtitle")}
+          actions={
+            <div className="afab-segmented flex-wrap">
+              <button
+                type="button"
+                onClick={() => setTab("studio")}
+                className="afab-segment"
+              >
+                <Workflow className="h-4 w-4" />
+                <span>{t("tabStudio")}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setTab("templates");
+                  void loadStudioGallery();
+                }}
+                className={`afab-segment ${tab === "templates" ? "afab-segment-active" : ""}`}
+              >
+                <LayoutTemplate className="h-4 w-4" />
+                <span>{t("tabTemplates")}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setTab("builder")}
+                className={`afab-segment ${tab === "builder" ? "afab-segment-active" : ""}`}
+              >
+                <FlaskConical className="h-4 w-4" />
+                <span>{t("tabBuilder")}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setTab("saved");
+                  void loadVault(showArchived);
+                }}
+                className={`afab-segment ${tab === "saved" ? "afab-segment-active" : ""}`}
+              >
+                <Bookmark className="h-4 w-4" />
+                <span>{t("tabSaved")}</span>
+                <span className="rounded-full bg-[var(--primary)]/15 px-1.5 py-0.5 text-[10px] font-bold">
+                  {savedScenarios.length}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setTab("compare");
+                  if (savedScenarios.length >= 2 && compareIds.length === 0) {
+                    setCompareIds(savedScenarios.slice(0, 2).map((s) => s.id));
+                  }
+                }}
+                className={`afab-segment ${tab === "compare" ? "afab-segment-active" : ""}`}
+              >
+                <GitCompare className="h-4 w-4" />
+                <span>{t("tabCompare")}</span>
+              </button>
+            </div>
+          }
+        />
+      )}
+
+      {/* VISUAL DECISION FLOW STUDIO */}
+      {tab === "studio" && (
+        <div className="flex-1 min-h-0 flex flex-col">
+          <StudioWorkspace
+            initialStudioId={activeStudioId}
+            initialTemplateKey={pendingTemplateKey}
+            isArabic={isArabic}
+            onStudioActivated={handleStudioActivated}
+            onAskCopilot={handleStudioAskCopilot}
+          />
+        </div>
+      )}
+
+      {/* TEMPLATES & SAVED STUDIO FLOWS GALLERY */}
+      {tab === "templates" && (
+        <div className="space-y-6">
+          <div className="afab-card p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-sm font-bold text-gray-900 dark:text-white">
+                  {t("tabTemplates")}
+                </h2>
+                <p className="text-xs text-gray-500">{t("templatesIntro")}</p>
+              </div>
+            </div>
+            {loadingStudioGallery ? (
+              <div className="py-10 flex items-center justify-center">
+                <Loader2 className="h-5 w-5 animate-spin text-[var(--primary)]" />
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                {(studioCatalog?.templates || []).map((tpl) => (
+                  <div
+                    key={tpl.key}
+                    className="rounded-xl border border-gray-200 dark:border-white/10 bg-white/60 dark:bg-white/[0.03] p-4 flex flex-col justify-between gap-3"
+                  >
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-[var(--primary)]/15 text-[var(--primary)]">
+                          {tpl.category}
+                        </span>
+                        <span className="text-[10px] font-mono text-gray-500">
+                          {tpl.recommendedHorizonMonths}M · {tpl.graph?.nodes?.length || 0} nodes
+                        </span>
+                      </div>
+                      <h3 className="text-xs font-bold text-gray-900 dark:text-white">
+                        {isArabic ? tpl.titleAr : tpl.titleEn}
+                      </h3>
+                      <p className="text-[11px] text-gray-500 line-clamp-2">
+                        {isArabic ? tpl.descriptionAr : tpl.descriptionEn}
+                      </p>
+                      <p className="text-[10px] text-amber-600 dark:text-amber-400">
+                        {isArabic ? tpl.assumptionsNoticeAr : tpl.assumptionsNoticeEn}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveStudioId(null);
+                        setPendingTemplateKey(tpl.key);
+                        setTab("studio");
+                      }}
+                      className="afab-btn-primary text-xs justify-center w-full"
+                    >
+                      <Workflow className="h-3.5 w-3.5" />
+                      <span>{t("launchTemplate")}</span>
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {savedStudios.length > 0 && (
+            <div className="afab-card p-5 space-y-3">
+              <h3 className="text-sm font-bold">
+                {isArabic ? "نماذج الاستوديو المحفوظة" : "Saved Studio Flow Graphs"}
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                {savedStudios.map((st) => (
+                  <div
+                    key={st.id}
+                    className="rounded-xl border border-gray-200 dark:border-white/10 p-3.5 flex items-center justify-between gap-3"
+                  >
+                    <div className="min-w-0">
+                      <div className="text-xs font-bold truncate">{st.name}</div>
+                      <div className="text-[11px] text-gray-500">
+                        {st.nodeCount} nodes · v{st.draftVersion} ·{" "}
+                        {st.lastVerdict || "Not run"}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPendingTemplateKey(null);
+                          setActiveStudioId(st.id);
+                          setTab("studio");
+                        }}
+                        className="afab-btn-soft text-xs px-2.5 py-1"
+                      >
+                        {isArabic ? "فتح" : "Open"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          await DecisionStudioApi.deleteStudio(st.id);
+                          void loadStudioGallery();
+                        }}
+                        className="afab-icon-btn hover:text-rose-500"
+                        title={isArabic ? "حذف" : "Delete"}
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Ledger Baseline Context Bar */}
-      {context && (
+      {tab !== "studio" && context && (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <div className="afab-card p-3.5">
             <span className="text-[11px] text-gray-500 dark:text-gray-400 block">
@@ -958,6 +1280,24 @@ export default function DecisionLabPage() {
                           ? "Empirical σ"
                           : "CV 12% σ"}
                       </span>
+                      <button
+                        type="button"
+                        disabled={convertingToStudio}
+                        onClick={() =>
+                          void handleOpenLegacyInStudio(
+                            result.scenarioId || undefined,
+                            result.name
+                          )
+                        }
+                        className="afab-btn-soft text-xs py-1 px-2.5 inline-flex items-center gap-1"
+                      >
+                        {convertingToStudio ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <Workflow className="h-3.5 w-3.5" />
+                        )}
+                        <span>{t("openInVisualStudio")}</span>
+                      </button>
                     </div>
                     <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
                       {result.dataCoverageNote}
@@ -1439,17 +1779,30 @@ export default function DecisionLabPage() {
                     </div>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => void handleLoadSaved(sc.id)}
-                    className="afab-btn-soft text-xs justify-center"
-                  >
-                    <span>
-                      {isArabic
-                        ? "فتح في المختبر وفحص الخطة مقابل الواقع"
-                        : "Open in Builder & Forecast-vs-Actual"}
-                    </span>
-                  </button>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => void handleLoadSaved(sc.id)}
+                      className="afab-btn-soft text-xs justify-center flex-1"
+                    >
+                      <span>
+                        {isArabic
+                          ? "فتح في البناء السريع"
+                          : "Open in Quick Builder"}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={convertingToStudio}
+                      onClick={() =>
+                        void handleOpenLegacyInStudio(sc.id, sc.name)
+                      }
+                      className="afab-btn-primary text-xs justify-center inline-flex items-center gap-1"
+                    >
+                      <Workflow className="h-3.5 w-3.5" />
+                      <span>{t("openInVisualStudio")}</span>
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>

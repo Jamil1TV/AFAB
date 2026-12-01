@@ -249,6 +249,7 @@ Use the wrapper only if present; otherwise use `mvn test` / `mvn verify`. Never 
 | Revenue | `GET /api/v1/revenue`, `GET /summary` | Income-type transactions |
 | Invoices | `GET /api/v1/invoices`, `GET /summary` | Income transactions summary & invoices list |
 | Reports | `GET /api/v1/reports/profit-loss`, `/cash-flow`, `/comparison`, `/export/csv`, `/export/pdf` | P&L, Cash Flow, Comparative stats, RFC 4180 CSV & OpenPDF exports with quota consumption |
+| AI & Decision Studio | `/api/v1/ai/conversations/**`, `/memories/**`, `/pulse/**`, `/health-guardian`, `/scenarios/**`, `/studios/**` | Self-hosted Gemma 4 / EmbeddingGemma 2 Copilot, Pulse v2, Health Guardian, Decision Lab, and Decision Flow Studio (`project/contracts/ai-decision-studio.openapi.yaml`) |
 
 ## 14. Backend change checklist
 - [ ] Existing behavior and relevant code inspected.

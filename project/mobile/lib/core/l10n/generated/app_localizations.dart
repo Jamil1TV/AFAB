@@ -9517,14 +9517,38 @@ abstract class AppLocalizations {
   /// No description provided for @decisionLabTitle.
   ///
   /// In en, this message translates to:
-  /// **'Decision Lab'**
+  /// **'Decision Lab & Studio'**
   String get decisionLabTitle;
 
   /// No description provided for @decisionLabSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Monte Carlo scenarios, sensitivity & plan vs actuals'**
+  /// **'Visual flow studio, Monte Carlo scenarios, sensitivity & plan vs actuals'**
   String get decisionLabSubtitle;
+
+  /// No description provided for @decisionLabTabStudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Visual Studio'**
+  String get decisionLabTabStudio;
+
+  /// No description provided for @decisionLabTabQuickBuilder.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Builder'**
+  String get decisionLabTabQuickBuilder;
+
+  /// No description provided for @decisionLabTabVault.
+  ///
+  /// In en, this message translates to:
+  /// **'Vault & Compare'**
+  String get decisionLabTabVault;
+
+  /// No description provided for @openInVisualStudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in Visual Studio'**
+  String get openInVisualStudio;
 }
 
 class _AppLocalizationsDelegate

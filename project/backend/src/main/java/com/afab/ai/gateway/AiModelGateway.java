@@ -59,7 +59,8 @@ public interface AiModelGateway {
             List<GatewayToolDefinition> tools,
             int numCtx,
             int maxTokens,
-            boolean thinkingEnabled
+            boolean thinkingEnabled,
+            Map<String, Object> responseFormatSchema
     ) {
         public GatewayChatRequest(
                 String model,
@@ -68,7 +69,18 @@ public interface AiModelGateway {
                 int numCtx,
                 int maxTokens
         ) {
-            this(model, messages, tools, numCtx, maxTokens, false);
+            this(model, messages, tools, numCtx, maxTokens, false, null);
+        }
+
+        public GatewayChatRequest(
+                String model,
+                List<GatewayMessage> messages,
+                List<GatewayToolDefinition> tools,
+                int numCtx,
+                int maxTokens,
+                boolean thinkingEnabled
+        ) {
+            this(model, messages, tools, numCtx, maxTokens, thinkingEnabled, null);
         }
     }
 
