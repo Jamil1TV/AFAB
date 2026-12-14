@@ -30,14 +30,14 @@ interface ManageCategoriesModalProps {
 }
 
 const AVAILABLE_COLORS = [
-  "#10b981", // Emerald
-  "#06b6d4", // Cyan
-  "var(--primary)", // Purple
-  "#3b82f6", // Blue
-  "#f59e0b", // Amber
-  "#ef4444", // Red
-  "#ec4899", // Pink
-  "#64748b", // Slate
+  "#1F5A3F", // Forest
+  "#2A6A75", // Petrol
+  "var(--primary)", // Active Accent
+  "#C2A878", // Sand
+  "#A0614A", // Clay
+  "#15803D", // Profit Green
+  "#B45309", // Amber
+  "#6B7280", // Slate
 ];
 
 const AVAILABLE_ICONS = [
@@ -130,32 +130,34 @@ export function ManageCategoriesModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+    <div className="afab-overlay">
       <div
-        className="relative w-full max-w-xl max-h-[85vh] flex flex-col overflow-hidden rounded-3xl border border-gray-200 dark:border-gray-800/80 bg-white dark:bg-[#0c101c] shadow-2xl transition-all"
+        className="relative flex max-h-[85vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-border bg-surface-raised shadow-[var(--elevation-2)]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-gray-100 dark:border-gray-800/60 p-6">
+        <div className="flex items-center justify-between border-b border-border px-6 py-5">
           <div>
-            <h2 className="text-xl font-bold tracking-tight text-gray-900 dark:text-white">
+            <h2 className="text-lg font-semibold tracking-tight text-foreground">
               {t("title")}
             </h2>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+            <p className="mt-0.5 text-xs text-muted-foreground">
               {t("subtitle")}
             </p>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="flex h-9 w-9 items-center justify-center rounded-xl text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-white/[0.05] dark:hover:text-white transition-colors"
+            aria-label={t("close")}
+            className="afab-icon-btn"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
         {/* Tab switcher */}
         <div className="px-6 pt-4 pb-2">
-          <div className="grid grid-cols-2 gap-2 p-1.5 bg-gray-100 dark:bg-[#080c18] rounded-2xl border border-gray-200/50 dark:border-gray-800/60">
+          <div className="afab-segmented grid w-full grid-cols-2 p-1">
             <button
               type="button"
               onClick={() => {
@@ -163,10 +165,8 @@ export function ManageCategoriesModal({
                 setError(null);
                 setSuccess(null);
               }}
-              className={`py-2 rounded-xl text-xs font-bold transition-all ${
-                activeTab === "EXPENSE"
-                  ? "bg-[var(--primary)] text-white shadow-md shadow-[var(--primary)]/20"
-                  : "text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+              className={`afab-segment h-8 justify-center ${
+                activeTab === "EXPENSE" ? "afab-segment-active" : ""
               }`}
             >
               {t("expenseTab")}
@@ -178,10 +178,8 @@ export function ManageCategoriesModal({
                 setError(null);
                 setSuccess(null);
               }}
-              className={`py-2 rounded-xl text-xs font-bold transition-all ${
-                activeTab === "INCOME"
-                  ? "bg-emerald-500 text-white shadow-md shadow-emerald-500/20"
-                  : "text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+              className={`afab-segment h-8 justify-center ${
+                activeTab === "INCOME" ? "afab-segment-active text-positive" : ""
               }`}
             >
               {t("incomeTab")}
@@ -191,20 +189,20 @@ export function ManageCategoriesModal({
 
         {/* Alerts */}
         {error && (
-          <div className="mx-6 my-2 flex items-center gap-2 rounded-xl bg-red-50 dark:bg-red-500/10 p-3 text-xs font-medium text-red-600 dark:text-red-400 border border-red-200 dark:border-red-500/20">
-            <AlertCircle className="h-4 w-4 shrink-0" />
+          <div role="alert" className="mx-6 my-2 flex items-center gap-2 rounded-lg border border-negative/30 bg-negative-soft p-3 text-xs font-medium text-negative">
+            <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{error}</span>
           </div>
         )}
         {success && (
-          <div className="mx-6 my-2 flex items-center gap-2 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 p-3 text-xs font-medium text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/20">
-            <CheckCircle2 className="h-4 w-4 shrink-0" />
+          <div role="status" className="mx-6 my-2 flex items-center gap-2 rounded-lg border border-positive/30 bg-positive-soft p-3 text-xs font-medium text-positive">
+            <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{success}</span>
           </div>
         )}
 
         {/* Body / List */}
-        <div className="flex-1 overflow-y-auto px-6 py-3 space-y-2.5 custom-scrollbar">
+        <div className="custom-scrollbar flex-1 space-y-2.5 overflow-y-auto px-6 py-3">
           {/* Add Category Trigger / Form */}
           {!isAdding ? (
             <button
@@ -213,28 +211,28 @@ export function ManageCategoriesModal({
                 setIsAdding(true);
                 setError(null);
               }}
-              className="flex w-full items-center justify-center gap-2 py-3 rounded-2xl border-2 border-dashed border-gray-200 dark:border-gray-800 text-xs font-bold text-gray-600 dark:text-gray-300 hover:border-[var(--primary)] hover:text-[var(--primary)] dark:hover:border-[var(--primary)] dark:hover:text-[var(--primary)] transition-colors"
+              className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-border-strong py-3 text-xs font-semibold text-text-secondary transition-colors hover:border-primary hover:text-primary-text"
             >
-              <Plus className="h-4 w-4" />
+              <Plus className="h-4 w-4" aria-hidden="true" />
               {t("newCategory")}
             </button>
           ) : (
-            <form onSubmit={handleCreate} className="rounded-2xl border border-[var(--primary)]/40 bg-[var(--primary)]/5 p-4 space-y-3">
+            <form onSubmit={handleCreate} className="afab-inset space-y-3 border-primary/30 p-4">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-gray-900 dark:text-white">
+                <span className="text-xs font-semibold text-foreground">
                   {t("newCategory")} ({activeTab})
                 </span>
                 <button
                   type="button"
                   onClick={() => setIsAdding(false)}
-                  className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
+                  className="afab-icon-btn h-6 w-6"
                 >
-                  <X className="h-4 w-4" />
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
               </div>
 
               <div>
-                <label className="block text-[11px] font-medium text-gray-600 dark:text-gray-400 mb-1">
+                <label className="afab-label">
                   {t("nameLabel")} *
                 </label>
                 <input
@@ -244,24 +242,24 @@ export function ManageCategoriesModal({
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
                   placeholder={t("namePlaceholder")}
-                  className="w-full rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#0c101c] px-3 py-2 text-xs text-gray-900 dark:text-white focus:border-[var(--primary)] focus:outline-none"
+                  className="afab-input"
                 />
               </div>
 
               {/* Color selector */}
               <div>
-                <label className="block text-[11px] font-medium text-gray-600 dark:text-gray-400 mb-1">
+                <label className="afab-label">
                   {t("colorLabel")}
                 </label>
-                <div className="flex items-center gap-2 flex-wrap">
+                <div className="flex flex-wrap items-center gap-2">
                   {AVAILABLE_COLORS.map((color) => (
                     <button
                       key={color}
                       type="button"
                       onClick={() => setNewColor(color)}
                       style={{ backgroundColor: color }}
-                      className={`h-6 w-6 rounded-full transition-transform ${
-                        newColor === color ? "scale-125 ring-2 ring-white ring-offset-2 ring-offset-black" : "opacity-80 hover:opacity-100"
+                      className={`h-6 w-6 rounded-full border border-border-strong transition-transform ${
+                        newColor === color ? "scale-115 ring-2 ring-ring ring-offset-2 ring-offset-surface" : "opacity-85 hover:opacity-100"
                       }`}
                     />
                   ))}
@@ -270,10 +268,10 @@ export function ManageCategoriesModal({
 
               {/* Icon selector */}
               <div>
-                <label className="block text-[11px] font-medium text-gray-600 dark:text-gray-400 mb-1">
+                <label className="afab-label">
                   {t("iconLabel")}
                 </label>
-                <div className="flex items-center gap-2 flex-wrap">
+                <div className="flex flex-wrap items-center gap-2">
                   {AVAILABLE_ICONS.map((item) => {
                     const IconComp = item.icon;
                     return (
@@ -281,13 +279,13 @@ export function ManageCategoriesModal({
                         key={item.name}
                         type="button"
                         onClick={() => setNewIcon(item.name)}
-                        className={`flex h-7 w-7 items-center justify-center rounded-lg border text-xs transition-all ${
+                        className={`flex h-7 w-7 items-center justify-center rounded-lg border text-xs transition-colors ${
                           newIcon === item.name
-                            ? "border-[var(--primary)] bg-[var(--primary)] text-white"
-                            : "border-gray-200 dark:border-gray-700 bg-white dark:bg-[#0c101c] text-gray-600 dark:text-gray-400"
+                            ? "border-primary bg-primary text-primary-foreground"
+                            : "border-border-strong bg-surface text-muted-foreground hover:text-foreground"
                         }`}
                       >
-                        <IconComp className="h-3.5 w-3.5" />
+                        <IconComp className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
                     );
                   })}
@@ -298,14 +296,14 @@ export function ManageCategoriesModal({
                 <button
                   type="button"
                   onClick={() => setIsAdding(false)}
-                  className="px-3 py-1.5 rounded-lg text-xs font-semibold text-gray-500 hover:bg-gray-100 dark:hover:bg-white/5"
+                  className="afab-btn-secondary h-8"
                 >
                   {t("cancel")}
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-4 py-1.5 rounded-lg text-xs font-bold bg-[var(--primary)] text-white hover:bg-[var(--primary-hover)] disabled:opacity-50"
+                  className="afab-btn-primary h-8"
                 >
                   {submitting ? "..." : t("createBtn")}
                 </button>
@@ -317,20 +315,20 @@ export function ManageCategoriesModal({
           {filteredCategories.map((cat) => (
             <div
               key={cat.id}
-              className="flex items-center justify-between p-3 rounded-2xl border border-gray-100 dark:border-gray-800/60 bg-gray-50/50 dark:bg-[#080c18] hover:border-gray-200 dark:hover:border-gray-700 transition-colors"
+              className="afab-inset flex items-center justify-between p-3 transition-colors hover:border-border-strong"
             >
               <div className="flex items-center gap-3">
                 <div
-                  className="flex h-9 w-9 items-center justify-center rounded-xl text-white shadow-sm"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg text-white"
                   style={{ backgroundColor: cat.color || "var(--primary)" }}
                 >
-                  <Tag className="h-4 w-4" />
+                  <Tag className="h-4 w-4" aria-hidden="true" />
                 </div>
                 <div>
-                  <p className="text-xs font-semibold text-gray-900 dark:text-white">
+                  <p className="text-xs font-semibold text-foreground">
                     {cat.name}
                   </p>
-                  <span className="text-[10px] text-gray-400">
+                  <span className="font-mono text-[10.5px] text-muted-foreground">
                     {cat.type}
                   </span>
                 </div>
@@ -338,13 +336,13 @@ export function ManageCategoriesModal({
 
               <div className="flex items-center gap-2">
                 {cat.isSystemDefault ? (
-                  <span className="flex items-center gap-1 rounded-full bg-gray-200 dark:bg-gray-800 px-2 py-0.5 text-[10px] font-semibold text-gray-600 dark:text-gray-400">
-                    <Lock className="h-3 w-3" />
+                  <span className="afab-badge afab-badge-neutral">
+                    <Lock className="h-3 w-3" aria-hidden="true" />
                     {t("systemDefault")}
                   </span>
                 ) : (
                   <>
-                    <span className="rounded-full bg-[var(--primary)]/10 px-2 py-0.5 text-[10px] font-semibold text-[var(--primary)]">
+                    <span className="afab-badge afab-badge-primary">
                       {t("custom")}
                     </span>
                     <button
@@ -352,9 +350,9 @@ export function ManageCategoriesModal({
                       onClick={() => handleDelete(cat)}
                       disabled={deletingId === cat.id}
                       title={t("deleteTooltip")}
-                      className="flex h-7 w-7 items-center justify-center rounded-lg text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors"
+                      className="flex h-7 w-7 items-center justify-center rounded-lg text-negative transition-colors hover:bg-negative-soft"
                     >
-                      <Trash2 className="h-3.5 w-3.5" />
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
                   </>
                 )}
@@ -364,11 +362,11 @@ export function ManageCategoriesModal({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-end p-4 border-t border-gray-100 dark:border-gray-800/60">
+        <div className="flex items-center justify-end border-t border-border p-4">
           <button
             type="button"
             onClick={onClose}
-            className="px-5 py-2 rounded-xl text-xs font-bold bg-gray-900 text-white dark:bg-white dark:text-gray-900 hover:bg-gray-800 dark:hover:bg-gray-100 transition-colors"
+            className="afab-btn-primary"
           >
             {t("close")}
           </button>

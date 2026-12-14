@@ -150,45 +150,45 @@ export function TransactionDetailDrawer({
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 overflow-hidden bg-[var(--scrim)]">
       <div className="absolute inset-0" onClick={onClose} />
 
       <div className="fixed inset-y-0 end-0 flex max-w-full ps-6 sm:ps-10">
-        <div className="w-screen max-w-md transform transition ease-in-out duration-300 bg-white dark:bg-[#0c101c] border-s border-gray-200 dark:border-gray-800 shadow-2xl flex flex-col justify-between">
+        <div className="flex w-screen max-w-md flex-col justify-between border-s border-border bg-surface-raised shadow-[var(--elevation-2)]">
           {/* Header */}
-          <div className="p-5 sm:p-6 border-b border-gray-200/80 dark:border-gray-800/80">
+          <div className="border-b border-border bg-surface-subtle p-5 sm:p-6">
             <div className="flex items-center justify-between pb-3">
-              <span className="text-xs font-semibold tracking-wider text-gray-500 dark:text-gray-400 uppercase">
+              <span className="afab-overline text-[11px] font-semibold uppercase tracking-wider text-muted-foreground rtl:text-xs rtl:normal-case rtl:tracking-normal">
                 {t("title")}
               </span>
               <button
+                type="button"
                 onClick={onClose}
-                className="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/[0.05] transition-colors"
+                aria-label="Close"
+                className="afab-icon-btn"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
 
             {/* Type & Status Badges */}
-            <div className="flex items-center flex-wrap gap-2 mb-3">
+            <div className="mb-3 flex flex-wrap items-center gap-2">
               <span
-                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold tracking-wide uppercase border ${
-                  isExpense
-                    ? "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20"
-                    : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
+                className={`afab-badge font-mono text-[10.5px] uppercase ${
+                  isExpense ? "afab-badge-danger" : "afab-badge-success"
                 }`}
               >
-                {isExpense ? <ArrowDownLeft className="h-3 w-3" /> : <ArrowUpRight className="h-3 w-3" />}
+                {isExpense ? <ArrowDownLeft className="h-3 w-3" aria-hidden="true" /> : <ArrowUpRight className="h-3 w-3" aria-hidden="true" />}
                 {transaction.type}
               </span>
 
-              <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700">
+              <span className="afab-badge afab-badge-neutral">
                 {transaction.status}
               </span>
 
               {transaction.taxDeductible && (
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/20">
-                  <ShieldCheck className="h-3 w-3" />
+                <span className="afab-badge afab-badge-info">
+                  <ShieldCheck className="h-3 w-3" aria-hidden="true" />
                   {t("taxWriteOff")}
                 </span>
               )}
@@ -197,45 +197,46 @@ export function TransactionDetailDrawer({
             {/* Hero Amount */}
             <div className="mt-2">
               <div
-                className={`text-2xl sm:text-3xl font-bold tracking-tight ${
-                  isExpense ? "text-rose-600 dark:text-rose-400" : "text-emerald-600 dark:text-emerald-400"
+                className={`text-2xl font-semibold tracking-tight sm:text-3xl ${
+                  isExpense ? "text-negative" : "text-positive"
                 }`}
               >
-                {isExpense ? "-" : "+"}
-                {formatCurrency(transaction.amount, baseCurr)}
+                <bdi dir="ltr">
+                  {isExpense ? "−" : "+"}
+                  {formatCurrency(transaction.amount, baseCurr)}
+                </bdi>
               </div>
               {hasForeignFx && transaction.originalAmount != null && origCurr && (
-                <p className="mt-1 text-xs text-[var(--primary)] font-medium flex items-center gap-1 flex-wrap">
-                  <Globe className="h-3.5 w-3.5 shrink-0" />
+                <p className="mt-1 flex flex-wrap items-center gap-1 font-mono text-xs text-primary-text">
+                  <Globe className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span>
-                    {t("original")}: {formatCurrency(transaction.originalAmount, origCurr)} @{" "}
-                    {transaction.exchangeRate} {origCurr}/{baseCurr}
+                    {t("original")}: <bdi dir="ltr">{formatCurrency(transaction.originalAmount, origCurr)} @ {transaction.exchangeRate} {origCurr}/{baseCurr}</bdi>
                   </span>
                 </p>
               )}
-              <p className="mt-1 text-sm font-medium text-gray-800 dark:text-gray-200 break-words">
+              <p className="mt-1.5 break-words text-sm font-medium text-foreground">
                 {transaction.description}
               </p>
             </div>
           </div>
 
           {/* Drawer Body */}
-          <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-6">
+          <div className="custom-scrollbar flex-1 space-y-5 overflow-y-auto p-5 sm:p-6">
             {transaction.potentialDuplicate && (
-              <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/25 flex items-start gap-3 text-amber-700 dark:text-amber-400">
-                <AlertTriangle className="h-5 w-5 shrink-0 mt-0.5" />
+              <div className="flex items-start gap-3 rounded-xl border border-warning/30 bg-warning-soft p-3.5 text-warning">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <div className="text-xs">
-                  <span className="font-bold block">{t("potentialDuplicate")}</span>
+                  <span className="block font-semibold">{t("potentialDuplicate")}</span>
                   {t("potentialDuplicateDesc")}
                 </div>
               </div>
             )}
 
             {transaction.priceHikePercentage && transaction.priceHikePercentage > 0 && (
-              <div className="p-3.5 rounded-2xl bg-[var(--primary)]/10 border border-[var(--primary)]/25 flex items-start gap-3 text-[var(--primary)]">
-                <TrendingUp className="h-5 w-5 shrink-0 mt-0.5" />
+              <div className="flex items-start gap-3 rounded-xl border border-primary/25 bg-primary-soft p-3.5 text-primary-text">
+                <TrendingUp className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <div className="text-xs">
-                  <span className="font-bold block">
+                  <span className="block font-semibold">
                     {t("priceIncrease", { pct: transaction.priceHikePercentage })}
                   </span>
                   {t("priceIncreaseDesc")}
@@ -244,14 +245,14 @@ export function TransactionDetailDrawer({
             )}
 
             {/* Meta Attributes Grid */}
-            <div className="rounded-2xl border border-gray-200/80 dark:border-gray-800/80 bg-gray-50/80 dark:bg-white/[0.02] p-4 space-y-3.5">
+            <div className="afab-inset space-y-3 p-4">
               <div className="flex items-center justify-between gap-2 text-xs">
-                <span className="text-gray-500 dark:text-gray-400 flex items-center gap-1.5">
-                  <Tag className="h-3.5 w-3.5" /> {t("category")}
+                <span className="flex items-center gap-1.5 text-muted-foreground">
+                  <Tag className="h-3.5 w-3.5" aria-hidden="true" /> {t("category")}
                 </span>
-                <span className="font-semibold text-gray-900 dark:text-white flex items-center gap-1.5">
+                <span className="flex items-center gap-1.5 font-medium text-foreground">
                   <span
-                    className="w-2 h-2 rounded-full"
+                    className="h-2 w-2 rounded-full"
                     style={{ backgroundColor: transaction.categoryColor || "var(--primary)" }}
                   />
                   {transaction.categoryName || t("uncategorized")}
@@ -259,58 +260,60 @@ export function TransactionDetailDrawer({
               </div>
 
               <div className="flex items-center justify-between gap-2 text-xs">
-                <span className="text-gray-500 dark:text-gray-400 flex items-center gap-1.5">
-                  <Calendar className="h-3.5 w-3.5" /> {t("date")}
+                <span className="flex items-center gap-1.5 text-muted-foreground">
+                  <Calendar className="h-3.5 w-3.5" aria-hidden="true" /> {t("date")}
                 </span>
-                <span className="font-semibold text-gray-900 dark:text-white">{transaction.transactionDate}</span>
+                <span className="font-medium text-foreground">{transaction.transactionDate}</span>
               </div>
 
               <div className="flex items-center justify-between gap-2 text-xs">
-                <span className="text-gray-500 dark:text-gray-400 flex items-center gap-1.5">
-                  <CreditCard className="h-3.5 w-3.5" /> {t("paymentMethod")}
+                <span className="flex items-center gap-1.5 text-muted-foreground">
+                  <CreditCard className="h-3.5 w-3.5" aria-hidden="true" /> {t("paymentMethod")}
                 </span>
-                <span className="font-semibold text-gray-900 dark:text-white">
+                <span className="font-medium text-foreground">
                   {transaction.paymentMethod?.replace("_", " ") || "CARD"}
                 </span>
               </div>
 
               <div className="flex items-center justify-between gap-2 text-xs">
-                <span className="text-gray-500 dark:text-gray-400 flex items-center gap-1.5">
-                  <Globe className="h-3.5 w-3.5" /> {t("fxSnapshot")}
+                <span className="flex items-center gap-1.5 text-muted-foreground">
+                  <Globe className="h-3.5 w-3.5" aria-hidden="true" /> {t("fxSnapshot")}
                 </span>
-                <span className="font-semibold text-gray-900 dark:text-white text-end">
-                  {transaction.legacyFx
-                    ? t("legacyFx", { currency: baseCurr })
-                    : `${origCurr || baseCurr} → ${baseCurr} (${transaction.fxRateSource || "IDENTITY"})`}
+                <span className="text-end font-mono text-[11.5px] font-medium text-foreground">
+                  <bdi dir="ltr">
+                    {transaction.legacyFx
+                      ? t("legacyFx", { currency: baseCurr })
+                      : `${origCurr || baseCurr} → ${baseCurr} (${transaction.fxRateSource || "IDENTITY"})`}
+                  </bdi>
                 </span>
               </div>
 
               {transaction.taxDeductible && transaction.taxRate && (
                 <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="text-gray-500 dark:text-gray-400 flex items-center gap-1.5">
-                    <ShieldCheck className="h-3.5 w-3.5" /> {t("taxRate")}
+                  <span className="flex items-center gap-1.5 text-muted-foreground">
+                    <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" /> {t("taxRate")}
                   </span>
-                  <span className="font-semibold text-teal-600 dark:text-teal-400">{transaction.taxRate}%</span>
+                  <span className="font-mono font-semibold text-accent-2">{transaction.taxRate}%</span>
                 </div>
               )}
             </div>
 
             {/* Private Receipts Section */}
             <div>
-              <div className="flex items-center justify-between mb-2">
-                <h4 className="text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider flex items-center gap-1.5">
-                  <Paperclip className="h-3.5 w-3.5 text-[var(--primary)]" /> {t("receipts")} ({receipts.length})
+              <div className="mb-2 flex items-center justify-between">
+                <h4 className="afab-overline flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-text-secondary rtl:text-xs rtl:normal-case rtl:tracking-normal">
+                  <Paperclip className="h-3.5 w-3.5 text-primary-text" aria-hidden="true" /> {t("receipts")} ({receipts.length})
                 </h4>
                 <button
                   type="button"
                   disabled={uploadingReceipt}
                   onClick={() => fileInputRef.current?.click()}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--primary-hover)] dark:text-[var(--primary)] hover:underline disabled:opacity-50"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-primary-text hover:underline disabled:opacity-50"
                 >
                   {uploadingReceipt ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
                   ) : (
-                    <Upload className="h-3.5 w-3.5" />
+                    <Upload className="h-3.5 w-3.5" aria-hidden="true" />
                   )}
                   {uploadingReceipt ? t("uploading") : t("attachReceipt")}
                 </button>
@@ -324,17 +327,17 @@ export function TransactionDetailDrawer({
               </div>
 
               {receiptError && (
-                <div className="mb-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-600 dark:text-rose-400">
+                <div className="mb-2 rounded-lg border border-negative/30 bg-negative-soft px-3 py-2 text-xs text-negative">
                   {receiptError}
                 </div>
               )}
 
               {loadingReceipts ? (
-                <div className="p-3 rounded-xl border border-gray-200 dark:border-gray-800 text-xs text-gray-500 dark:text-gray-400 flex items-center gap-2">
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" /> {t("loadingReceipts")}
+                <div className="flex items-center gap-2 rounded-lg border border-border p-3 text-xs text-muted-foreground">
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> {t("loadingReceipts")}
                 </div>
               ) : receipts.length === 0 ? (
-                <div className="p-3.5 rounded-xl border border-dashed border-gray-300 dark:border-gray-800 bg-gray-50/50 dark:bg-white/[0.01] text-xs text-gray-500 dark:text-gray-400 text-center">
+                <div className="rounded-lg border border-dashed border-border-strong bg-surface-subtle p-3.5 text-center text-xs text-muted-foreground">
                   {t("noReceipts")}
                 </div>
               ) : (
@@ -342,30 +345,30 @@ export function TransactionDetailDrawer({
                   {receipts.map((r) => (
                     <div
                       key={r.id}
-                      className="p-3 rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50/80 dark:bg-white/[0.02] flex items-center justify-between gap-2 text-xs"
+                      className="afab-inset flex items-center justify-between gap-2 p-3 text-xs"
                     >
                       <div className="min-w-0">
-                        <p className="font-semibold text-gray-900 dark:text-white truncate">{r.originalFilename}</p>
-                        <p className="text-[11px] text-gray-500 dark:text-gray-400">
-                          {r.contentType} • {formatBytes(r.fileSizeBytes)}
+                        <p className="truncate font-medium text-foreground">{r.originalFilename}</p>
+                        <p className="font-mono text-[11px] text-muted-foreground">
+                          {r.contentType} · {formatBytes(r.fileSizeBytes)}
                         </p>
                       </div>
-                      <div className="flex items-center gap-1 shrink-0">
+                      <div className="flex shrink-0 items-center gap-1">
                         <button
                           type="button"
                           onClick={() => handleDownloadReceipt(r)}
                           title={t("downloadReceipt")}
-                          className="p-1.5 rounded-lg text-gray-500 dark:text-gray-400 hover:text-[var(--primary-hover)] dark:hover:text-[var(--primary)] hover:bg-[var(--primary)]/10 transition-colors"
+                          className="afab-icon-btn h-7 w-7"
                         >
-                          <Download className="h-3.5 w-3.5" />
+                          <Download className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
                         <button
                           type="button"
                           onClick={() => handleDeleteReceipt(r.id)}
                           title={t("deleteReceipt")}
-                          className="p-1.5 rounded-lg text-gray-500 dark:text-gray-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
+                          className="flex h-7 w-7 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-negative-soft hover:text-negative"
                         >
-                          <Trash2 className="h-3.5 w-3.5" />
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
                       </div>
                     </div>
@@ -376,29 +379,29 @@ export function TransactionDetailDrawer({
 
             {transaction.isSplit && transaction.splitItems && transaction.splitItems.length > 0 && (
               <div>
-                <h4 className="text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-2 flex items-center gap-1.5">
-                  <Layers className="h-3.5 w-3.5 text-[var(--primary)]" /> {t("splitAllocation")}
+                <h4 className="afab-overline mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-text-secondary rtl:text-xs rtl:normal-case rtl:tracking-normal">
+                  <Layers className="h-3.5 w-3.5 text-primary-text" aria-hidden="true" /> {t("splitAllocation")}
                 </h4>
                 <div className="space-y-2">
                   {transaction.splitItems.map((item, idx) => (
                     <div
                       key={item.id || idx}
-                      className="p-3 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#080c18] flex items-center justify-between text-xs"
+                      className="afab-inset flex items-center justify-between p-3 text-xs"
                     >
-                      <div className="flex items-center gap-2 min-w-0">
+                      <div className="flex min-w-0 items-center gap-2">
                         <span
-                          className="w-2 h-2 rounded-full shrink-0"
+                          className="h-2 w-2 shrink-0 rounded-full"
                           style={{ backgroundColor: item.categoryColor || "var(--primary)" }}
                         />
                         <div className="min-w-0">
-                          <p className="font-semibold text-gray-900 dark:text-white truncate">{item.categoryName}</p>
+                          <p className="truncate font-medium text-foreground">{item.categoryName}</p>
                           {item.description && (
-                            <p className="text-[11px] text-gray-500 dark:text-gray-400 truncate">{item.description}</p>
+                            <p className="truncate text-[11px] text-muted-foreground">{item.description}</p>
                           )}
                         </div>
                       </div>
-                      <span className="font-bold text-gray-900 dark:text-white shrink-0">
-                        {formatCurrency(item.amount, baseCurr)}
+                      <span className="shrink-0 font-semibold text-foreground">
+                        <bdi dir="ltr">{formatCurrency(item.amount, baseCurr)}</bdi>
                       </span>
                     </div>
                   ))}
@@ -408,20 +411,20 @@ export function TransactionDetailDrawer({
 
             {transaction.notes && (
               <div>
-                <h4 className="text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-2 flex items-center gap-1.5">
-                  <FileText className="h-3.5 w-3.5 text-gray-400" /> {t("notesTitle")}
+                <h4 className="afab-overline mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-text-secondary rtl:text-xs rtl:normal-case rtl:tracking-normal">
+                  <FileText className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" /> {t("notesTitle")}
                 </h4>
-                <div className="p-3.5 rounded-2xl border border-gray-200 dark:border-gray-800 bg-gray-50/70 dark:bg-white/[0.02] text-xs text-gray-700 dark:text-gray-300 leading-relaxed whitespace-pre-wrap">
+                <div className="afab-inset whitespace-pre-wrap p-3.5 text-xs leading-relaxed text-text-secondary">
                   {transaction.notes}
                 </div>
               </div>
             )}
 
-            <div className="pt-2 border-t border-gray-200/80 dark:border-gray-800/60 text-[11px] text-gray-500 dark:text-gray-400 space-y-1">
-              <div className="flex items-center gap-1">
-                <Clock className="h-3 w-3 shrink-0" />
+            <div className="space-y-1 border-t border-border pt-3 text-[11px] text-muted-foreground">
+              <div className="flex items-center gap-1.5">
+                <Clock className="h-3 w-3 shrink-0" aria-hidden="true" />
                 <span className="truncate">
-                  {t("transactionId")}: <span className="font-mono text-[10px]">{transaction.id}</span>
+                  {t("transactionId")}: <span className="font-mono text-[10.5px]"><bdi dir="ltr">{transaction.id}</bdi></span>
                 </span>
               </div>
               {transaction.createdAt && (
@@ -433,25 +436,29 @@ export function TransactionDetailDrawer({
           </div>
 
           {/* Footer Action Buttons */}
-          <div className="p-4 border-t border-gray-200/80 dark:border-gray-800/80 bg-gray-50 dark:bg-[#080c18] flex items-center justify-between gap-2">
+          <div className="flex items-center justify-between gap-2 border-t border-border bg-surface-subtle p-4">
             <button
+              type="button"
               onClick={() => onDuplicate(transaction)}
-              className="flex-1 py-2.5 px-3 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#0c101c] text-xs font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/[0.05] transition-colors flex items-center justify-center gap-1.5"
+              className="afab-btn-secondary flex-1"
             >
-              <Copy className="h-3.5 w-3.5" /> {t("duplicate")}
+              <Copy className="h-3.5 w-3.5" aria-hidden="true" /> {t("duplicate")}
             </button>
             <button
+              type="button"
               onClick={() => onEdit(transaction)}
-              className="flex-1 py-2.5 px-3 rounded-xl bg-[var(--primary)] text-white text-xs font-bold hover:bg-[var(--primary-hover)] transition-colors flex items-center justify-center gap-1.5 shadow-md shadow-[var(--primary)]/20"
+              className="afab-btn-primary flex-1"
             >
-              <Pencil className="h-3.5 w-3.5" /> {t("edit")}
+              <Pencil className="h-3.5 w-3.5" aria-hidden="true" /> {t("edit")}
             </button>
             <button
+              type="button"
               onClick={() => onDelete(transaction)}
-              className="p-2.5 rounded-xl border border-rose-200 dark:border-rose-900/50 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-negative/30 text-negative transition-colors hover:bg-negative-soft"
               title={t("deleteTooltip")}
+              aria-label={t("deleteTooltip")}
             >
-              <Trash2 className="h-4 w-4" />
+              <Trash2 className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
         </div>

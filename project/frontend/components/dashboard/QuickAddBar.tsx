@@ -2,7 +2,7 @@
 
 import { useState, useMemo, useRef, useEffect } from "react";
 import {
-  Sparkles,
+  MessageSquareText,
   ArrowRight,
   Check,
   Tag,
@@ -145,11 +145,11 @@ export function QuickAddBar({ categories, currency = "USD", onSuccess }: QuickAd
   const hasContent = input.trim().length > 0;
 
   return (
-    <div className="relative w-full rounded-2xl border border-[var(--primary)]/25 bg-[var(--card)]/95 backdrop-blur-xl p-3 sm:p-4 shadow-sm">
-      <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-        <div className="relative flex-1 flex items-center gap-2.5 min-w-0">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--primary)]/12 text-[var(--primary)] border border-[var(--primary)]/25">
-            <Sparkles className="h-4 w-4" />
+    <div className="relative w-full rounded-xl border border-border-strong bg-surface p-3.5 transition-colors focus-within:border-primary">
+      <form onSubmit={handleSubmit} className="flex flex-col items-stretch gap-2.5 sm:flex-row sm:items-center">
+        <div className="relative flex min-w-0 flex-1 items-center gap-2.5">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-accent-2/25 bg-accent-2-soft text-accent-2">
+            <MessageSquareText className="h-4 w-4" aria-hidden="true" />
           </div>
           <input
             ref={inputRef}
@@ -161,11 +161,14 @@ export function QuickAddBar({ categories, currency = "USD", onSuccess }: QuickAd
               if (error) setError(null);
             }}
             placeholder={t("quickAdd.placeholder")}
-            className="w-full bg-transparent text-xs sm:text-sm font-medium text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none"
+            className="w-full bg-transparent text-xs font-medium text-foreground placeholder:text-muted-foreground focus:outline-none sm:text-sm"
           />
+          <kbd className="hidden shrink-0 rounded border border-border bg-surface-subtle px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground sm:inline-block">
+            N
+          </kbd>
         </div>
 
-        <div className="flex items-center justify-end gap-1.5 shrink-0 flex-wrap">
+        <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5">
           <VoiceDictationButton
             defaultLocale={locale}
             disabled={submitting || parsingAi}
@@ -179,13 +182,13 @@ export function QuickAddBar({ categories, currency = "USD", onSuccess }: QuickAd
             type="button"
             onClick={handleAiParse}
             disabled={!hasContent || parsingAi || submitting}
-            className="h-8 px-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface-inset)] text-[11px] font-semibold text-gray-700 dark:text-gray-200 hover:border-[var(--primary)]/50 hover:text-[var(--primary)] disabled:opacity-45 inline-flex items-center gap-1.5 transition-colors"
+            className="afab-btn-secondary h-8 px-2.5 text-[11px]"
             title={t("quickAdd.aiParseTooltip")}
           >
             {parsingAi ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin text-[var(--primary)]" />
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-accent-2" aria-hidden="true" />
             ) : (
-              <Wand2 className="h-3.5 w-3.5 text-[var(--primary)]" />
+              <Wand2 className="h-3.5 w-3.5 text-accent-2" aria-hidden="true" />
             )}
             <span>{t("quickAdd.aiParseBtn")}</span>
           </button>
@@ -193,21 +196,17 @@ export function QuickAddBar({ categories, currency = "USD", onSuccess }: QuickAd
           <button
             type="submit"
             disabled={submitting || !hasContent}
-            className={`h-8 px-3.5 rounded-xl text-xs font-bold transition-all inline-flex items-center gap-1.5 ${
-              hasContent
-                ? "bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white shadow-sm shadow-[var(--glow-color)]"
-                : "bg-gray-100 dark:bg-white/[0.06] text-gray-400 cursor-not-allowed"
-            }`}
+            className="afab-btn-primary h-8 px-3.5 text-xs"
           >
             {justAdded ? (
               <>
-                <Check className="h-3.5 w-3.5 text-emerald-300" />
+                <Check className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{t("quickAdd.added")}</span>
               </>
             ) : (
               <>
                 <span>{t("quickAdd.submit")}</span>
-                <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
+                <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
               </>
             )}
           </button>
@@ -215,73 +214,73 @@ export function QuickAddBar({ categories, currency = "USD", onSuccess }: QuickAd
       </form>
 
       {hasContent && (
-        <div className="mt-2.5 pt-2.5 border-t border-[var(--border)] flex flex-wrap items-center gap-2 text-xs">
-          <span className="text-[11px] font-medium text-gray-400">{t("quickAdd.parsedAs")}</span>
+        <div className="mt-2.5 flex flex-wrap items-center gap-2 border-t border-border pt-2.5 text-xs">
+          <span className="text-[11px] font-medium text-muted-foreground">{t("quickAdd.parsedAs")}</span>
 
           <span
-            className={`px-2 py-0.5 rounded-full font-bold text-[10px] uppercase tracking-wide border ${
-              effectiveType === "INCOME"
-                ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
-                : "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20"
+            className={`afab-badge font-mono text-[10.5px] uppercase ${
+              effectiveType === "INCOME" ? "afab-badge-success" : "afab-badge-danger"
             }`}
           >
             {effectiveType}
           </span>
 
           {effectiveAmount ? (
-            <span className="px-2 py-0.5 rounded-lg bg-[var(--surface-inset)] font-bold tabular-nums text-gray-900 dark:text-white border border-[var(--border)]">
-              {effectiveType === "EXPENSE" ? "-" : "+"}
-              {effectiveCurrency} {effectiveAmount.toFixed(2)}
+            <span className="rounded-md border border-border bg-surface-subtle px-2 py-0.5 font-semibold text-foreground">
+              <bdi dir="ltr">
+                {effectiveType === "EXPENSE" ? "−" : "+"}
+                {effectiveCurrency} {effectiveAmount.toFixed(2)}
+              </bdi>
             </span>
           ) : (
-            <span className="px-2 py-0.5 rounded-lg bg-amber-500/10 text-amber-500 border border-amber-500/20 italic">
+            <span className="afab-badge afab-badge-warning italic">
               {t("quickAdd.awaitingAmount")}
             </span>
           )}
 
           {effectiveDescription && (
-            <span className="px-2 py-0.5 rounded-lg bg-[var(--primary)]/10 text-[var(--primary)] border border-[var(--primary)]/20 font-medium">
+            <span className="afab-badge afab-badge-primary">
               &ldquo;{effectiveDescription}&rdquo;
             </span>
           )}
 
           {effectiveCategoryName && (
-            <span className="flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[var(--surface-inset)] text-gray-700 dark:text-gray-300 border border-[var(--border)]">
-              <Tag className="h-3 w-3 text-[var(--primary)]" />
+            <span className="inline-flex items-center gap-1 rounded-md border border-border bg-surface-subtle px-2 py-0.5 text-text-secondary">
+              <Tag className="h-3 w-3 text-primary-text" aria-hidden="true" />
               <span>{effectiveCategoryName}</span>
               {aiParsed?.categoryReason && (
-                <span className="text-[10px] text-gray-400">({aiParsed.categoryReason})</span>
+                <span className="text-[10px] text-muted-foreground">({aiParsed.categoryReason})</span>
               )}
             </span>
           )}
 
-          <span className="flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[var(--surface-inset)] text-gray-600 dark:text-gray-400 border border-[var(--border)]">
-            <Calendar className="h-3 w-3" />
+          <span className="inline-flex items-center gap-1 rounded-md border border-border bg-surface-subtle px-2 py-0.5 text-muted-foreground">
+            <Calendar className="h-3 w-3" aria-hidden="true" />
             <span>{effectiveDate}</span>
           </span>
 
-          <span className="flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[var(--surface-inset)] text-gray-600 dark:text-gray-400 border border-[var(--border)]">
-            <CreditCard className="h-3 w-3" />
+          <span className="inline-flex items-center gap-1 rounded-md border border-border bg-surface-subtle px-2 py-0.5 text-muted-foreground">
+            <CreditCard className="h-3 w-3" aria-hidden="true" />
             <span>{effectivePayment.replace("_", " ")}</span>
           </span>
 
           {effectiveTaxDeductible && (
-            <span className="flex items-center gap-1 px-2 py-0.5 rounded-lg bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/20 font-semibold">
-              <ShieldCheck className="h-3 w-3" />
+            <span className="afab-badge afab-badge-info">
+              <ShieldCheck className="h-3 w-3" aria-hidden="true" />
               <span>{t("quickAdd.taxDeductible")}</span>
             </span>
           )}
 
           {(aiParsed?.duplicateWarning || aiParsed?.outlierWarning) && (
-            <span className="flex items-center gap-1 px-2 py-0.5 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/25 font-semibold">
-              <AlertTriangle className="h-3 w-3" />
+            <span className="afab-badge afab-badge-warning">
+              <AlertTriangle className="h-3 w-3" aria-hidden="true" />
               <span>{aiParsed.duplicateWarning || aiParsed.outlierWarning}</span>
             </span>
           )}
         </div>
       )}
 
-      {error && <div className="mt-2 text-xs font-semibold text-rose-500">{error}</div>}
+      {error && <div className="mt-2 text-xs font-medium text-negative">{error}</div>}
     </div>
   );
 }

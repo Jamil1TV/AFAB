@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { X, Calendar, Tag, CreditCard, ArrowUpRight, ArrowDownLeft, Lock, Sparkles, AlertTriangle } from "lucide-react";
+import { X, Calendar, Tag, CreditCard, ArrowUpRight, ArrowDownLeft, Lock, MessageSquareText, AlertTriangle } from "lucide-react";
 import { CategoryItem, TransactionItem, TransactionService } from "@/lib/api/transactions";
 import { AiService, AiTransactionSuggestResult } from "@/lib/api/ai";
 import { CurrencyService } from "@/lib/api/currencies";
@@ -154,52 +154,52 @@ function TransactionFormModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-      <div 
-        className="relative w-full max-w-lg overflow-hidden rounded-3xl border border-gray-200 dark:border-gray-800/80 bg-white dark:bg-[#0c101c] p-6 sm:p-8 shadow-2xl transition-all"
+    <div className="afab-overlay">
+      <div
+        className="afab-modal max-w-lg"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-gray-100 dark:border-gray-800/60 pb-4">
+        <div className="flex items-center justify-between border-b border-border pb-4">
           <div>
-            <h2 className="text-xl font-bold tracking-tight text-gray-900 dark:text-white">
+            <h2 className="text-lg font-semibold tracking-tight text-foreground">
               {transactionToEdit ? tModal("editTitle") : tModal("title")}
             </h2>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+            <p className="mt-0.5 text-xs text-muted-foreground">
               {transactionToEdit ? tModal("editSubtitle") : tModal("subtitle")}
             </p>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="flex h-9 w-9 items-center justify-center rounded-xl text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-white/[0.05] dark:hover:text-white transition-colors"
+            aria-label={tModal("cancel")}
+            className="afab-icon-btn"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="mt-6 space-y-5">
+        <form onSubmit={handleSubmit} className="mt-5 space-y-4">
           {error && (
-            <div className="rounded-xl bg-red-50 dark:bg-red-500/10 p-3 text-xs font-medium text-red-600 dark:text-red-400 border border-red-200 dark:border-red-500/20">
+            <div role="alert" className="rounded-lg border border-negative/30 bg-negative-soft p-3 text-xs font-medium text-negative">
               {error}
             </div>
           )}
 
           {/* Type Toggle Tabs */}
-          <div className="grid grid-cols-2 gap-2 p-1.5 bg-gray-100 dark:bg-[#080c18] rounded-2xl border border-gray-200/50 dark:border-gray-800/60">
+          <div className="afab-segmented grid w-full grid-cols-2 p-1">
             <button
               type="button"
               onClick={() => {
                 setType("INCOME");
                 setCategoryId("");
               }}
-              className={`flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-bold transition-all ${
-                type === "INCOME"
-                  ? "bg-emerald-500 text-white shadow-md shadow-emerald-500/20"
-                  : "text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+              className={`afab-segment h-8 justify-center ${
+                type === "INCOME" ? "afab-segment-active text-positive" : ""
               }`}
             >
-              <ArrowUpRight className="h-4 w-4" />
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               {tModal("incomeTab")}
             </button>
             <button
@@ -208,20 +208,18 @@ function TransactionFormModal({
                 setType("EXPENSE");
                 setCategoryId("");
               }}
-              className={`flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-bold transition-all ${
-                type === "EXPENSE"
-                  ? "bg-[var(--primary)] text-white shadow-md shadow-[var(--primary)]/20"
-                  : "text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+              className={`afab-segment h-8 justify-center ${
+                type === "EXPENSE" ? "afab-segment-active text-primary-text" : ""
               }`}
             >
-              <ArrowDownLeft className="h-4 w-4" />
+              <ArrowDownLeft className="h-3.5 w-3.5" aria-hidden="true" />
               {tModal("expenseTab")}
             </button>
           </div>
 
           {/* Description Input */}
           <div>
-            <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+            <label className="afab-label">
               {tModal("descriptionLabel")} *
             </label>
             <input
@@ -231,14 +229,14 @@ function TransactionFormModal({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder={tModal("descriptionPlaceholder")}
-              className="w-full rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-[#080c18] px-4 py-2.5 text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:border-[var(--primary)] focus:outline-none focus:ring-1 focus:ring-[var(--primary)] transition-all"
+              className="afab-input"
             />
           </div>
 
           {/* Amount, Currency & Date Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div>
-              <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+              <label className="afab-label">
                 {tModal("amountLabel")} *
               </label>
               <input
@@ -249,20 +247,20 @@ function TransactionFormModal({
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
                 placeholder={tModal("amountPlaceholder")}
-                className="w-full rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-[#080c18] px-3.5 py-2.5 text-sm font-semibold text-gray-900 dark:text-white placeholder-gray-400 focus:border-[var(--primary)] focus:outline-none focus:ring-1 focus:ring-[var(--primary)] transition-all"
+                className="afab-input font-semibold text-end"
               />
             </div>
 
             <div>
-              <label className="flex items-center gap-1 text-xs font-medium text-gray-700 dark:text-gray-300 mb-1.5">
-                Currency
-                {isEditing && <Lock className="h-3 w-3 text-gray-400" />}
+              <label className="afab-label flex items-center gap-1">
+                <span>Currency</span>
+                {isEditing && <Lock className="h-3 w-3 text-muted-foreground" aria-hidden="true" />}
               </label>
               <select
                 value={originalCurrency}
                 disabled={isEditing}
                 onChange={(e) => setOriginalCurrency(e.target.value)}
-                className="w-full rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-[#080c18] px-3 py-2.5 text-sm font-semibold text-gray-900 dark:text-white disabled:opacity-60 focus:border-[var(--primary)] focus:outline-none focus:ring-1 focus:ring-[var(--primary)] transition-all"
+                className="afab-select w-full font-mono"
               >
                 {Array.from(new Set([currency, originalCurrency, ...TRANSACTION_CURRENCIES])).map((c) => (
                   <option key={c} value={c}>
@@ -273,19 +271,19 @@ function TransactionFormModal({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+              <label className="afab-label">
                 {tModal("dateLabel")} *
               </label>
               <div className="relative">
-                <div className="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-3.5 text-gray-400">
-                  <Calendar className="h-4 w-4" />
+                <div className="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-3 text-muted-foreground">
+                  <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
                 </div>
                 <input
                   type="date"
                   required
                   value={transactionDate}
                   onChange={(e) => setTransactionDate(e.target.value)}
-                  className="w-full rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-[#080c18] ps-9 pe-3 py-2.5 text-sm text-gray-900 dark:text-white focus:border-[var(--primary)] focus:outline-none focus:ring-1 focus:ring-[var(--primary)] transition-all"
+                  className="afab-input ps-9"
                 />
               </div>
             </div>
@@ -293,24 +291,24 @@ function TransactionFormModal({
 
           {/* Live FX Preview / Locked Historical FX Snapshot Banner */}
           {!isEditing && fxPreview && originalCurrency !== currency && (
-            <div className="rounded-xl border border-[var(--primary)]/25 bg-[var(--primary)]/5 px-3.5 py-2.5 text-xs text-gray-700 dark:text-gray-300 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-primary/25 bg-primary-soft/60 px-3.5 py-2.5 text-xs text-text-secondary">
               <span>
-                FX Snapshot: <strong>1 {originalCurrency} = {fxPreview.rate.toFixed(6)} {currency}</strong>
+                FX Snapshot: <strong className="font-mono text-foreground"><bdi dir="ltr">1 {originalCurrency} = {fxPreview.rate.toFixed(6)} {currency}</bdi></strong>
               </span>
-              <span className="font-bold text-[var(--primary-hover)] dark:text-[var(--primary)]">
-                ≈ {fxPreview.convertedAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 4 })} {currency}
+              <span className="font-semibold text-primary-text">
+                <bdi dir="ltr">≈ {fxPreview.convertedAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 4 })} {currency}</bdi>
               </span>
             </div>
           )}
           {isEditing && transactionToEdit && (
-            <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50/70 dark:bg-white/[0.02] px-3.5 py-2.5 text-xs text-gray-600 dark:text-gray-400 flex flex-wrap items-center justify-between gap-2">
+            <div className="afab-inset flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 text-xs text-muted-foreground">
               <span className="flex items-center gap-1.5">
-                <Lock className="h-3.5 w-3.5 text-gray-400" />
+                <Lock className="h-3.5 w-3.5" aria-hidden="true" />
                 {transactionToEdit.legacyFx
                   ? `Legacy FX provenance (${transactionToEdit.baseCurrency || currency})`
                   : `Locked FX rate: ${transactionToEdit.exchangeRate ?? 1} (${transactionToEdit.originalCurrency || currency} → ${transactionToEdit.baseCurrency || currency})`}
               </span>
-              <span className="font-semibold text-gray-800 dark:text-gray-200">
+              <span className="font-semibold text-foreground">
                 Base: {(transactionToEdit.convertedAmount ?? transactionToEdit.amount).toLocaleString()} {transactionToEdit.baseCurrency || currency}
               </span>
             </div>
@@ -329,28 +327,28 @@ function TransactionFormModal({
                         setTaxDeductible(true);
                       }
                     }}
-                    className="w-full flex items-center justify-between gap-2 rounded-xl border border-[var(--primary)]/30 bg-[var(--primary)]/[0.07] hover:bg-[var(--primary)]/12 px-3.5 py-2 text-xs text-start transition-colors"
+                    className="flex w-full items-center justify-between gap-2 rounded-lg border border-accent-2/30 bg-accent-2-soft/70 px-3.5 py-2 text-start text-xs transition-colors hover:bg-accent-2-soft"
                   >
-                    <span className="flex items-center gap-2 min-w-0">
-                      <Sparkles className="h-3.5 w-3.5 text-[var(--primary)] shrink-0" />
-                      <span className="truncate font-semibold text-gray-900 dark:text-white">
-                        AI Suggest: <span className="text-[var(--primary)]">{aiSuggestion.suggestedCategoryName}</span>
+                    <span className="flex min-w-0 items-center gap-2">
+                      <MessageSquareText className="h-3.5 w-3.5 shrink-0 text-accent-2" aria-hidden="true" />
+                      <span className="truncate font-medium text-foreground">
+                        AI Suggest: <span className="font-semibold text-accent-2">{aiSuggestion.suggestedCategoryName}</span>
                       </span>
                       {aiSuggestion.categoryReason && (
-                        <span className="text-[11px] text-gray-500 dark:text-gray-400 truncate hidden sm:inline">
+                        <span className="hidden truncate text-[11px] text-muted-foreground sm:inline">
                           ({aiSuggestion.categoryReason})
                         </span>
                       )}
                     </span>
-                    <span className="shrink-0 rounded-lg bg-[var(--primary)] px-2 py-0.5 text-[10px] font-bold text-white">
+                    <span className="shrink-0 rounded-md bg-primary px-2 py-0.5 text-[10.5px] font-medium text-primary-foreground">
                       Apply
                     </span>
                   </button>
                 )}
 
               {(aiSuggestion.duplicateWarning || aiSuggestion.outlierWarning) && (
-                <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2 text-xs text-amber-700 dark:text-amber-300 flex items-center gap-2">
-                  <AlertTriangle className="h-4 w-4 shrink-0 text-amber-500" />
+                <div className="flex items-center gap-2 rounded-lg border border-warning/30 bg-warning-soft px-3.5 py-2 text-xs text-warning">
+                  <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>{aiSuggestion.duplicateWarning || aiSuggestion.outlierWarning}</span>
                 </div>
               )}
@@ -358,19 +356,19 @@ function TransactionFormModal({
           )}
 
           {/* Category & Payment Method Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+              <label className="afab-label">
                 {tModal("categoryLabel")}
               </label>
               <div className="relative">
-                <div className="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-3.5 text-gray-400">
-                  <Tag className="h-4 w-4" />
+                <div className="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-3 text-muted-foreground">
+                  <Tag className="h-3.5 w-3.5" aria-hidden="true" />
                 </div>
                 <select
                   value={categoryId}
                   onChange={(e) => setCategoryId(e.target.value)}
-                  className="w-full appearance-none rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-[#080c18] ps-9 pe-4 py-2.5 text-sm text-gray-900 dark:text-white focus:border-[var(--primary)] focus:outline-none focus:ring-1 focus:ring-[var(--primary)] transition-all"
+                  className="afab-select w-full appearance-none ps-9 pe-4 text-sm"
                 >
                   <option value="">{tModal("selectCategory")}</option>
                   {filteredCategories.map((cat) => (
@@ -383,17 +381,17 @@ function TransactionFormModal({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+              <label className="afab-label">
                 {tModal("methodLabel")}
               </label>
               <div className="relative">
-                <div className="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-3.5 text-gray-400">
-                  <CreditCard className="h-4 w-4" />
+                <div className="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-3 text-muted-foreground">
+                  <CreditCard className="h-3.5 w-3.5" aria-hidden="true" />
                 </div>
                 <select
                   value={paymentMethod}
                   onChange={(e) => setPaymentMethod(e.target.value)}
-                  className="w-full appearance-none rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-[#080c18] ps-9 pe-4 py-2.5 text-sm text-gray-900 dark:text-white focus:border-[var(--primary)] focus:outline-none focus:ring-1 focus:ring-[var(--primary)] transition-all"
+                  className="afab-select w-full appearance-none ps-9 pe-4 text-sm"
                 >
                   <option value="BANK_TRANSFER">{tModal("bankTransfer")}</option>
                   <option value="CARD">{tModal("card")}</option>
@@ -406,7 +404,7 @@ function TransactionFormModal({
 
           {/* Notes Input */}
           <div>
-            <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+            <label className="afab-label">
               {tModal("notesLabel")}
             </label>
             <input
@@ -415,51 +413,51 @@ function TransactionFormModal({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder={tModal("notesPlaceholder")}
-              className="w-full rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-[#080c18] px-4 py-2.5 text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:border-[var(--primary)] focus:outline-none focus:ring-1 focus:ring-[var(--primary)] transition-all"
+              className="afab-input"
             />
           </div>
 
           {/* Tax Deductible Toggle */}
-          <div className="p-3.5 rounded-2xl border border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-white/[0.02] flex items-center justify-between">
-            <label className="flex items-center gap-2 cursor-pointer select-none">
+          <div className="afab-inset flex items-center justify-between p-3.5">
+            <label className="flex cursor-pointer select-none items-center gap-2">
               <input
                 type="checkbox"
                 checked={taxDeductible}
                 onChange={(e) => setTaxDeductible(e.target.checked)}
-                className="w-4 h-4 rounded text-[var(--primary)] focus:ring-[var(--primary)] border-gray-300 dark:border-gray-700"
+                className="h-4 w-4 rounded border-border-strong accent-primary"
               />
-              <span className="text-xs font-semibold text-gray-800 dark:text-gray-200">
+              <span className="text-xs font-medium text-foreground">
                 Tax Deductible Business Expense
               </span>
             </label>
             {taxDeductible && (
               <div className="flex items-center gap-1.5">
-                <span className="text-[11px] text-gray-400">VAT / Tax %</span>
+                <span className="text-[11px] text-muted-foreground">VAT / Tax %</span>
                 <input
                   type="number"
                   step="0.1"
                   value={taxRate}
                   onChange={(e) => setTaxRate(e.target.value)}
                   placeholder="e.g. 19"
-                  className="w-20 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#0c101c] px-2 py-1 text-xs text-right text-gray-900 dark:text-white"
+                  className="afab-input h-7 w-20 px-2 text-end text-xs"
                 />
               </div>
             )}
           </div>
 
           {/* Actions */}
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-gray-100 dark:border-gray-800/60">
+          <div className="flex items-center justify-end gap-2.5 border-t border-border pt-4">
             <button
               type="button"
               onClick={onClose}
-              className="px-5 py-2.5 rounded-xl text-xs font-bold text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-white/[0.05] transition-colors"
+              className="afab-btn-secondary"
             >
               {tModal("cancel")}
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="px-6 py-2.5 rounded-xl text-xs font-bold bg-[var(--primary)] text-white hover:bg-[var(--primary-hover)] disabled:opacity-50 transition-all shadow-lg shadow-[var(--primary)]/25"
+              className="afab-btn-primary"
             >
               {submitting ? tModal("saving") : (transactionToEdit ? tModal("updateSubmit") : tModal("submit"))}
             </button>

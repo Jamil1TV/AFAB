@@ -27,66 +27,68 @@ export function DeleteTransactionModal({
   if (!isOpen || !transaction) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+    <div className="afab-overlay">
       <div
-        className="relative w-full max-w-md overflow-hidden rounded-3xl border border-red-500/20 bg-white dark:bg-[#0c101c] p-6 shadow-2xl transition-all"
+        className="afab-modal max-w-md border-negative/30"
         onClick={(e) => e.stopPropagation()}
       >
         <button
+          type="button"
           onClick={onClose}
           disabled={deleting}
-          className="absolute top-4 end-4 flex h-8 w-8 items-center justify-center rounded-xl text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-white/[0.05] dark:hover:text-white transition-colors"
+          aria-label={t("cancelBtn")}
+          className="afab-icon-btn absolute top-4 end-4"
         >
-          <X className="h-4 w-4" />
+          <X className="h-4 w-4" aria-hidden="true" />
         </button>
 
         <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-red-100 dark:bg-red-500/10 text-red-600 dark:text-red-400">
-            <AlertTriangle className="h-6 w-6" />
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-negative/25 bg-negative-soft text-negative">
+            <AlertTriangle className="h-5 w-5" aria-hidden="true" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-gray-900 dark:text-white">
+            <h3 className="text-base font-semibold text-foreground">
               {t("title")}
             </h3>
-            <p className="text-xs text-gray-500 dark:text-gray-400">
+            <p className="font-mono text-xs text-muted-foreground">
               {transaction.transactionDate}
             </p>
           </div>
         </div>
 
-        <p className="mt-4 text-xs text-gray-600 dark:text-gray-300 leading-relaxed">
+        <p className="mt-4 text-xs leading-relaxed text-text-secondary">
           {t("confirmMessage")}
         </p>
 
         {/* Transaction Summary Card */}
-        <div className="mt-4 rounded-2xl bg-gray-50 dark:bg-[#080c18] border border-gray-100 dark:border-gray-800/60 p-4 flex items-center justify-between">
-          <div className="min-w-0 pr-3">
-            <p className="text-xs font-semibold text-gray-900 dark:text-white truncate">
+        <div className="afab-inset mt-4 flex items-center justify-between p-4">
+          <div className="min-w-0 pe-3">
+            <p className="truncate text-xs font-semibold text-foreground">
               {transaction.description}
             </p>
-            <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">
-              {transaction.categoryName || "Uncategorized"} • {transaction.type}
+            <p className="mt-0.5 text-[11px] text-muted-foreground">
+              {transaction.categoryName || "Uncategorized"} · {transaction.type}
             </p>
           </div>
           <span
-            className={`text-sm font-bold shrink-0 ${
-              transaction.type === "INCOME"
-                ? "text-emerald-500"
-                : "text-red-500"
+            className={`shrink-0 text-sm font-semibold ${
+              transaction.type === "INCOME" ? "text-positive" : "text-negative"
             }`}
           >
-            {transaction.type === "INCOME" ? "+" : "-"}
-            {formatCurrency(transaction.amount, currency)}
+            <bdi dir="ltr">
+              {transaction.type === "INCOME" ? "+" : "−"}
+              {formatCurrency(transaction.amount, currency)}
+            </bdi>
           </span>
         </div>
 
         {/* Actions */}
-        <div className="mt-6 flex items-center justify-end gap-3">
+        <div className="mt-6 flex items-center justify-end gap-2.5">
           <button
             type="button"
             onClick={onClose}
             disabled={deleting}
-            className="px-4 py-2.5 rounded-xl text-xs font-semibold text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-white/[0.05] transition-colors"
+            className="afab-btn-secondary"
           >
             {t("cancelBtn")}
           </button>
@@ -94,7 +96,7 @@ export function DeleteTransactionModal({
             type="button"
             onClick={onConfirm}
             disabled={deleting}
-            className="px-5 py-2.5 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-700 text-white disabled:opacity-50 transition-all shadow-md shadow-red-600/20"
+            className="afab-btn-danger"
           >
             {deleting ? t("deleting") : t("confirmBtn")}
           </button>

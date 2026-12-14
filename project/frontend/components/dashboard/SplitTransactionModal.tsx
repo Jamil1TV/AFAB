@@ -162,46 +162,48 @@ export function SplitTransactionModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-      <div 
-        className="relative w-full max-w-2xl overflow-hidden rounded-3xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#0c101c] p-6 sm:p-8 shadow-2xl transition-all"
+    <div className="afab-overlay">
+      <div
+        className="afab-modal max-w-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-gray-100 dark:border-gray-800/60 pb-4 mb-6">
+        <div className="mb-5 flex items-center justify-between border-b border-border pb-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--primary)]/10 text-[var(--primary)] border border-[var(--primary)]/20">
-              <Layers className="h-5 w-5" />
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-primary/25 bg-primary-soft text-primary-text">
+              <Layers className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
-              <h3 className="text-lg font-bold text-gray-900 dark:text-white">
+              <h3 className="text-base font-semibold text-foreground">
                 Split Transaction
               </h3>
-              <p className="text-xs text-gray-500 dark:text-gray-400">
+              <p className="text-xs text-muted-foreground">
                 Allocate a single payment across multiple categories and cost centers
               </p>
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="rounded-lg p-2 text-gray-400 hover:text-gray-600 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/[0.05] transition-colors"
+            aria-label="Close"
+            className="afab-icon-btn"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
         {error && (
-          <div className="mb-4 rounded-xl bg-rose-500/10 border border-rose-500/20 p-3 text-xs text-rose-500 flex items-center gap-2">
-            <AlertCircle className="h-4 w-4 shrink-0" />
+          <div role="alert" className="mb-4 flex items-center gap-2 rounded-lg border border-negative/30 bg-negative-soft p-3 text-xs font-medium text-negative">
+            <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{error}</span>
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form onSubmit={handleSubmit} className="space-y-4">
           {/* Parent Details Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-2xl bg-gray-50/50 dark:bg-white/[0.02] border border-gray-100 dark:border-gray-800/80">
+          <div className="afab-inset grid grid-cols-1 gap-3 p-4 sm:grid-cols-3">
             <div>
-              <label className="text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider block mb-1">
+              <label className="afab-label">
                 Total Amount ({currency})
               </label>
               <input
@@ -211,11 +213,11 @@ export function SplitTransactionModal({
                 value={totalAmount}
                 onChange={(e) => setTotalAmount(e.target.value)}
                 placeholder="1000.00"
-                className="w-full rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#080c18] px-3 py-2 text-sm font-bold text-gray-900 dark:text-white focus:border-[var(--primary)] focus:outline-none"
+                className="afab-input font-semibold text-end"
               />
             </div>
             <div>
-              <label className="text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider block mb-1">
+              <label className="afab-label">
                 Vendor / Master Description
               </label>
               <input
@@ -224,11 +226,11 @@ export function SplitTransactionModal({
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Amazon, Office Depot, etc."
-                className="w-full rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#080c18] px-3 py-2 text-sm text-gray-900 dark:text-white focus:border-[var(--primary)] focus:outline-none"
+                className="afab-input"
               />
             </div>
             <div>
-              <label className="text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider block mb-1">
+              <label className="afab-label">
                 Date
               </label>
               <input
@@ -236,41 +238,40 @@ export function SplitTransactionModal({
                 required
                 value={transactionDate}
                 onChange={(e) => setTransactionDate(e.target.value)}
-                className="w-full rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#080c18] px-3 py-2 text-sm text-gray-900 dark:text-white focus:border-[var(--primary)] focus:outline-none"
+                className="afab-input"
               />
             </div>
           </div>
 
           {/* Allocation Lines */}
           <div>
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider">
+            <div className="mb-2 flex items-center justify-between">
+              <span className="afab-overline text-[11px] font-semibold uppercase tracking-wider text-text-secondary rtl:text-xs rtl:normal-case rtl:tracking-normal">
                 Split Lines ({lines.length})
               </span>
               <button
                 type="button"
                 onClick={handleAddLine}
-                className="text-xs font-bold text-[var(--primary)] hover:text-[var(--primary-hover)] flex items-center gap-1 transition-colors"
+                className="inline-flex items-center gap-1 text-xs font-medium text-primary-text hover:underline"
               >
-                <Plus className="h-3.5 w-3.5" /> Add Line
+                <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Add Line
               </button>
             </div>
 
-            <div className="space-y-2.5 max-h-56 overflow-y-auto pr-1">
+            <div className="custom-scrollbar max-h-56 space-y-2 overflow-y-auto pe-1">
               {lines.map((line, idx) => (
                 <div
                   key={line.id}
-                  className="p-3 rounded-2xl border border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-[#080c18] flex items-center gap-2.5"
+                  className="afab-inset flex items-center gap-2 p-2.5"
                 >
-                  <span className="text-xs font-mono text-gray-400 w-4 text-center">
+                  <span className="w-4 text-center font-mono text-xs text-muted-foreground">
                     {idx + 1}
                   </span>
 
-                  {/* Category Select */}
                   <select
                     value={line.categoryId}
                     onChange={(e) => handleLineChange(line.id, "categoryId", e.target.value)}
-                    className="flex-1 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#0c101c] px-3 py-1.5 text-xs text-gray-900 dark:text-white focus:border-[var(--primary)] focus:outline-none"
+                    className="afab-select h-8 flex-1 text-xs"
                   >
                     {availableCategories.map((cat) => (
                       <option key={cat.id} value={cat.id}>
@@ -279,16 +280,14 @@ export function SplitTransactionModal({
                     ))}
                   </select>
 
-                  {/* Line Description */}
                   <input
                     type="text"
                     value={line.description}
                     onChange={(e) => handleLineChange(line.id, "description", e.target.value)}
                     placeholder="Memo (optional)"
-                    className="flex-1 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#0c101c] px-3 py-1.5 text-xs text-gray-900 dark:text-white focus:border-[var(--primary)] focus:outline-none"
+                    className="afab-input h-8 flex-1 text-xs"
                   />
 
-                  {/* Amount Input */}
                   <div className="relative w-28">
                     <input
                       type="number"
@@ -297,30 +296,28 @@ export function SplitTransactionModal({
                       value={line.amount}
                       onChange={(e) => handleLineChange(line.id, "amount", e.target.value)}
                       placeholder="0.00"
-                      className="w-full rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-[#0c101c] px-2.5 py-1.5 text-xs font-bold text-gray-900 dark:text-white focus:border-[var(--primary)] focus:outline-none text-right"
+                      className="afab-input h-8 px-2.5 text-end text-xs font-semibold"
                     />
                   </div>
 
-                  {/* Auto-fill button if remaining */}
                   {remaining !== 0 && (
                     <button
                       type="button"
                       onClick={() => handleFillRemaining(line.id)}
                       title="Adjust line to balance remaining amount"
-                      className="px-2 py-1 rounded-lg text-[10px] font-bold text-[var(--primary)] bg-[var(--primary)]/10 hover:bg-[var(--primary)]/20 transition-colors shrink-0"
+                      className="shrink-0 rounded-md bg-primary-soft px-2 py-1 text-[10.5px] font-semibold text-primary-text transition-colors hover:bg-primary hover:text-primary-foreground"
                     >
                       Fill
                     </button>
                   )}
 
-                  {/* Delete Line */}
                   <button
                     type="button"
                     onClick={() => handleRemoveLine(line.id)}
-                    className="p-1.5 text-gray-400 hover:text-rose-500 transition-colors shrink-0"
+                    className="shrink-0 rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-negative-soft hover:text-negative"
                     title="Remove line"
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
+                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
                 </div>
               ))}
@@ -328,34 +325,34 @@ export function SplitTransactionModal({
           </div>
 
           {/* Allocation Balance Summary Bar */}
-          <div className="p-3.5 rounded-2xl border border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-white/[0.02] flex items-center justify-between text-xs">
-            <div className="flex items-center gap-4">
+          <div className="afab-inset flex items-center justify-between p-3.5 text-xs">
+            <div className="flex items-center gap-5">
               <div>
-                <span className="text-gray-400 block text-[10px] uppercase">Total</span>
-                <span className="font-bold text-gray-900 dark:text-white">
-                  {formatCurrency(totalNum, currency)}
+                <span className="block text-[10.5px] uppercase text-muted-foreground">Total</span>
+                <span className="font-semibold text-foreground">
+                  <bdi dir="ltr">{formatCurrency(totalNum, currency)}</bdi>
                 </span>
               </div>
               <div>
-                <span className="text-gray-400 block text-[10px] uppercase">Allocated</span>
-                <span className="font-bold text-[var(--primary)]">
-                  {formatCurrency(allocatedSum, currency)}
+                <span className="block text-[10.5px] uppercase text-muted-foreground">Allocated</span>
+                <span className="font-semibold text-primary-text">
+                  <bdi dir="ltr">{formatCurrency(allocatedSum, currency)}</bdi>
                 </span>
               </div>
             </div>
 
-            <div>
-              <span className="text-gray-400 block text-[10px] uppercase text-right">
+            <div className="text-end">
+              <span className="block text-[10.5px] uppercase text-muted-foreground">
                 Remaining Balance
               </span>
-              <div className="flex items-center gap-1.5 font-bold">
+              <div className="mt-0.5 flex items-center justify-end gap-1.5 font-semibold">
                 {isBalanced ? (
-                  <span className="text-emerald-500 flex items-center gap-1">
-                    <Check className="h-4 w-4" /> Balanced ($0.00)
+                  <span className="afab-badge afab-badge-success">
+                    <Check className="h-3.5 w-3.5" aria-hidden="true" /> Balanced ($0.00)
                   </span>
                 ) : (
-                  <span className="text-rose-500">
-                    {formatCurrency(remaining, currency)}
+                  <span className="afab-badge afab-badge-danger">
+                    <bdi dir="ltr">{formatCurrency(remaining, currency)}</bdi>
                   </span>
                 )}
               </div>
@@ -363,18 +360,18 @@ export function SplitTransactionModal({
           </div>
 
           {/* Action Buttons */}
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-gray-100 dark:border-gray-800/60">
+          <div className="flex items-center justify-end gap-2.5 border-t border-border pt-4">
             <button
               type="button"
               onClick={onClose}
-              className="px-5 py-2.5 rounded-xl text-xs font-bold text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-white/[0.05] transition-colors"
+              className="afab-btn-secondary"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting || !isBalanced}
-              className="px-6 py-2.5 rounded-xl text-xs font-bold bg-[var(--primary)] text-white hover:bg-[var(--primary-hover)] disabled:opacity-50 transition-all shadow-lg shadow-[var(--primary)]/25"
+              className="afab-btn-primary"
             >
               {submitting ? "Saving Split..." : "Confirm Split Transaction"}
             </button>

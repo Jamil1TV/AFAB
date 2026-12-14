@@ -10,35 +10,57 @@ import { ReminderCard } from "@/components/dashboard/ReminderCard";
 import { TopCustomers } from "@/components/dashboard/TopCustomers";
 import { UpgradeBanner } from "@/components/dashboard/UpgradeBanner";
 import { PeriodSelector } from "@/components/dashboard/PeriodSelector";
+import { EmptyState } from "@/components/dashboard/EmptyState";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useState, useEffect, useCallback } from "react";
-import { DashboardService, UserService, DashboardSummaryResponse } from "@/lib/api/dashboard";
+import {
+  DashboardService,
+  UserService,
+  DashboardSummaryResponse,
+} from "@/lib/api/dashboard";
 import { AuthStore } from "@/lib/auth-store";
-import { DollarSign, CreditCard, TrendingUp, Wallet, BarChart3 } from "lucide-react";
+import {
+  DollarSign,
+  CreditCard,
+  TrendingUp,
+  Wallet,
+  BarChart3,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
-import { AfabLoader } from "@/components/ui/afab-loader";
 import { formatCurrency } from "@/lib/currency";
 
 export default function DashboardPage() {
   const tWelcome = useTranslations("Dashboard.welcome");
   const tKpi = useTranslations("Dashboard.kpi");
   const { openCopilot } = useCopilot();
-  
+
   const [data, setData] = useState<DashboardSummaryResponse | null>(null);
-  const [userProfile, setUserProfile] = useState<{ firstName?: string; currency?: string } | null>(null);
-  const [period, setPeriod] = useState<"WEEKLY" | "MONTHLY" | "YEARLY">("MONTHLY");
+  const [userProfile, setUserProfile] = useState<{
+    firstName?: string;
+    currency?: string;
+  } | null>(null);
+  const [period, setPeriod] = useState<"WEEKLY" | "MONTHLY" | "YEARLY">(
+    "MONTHLY"
+  );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const fetchSummary = useCallback(async () => {
     setLoading(true);
     try {
-      const periodParam = period === "MONTHLY" ? "month" : period === "WEEKLY" ? "weekly" : "year";
+      const periodParam =
+        period === "MONTHLY"
+          ? "month"
+          : period === "WEEKLY"
+            ? "weekly"
+            : "year";
       const res = await DashboardService.getSummary(periodParam);
       setData(res);
       setError(null);
     } catch (err: unknown) {
       console.error("Dashboard fetch error:", err);
-      const message = err instanceof Error ? err.message : "Failed to load dashboard data";
+      const message =
+        err instanceof Error ? err.message : "Failed to load dashboard data";
       setError(message);
     } finally {
       setLoading(false);
@@ -47,7 +69,8 @@ export default function DashboardPage() {
 
   useEffect(() => {
     let active = true;
-    const periodParam = period === "MONTHLY" ? "month" : period === "WEEKLY" ? "weekly" : "year";
+    const periodParam =
+      period === "MONTHLY" ? "month" : period === "WEEKLY" ? "weekly" : "year";
     DashboardService.getSummary(periodParam)
       .then((res) => {
         if (!active) return;
@@ -57,7 +80,8 @@ export default function DashboardPage() {
       .catch((err: unknown) => {
         if (!active) return;
         console.error("Dashboard fetch error:", err);
-        const message = err instanceof Error ? err.message : "Failed to load dashboard data";
+        const message =
+          err instanceof Error ? err.message : "Failed to load dashboard data";
         setError(message);
       })
       .finally(() => {
@@ -79,29 +103,76 @@ export default function DashboardPage() {
 
   if (loading && !data) {
     return (
-      <div className="flex h-[50vh] items-center justify-center">
-        <AfabLoader size="lg" text="Loading real-time financial stats..." />
+      <div className="afab-page" aria-busy="true" aria-label="Loading dashboard">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div className="space-y-2">
+            <Skeleton className="h-7 w-56" />
+            <Skeleton className="h-4 w-72" />
+          </div>
+          <Skeleton className="h-9 w-56 rounded-lg" />
+        </div>
+
+        <div className="grid grid-cols-1 divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x rtl:lg:divide-x-reverse">
+          {[0, 1, 2, 3].map((idx) => (
+            <div key={idx} className="space-y-3 p-5">
+              <Skeleton className="h-4 w-24" />
+              <Skeleton className="h-8 w-36" />
+              <Skeleton className="h-5 w-28" />
+            </div>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+          <div className="afab-card space-y-4 p-5 lg:col-span-8">
+            <Skeleton className="h-5 w-44" />
+            <Skeleton className="h-[280px] w-full rounded-lg" />
+          </div>
+          <div className="afab-card space-y-4 p-5 lg:col-span-4">
+            <Skeleton className="h-5 w-36" />
+            <Skeleton className="h-24 w-full rounded-lg" />
+            <Skeleton className="h-24 w-full rounded-lg" />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+          <div className="afab-card space-y-3 p-5 lg:col-span-8">
+            <Skeleton className="h-5 w-40" />
+            <Skeleton className="h-10 w-full" />
+            <Skeleton className="h-10 w-full" />
+            <Skeleton className="h-10 w-full" />
+          </div>
+          <div className="afab-card space-y-3 p-5 lg:col-span-4">
+            <Skeleton className="h-5 w-36" />
+            <Skeleton className="h-3 w-full" />
+            <Skeleton className="h-6 w-full" />
+            <Skeleton className="h-6 w-full" />
+          </div>
+        </div>
       </div>
     );
   }
 
   if (error || !data) {
     return (
-      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="flex flex-col items-center justify-center text-center space-y-4">
-          <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-red-50 dark:bg-red-500/10">
-            <BarChart3 className="h-8 w-8 text-red-500 dark:text-red-400" />
-          </div>
-          <h2 className="text-xl font-bold text-gray-900 dark:text-white">Unable to load dashboard</h2>
-          <p className="text-sm text-gray-500 dark:text-gray-400 max-w-md">
-            {error || "Something went wrong. Please try again later."}
-          </p>
-          <button
-            onClick={() => fetchSummary()}
-            className="mt-4 px-4 py-2 text-sm font-medium rounded-lg bg-[var(--primary)] text-white hover:bg-[var(--primary-hover)] transition-colors"
-          >
-            Retry
-          </button>
+      <div className="afab-page">
+        <div className="afab-card border-negative/30">
+          <EmptyState
+            tone="danger"
+            icon={BarChart3}
+            title="Unable to load dashboard"
+            description={
+              error || "Something went wrong. Please try again later."
+            }
+            action={
+              <button
+                type="button"
+                onClick={() => fetchSummary()}
+                className="afab-btn-primary"
+              >
+                Retry
+              </button>
+            }
+          />
         </div>
       </div>
     );
@@ -109,33 +180,52 @@ export default function DashboardPage() {
 
   const currency = data.currency || userProfile?.currency || "USD";
 
-  // Safe access to KPI data
   const kpi = data.kpiData || {};
-  const revenue = kpi.revenue || { value: formatCurrency(0, currency), change: "0.0%", isPositive: true };
-  const expenses = kpi.expenses || { value: formatCurrency(0, currency), change: "0.0%", isPositive: true };
-  const profit = kpi.profit || { value: formatCurrency(0, currency), change: "0.0%", isPositive: true };
-  const cashFlow = kpi.cashFlow || { value: formatCurrency(0, currency), change: "0.0%", isPositive: true };
+  const revenue = kpi.revenue || {
+    value: formatCurrency(0, currency),
+    change: "0.0%",
+    isPositive: true,
+  };
+  const expenses = kpi.expenses || {
+    value: formatCurrency(0, currency),
+    change: "0.0%",
+    isPositive: true,
+  };
+  const profit = kpi.profit || {
+    value: formatCurrency(0, currency),
+    change: "0.0%",
+    isPositive: true,
+  };
+  const cashFlow = kpi.cashFlow || {
+    value: formatCurrency(0, currency),
+    change: "0.0%",
+    isPositive: true,
+  };
 
-  // Trailing monthly arrays for sparklines in KPI cards
-  const revSparkline = data.revenueData?.map((d) => d.revenue) || [0, 0, 0, 0, 0, 0];
-  const expSparkline = data.revenueData?.map((d) => d.expenses) || [0, 0, 0, 0, 0, 0];
-  const profitSparkline = data.revenueData?.map((d) => d.revenue - d.expenses) || [0, 0, 0, 0, 0, 0];
+  const revSparkline = data.revenueData?.map((d) => d.revenue) || [
+    0, 0, 0, 0, 0, 0,
+  ];
+  const expSparkline = data.revenueData?.map((d) => d.expenses) || [
+    0, 0, 0, 0, 0, 0,
+  ];
+  const profitSparkline = data.revenueData?.map(
+    (d) => d.revenue - d.expenses
+  ) || [0, 0, 0, 0, 0, 0];
   const cashFlowSparkline = profitSparkline;
 
   const firstName = userProfile?.firstName || "";
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-8 animate-in fade-in duration-700">
-      
-      {/* ── Welcome Header & Period Selector ── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="afab-page">
+      {/* ── Band 1: Welcome Header & Period Selector ── */}
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white sm:text-3xl tracking-tight">
-            {firstName ? tWelcome("title", { name: firstName }) : tWelcome("goodMorningGeneric")}
+          <h1 className="afab-page-title">
+            {firstName
+              ? tWelcome("title", { name: firstName })
+              : tWelcome("goodMorningGeneric")}
           </h1>
-          <p className="mt-1.5 text-sm text-gray-500 dark:text-gray-400">
-            {tWelcome("subtitle")}
-          </p>
+          <p className="afab-page-subtitle">{tWelcome("subtitle")}</p>
         </div>
 
         <div className="flex items-center gap-3">
@@ -143,13 +233,22 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* ── KPI Cards ── */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <KpiCard 
-          title={tKpi("totalRevenue")} 
-          value={revenue.rawValue != null ? formatCurrency(revenue.rawValue, currency) : revenue.value} 
-          change={revenue.change} 
-          isPositive={revenue.isPositive} 
+      {/* ── Band 2: Unified Swiss KPI Band ── */}
+      <section
+        aria-label="Key financial metrics"
+        className="grid grid-cols-1 divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x rtl:lg:divide-x-reverse"
+      >
+        <KpiCard
+          embedded
+          className="sm:border-b sm:border-e sm:border-border lg:border-b-0 lg:border-e-0"
+          title={tKpi("totalRevenue")}
+          value={
+            revenue.rawValue != null
+              ? formatCurrency(revenue.rawValue, currency)
+              : revenue.value
+          }
+          change={revenue.change}
+          isPositive={revenue.isPositive}
           icon={DollarSign}
           data={revSparkline}
           onAskAi={() =>
@@ -160,11 +259,17 @@ export default function DashboardPage() {
             })
           }
         />
-        <KpiCard 
-          title={tKpi("totalExpenses")} 
-          value={expenses.rawValue != null ? formatCurrency(expenses.rawValue, currency) : expenses.value} 
-          change={expenses.change} 
-          isPositive={expenses.isPositive} 
+        <KpiCard
+          embedded
+          className="sm:border-b sm:border-border lg:border-b-0"
+          title={tKpi("totalExpenses")}
+          value={
+            expenses.rawValue != null
+              ? formatCurrency(expenses.rawValue, currency)
+              : expenses.value
+          }
+          change={expenses.change}
+          isPositive={expenses.isPositive}
           icon={CreditCard}
           data={expSparkline}
           onAskAi={() =>
@@ -175,11 +280,17 @@ export default function DashboardPage() {
             })
           }
         />
-        <KpiCard 
-          title={tKpi("netProfit")} 
-          value={profit.rawValue != null ? formatCurrency(profit.rawValue, currency) : profit.value} 
-          change={profit.change} 
-          isPositive={profit.isPositive} 
+        <KpiCard
+          embedded
+          className="sm:border-e sm:border-border lg:border-e-0"
+          title={tKpi("netProfit")}
+          value={
+            profit.rawValue != null
+              ? formatCurrency(profit.rawValue, currency)
+              : profit.value
+          }
+          change={profit.change}
+          isPositive={profit.isPositive}
           icon={TrendingUp}
           data={profitSparkline}
           onAskAi={() =>
@@ -190,11 +301,16 @@ export default function DashboardPage() {
             })
           }
         />
-        <KpiCard 
-          title={tKpi("cashFlow")} 
-          value={cashFlow.rawValue != null ? formatCurrency(cashFlow.rawValue, currency) : cashFlow.value} 
-          change={cashFlow.change} 
-          isPositive={cashFlow.isPositive} 
+        <KpiCard
+          embedded
+          title={tKpi("cashFlow")}
+          value={
+            cashFlow.rawValue != null
+              ? formatCurrency(cashFlow.rawValue, currency)
+              : cashFlow.value
+          }
+          change={cashFlow.change}
+          isPositive={cashFlow.isPositive}
           icon={Wallet}
           data={cashFlowSparkline}
           onAskAi={() =>
@@ -205,41 +321,42 @@ export default function DashboardPage() {
             })
           }
         />
-      </div>
+      </section>
 
-      {/* ── Main Analytics Row ── */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        {/* Chart takes up 2 columns on large screens */}
-        <div className="lg:col-span-2">
+      {/* ── Band 3: Primary Analytics (8/4 Split) ── */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <div className="lg:col-span-8">
           <RevenueChart data={data.revenueData || []} currency={currency} />
         </div>
-        {/* AI Insights takes 1 column */}
-        <div className="lg:col-span-1">
+        <div className="lg:col-span-4">
           <AIInsightsCard summary={data} currency={currency} />
         </div>
       </div>
 
-      {/* ── Secondary Data Row ── */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        {/* Transactions take up 2 columns on large screens */}
-        <div className="lg:col-span-2">
-          <RecentTransactions transactions={data.transactions || []} currency={currency} />
+      {/* ── Band 4: Ledger & Breakdown (8/4 Split) ── */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <div className="lg:col-span-8">
+          <RecentTransactions
+            transactions={data.transactions || []}
+            currency={currency}
+          />
         </div>
-        {/* Expense Categories takes 1 column */}
-        <div className="lg:col-span-1">
-          <ExpenseCategories categories={data.expenseCategories || []} currency={currency} />
+        <div className="lg:col-span-4">
+          <ExpenseCategories
+            categories={data.expenseCategories || []}
+            currency={currency}
+          />
         </div>
       </div>
 
-      {/* ── Tertiary Data Row ── */}
+      {/* ── Band 5: Commitments & Relationships (6/6 Split) ── */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <ReminderCard reminders={data.reminders || []} />
         <TopCustomers customers={data.customers || []} currency={currency} />
       </div>
 
-      {/* ── Upgrade Banner (automatically hidden on Pro plan) ── */}
+      {/* ── Band 6: Restrained Upgrade Banner ── */}
       <UpgradeBanner />
-
     </div>
   );
 }
