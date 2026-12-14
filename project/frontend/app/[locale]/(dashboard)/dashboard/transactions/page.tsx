@@ -259,68 +259,69 @@ export default function TransactionsPage() {
   }, [data?.totalElements]);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-8 animate-in fade-in duration-700">
-      
+    <div className="afab-page">
+
       {/* ── Page Header ── */}
-      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+      <div className="flex flex-col justify-between gap-4 xl:flex-row xl:items-center">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white sm:text-3xl tracking-tight">
+          <h1 className="afab-page-title">
             {t("title")}
           </h1>
-          <p className="mt-1.5 text-sm text-gray-500 dark:text-gray-400">
+          <p className="afab-page-subtitle">
             {t("subtitle")}
           </p>
         </div>
 
         {/* All Action Buttons Guaranteed On The Same Line */}
-        <div className="flex items-center gap-2 sm:gap-2.5 flex-nowrap overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
-          {/* Period Toggle Tabs */}
+        <div className="scrollbar-none flex flex-nowrap items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
           <PeriodSelector value={period} onChange={setPeriod} className="shrink-0" />
 
-          {/* Manage Categories Button */}
           <button
+            type="button"
             onClick={() => setIsCategoryModalOpen(true)}
-            className="flex items-center gap-2 px-3 py-2 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#0c101c] text-xs font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-white/[0.05] transition-all shadow-sm shrink-0 whitespace-nowrap"
+            className="afab-btn-secondary shrink-0"
           >
-            <FolderTree className="h-4 w-4 text-[var(--primary)]" />
+            <FolderTree className="h-3.5 w-3.5 text-primary-text" aria-hidden="true" />
             <span>{t("manageCategories")}</span>
           </button>
 
-          {/* Split Transaction Button */}
           <button
+            type="button"
             onClick={() => setIsSplitModalOpen(true)}
-            className="flex items-center gap-2 px-3 py-2 rounded-xl border border-[var(--primary)]/30 bg-[var(--primary)]/10 text-xs font-semibold text-[var(--primary)] hover:bg-[var(--primary)]/20 transition-all shadow-sm shrink-0 whitespace-nowrap"
+            className="afab-btn-soft shrink-0"
           >
-            <Layers className="h-4 w-4" />
+            <Layers className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{t("splitTransaction") || "Split Expense"}</span>
           </button>
 
-          {/* Export CSV Button */}
           <button
+            type="button"
             onClick={handleExportCSV}
-            className="flex items-center gap-2 px-3 py-2 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#0c101c] text-xs font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-white/[0.05] transition-all shadow-sm shrink-0 whitespace-nowrap"
+            className="afab-btn-secondary shrink-0"
           >
-            <Download className="h-4 w-4" />
+            <Download className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{t("export")}</span>
           </button>
 
-          {/* Add Transaction Button */}
           <button
+            type="button"
             onClick={() => {
               setEditingTx(null);
               setIsModalOpen(true);
             }}
-            className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[var(--primary)] text-white text-xs font-bold hover:bg-[var(--primary-hover)] transition-all shadow-lg shadow-[var(--primary)]/25 shrink-0 whitespace-nowrap"
+            className="afab-btn-primary shrink-0"
           >
-            <Plus className="h-4 w-4" />
+            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{t("addTransaction")}</span>
           </button>
         </div>
       </div>
 
-      {/* ── KPI Summary Cards ── */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {/* ── KPI Summary Band ── */}
+      <div className="grid grid-cols-1 divide-y divide-border overflow-hidden rounded-xl border border-border bg-surface sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x rtl:lg:divide-x-reverse">
         <KpiCard
+          embedded
+          className="sm:border-b sm:border-e sm:border-border lg:border-b-0 lg:border-e-0"
           title={tKpi("totalInflow")}
           value={formatCurrency(data?.totalInflow || 0, currency)}
           change={(data?.totalInflow || 0) === 0 ? "0.0%" : "Real-time"}
@@ -329,6 +330,8 @@ export default function TransactionsPage() {
           data={inflowData}
         />
         <KpiCard
+          embedded
+          className="sm:border-b sm:border-border lg:border-b-0"
           title={tKpi("totalOutflow")}
           value={formatCurrency(data?.totalOutflow || 0, currency)}
           change={(data?.totalOutflow || 0) === 0 ? "0.0%" : "Real-time"}
@@ -337,6 +340,8 @@ export default function TransactionsPage() {
           data={outflowData}
         />
         <KpiCard
+          embedded
+          className="sm:border-e sm:border-border lg:border-e-0"
           title={tKpi("netBalance")}
           value={formatCurrency(data?.netBalance || 0, currency)}
           change={(data?.netBalance || 0) === 0 ? "0.0%" : "Real-time"}
@@ -345,6 +350,7 @@ export default function TransactionsPage() {
           data={netData}
         />
         <KpiCard
+          embedded
           title={tKpi("totalCount")}
           value={data?.totalElements?.toString() || "0"}
           change="Total items"
@@ -362,12 +368,11 @@ export default function TransactionsPage() {
       />
 
       {/* ── Filter & Search Toolbar ── */}
-      <div className="rounded-2xl border border-gray-200 dark:border-gray-800/80 bg-white/70 dark:bg-[#0c101c]/70 p-4 backdrop-blur-xl shadow-sm space-y-3">
-        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
-          
+      <div className="afab-toolbar space-y-3">
+        <div className="flex flex-col items-stretch justify-between gap-3 md:flex-row md:items-center">
           {/* Search with ⌘K */}
           <div className="relative flex-1">
-            <Search className="absolute start-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+            <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
             <input
               ref={searchInputRef}
               type="text"
@@ -377,37 +382,35 @@ export default function TransactionsPage() {
                 setPage(0);
               }}
               placeholder={tFilters("searchPlaceholder")}
-              className="w-full rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-[#080c18] ps-10 pe-16 py-2 text-xs text-gray-900 dark:text-white placeholder-gray-400 focus:border-[var(--primary)] focus:outline-none focus:ring-1 focus:ring-[var(--primary)] transition-all"
+              className="afab-input ps-9 pe-16 text-xs"
             />
-            <kbd className="absolute end-3 top-1/2 -translate-y-1/2 hidden sm:inline-flex items-center gap-1 rounded border border-gray-200 dark:border-gray-700 bg-gray-100 dark:bg-gray-800 px-1.5 py-0.5 text-[10px] font-medium text-gray-400">
+            <kbd className="absolute end-2.5 top-1/2 hidden -translate-y-1/2 items-center gap-1 rounded border border-border bg-surface-subtle px-1.5 py-0.5 font-mono text-[10px] font-medium text-muted-foreground sm:inline-flex">
               {tFilters("searchShortcut")}
             </kbd>
           </div>
 
           {/* Filter Dropdowns */}
           <div className="flex flex-wrap items-center gap-2">
-            {/* Type Filter */}
             <select
               value={typeFilter}
               onChange={(e) => {
                 setTypeFilter(e.target.value);
                 setPage(0);
               }}
-              className="rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-[#080c18] px-3 py-2 text-xs font-medium text-gray-700 dark:text-gray-300 focus:border-[var(--primary)] focus:outline-none"
+              className="afab-select"
             >
               <option value="">{tFilters("allTypes")}</option>
               <option value="INCOME">{tFilters("income")}</option>
               <option value="EXPENSE">{tFilters("expense")}</option>
             </select>
 
-            {/* Category Filter */}
             <select
               value={categoryFilter}
               onChange={(e) => {
                 setCategoryFilter(e.target.value);
                 setPage(0);
               }}
-              className="rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-[#080c18] px-3 py-2 text-xs font-medium text-gray-700 dark:text-gray-300 focus:border-[var(--primary)] focus:outline-none max-w-[150px]"
+              className="afab-select max-w-[160px]"
             >
               <option value="">{tFilters("allCategories")}</option>
               {categories.map((cat) => (
@@ -417,14 +420,13 @@ export default function TransactionsPage() {
               ))}
             </select>
 
-            {/* Status Filter */}
             <select
               value={statusFilter}
               onChange={(e) => {
                 setStatusFilter(e.target.value);
                 setPage(0);
               }}
-              className="rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-[#080c18] px-3 py-2 text-xs font-medium text-gray-700 dark:text-gray-300 focus:border-[var(--primary)] focus:outline-none"
+              className="afab-select"
             >
               <option value="">{tFilters("allStatuses")}</option>
               <option value="COMPLETED">{tFilters("completed")}</option>
@@ -432,19 +434,19 @@ export default function TransactionsPage() {
               <option value="CANCELLED">{tFilters("cancelled")}</option>
             </select>
 
-            {/* Tax Deductible Toggle Pill */}
             <button
+              type="button"
               onClick={() => {
                 setTaxDeductibleFilter((prev) => (prev === true ? undefined : true));
                 setPage(0);
               }}
-              className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-all border ${
+              className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors ${
                 taxDeductibleFilter === true
-                  ? "bg-teal-500/15 text-teal-600 dark:text-teal-400 border-teal-500/30"
-                  : "bg-gray-50/50 dark:bg-[#080c18] text-gray-600 dark:text-gray-400 border-gray-200 dark:border-gray-800 hover:text-gray-900 dark:hover:text-white"
+                  ? "border-accent-2/30 bg-accent-2-soft text-accent-2"
+                  : "border-border-strong bg-surface text-text-secondary hover:bg-surface-subtle hover:text-foreground"
               }`}
             >
-              <ShieldCheck className="h-3.5 w-3.5" />
+              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{t("taxFilter") || "Tax Write-offs"}</span>
             </button>
           </div>
@@ -452,210 +454,208 @@ export default function TransactionsPage() {
       </div>
 
       {/* ── Transactions Table Card ── */}
-      <div className="rounded-2xl border border-gray-200 dark:border-gray-800/60 bg-white dark:bg-[#0c101c] shadow-sm overflow-hidden">
+      <div className="afab-card overflow-hidden">
         {loading ? (
           <div className="flex h-64 items-center justify-center">
             <AfabLoader size="md" text="Loading ledger..." />
           </div>
         ) : !data || sortedTransactions.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-16 px-4 text-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gray-100 dark:bg-white/5 text-gray-400 mb-4">
-              <Layers className="h-6 w-6" />
+          <div className="flex flex-col items-center justify-center px-4 py-14 text-center">
+            <div className="afab-icon-tile mb-3 h-10 w-10">
+              <Layers className="h-5 w-5" aria-hidden="true" />
             </div>
-            <h3 className="text-sm font-bold text-gray-900 dark:text-white">
+            <h3 className="text-sm font-semibold text-foreground">
               {tTable("noTransactions")}
             </h3>
-            <p className="mt-1 text-xs text-gray-500 max-w-sm leading-relaxed">
+            <p className="mt-1 max-w-sm text-xs leading-relaxed text-muted-foreground">
               {tTable("noTransactionsSubtitle")}
             </p>
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-start text-xs">
-              <thead className="border-b border-gray-100 dark:border-gray-800/60 bg-gray-50/50 dark:bg-[#080c18] text-gray-400 uppercase tracking-wider font-semibold">
+            <table className="afab-table">
+              <thead className="afab-thead">
                 <tr>
-                  <th className="px-6 py-3.5 text-start">{tTable("description")}</th>
-                  <th className="px-6 py-3.5 text-start">{tTable("category")}</th>
-                  <th 
-                    className="px-6 py-3.5 text-start cursor-pointer hover:text-gray-900 dark:hover:text-white select-none transition-colors"
+                  <th className="afab-th">{tTable("description")}</th>
+                  <th className="afab-th">{tTable("category")}</th>
+                  <th
+                    className="afab-th cursor-pointer select-none transition-colors hover:text-foreground"
                     onClick={() => handleSort("date")}
                   >
                     <div className="flex items-center gap-1.5">
                       <span>{tTable("date")}</span>
                       {sortField === "date" ? (
-                        sortOrder === "asc" ? <ArrowUp className="h-3.5 w-3.5 text-[var(--primary)]" /> : <ArrowDown className="h-3.5 w-3.5 text-[var(--primary)]" />
+                        sortOrder === "asc" ? <ArrowUp className="h-3.5 w-3.5 text-primary-text" /> : <ArrowDown className="h-3.5 w-3.5 text-primary-text" />
                       ) : (
                         <ArrowUpDown className="h-3 w-3 opacity-40" />
                       )}
                     </div>
                   </th>
-                  <th className="px-6 py-3.5 text-start">{tTable("method")}</th>
-                  <th 
-                    className="px-6 py-3.5 text-end cursor-pointer hover:text-gray-900 dark:hover:text-white select-none transition-colors"
+                  <th className="afab-th">{tTable("method")}</th>
+                  <th
+                    className="afab-th cursor-pointer select-none text-end transition-colors hover:text-foreground"
                     onClick={() => handleSort("amount")}
                   >
                     <div className="flex items-center justify-end gap-1.5">
                       <span>{tTable("amount")}</span>
                       {sortField === "amount" ? (
-                        sortOrder === "asc" ? <ArrowUp className="h-3.5 w-3.5 text-[var(--primary)]" /> : <ArrowDown className="h-3.5 w-3.5 text-[var(--primary)]" />
+                        sortOrder === "asc" ? <ArrowUp className="h-3.5 w-3.5 text-primary-text" /> : <ArrowDown className="h-3.5 w-3.5 text-primary-text" />
                       ) : (
                         <ArrowUpDown className="h-3 w-3 opacity-40" />
                       )}
                     </div>
                   </th>
-                  <th className="px-6 py-3.5 text-center">{tTable("status")}</th>
-                  <th className="px-6 py-3.5 text-end">{tTable("actions")}</th>
+                  <th className="afab-th text-center">{tTable("status")}</th>
+                  <th className="afab-th text-end">{tTable("actions")}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100 dark:divide-gray-800/40 text-gray-700 dark:text-gray-300 font-medium">
+              <tbody className="afab-tbody">
                 {sortedTransactions.map((tx) => {
                   const isIncome = tx.type === "INCOME";
                   return (
-                    <tr 
-                      key={tx.id} 
-                      className="hover:bg-gray-50/80 dark:hover:bg-white/[0.02] transition-colors group cursor-pointer"
+                    <tr
+                      key={tx.id}
+                      className="afab-tr group cursor-pointer"
                       onClick={() => handleRowClick(tx)}
                     >
                       {/* Description & Badges */}
-                      <td className="px-6 py-4">
+                      <td className="afab-td">
                         <div className="flex items-center gap-3">
                           <div
-                            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white font-bold text-xs shadow-sm ${
-                              isIncome ? "bg-emerald-500" : "bg-[var(--primary)]"
+                            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border text-xs ${
+                              isIncome
+                                ? "border-positive/25 bg-positive-soft text-positive"
+                                : "border-border bg-surface-subtle text-text-secondary"
                             }`}
                           >
-                            {isIncome ? <ArrowUpRight className="h-4 w-4" /> : <ArrowDownLeft className="h-4 w-4" />}
+                            {isIncome ? <ArrowUpRight className="h-4 w-4" aria-hidden="true" /> : <ArrowDownLeft className="h-4 w-4" aria-hidden="true" />}
                           </div>
                           <div className="min-w-0">
-                            <div className="flex items-center gap-2">
-                              <p className="text-sm font-semibold text-gray-900 dark:text-white group-hover:text-[var(--primary)] transition-colors truncate">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <p className="truncate text-sm font-medium text-foreground transition-colors group-hover:text-primary-text">
                                 {tx.description}
                               </p>
 
-                              {/* Potential Duplicate Badge */}
                               {tx.potentialDuplicate && (
-                                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-amber-500/10 text-amber-500 text-[10px] font-bold border border-amber-500/20" title="Possible duplicate charge detected within 48h">
-                                  <AlertTriangle className="h-3 w-3" /> Duplicate
+                                <span className="afab-badge afab-badge-warning" title="Possible duplicate charge detected within 48h">
+                                  <AlertTriangle className="h-3 w-3" aria-hidden="true" /> Duplicate
                                 </span>
                               )}
 
-                              {/* Price Hike Badge */}
                               {tx.priceHikePercentage && tx.priceHikePercentage > 0 && (
-                                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-indigo-500/10 text-indigo-500 text-[10px] font-bold border border-indigo-500/20" title="Cost increase vs previous billing">
-                                  <TrendingUp className="h-3 w-3" /> +{tx.priceHikePercentage}%
+                                <span className="afab-badge afab-badge-warning" title="Cost increase vs previous billing">
+                                  <TrendingUp className="h-3 w-3" aria-hidden="true" /> +{tx.priceHikePercentage}%
                                 </span>
                               )}
 
-                              {/* Tax Deductible Badge */}
                               {tx.taxDeductible && (
-                                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-teal-500/10 text-teal-600 dark:text-teal-400 text-[10px] font-bold border border-teal-500/20" title="Tax deductible business write-off">
-                                  <ShieldCheck className="h-3 w-3" /> Tax
+                                <span className="afab-badge afab-badge-info" title="Tax deductible business write-off">
+                                  <ShieldCheck className="h-3 w-3" aria-hidden="true" /> Tax
                                 </span>
                               )}
 
-                              {/* Split Transaction Badge */}
                               {tx.isSplit && (
-                                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-[var(--primary)]/10 text-[var(--primary)] dark:text-[var(--primary)] text-[10px] font-bold border border-[var(--primary)]/20" title="Split across multiple categories">
-                                  <Layers className="h-3 w-3" /> Split
+                                <span className="afab-badge afab-badge-primary" title="Split across multiple categories">
+                                  <Layers className="h-3 w-3" aria-hidden="true" /> Split
                                 </span>
                               )}
                             </div>
-                            <p className="text-[10px] text-gray-400 font-normal">
-                              Ref: #{tx.id.substring(0, 8)}
+                            <p className="font-mono text-[11px] text-muted-foreground">
+                              <bdi dir="ltr">#{tx.id.substring(0, 8)}</bdi>
                             </p>
                           </div>
                         </div>
                       </td>
 
                       {/* Category Badge */}
-                      <td className="px-6 py-4">
-                        <span 
-                          className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-semibold border border-current/20"
-                          style={{ 
-                            backgroundColor: `${tx.categoryColor}15`, 
-                            color: tx.categoryColor 
-                          }}
-                        >
-                          <span 
-                            className="h-1.5 w-1.5 rounded-full" 
-                            style={{ backgroundColor: tx.categoryColor }} 
+                      <td className="afab-td">
+                        <span className="inline-flex items-center gap-1.5 rounded-md border border-border bg-surface-subtle px-2 py-0.5 text-[11px] font-medium text-text-secondary">
+                          <span
+                            className="h-1.5 w-1.5 rounded-full"
+                            style={{ backgroundColor: tx.categoryColor || "var(--primary)" }}
                           />
                           {tx.categoryName}
                         </span>
                       </td>
 
                       {/* Date */}
-                      <td className="px-6 py-4 text-gray-500 dark:text-gray-400 whitespace-nowrap">
+                      <td className="afab-td whitespace-nowrap text-muted-foreground">
                         {tx.transactionDate}
                       </td>
 
                       {/* Payment Method */}
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <span className="inline-flex items-center gap-1.5 rounded-md bg-gray-100 dark:bg-white/5 px-2 py-0.5 text-[11px] font-medium text-gray-600 dark:text-gray-400">
-                          <CreditCard className="h-3 w-3 text-gray-400" />
+                      <td className="afab-td whitespace-nowrap">
+                        <span className="inline-flex items-center gap-1.5 rounded-md border border-border bg-surface-subtle px-2 py-0.5 text-[11px] font-medium text-text-secondary">
+                          <CreditCard className="h-3 w-3 text-muted-foreground" aria-hidden="true" />
                           {tx.paymentMethod ? tx.paymentMethod.replace(/_/g, " ") : "BANK TRANSFER"}
                         </span>
                       </td>
 
                       {/* Amount */}
-                      <td className="px-6 py-4 text-end whitespace-nowrap">
-                        <span className={`text-sm font-bold ${isIncome ? "text-emerald-600 dark:text-emerald-400" : "text-gray-900 dark:text-white"}`}>
-                          {isIncome ? "+" : "-"}{formatCurrency(tx.amount, tx.currency || currency)}
+                      <td className="afab-td text-end whitespace-nowrap">
+                        <span className={`text-sm font-semibold ${isIncome ? "text-positive" : "text-foreground"}`}>
+                          <bdi dir="ltr">{isIncome ? "+" : "−"}{formatCurrency(tx.amount, tx.currency || currency)}</bdi>
                         </span>
                       </td>
 
                       {/* Status Indicator */}
-                      <td className="px-6 py-4 text-center whitespace-nowrap">
-                        <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-bold bg-gray-100 dark:bg-white/5">
-                          <span className={`h-1.5 w-1.5 rounded-full ${
-                            tx.status === "COMPLETED" 
-                              ? "bg-emerald-500" 
+                      <td className="afab-td text-center whitespace-nowrap">
+                        <span
+                          className={`afab-badge ${
+                            tx.status === "COMPLETED"
+                              ? "afab-badge-success"
                               : tx.status === "PENDING"
-                              ? "bg-amber-500"
-                              : "bg-red-500"
-                          }`} />
-                          <span className={
-                            tx.status === "COMPLETED" 
-                              ? "text-emerald-600 dark:text-emerald-400" 
-                              : tx.status === "PENDING"
-                              ? "text-amber-600 dark:text-amber-400"
-                              : "text-red-600 dark:text-red-400"
-                          }>
-                            {tx.status}
-                          </span>
+                                ? "afab-badge-warning"
+                                : "afab-badge-danger"
+                          }`}
+                        >
+                          <span
+                            className={`h-1.5 w-1.5 rounded-full ${
+                              tx.status === "COMPLETED"
+                                ? "bg-positive"
+                                : tx.status === "PENDING"
+                                  ? "bg-warning"
+                                  : "bg-negative"
+                            }`}
+                          />
+                          <span>{tx.status}</span>
                         </span>
                       </td>
 
                       {/* Actions */}
-                      <td className="px-6 py-4 text-end whitespace-nowrap">
+                      <td className="afab-td text-end whitespace-nowrap">
                         <div className="flex items-center justify-end gap-1" onClick={(e) => e.stopPropagation()}>
                           <button
+                            type="button"
                             onClick={() => handleRowClick(tx)}
                             title="View full details"
-                            className="p-1.5 rounded-lg text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/[0.05] transition-colors"
+                            className="afab-icon-btn"
                           >
-                            <Eye className="h-4 w-4" />
+                            <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                           </button>
                           <button
+                            type="button"
                             onClick={() => handleDuplicate(tx)}
                             title={t("duplicate") || "Duplicate"}
-                            className="p-1.5 rounded-lg text-gray-400 hover:text-[var(--primary)] hover:bg-[var(--primary)]/10 transition-colors"
+                            className="afab-icon-btn hover:text-primary-text"
                           >
-                            <Copy className="h-4 w-4" />
+                            <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                           </button>
                           <button
+                            type="button"
                             onClick={() => handleOpenEdit(tx)}
                             title={tTable("edit") || "Edit"}
-                            className="p-1.5 rounded-lg text-gray-400 hover:text-[var(--primary)] hover:bg-[var(--primary)]/10 transition-colors"
+                            className="afab-icon-btn hover:text-primary-text"
                           >
-                            <Pencil className="h-4 w-4" />
+                            <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                           </button>
                           <button
+                            type="button"
                             onClick={() => handleOpenDelete(tx)}
                             title={tTable("delete") || "Delete"}
-                            className="p-1.5 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors"
+                            className="afab-icon-btn hover:bg-negative-soft hover:text-negative"
                           >
-                            <Trash2 className="h-4 w-4" />
+                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                           </button>
                         </div>
                       </td>
@@ -669,27 +669,29 @@ export default function TransactionsPage() {
 
         {/* Pagination Footer */}
         {data && data.totalPages > 1 && (
-          <div className="flex items-center justify-between border-t border-gray-100 dark:border-gray-800/60 px-6 py-3.5 bg-gray-50/50 dark:bg-[#080c18]">
-            <p className="text-xs text-gray-500">
-              Showing <span className="font-semibold text-gray-900 dark:text-white">{data.pageNumber * data.pageSize + 1} to {Math.min((data.pageNumber + 1) * data.pageSize, data.totalElements)}</span> of <span className="font-semibold text-gray-900 dark:text-white">{data.totalElements}</span> results
+          <div className="afab-pagination">
+            <p className="text-xs text-muted-foreground">
+              Showing <span className="font-semibold text-foreground">{data.pageNumber * data.pageSize + 1} to {Math.min((data.pageNumber + 1) * data.pageSize, data.totalElements)}</span> of <span className="font-semibold text-foreground">{data.totalElements}</span> results
             </p>
             <div className="flex items-center gap-2">
               <button
+                type="button"
                 disabled={data.pageNumber === 0}
                 onClick={() => setPage(page - 1)}
-                className="flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 dark:border-gray-800 text-gray-500 hover:bg-gray-100 dark:hover:bg-white/5 disabled:opacity-40 transition-colors"
+                className="afab-page-btn"
               >
-                <ChevronLeft className="h-4 w-4 rtl:rotate-180" />
+                <ChevronLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
               </button>
-              <span className="text-xs font-semibold px-2 text-gray-600 dark:text-gray-300">
-                {data.pageNumber + 1} / {data.totalPages}
+              <span className="px-2 font-mono text-xs font-semibold text-foreground">
+                <bdi dir="ltr">{data.pageNumber + 1} / {data.totalPages}</bdi>
               </span>
               <button
+                type="button"
                 disabled={data.pageNumber >= data.totalPages - 1}
                 onClick={() => setPage(page + 1)}
-                className="flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 dark:border-gray-800 text-gray-500 hover:bg-gray-100 dark:hover:bg-white/5 disabled:opacity-40 transition-colors"
+                className="afab-page-btn"
               >
-                <ChevronRight className="h-4 w-4 rtl:rotate-180" />
+                <ChevronRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
               </button>
             </div>
           </div>

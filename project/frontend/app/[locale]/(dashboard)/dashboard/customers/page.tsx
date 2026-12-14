@@ -476,10 +476,10 @@ export default function CustomersPage() {
     };
   }, [summary, customers]);
 
-  // Overview Donut Chart Data — aligned with AFAB reference palette (Emerald, Purple, Sky)
+  // Overview Donut Chart Data — aligned with Ledger chart tokens
   const donutData = useMemo(() => {
     if (!summary || summary.totalCustomers === 0) {
-      return [{ name: tWidgets("total"), value: 1, color: "#374151" }];
+      return [{ name: tWidgets("total"), value: 1, color: "var(--border)" }];
     }
     return [
       { name: tStatuses("active"), value: summary.overviewDonut.activeCount, color: chartSemantic.positive },
@@ -489,7 +489,7 @@ export default function CustomersPage() {
   }, [summary, tStatuses, tWidgets]);
 
   return (
-    <div className="afab-page animate-in fade-in duration-700">
+    <div className="afab-page">
 
       {/* ── Page Header ── */}
       <PageHeader
@@ -1007,7 +1007,7 @@ export default function CustomersPage() {
                           </button>
 
                           {activeRowMenuId === cust.id && (
-                            <div className="afab-popover absolute top-9 end-4 z-30 w-44 p-1.5 text-xs text-start animate-in fade-in zoom-in-95">
+                            <div className="afab-popover absolute top-9 end-4 z-30 w-44 p-1.5 text-xs text-start">
                               <button
                                 onClick={() => {
                                   setSelectedCustomer(cust);
@@ -1091,7 +1091,7 @@ export default function CustomersPage() {
                 >
                   <ChevronLeft className="h-3.5 w-3.5 rtl:rotate-180" />
                 </button>
-                <span className="px-3 py-1 font-semibold text-gray-900 dark:text-white bg-white dark:bg-[#0c101c] border border-gray-200 dark:border-gray-800 rounded-lg">
+                <span className="px-3 py-1 font-semibold text-foreground bg-surface border border-border rounded-md tabular-nums">
                   {page + 1} / {totalPages}
                 </span>
                 <button
@@ -1177,11 +1177,11 @@ export default function CustomersPage() {
                 </div>
 
                 <div className="flex items-center justify-between">
-                  <span className="flex items-center gap-2 font-medium text-gray-600 dark:text-gray-300">
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#0ea5e9]" />
+                  <span className="flex items-center gap-2 font-medium text-text-secondary">
+                    <span className="h-2.5 w-2.5 rounded-full bg-chart-2" />
                     <span>{tStatuses("new")}</span>
                   </span>
-                  <span className="font-bold text-gray-900 dark:text-white">
+                  <span className="font-semibold text-foreground tabular-nums">
                     {summary?.overviewDonut.newPct ?? 0}%
                   </span>
                 </div>
@@ -1307,8 +1307,8 @@ export default function CustomersPage() {
 
       {/* ── Slide-Over Customer Details Drawer ── */}
       {selectedCustomer && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-sm animate-in fade-in">
-          <div className={`w-full sm:max-w-md bg-white dark:bg-[#0c101c] h-full shadow-2xl border-s border-gray-200 dark:border-gray-800/80 p-4 sm:p-6 overflow-y-auto animate-in ${isRtl ? "slide-in-from-left" : "slide-in-from-right"} duration-200 flex flex-col justify-between`}>
+        <div className="fixed inset-0 z-50 flex justify-end bg-[var(--scrim)]">
+          <div className="w-full sm:max-w-md bg-surface-raised h-full shadow-[var(--elevation-2)] border-s border-border p-4 sm:p-6 overflow-y-auto flex flex-col justify-between">
             <div>
               {/* Header */}
               <div className="flex items-center justify-between pb-4 border-b border-gray-100 dark:border-gray-800/60">
@@ -1541,8 +1541,8 @@ export default function CustomersPage() {
 
       {/* ── Add / Edit Customer Modal ── */}
       {isAddModalOpen && (
-        <div className="afab-overlay animate-in fade-in duration-200">
-          <div className="afab-modal max-w-lg animate-in zoom-in-95">
+        <div className="afab-overlay">
+          <div className="afab-modal max-w-lg">
             <div className="flex items-center justify-between pb-4 border-b border-gray-100 dark:border-gray-800/60">
               <div>
                 <h3 className="text-xl font-bold tracking-tight text-gray-900 dark:text-white">
@@ -1713,8 +1713,8 @@ export default function CustomersPage() {
 
       {/* ── Add Order Modal ── */}
       {isAddOrderModalOpen && orderTargetCustomer && (
-        <div className="afab-overlay animate-in fade-in duration-200">
-          <div className="afab-modal max-w-lg animate-in zoom-in-95">
+        <div className="afab-overlay">
+          <div className="afab-modal max-w-lg">
             <div className="flex items-center justify-between pb-4 border-b border-gray-100 dark:border-gray-800/60">
               <div>
                 <h3 className="text-xl font-bold tracking-tight text-gray-900 dark:text-white flex items-center gap-2">
@@ -1866,8 +1866,8 @@ export default function CustomersPage() {
 
       {/* ── Delete Confirmation Modal ── */}
       {customerToDelete && (
-        <div className="afab-overlay animate-in fade-in duration-200">
-          <div className="afab-modal max-w-sm animate-in zoom-in-95">
+        <div className="afab-overlay">
+          <div className="afab-modal max-w-sm">
             <h3 className="text-lg font-bold text-gray-900 dark:text-white">
               {tDelete("title")}
             </h3>

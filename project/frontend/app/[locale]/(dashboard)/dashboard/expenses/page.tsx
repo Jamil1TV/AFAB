@@ -31,6 +31,7 @@ import { useTranslations } from "next-intl";
 import { ResponsiveContainer, AreaChart, Area, PieChart, Pie, Cell, Tooltip } from "recharts";
 import { ChartContainer } from "@/components/ui/chart-container";
 import { AfabLoader } from "@/components/ui/afab-loader";
+import { CHART_SERIES, chartSemantic, chartTooltipStyle } from "@/lib/design-tokens";
 
 import { KpiCard } from "@/components/dashboard/KpiCard";
 import { AddTransactionModal } from "@/components/dashboard/AddTransactionModal";
@@ -145,7 +146,7 @@ export default function ExpensesPage() {
     : [0, 0, 0, 0, 0, 0, 0];
 
   // Category chart color fallbacks
-  const defaultColors = ["#9f78ff", "#ffb95f", "#4edea3", "#f43f5e", "#38bdf8"];
+  const defaultColors = [...CHART_SERIES];
   const categoryPieData = (summary?.categoryBreakdown && summary.categoryBreakdown.length > 0)
     ? summary.categoryBreakdown.map((cat, idx) => ({
         name: cat.name,
@@ -153,7 +154,7 @@ export default function ExpensesPage() {
         percentage: cat.percentage,
         color: cat.color || defaultColors[idx % defaultColors.length]
       }))
-    : [{ name: "No Data", value: 1, percentage: 0, color: "#374151" }];
+    : [{ name: "No Data", value: 1, percentage: 0, color: "var(--border)" }];
 
   // Real or derived Overview area chart points
   const overviewChartData = (summary?.dailyOverview && summary.dailyOverview.length > 0)
@@ -182,43 +183,43 @@ export default function ExpensesPage() {
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-8 animate-in fade-in duration-700">
-      
+    <div className="afab-page space-y-6">
       {/* ── Page Header & Controls ── */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white sm:text-3xl tracking-tight">
+          <h1 className="afab-page-title">
             {t("title")}
           </h1>
-          <p className="mt-1.5 text-sm text-gray-500 dark:text-gray-400">
+          <p className="afab-page-subtitle">
             {t("subtitle")}
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
           {/* Period Toggle Tabs */}
           <PeriodSelector value={period} onChange={setPeriod} />
 
           <button
             onClick={handleExportCSV}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#0c101c] text-xs font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-white/[0.05] transition-all shadow-sm"
+            className="afab-btn-secondary px-4 py-2 text-xs"
           >
-            <Download className="h-4 w-4" />
+            <Download className="h-3.5 w-3.5" />
             {t("export")}
           </button>
           <button
             onClick={() => setIsModalOpen(true)}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--primary)] text-white text-xs font-bold hover:bg-[var(--primary-hover)] transition-all shadow-lg shadow-[var(--primary)]/25"
+            className="afab-btn-primary px-4 py-2 text-xs"
           >
-            <Plus className="h-4 w-4" />
+            <Plus className="h-3.5 w-3.5" />
             {t("createExpense")}
           </button>
         </div>
       </div>
 
-      {/* ── 5 KPI Summary Cards ── */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      {/* ── 5 KPI Summary Band ── */}
+      <div className="rounded-lg border border-border bg-surface overflow-hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x rtl:sm:divide-x-reverse divide-border">
         <KpiCard
+          embedded
           title={tKpi("totalExpenses")}
           value={formatCurrency(summary?.totalExpenses || 0, currency)}
           change={`${expensesData?.totalElements ?? 0} records`}
@@ -227,6 +228,7 @@ export default function ExpensesPage() {
           data={totalExpData}
         />
         <KpiCard
+          embedded
           title={tKpi("avgPerDay")}
           value={formatCurrency(summary?.avgPerDay || 0, currency)}
           change={(summary?.avgPerDay || 0) === 0 ? "0.0%" : period}
@@ -235,6 +237,7 @@ export default function ExpensesPage() {
           data={avgExpData}
         />
         <KpiCard
+          embedded
           title={tKpi("highestExpense")}
           value={formatCurrency(summary?.highestExpenseAmount || 0, currency)}
           change={summary?.highestExpenseTitle || "None"}
@@ -243,6 +246,7 @@ export default function ExpensesPage() {
           data={highestExpData}
         />
         <KpiCard
+          embedded
           title={tKpi("categories")}
           value={(summary?.categoryCount || 0).toString()}
           change={tKpi("newThisMonth")}
@@ -251,6 +255,7 @@ export default function ExpensesPage() {
           data={categoryCountData}
         />
         <KpiCard
+          embedded
           title={tKpi("recurring")}
           value={formatCurrency(summary?.recurringTotal || 0, currency)}
           change={`${summary?.recurringPercentage || 0}% ${tKpi("ofTotal")}`}
@@ -261,22 +266,21 @@ export default function ExpensesPage() {
       </div>
 
       {/* ── Middle Section: Charts & Categories ── */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         {/* Expenses Overview Area Chart */}
-        <div className="lg:col-span-2 rounded-2xl border border-gray-200 dark:border-gray-800/60 bg-white dark:bg-[#0c101c] p-6 shadow-sm flex flex-col justify-between">
-          <div className="flex items-center justify-between mb-6">
+        <div className="lg:col-span-2 afab-card p-5 flex flex-col justify-between">
+          <div className="flex items-center justify-between mb-5">
             <div>
-              <h3 className="text-base font-bold text-gray-900 dark:text-white">
+              <h3 className="text-sm font-semibold text-foreground">
                 {tCharts("overviewTitle")}
               </h3>
-              <p className="text-xs text-gray-400 mt-0.5">
+              <p className="text-xs text-muted-foreground mt-0.5">
                 Visual analysis of business spend over time
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1 text-xs font-bold text-red-500 dark:text-red-400">
-                <span className="h-2 w-2 rounded-full bg-red-500" />
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-negative tabular-nums">
+                <span className="h-2 w-2 rounded-full bg-negative" />
                 {formatCurrency(summary?.totalExpenses || 0, currency)}
               </span>
             </div>
@@ -286,29 +290,17 @@ export default function ExpensesPage() {
             <ChartContainer className="h-full w-full">
               <ResponsiveContainer width="100%" height="100%" minWidth={1} minHeight={1} initialDimension={{ width: 520, height: 256 }}>
                 <AreaChart data={overviewChartData}>
-                  <defs>
-                    <linearGradient id="expenseChartGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="var(--primary)" stopOpacity={0.35} />
-                      <stop offset="95%" stopColor="var(--primary)" stopOpacity={0} />
-                    </linearGradient>
-                  </defs>
                   <Tooltip
                     formatter={(val: any) => [formatCurrency(val, currency), "Expense"]}
-                    contentStyle={{
-                      backgroundColor: "rgba(12, 16, 28, 0.95)",
-                      borderColor: "rgba(255, 255, 255, 0.1)",
-                      borderRadius: "12px",
-                      color: "#fff",
-                      fontSize: "12px",
-                    }}
+                    {...chartTooltipStyle}
                   />
                   <Area
                     type="monotone"
                     dataKey="amount"
-                    stroke="var(--primary)"
-                    strokeWidth={2.5}
-                    fillOpacity={1}
-                    fill="url(#expenseChartGrad)"
+                    stroke={chartSemantic.expenses}
+                    strokeWidth={2}
+                    fillOpacity={0.1}
+                    fill={chartSemantic.expenses}
                   />
                 </AreaChart>
               </ResponsiveContainer>
@@ -317,9 +309,9 @@ export default function ExpensesPage() {
         </div>
 
         {/* By Category Donut Chart */}
-        <div className="rounded-2xl border border-gray-200 dark:border-gray-800/60 bg-white dark:bg-[#0c101c] p-6 shadow-sm flex flex-col justify-between">
+        <div className="afab-card p-5 flex flex-col justify-between">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-base font-bold text-gray-900 dark:text-white">
+            <h3 className="text-sm font-semibold text-foreground">
               {tCharts("categoryTitle")}
             </h3>
           </div>
@@ -332,7 +324,7 @@ export default function ExpensesPage() {
                     data={categoryPieData}
                     innerRadius={55}
                     outerRadius={75}
-                    paddingAngle={5}
+                    paddingAngle={4}
                     dataKey="value"
                     stroke="none"
                   >
@@ -342,23 +334,17 @@ export default function ExpensesPage() {
                   </Pie>
                   <Tooltip
                     formatter={(val: any) => [formatCurrency(val, currency), ""]}
-                    contentStyle={{
-                      backgroundColor: "rgba(12, 16, 28, 0.95)",
-                      borderColor: "rgba(255, 255, 255, 0.1)",
-                      borderRadius: "10px",
-                      color: "#fff",
-                      fontSize: "12px",
-                    }}
+                    {...chartTooltipStyle}
                   />
                 </PieChart>
               </ResponsiveContainer>
             </ChartContainer>
 
             <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-              <span className="text-lg font-bold text-gray-900 dark:text-white">
+              <span className="text-base font-semibold text-foreground tabular-nums">
                 {formatCurrency(summary?.totalExpenses || 0, currency)}
               </span>
-              <span className="text-[10px] font-medium text-gray-400 uppercase">
+              <span className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider">
                 Total Spend
               </span>
             </div>
@@ -369,29 +355,27 @@ export default function ExpensesPage() {
               <div key={cat.name} className="flex items-center justify-between text-xs font-medium">
                 <div className="flex items-center gap-2">
                   <span className="h-2.5 w-2.5 rounded-full shrink-0" style={{ backgroundColor: cat.color }} />
-                  <span className="text-gray-700 dark:text-gray-300">{cat.name}</span>
+                  <span className="text-text-secondary">{cat.name}</span>
                 </div>
-                <div className="text-right">
-                  <span className="font-bold text-gray-900 dark:text-white">{cat.percentage}%</span>
-                  <span className="text-[10px] text-gray-400 ml-1.5">({formatCurrency(cat.value, currency)})</span>
+                <div className="text-end tabular-nums">
+                  <span className="font-semibold text-foreground">{cat.percentage}%</span>
+                  <span className="text-[10px] text-muted-foreground ms-1.5">({formatCurrency(cat.value, currency)})</span>
                 </div>
               </div>
             ))}
           </div>
         </div>
-
       </div>
 
       {/* ── Bottom Section: Data Table & Side Cards ── */}
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-        
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-5">
         {/* Expenses Table (3 columns) */}
-        <div className="lg:col-span-3 rounded-2xl border border-gray-200 dark:border-gray-800/60 bg-white dark:bg-[#0c101c] shadow-sm overflow-hidden flex flex-col justify-between">
+        <div className="lg:col-span-3 afab-card overflow-hidden flex flex-col justify-between">
           <div>
             {/* Table Header Controls */}
-            <div className="p-5 border-b border-gray-100 dark:border-gray-800/60 flex flex-col sm:flex-row gap-3 items-center justify-between">
+            <div className="afab-toolbar p-4 flex flex-col sm:flex-row gap-3 items-center justify-between">
               <div className="relative w-full sm:max-w-xs">
-                <Search className="pointer-events-none absolute inset-y-0 left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                <Search className="pointer-events-none absolute inset-y-0 start-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <input
                   ref={searchInputRef}
                   type="text"
@@ -401,9 +385,9 @@ export default function ExpensesPage() {
                     setPage(0);
                   }}
                   placeholder={tFilters("searchPlaceholder")}
-                  className="w-full rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-[#080c18] pl-9 pr-12 py-2 text-xs font-semibold text-gray-900 dark:text-white placeholder-gray-400 focus:border-[var(--primary)] focus:outline-none"
+                  className="afab-input ps-9 pe-12 py-2 text-xs"
                 />
-                <span className="absolute inset-y-0 right-3 top-1/2 -translate-y-1/2 text-[10px] font-mono text-gray-400">
+                <span className="pointer-events-none absolute inset-y-0 end-3 top-1/2 -translate-y-1/2 text-[10px] font-mono text-muted-foreground">
                   ⌘K
                 </span>
               </div>
@@ -415,7 +399,7 @@ export default function ExpensesPage() {
                     setCategoryFilter(e.target.value);
                     setPage(0);
                   }}
-                  className="rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-[#080c18] px-3 py-2 text-xs font-semibold text-gray-700 dark:text-gray-300 focus:border-[var(--primary)] focus:outline-none"
+                  className="afab-select px-3 py-2 text-xs"
                 >
                   <option value="">{tFilters("allCategories")}</option>
                   {categories.map((cat) => (
@@ -430,50 +414,50 @@ export default function ExpensesPage() {
             {/* Table View */}
             {!expensesData || expensesData.content.length === 0 ? (
               <div className="py-16 text-center">
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-gray-100 dark:bg-white/5 text-gray-400 mb-3">
-                  <Wallet className="h-6 w-6" />
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-lg border border-border bg-surface-subtle text-muted-foreground mb-3">
+                  <Wallet className="h-5 w-5" />
                 </div>
-                <h3 className="text-sm font-bold text-gray-900 dark:text-white">{tTable("noExpenses")}</h3>
-                <p className="text-xs text-gray-400 mt-1 max-w-sm mx-auto">{tTable("noExpensesSubtitle")}</p>
+                <h3 className="text-sm font-semibold text-foreground">{tTable("noExpenses")}</h3>
+                <p className="text-xs text-muted-foreground mt-1 max-w-sm mx-auto">{tTable("noExpensesSubtitle")}</p>
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead>
-                    <tr className="border-b border-gray-100 dark:border-gray-800/60 bg-gray-50/50 dark:bg-[#080c18]/50 text-gray-400 font-bold uppercase tracking-wider">
-                      <th className="px-6 py-3.5">{tTable("date")}</th>
-                      <th className="px-6 py-3.5">{tTable("description")}</th>
-                      <th className="px-6 py-3.5">{tTable("category")}</th>
-                      <th className="px-6 py-3.5">{tTable("account")}</th>
-                      <th className="px-6 py-3.5 text-right">{tTable("amount")}</th>
-                      <th className="px-6 py-3.5 text-center">{tTable("status")}</th>
-                      <th className="px-6 py-3.5 text-right">{tTable("actions")}</th>
+                <table className="afab-table">
+                  <thead className="afab-thead">
+                    <tr>
+                      <th className="afab-th">{tTable("date")}</th>
+                      <th className="afab-th">{tTable("description")}</th>
+                      <th className="afab-th">{tTable("category")}</th>
+                      <th className="afab-th">{tTable("account")}</th>
+                      <th className="afab-th text-end">{tTable("amount")}</th>
+                      <th className="afab-th text-center">{tTable("status")}</th>
+                      <th className="afab-th text-end">{tTable("actions")}</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100 dark:divide-gray-800/40 text-gray-700 dark:text-gray-300 font-medium">
+                  <tbody className="afab-tbody">
                     {expensesData.content.map((tx) => (
                       <tr
                         key={tx.id}
-                        className="hover:bg-gray-50/80 dark:hover:bg-white/[0.02] transition-colors group cursor-pointer"
+                        className="afab-tr group cursor-pointer"
                         onClick={() => setSelectedTx(tx)}
                       >
-                        <td className="px-6 py-4 text-gray-500 dark:text-gray-400">{tx.transactionDate}</td>
-                        <td className="px-6 py-4">
+                        <td className="afab-td text-muted-foreground font-mono tabular-nums">{tx.transactionDate}</td>
+                        <td className="afab-td">
                           <div className="flex items-center gap-3">
-                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--primary)] text-white font-bold text-xs shadow-sm">
+                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-negative-soft text-negative font-semibold text-xs">
                               <ArrowDownLeft className="h-4 w-4" />
                             </div>
                             <div>
-                              <p className="text-sm font-semibold text-gray-900 dark:text-white group-hover:text-[var(--primary)] transition-colors">
+                              <p className="text-sm font-medium text-foreground group-hover:text-primary-text transition-colors">
                                 {tx.description}
                               </p>
-                              <p className="text-[10px] text-gray-400 font-normal">Ref: #{tx.id.substring(0, 8)}</p>
+                              <p className="text-[10px] text-muted-foreground font-mono">Ref: <bdi dir="ltr">#{tx.id.substring(0, 8)}</bdi></p>
                             </div>
                           </div>
                         </td>
-                        <td className="px-6 py-4">
+                        <td className="afab-td">
                           <span
-                            className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-semibold border border-current/20"
+                            className="inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-[11px] font-medium border border-current/20"
                             style={{
                               backgroundColor: `${tx.categoryColor}15`,
                               color: tx.categoryColor,
@@ -483,27 +467,30 @@ export default function ExpensesPage() {
                             {tx.categoryName}
                           </span>
                         </td>
-                        <td className="px-6 py-4">
-                          <span className="inline-flex items-center gap-1.5 rounded-md bg-gray-100 dark:bg-white/5 px-2 py-0.5 text-[11px] font-medium text-gray-600 dark:text-gray-400">
-                            <CreditCard className="h-3 w-3 text-gray-400" />
+                        <td className="afab-td">
+                          <span className="afab-badge-neutral gap-1.5">
+                            <CreditCard className="h-3 w-3 text-muted-foreground" />
                             {tx.paymentMethod.replace(/_/g, " ")}
                           </span>
                         </td>
-                        <td className="px-6 py-4 text-right">
-                          <span className="text-sm font-bold text-gray-900 dark:text-white">
-                            -{formatCurrency(tx.amount, tx.currency || currency)}
+                        <td className="afab-td text-end">
+                          <span className="text-sm font-semibold text-negative tabular-nums">
+                            <bdi dir="ltr">-{formatCurrency(tx.amount, tx.currency || currency)}</bdi>
                           </span>
                         </td>
-                        <td className="px-6 py-4 text-center">
-                          <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-bold bg-emerald-500/10 text-emerald-500">
-                            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                        <td className="afab-td text-center">
+                          <span className="afab-badge-positive gap-1.5">
+                            <span className="h-1.5 w-1.5 rounded-full bg-positive" />
                             {tx.status}
                           </span>
                         </td>
-                        <td className="px-6 py-4 text-right">
+                        <td className="afab-td text-end">
                           <button
-                            onClick={() => setSelectedTx(tx)}
-                            className="p-1.5 rounded-lg text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/[0.05]"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedTx(tx);
+                            }}
+                            className="afab-icon-btn"
                           >
                             <Eye className="h-4 w-4" />
                           </button>
@@ -518,7 +505,7 @@ export default function ExpensesPage() {
 
           {/* Pagination Controls */}
           {expensesData && expensesData.totalPages > 1 && (
-            <div className="p-4 border-t border-gray-100 dark:border-gray-800/60 flex items-center justify-between text-xs text-gray-500">
+            <div className="afab-pagination">
               <span>
                 Showing {page * 15 + 1} to {Math.min((page + 1) * 15, expensesData.totalElements)} of {expensesData.totalElements}
               </span>
@@ -526,17 +513,17 @@ export default function ExpensesPage() {
                 <button
                   disabled={page === 0}
                   onClick={() => setPage((p) => Math.max(0, p - 1))}
-                  className="p-1.5 rounded-lg border border-gray-200 dark:border-gray-800 disabled:opacity-30 hover:bg-gray-100 dark:hover:bg-white/5"
+                  className="afab-page-btn"
                 >
-                  <ChevronLeft className="h-4 w-4" />
+                  <ChevronLeft className="h-4 w-4 rtl:rotate-180" />
                 </button>
-                <span className="px-3 font-semibold text-gray-900 dark:text-white">{page + 1}</span>
+                <span className="px-3 font-semibold text-foreground tabular-nums">{page + 1}</span>
                 <button
                   disabled={page >= expensesData.totalPages - 1}
                   onClick={() => setPage((p) => p + 1)}
-                  className="p-1.5 rounded-lg border border-gray-200 dark:border-gray-800 disabled:opacity-30 hover:bg-gray-100 dark:hover:bg-white/5"
+                  className="afab-page-btn"
                 >
-                  <ChevronRight className="h-4 w-4" />
+                  <ChevronRight className="h-4 w-4 rtl:rotate-180" />
                 </button>
               </div>
             </div>
@@ -544,26 +531,25 @@ export default function ExpensesPage() {
         </div>
 
         {/* Side Cards Column (1 column) */}
-        <div className="space-y-6">
-          
+        <div className="space-y-5">
           {/* Top Spending Categories Progress */}
-          <div className="rounded-2xl border border-gray-200 dark:border-gray-800/60 bg-white dark:bg-[#0c101c] p-6 shadow-sm space-y-4">
+          <div className="afab-card p-5 space-y-4">
             <div className="flex items-center justify-between">
-              <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider">
+              <h4 className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
                 {tWidgets("topCategories")}
               </h4>
             </div>
 
             <div className="space-y-3.5">
               {(summary?.categoryBreakdown || []).slice(0, 4).map((cat, idx) => (
-                <div key={cat.name} className="space-y-1">
-                  <div className="flex items-center justify-between text-xs font-semibold">
-                    <span className="text-gray-900 dark:text-white">{cat.name}</span>
-                    <span className="text-gray-400 font-mono">{formatCurrency(cat.amount, currency)}</span>
+                <div key={cat.name} className="space-y-1.5">
+                  <div className="flex items-center justify-between text-xs font-medium">
+                    <span className="text-foreground">{cat.name}</span>
+                    <span className="text-muted-foreground font-mono tabular-nums">{formatCurrency(cat.amount, currency)}</span>
                   </div>
-                  <div className="h-1.5 w-full bg-gray-100 dark:bg-white/5 rounded-full overflow-hidden">
+                  <div className="h-1.5 w-full bg-surface-subtle rounded-full overflow-hidden">
                     <div
-                      className="h-full rounded-full transition-all duration-500"
+                      className="h-full rounded-full transition-all duration-300"
                       style={{
                         width: `${cat.percentage}%`,
                         backgroundColor: cat.color || defaultColors[idx % defaultColors.length]
@@ -576,35 +562,35 @@ export default function ExpensesPage() {
           </div>
 
           {/* Recent Recurring Subscriptions */}
-          <div className="rounded-2xl border border-gray-200 dark:border-gray-800/60 bg-white dark:bg-[#0c101c] p-6 shadow-sm space-y-4">
+          <div className="afab-card p-5 space-y-4">
             <div className="flex items-center justify-between">
-              <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider">
+              <h4 className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
                 {tWidgets("recurring")}
               </h4>
             </div>
 
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               {(!summary?.recurringList || summary.recurringList.length === 0) ? (
-                <div className="py-6 text-center text-gray-400">
-                  <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--primary)]/10 text-[var(--primary)] mb-2">
-                    <Repeat className="h-5 w-5 opacity-60" />
+                <div className="py-6 text-center text-muted-foreground">
+                  <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-md bg-primary-soft text-primary-text mb-2">
+                    <Repeat className="h-4 w-4" />
                   </div>
-                  <p className="text-xs font-semibold text-gray-700 dark:text-gray-300">No recurring rules yet</p>
-                  <p className="text-[11px] text-gray-400 mt-0.5">Recurring subscriptions tracking will be active in Phase 13</p>
+                  <p className="text-xs font-semibold text-foreground">No recurring rules yet</p>
+                  <p className="text-[11px] text-muted-foreground mt-0.5">Recurring subscriptions tracking will be active in Phase 13</p>
                 </div>
               ) : (
                 summary.recurringList.map((item) => (
-                  <div key={item.name} className="flex items-center justify-between p-2 rounded-xl hover:bg-gray-50 dark:hover:bg-white/[0.02] transition-colors">
+                  <div key={item.name} className="flex items-center justify-between p-2 rounded-md hover:bg-surface-subtle transition-colors">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--primary)]/10 text-[var(--primary)] font-bold text-xs border border-[var(--primary)]/20">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-md bg-primary-soft text-primary-text border border-primary/20">
                         <Repeat className="h-4 w-4" />
                       </div>
                       <div>
-                        <p className="text-xs font-bold text-gray-900 dark:text-white">{item.name}</p>
-                        <p className="text-[10px] text-gray-400 uppercase font-medium">{item.billingCycle} • {item.dueDate}</p>
+                        <p className="text-xs font-semibold text-foreground">{item.name}</p>
+                        <p className="text-[10px] text-muted-foreground uppercase font-medium">{item.billingCycle} • {item.dueDate}</p>
                       </div>
                     </div>
-                    <span className="text-xs font-bold text-gray-900 dark:text-white font-mono">
+                    <span className="text-xs font-semibold text-foreground font-mono tabular-nums">
                       {formatCurrency(item.amount, currency)}
                     </span>
                   </div>
@@ -612,48 +598,46 @@ export default function ExpensesPage() {
               )}
             </div>
           </div>
-
         </div>
-
       </div>
 
       {/* Transaction Detail Drawer Modal */}
       {selectedTx && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="relative w-full max-w-md overflow-hidden rounded-3xl border border-gray-200 dark:border-gray-800/80 bg-white dark:bg-[#0c101c] p-6 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-gray-100 dark:border-gray-800/60 pb-4">
+        <div className="afab-overlay p-4">
+          <div className="afab-modal max-w-md p-6">
+            <div className="flex items-center justify-between border-b border-border pb-4">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--primary)] text-white font-bold text-xs">
+                <div className="flex h-10 w-10 items-center justify-center rounded-md bg-negative-soft text-negative font-semibold text-xs">
                   <ArrowDownLeft className="h-5 w-5" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-gray-900 dark:text-white">{selectedTx.description}</h3>
-                  <p className="text-xs text-gray-400">Ref: #{selectedTx.id}</p>
+                  <h3 className="text-base font-semibold text-foreground">{selectedTx.description}</h3>
+                  <p className="text-xs text-muted-foreground font-mono">Ref: <bdi dir="ltr">#{selectedTx.id}</bdi></p>
                 </div>
               </div>
-              <button onClick={() => setSelectedTx(null)} className="text-gray-400 hover:text-gray-600 dark:hover:text-white transition-colors">
-                <X className="h-5 w-5" />
+              <button onClick={() => setSelectedTx(null)} className="afab-icon-btn">
+                <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="mt-5 space-y-4 text-xs">
-              <div className="flex justify-between items-center py-2 border-b border-gray-100 dark:border-gray-800/40">
-                <span className="text-gray-500 dark:text-gray-400">Amount</span>
-                <span className="text-base font-bold text-gray-900 dark:text-white">
-                  -{formatCurrency(selectedTx.amount, selectedTx.currency || currency)}
+            <div className="mt-5 space-y-3 text-xs">
+              <div className="flex justify-between items-center py-2 border-b border-border/60">
+                <span className="text-muted-foreground">Amount</span>
+                <span className="text-base font-semibold text-negative tabular-nums">
+                  <bdi dir="ltr">-{formatCurrency(selectedTx.amount, selectedTx.currency || currency)}</bdi>
                 </span>
               </div>
-              <div className="flex justify-between items-center py-2 border-b border-gray-100 dark:border-gray-800/40">
-                <span className="text-gray-500 dark:text-gray-400">Category</span>
-                <span className="font-semibold text-gray-900 dark:text-white">{selectedTx.categoryName}</span>
+              <div className="flex justify-between items-center py-2 border-b border-border/60">
+                <span className="text-muted-foreground">Category</span>
+                <span className="font-semibold text-foreground">{selectedTx.categoryName}</span>
               </div>
-              <div className="flex justify-between items-center py-2 border-b border-gray-100 dark:border-gray-800/40">
-                <span className="text-gray-500 dark:text-gray-400">Payment Method</span>
-                <span className="font-semibold text-gray-900 dark:text-white">{selectedTx.paymentMethod.replace(/_/g, " ")}</span>
+              <div className="flex justify-between items-center py-2 border-b border-border/60">
+                <span className="text-muted-foreground">Payment Method</span>
+                <span className="font-semibold text-foreground">{selectedTx.paymentMethod.replace(/_/g, " ")}</span>
               </div>
-              <div className="flex justify-between items-center py-2 border-b border-gray-100 dark:border-gray-800/40">
-                <span className="text-gray-500 dark:text-gray-400">Date</span>
-                <span className="font-semibold text-gray-900 dark:text-white">{selectedTx.transactionDate}</span>
+              <div className="flex justify-between items-center py-2 border-b border-border/60">
+                <span className="text-muted-foreground">Date</span>
+                <span className="font-semibold text-foreground font-mono tabular-nums">{selectedTx.transactionDate}</span>
               </div>
             </div>
 
@@ -670,14 +654,14 @@ export default function ExpensesPage() {
                     }
                   }
                 }}
-                className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-red-500 hover:bg-red-500/10 transition-colors"
+                className="afab-btn-danger px-3 py-2 text-xs"
               >
                 <Trash2 className="h-4 w-4" />
                 Delete
               </button>
               <button
                 onClick={() => setSelectedTx(null)}
-                className="px-4 py-2 rounded-xl bg-gray-100 dark:bg-white/10 text-xs font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-200"
+                className="afab-btn-secondary px-4 py-2 text-xs"
               >
                 Close
               </button>
