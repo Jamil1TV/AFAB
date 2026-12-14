@@ -19,7 +19,6 @@ import {
   Trash2, 
   CalendarDays,
   Calendar,
-  Sparkles,
   RotateCcw,
   Check
 } from "lucide-react";
@@ -291,20 +290,20 @@ export function GeneralSettings({
         />
 
         {error && (
-          <div className="p-4 rounded-xl border border-red-500/20 bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 flex items-start gap-3 text-sm animate-in fade-in">
+          <div className="p-4 rounded-xl border border-negative/25 bg-negative-soft text-negative flex items-start gap-3 text-sm">
             <AlertCircle className="w-5 h-5 shrink-0" />
             <p>{error}</p>
           </div>
         )}
         {success && (
-          <div className="p-4 rounded-xl border border-emerald-500/20 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-start gap-3 text-sm animate-in fade-in">
+          <div className="p-4 rounded-xl border border-positive/25 bg-positive-soft text-positive flex items-start gap-3 text-sm">
             <CheckCircle2 className="w-5 h-5 shrink-0" />
             <p>{t("saved")}</p>
           </div>
         )}
         {migrationSuccessMsg && (
-          <div className="p-4 rounded-xl border border-[var(--primary)]/30 bg-[var(--primary)]/10 text-[var(--primary-hover)] dark:text-[var(--primary)] flex items-start gap-3 text-sm animate-in fade-in">
-            <CheckCircle2 className="w-5 h-5 shrink-0 text-[var(--primary-hover)] dark:text-[var(--primary)]" />
+          <div className="p-4 rounded-xl border border-primary/25 bg-primary-soft text-primary-text flex items-start gap-3 text-sm">
+            <CheckCircle2 className="w-5 h-5 shrink-0 text-primary-text" />
             <p className="font-medium">{migrationSuccessMsg}</p>
           </div>
         )}
@@ -445,12 +444,12 @@ export function GeneralSettings({
                     {fiscalYearDetails.quarters.map((q, idx) => (
                       <div 
                         key={idx} 
-                        className="p-2.5 rounded-xl bg-white dark:bg-[#0c101c] border border-gray-200 dark:border-gray-800/60 text-center"
+                        className="p-2.5 rounded-xl bg-surface border border-border text-center"
                       >
-                        <p className="text-[10px] uppercase font-bold text-[var(--primary-hover)] dark:text-[var(--primary)]">
+                        <p className="text-[10px] uppercase font-bold text-primary-text">
                           {q.name}
                         </p>
-                        <p className="text-xs font-semibold text-gray-800 dark:text-gray-200 mt-0.5">
+                        <p className="text-xs font-semibold text-ink mt-0.5 tabular-nums">
                           {q.range}
                         </p>
                       </div>
@@ -578,26 +577,26 @@ export function GeneralSettings({
       <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
         {/* Account Card */}
         <div className="afab-card overflow-hidden relative">
-          <div className="h-24 bg-gray-50/80 dark:bg-[#080c18] border-b border-gray-100 dark:border-gray-800/60"></div>
+          <div className="h-24 bg-surface-subtle border-b border-border"></div>
           <div className="px-6 pb-6 text-center -mt-12 relative z-10">
-            <Avatar className="w-24 h-24 mx-auto mb-4 border-4 border-white dark:border-[#0c101c] shadow-sm bg-white dark:bg-[#0c101c]">
+            <Avatar className="w-24 h-24 mx-auto mb-4 border-4 border-surface bg-surface">
               <AvatarImage src={profile?.avatarUrl} />
-              <AvatarFallback className="text-2xl bg-[var(--primary)]/10 text-[var(--primary-hover)] dark:text-[var(--primary)] font-bold">
+              <AvatarFallback className="text-2xl bg-primary-soft text-primary-text font-bold">
                 {getInitials(profile?.firstName, profile?.lastName)}
               </AvatarFallback>
             </Avatar>
             <h3 className="afab-card-title">
               {profile?.firstName} {profile?.lastName}
             </h3>
-            <p className="text-gray-500 dark:text-gray-400 text-sm mb-1">{profile?.email}</p>
+            <p className="text-ink-muted text-sm mb-1">{profile?.email}</p>
             {profile?.phoneNumber && (
-              <p className="text-gray-400 dark:text-gray-500 text-xs font-mono mb-4">
+              <p className="text-ink-subtle text-xs font-mono mb-4">
                 {profile.phoneNumber}
               </p>
             )}
             {!profile?.phoneNumber && <div className="mb-5" />}
             {profileUpdatedMsg && (
-              <div className="mb-3 px-3 py-2 rounded-xl border border-emerald-500/25 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs flex items-center justify-center gap-1.5 animate-in fade-in">
+              <div className="mb-3 px-3 py-2 rounded-xl border border-positive/25 bg-positive-soft text-positive text-xs flex items-center justify-center gap-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                 <span>{profileUpdatedMsg}</span>
               </div>
@@ -716,15 +715,15 @@ export function GeneralSettings({
           </div>
 
           {(exportStatusMsg || exportErrorMsg) && (
-            <div className="mt-4 pt-3 border-t border-gray-100 dark:border-gray-800/60">
+            <div className="mt-4 pt-3 border-t border-border">
               {exportStatusMsg && (
-                <div className="p-3 rounded-xl border border-emerald-500/25 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-start gap-2 text-xs animate-in fade-in">
+                <div className="p-3 rounded-xl border border-positive/25 bg-positive-soft text-positive flex items-start gap-2 text-xs">
                   <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
                   <span>{exportStatusMsg}</span>
                 </div>
               )}
               {exportErrorMsg && (
-                <div className="p-3 rounded-xl border border-red-500/25 bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 flex items-start gap-2 text-xs animate-in fade-in">
+                <div className="p-3 rounded-xl border border-negative/25 bg-negative-soft text-negative flex items-start gap-2 text-xs">
                   <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                   <span>{exportErrorMsg}</span>
                 </div>

@@ -24,7 +24,6 @@ import {
   Lock,
   Mail,
   Phone,
-  Sparkles,
   Trash2,
   User,
 } from "lucide-react";
@@ -114,7 +113,7 @@ export function EditProfileModal({
     `https://api.dicebear.com/9.x/notionists/svg?seed=${seed}`,
     `https://api.dicebear.com/9.x/lorelei/svg?seed=${seed}`,
     `https://api.dicebear.com/9.x/thumbs/svg?seed=${seed}`,
-    `https://api.dicebear.com/9.x/initials/svg?seed=${seed}&backgroundColor=7c3aed`,
+    `https://api.dicebear.com/9.x/initials/svg?seed=${seed}&backgroundColor=1f5a3f`,
   ];
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -197,14 +196,14 @@ export function EditProfileModal({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="flex flex-col gap-0 w-[calc(100%-2rem)] sm:max-w-[480px] rounded-3xl border border-gray-200 dark:border-gray-800/80 bg-white dark:bg-[#0c101c] p-0 overflow-hidden shadow-2xl">
-        <div className="w-full min-w-0 p-6 pb-4 pe-12 border-b border-gray-100 dark:border-gray-800/70">
+      <DialogContent className="flex flex-col gap-0 w-[calc(100%-2rem)] sm:max-w-[480px] rounded-2xl border border-border bg-surface-raised p-0 overflow-hidden shadow-[var(--elevation-2)]">
+        <div className="w-full min-w-0 p-6 pb-4 pe-12 border-b border-border">
           <DialogHeader>
-            <DialogTitle className="afab-card-title flex items-center gap-2 text-lg">
-              <User className="w-5 h-5 text-[var(--primary)]" />
+            <DialogTitle className="afab-card-title flex items-center gap-2 text-lg text-ink">
+              <User className="w-5 h-5 text-primary-text" />
               {isArabic ? "تعديل الملف الشخصي" : "Edit Profile"}
             </DialogTitle>
-            <DialogDescription className="text-xs text-gray-500 dark:text-gray-400">
+            <DialogDescription className="text-xs text-ink-muted">
               {isArabic
                 ? "قم بتحديث صورتك الشخصية واسمك ورقم هاتفك."
                 : "Update your personal details, avatar photo, and contact info."}
@@ -214,18 +213,18 @@ export function EditProfileModal({
 
         <form onSubmit={handleSubmit} className="p-6 space-y-5">
           {error && (
-            <div className="p-3.5 rounded-xl border border-red-500/25 bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 flex items-start gap-2.5 text-xs">
+            <div className="p-3.5 rounded-xl border border-negative/25 bg-negative-soft text-negative flex items-start gap-2.5 text-xs">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
               <span>{error}</span>
             </div>
           )}
 
           {/* Avatar Editor */}
-          <div className="flex flex-col sm:flex-row items-center gap-5 p-4 rounded-2xl bg-gray-50/80 dark:bg-[#080c18] border border-gray-200/70 dark:border-gray-800/60">
+          <div className="flex flex-col sm:flex-row items-center gap-5 p-4 rounded-xl bg-surface-subtle border border-border">
             <div className="relative group shrink-0">
-              <Avatar className="w-20 h-20 border-2 border-[var(--primary)]/30 shadow-md bg-white dark:bg-[#0c101c]">
+              <Avatar className="w-20 h-20 border-2 border-primary/30 bg-surface">
                 <AvatarImage src={avatarUrl || undefined} />
-                <AvatarFallback className="text-xl bg-[var(--primary)]/15 text-[var(--primary-hover)] dark:text-[var(--primary)] font-bold">
+                <AvatarFallback className="text-xl bg-primary-soft text-primary-text font-bold">
                   {initials || "U"}
                 </AvatarFallback>
               </Avatar>
@@ -274,8 +273,8 @@ export function EditProfileModal({
 
               {/* Quick Avatar Presets */}
               <div className="space-y-1">
-                <p className="text-[11px] text-gray-500 dark:text-gray-400 flex items-center justify-center sm:justify-start gap-1">
-                  <Sparkles className="w-3 h-3 text-[var(--primary)]" />
+                <p className="text-[11px] text-ink-muted flex items-center justify-center sm:justify-start gap-1">
+                  <User className="w-3 h-3 text-primary-text" />
                   {isArabic ? "أو اختر صورة رمزية جاهزة:" : "Or pick a preset avatar:"}
                 </p>
                 <div className="flex items-center justify-center sm:justify-start gap-2">

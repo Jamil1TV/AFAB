@@ -5,7 +5,6 @@ import { useSearchParams } from "next/navigation";
 import {
   Check,
   X,
-  Sparkles,
   Gift,
   Zap,
   Crown,
@@ -740,16 +739,14 @@ function PlansScreenInner({ embedded = false }: { embedded?: boolean }) {
 
   return (
     <div
-      className={`${
-        embedded ? "w-full space-y-8" : "afab-page"
-      } animate-in fade-in duration-700`}
+      className={embedded ? "w-full space-y-8" : "afab-page"}
     >
       {/* ── Header & Banner Section ── */}
       <PageHeader
         title={
-          <span className="inline-flex flex-wrap items-center gap-2">
+          <span className="inline-flex flex-wrap items-center gap-2 text-ink">
             <span>{isAr ? "إدارة" : "Manage"}</span>
-            <span className="bg-gradient-to-r from-[var(--primary)] via-indigo-500 to-[var(--primary-hover)] bg-clip-text text-transparent">
+            <span className="text-primary-text">
               {isAr ? "اشتراكك وباقتك" : "Subscription & Plans"}
             </span>
           </span>
@@ -786,15 +783,15 @@ function PlansScreenInner({ embedded = false }: { embedded?: boolean }) {
 
       {/* ── Complete Subscription Management Overview Card ── */}
       {subscription && (
-        <section className="afab-card p-6 border border-[var(--primary)]/25 space-y-5">
+        <section className="afab-card p-6 border-primary/25 space-y-5">
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <div className="flex items-start gap-3.5">
-              <div className="w-11 h-11 rounded-2xl bg-[var(--primary)]/10 border border-[var(--primary)]/25 text-[var(--primary)] flex items-center justify-center shrink-0">
+              <div className="w-11 h-11 rounded-xl bg-primary-soft border border-primary/20 text-primary-text flex items-center justify-center shrink-0">
                 <CreditCard className="w-5 h-5" />
               </div>
               <div className="space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="text-base font-bold text-gray-900 dark:text-white">
+                  <h3 className="text-base font-bold text-ink">
                     {isAr
                       ? `الخطة الحالية: ${subscription.planName}`
                       : `Current Plan: ${subscription.planName}`}
@@ -803,10 +800,10 @@ function PlansScreenInner({ embedded = false }: { embedded?: boolean }) {
                   <span
                     className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${
                       isPastDue
-                        ? "bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/25"
+                        ? "afab-badge-negative"
                         : isTrialActive
-                        ? "bg-[var(--primary)]/10 text-[var(--primary)] border-[var(--primary)]/25"
-                        : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25"
+                        ? "afab-badge-premium"
+                        : "afab-badge-positive"
                     }`}
                   >
                     {subscription.status}
@@ -1000,24 +997,24 @@ function PlansScreenInner({ embedded = false }: { embedded?: boolean }) {
             const queryUsed = Number(subscription.usage?.["ai.chat.queries_per_month"] ?? 0);
             const pct = tokenLimit > 0 ? Math.min(100, Math.round((tokenUsed / tokenLimit) * 100)) : 0;
             return (
-              <div className="rounded-2xl bg-gray-50/80 dark:bg-[#080c18] border border-gray-200/80 dark:border-gray-800 p-4 space-y-2">
+              <div className="rounded-xl bg-surface-subtle border border-border p-4 space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <span className="font-bold text-gray-900 dark:text-white inline-flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-[var(--primary)]" />
+                  <span className="font-bold text-ink inline-flex items-center gap-1.5">
+                    <Zap className="w-3.5 h-3.5 text-petrol" />
                     <span>
                       {isAr ? "استهلاك رموز AFAB Copilot هذا الشهر" : "Monthly AFAB Copilot Token Allowance"}
                     </span>
                   </span>
-                  <span className="text-gray-600 dark:text-gray-300 font-semibold">
+                  <span className="text-ink-muted font-semibold tabular-nums">
                     {tokenUsed.toLocaleString()} / {tokenLimit < 0 ? "∞" : tokenLimit.toLocaleString()}{" "}
                     {isAr ? "رمز" : "tokens"} ({queryUsed}/{queryLimit < 0 ? "∞" : queryLimit}{" "}
                     {isAr ? "استفسار" : "queries"})
                   </span>
                 </div>
-                <div className="h-2 w-full rounded-full bg-gray-200/80 dark:bg-gray-800 overflow-hidden">
+                <div className="h-1.5 w-full rounded-full bg-border overflow-hidden">
                   <div
                     className={`h-full rounded-full transition-all ${
-                      pct >= 90 ? "bg-red-500" : pct >= 75 ? "bg-amber-500" : "bg-[var(--primary)]"
+                      pct >= 100 ? "bg-negative" : pct >= 80 ? "bg-warning" : "bg-primary"
                     }`}
                     style={{ width: `${pct}%` }}
                   />
@@ -1157,10 +1154,10 @@ function PlansScreenInner({ embedded = false }: { embedded?: boolean }) {
             {ownedBusinesses.map((biz) => (
               <div
                 key={biz.id}
-                className={`p-3.5 rounded-2xl border flex items-center justify-between gap-3 ${
+                className={`p-3.5 rounded-xl border flex items-center justify-between gap-3 ${
                   biz.editable
-                    ? "bg-white dark:bg-[#080c18] border-gray-200 dark:border-gray-800"
-                    : "bg-amber-50/40 dark:bg-amber-500/[0.04] border-amber-500/25"
+                    ? "bg-surface-subtle border-border"
+                    : "bg-warning-soft/50 border-warning/30"
                 }`}
               >
                 <div className="flex items-center gap-2.5 min-w-0">
@@ -1246,15 +1243,15 @@ function PlansScreenInner({ embedded = false }: { embedded?: boolean }) {
 
         {/* 7-day free trial banner (EXCLUSIVELY for Plus) */}
         {isTrialActive ? (
-          <div className="flex flex-wrap items-center justify-center gap-2.5 text-xs text-white bg-gradient-to-r from-[var(--primary)] to-[var(--accent)] border border-[var(--primary)]/40 px-5 py-2.5 rounded-2xl shadow-md shadow-[var(--primary)]/20">
-            <Clock className="w-4 h-4 text-amber-300 animate-pulse shrink-0" />
+          <div className="flex flex-wrap items-center justify-center gap-2.5 text-xs text-ink bg-premium-soft border border-premium/30 px-4 py-2.5 rounded-xl">
+            <Clock className="w-4 h-4 text-premium shrink-0" />
             <span>
               <strong>
                 {isAr
                   ? `أنت حالياً في الفترة التجريبية المجانية (7 أيام) لباقة ${subscription?.planName}.`
                   : `You are currently on a 7-day free trial of ${subscription?.planName}.`}
               </strong>{" "}
-              <span className="bg-white/20 px-2 py-0.5 rounded-full font-bold">
+              <span className="bg-premium/15 text-premium px-2 py-0.5 rounded-full font-semibold tabular-nums">
                 {isAr
                   ? `متبقي ${subscription?.trialDaysRemaining ?? 7} أيام`
                   : `${subscription?.trialDaysRemaining ?? 7} days remaining`}
@@ -1262,10 +1259,10 @@ function PlansScreenInner({ embedded = false }: { embedded?: boolean }) {
             </span>
           </div>
         ) : isPlusTrialEligible ? (
-          <div className="flex flex-wrap items-center justify-center gap-2 text-xs text-gray-700 dark:text-gray-300 bg-[var(--primary)]/5 dark:bg-[var(--primary)]/10 border border-[var(--primary)]/20 px-4 py-2 rounded-xl shadow-sm">
-            <Gift className="w-4 h-4 text-[var(--primary)] shrink-0" />
+          <div className="flex flex-wrap items-center justify-center gap-2 text-xs text-ink-muted bg-primary-soft/60 border border-primary/25 px-4 py-2 rounded-xl">
+            <Gift className="w-4 h-4 text-primary-text shrink-0" />
             <span>
-              <strong className="text-[var(--primary)] font-semibold underline underline-offset-2">
+              <strong className="text-primary-text font-semibold underline underline-offset-2">
                 {isAr
                   ? "تجربة مجانية لمدة 7 أيام متاحة حصرياً على باقة Plus."
                   : "7-day free trial available exclusively on the Plus plan."}
@@ -1294,17 +1291,23 @@ function PlansScreenInner({ embedded = false }: { embedded?: boolean }) {
           return (
             <div
               key={plan.id}
-              className={`rounded-2xl p-6 flex flex-col justify-between relative transition-all duration-300 ${
-                isPlus
-                  ? "bg-gradient-to-b from-[var(--primary)]/10 via-white to-white dark:from-[var(--primary)]/15 dark:via-[#0c101c] dark:to-[#0c101c] border-2 border-[var(--primary)] dark:border-[var(--primary)]/80 shadow-lg shadow-[var(--glow-color)] lg:scale-[1.02] z-20"
-                  : isPro
-                  ? "bg-gradient-to-b from-amber-50/60 via-white to-white dark:from-amber-500/[0.07] dark:via-[#0c101c] dark:to-[#0c101c] border border-amber-500/40 dark:border-amber-500/30 hover:border-amber-500/60 dark:hover:border-amber-500/50 shadow-sm afab-card-hover group"
-                  : "afab-card afab-card-hover group"
+              className={`rounded-xl p-6 flex flex-col justify-between relative transition-colors duration-200 ${
+                isPro
+                  ? "bg-surface border-[1.5px] border-premium/60 hover:border-premium"
+                  : isPlus
+                  ? "bg-surface border border-primary/50 hover:border-primary"
+                  : "afab-card"
               }`}
             >
+              {isPro && (
+                <div className="absolute -top-3 inset-x-0 mx-auto w-fit bg-premium-soft text-premium font-semibold text-[11px] px-3 py-0.5 rounded-full border border-premium/30 flex items-center gap-1 whitespace-nowrap">
+                  <Crown className="w-3 h-3" />
+                  <span>{isAr ? "موصى به للمؤسسات" : "Recommended"}</span>
+                </div>
+              )}
               {isPlus && (
-                <div className="absolute -top-3.5 inset-x-0 mx-auto w-fit bg-gradient-to-r from-[var(--primary)] to-[var(--primary-hover)] text-white font-bold text-[10px] px-3.5 py-1 rounded-full border border-white/20 flex items-center gap-1 shadow-md shadow-[var(--glow-color)] whitespace-nowrap">
-                  <Sparkles className="w-3 h-3 text-amber-300" />
+                <div className="absolute -top-3 inset-x-0 mx-auto w-fit bg-primary-soft text-primary-text font-semibold text-[11px] px-3 py-0.5 rounded-full border border-primary/25 flex items-center gap-1 whitespace-nowrap">
+                  <Zap className="w-3 h-3" />
                   <span>
                     {plan.badge || (isAr ? "الأكثر شيوعاً" : "Most Popular")}
                   </span>
@@ -1314,54 +1317,54 @@ function PlansScreenInner({ embedded = false }: { embedded?: boolean }) {
               <div className="relative z-10">
                 <div className="flex items-center justify-between mb-5">
                   <div
-                    className={`w-12 h-12 rounded-2xl flex items-center justify-center border shadow-sm ${
+                    className={`w-11 h-11 rounded-xl flex items-center justify-center border ${
                       plan.id === "free"
-                        ? "bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/20 text-emerald-600 dark:text-emerald-400"
+                        ? "bg-surface-subtle border-border text-ink-muted"
                         : plan.id === "plus"
-                        ? "bg-[var(--primary)]/10 border-[var(--primary)]/30 text-[var(--primary)]"
-                        : "bg-amber-50 dark:bg-amber-500/10 border-amber-200 dark:border-amber-500/30 text-amber-600 dark:text-amber-400"
+                        ? "bg-primary-soft border-primary/25 text-primary-text"
+                        : "bg-premium-soft border-premium/30 text-premium"
                     }`}
                   >
-                    {plan.id === "free" && <Globe2 className="w-6 h-6 stroke-[2]" />}
-                    {plan.id === "plus" && <Zap className="w-6 h-6 fill-current" />}
+                    {plan.id === "free" && <Globe2 className="w-5 h-5 stroke-[2]" />}
+                    {plan.id === "plus" && <Zap className="w-5 h-5" />}
                     {plan.id === "pro" && (
-                      <Crown className="w-6 h-6 fill-current text-amber-500 dark:text-amber-400" />
+                      <Crown className="w-5 h-5 text-premium" />
                     )}
                   </div>
 
                   {isCurrent && (
-                    <span className="afab-badge afab-badge-success px-2.5 py-1 rounded-full uppercase tracking-wider border border-emerald-500/20">
+                    <span className="afab-badge afab-badge-positive px-2.5 py-1 rounded-full uppercase tracking-wider">
                       {isAr ? "الخطة الحالية" : "Active"}
                     </span>
                   )}
                 </div>
 
-                <h3 className="text-xl font-bold text-gray-900 dark:text-white tracking-tight flex items-center gap-2">
+                <h3 className="text-xl font-bold text-ink tracking-tight flex items-center gap-2">
                   <span>{plan.name}</span>
                   {isPro && (
-                    <span className="afab-badge afab-badge-warning px-2 py-0.5 rounded-full uppercase tracking-wider border border-amber-500/20">
+                    <span className="afab-badge afab-badge-premium px-2 py-0.5 rounded-full uppercase tracking-wider">
                       VIP
                     </span>
                   )}
                 </h3>
-                <p className="text-xs text-gray-500 dark:text-gray-400 font-medium mt-0.5">
+                <p className="text-xs text-ink-muted font-medium mt-0.5">
                   {plan.subtitle}
                 </p>
 
                 <div className="mt-4 mb-3 flex items-baseline gap-1.5 flex-wrap">
-                  <span className="text-3xl sm:text-4xl font-bold tracking-tight text-gray-900 dark:text-white">
+                  <bdi dir="ltr" className="text-3xl sm:text-4xl font-bold tracking-tight text-ink tabular-nums">
                     ${price === 0 ? "0" : price.toFixed(2)}
-                  </span>
-                  <span className="text-xs text-gray-500 dark:text-gray-400 font-medium">
+                  </bdi>
+                  <span className="text-xs text-ink-muted font-medium">
                     {isAr ? "/ شهر" : "/ month"}
                   </span>
                   {billingPeriod === "yearly" && price > 0 && (
-                    <span className="text-[11px] text-[var(--primary)] font-semibold ms-1">
+                    <span className="text-[11px] text-primary-text font-semibold ms-1">
                       {isAr ? "(تدفع سنوياً)" : "(billed annually)"}
                     </span>
                   )}
                 </div>
-                <p className="text-xs text-gray-600 dark:text-gray-400 leading-relaxed min-h-[36px]">
+                <p className="text-xs text-ink-muted leading-relaxed min-h-[36px]">
                   {plan.description}
                 </p>
 
@@ -1373,7 +1376,7 @@ function PlansScreenInner({ embedded = false }: { embedded?: boolean }) {
                       disabled
                       className="afab-btn-secondary w-full mt-5 py-2.5 cursor-default disabled:opacity-80"
                     >
-                      <Check className="w-3.5 h-3.5 text-emerald-500" />
+                      <Check className="w-3.5 h-3.5 text-positive" />
                       <span>{isAr ? "الخطة الحالية" : "Current Plan"}</span>
                     </button>
                   ) : isDowngrade ? (
@@ -1404,7 +1407,7 @@ function PlansScreenInner({ embedded = false }: { embedded?: boolean }) {
                       type="button"
                       disabled={isSubmitting}
                       onClick={() => handleUpgradeOrCheckout("plus")}
-                      className="afab-btn-premium w-full mt-5 py-2.5"
+                      className="afab-btn-primary w-full mt-5 py-2.5"
                     >
                       {submittingAction === "plus" ? (
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -1426,7 +1429,7 @@ function PlansScreenInner({ embedded = false }: { embedded?: boolean }) {
                       onClick={() =>
                         handleUpgradeOrCheckout(plan.id as "plus" | "pro")
                       }
-                      className="afab-btn-premium w-full mt-5 py-2.5"
+                      className={`${isPro ? "afab-btn-premium" : "afab-btn-primary"} w-full mt-5 py-2.5`}
                     >
                       {submittingAction === plan.id ? (
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -1461,28 +1464,28 @@ function PlansScreenInner({ embedded = false }: { embedded?: boolean }) {
                   {isAr ? "مقارنة الخطط" : "Compare Plans"}
                 </th>
                 <th className="afab-th py-4 text-center w-1/5">
-                  <div className="inline-flex items-center gap-1.5 font-bold text-gray-900 dark:text-white text-sm">
-                    <span className="w-5 h-5 rounded-md bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
-                      <Globe2 className="w-3.5 h-3.5 stroke-[2.5]" />
+                  <div className="inline-flex items-center gap-1.5 font-bold text-ink text-sm">
+                    <span className="w-5 h-5 rounded-md bg-surface-subtle border border-border flex items-center justify-center text-ink-muted">
+                      <Globe2 className="w-3.5 h-3.5 stroke-[2]" />
                     </span>
                     <span>{isAr ? "مجاني" : "Free"}</span>
                   </div>
                 </th>
-                <th className="afab-th py-4 text-center w-1/5 bg-[var(--primary)]/[0.06] border-x border-[var(--primary)]/20 relative">
-                  <span className="text-[9px] uppercase tracking-wider font-bold text-[var(--primary)] block mb-0.5">
-                    {isAr ? "☆ الأكثر شيوعاً" : "☆ Most Popular"}
+                <th className="afab-th py-4 text-center w-1/5 bg-primary-soft/35 border-x border-primary/15 relative">
+                  <span className="text-[9px] uppercase tracking-wider font-bold text-primary-text block mb-0.5">
+                    {isAr ? "الأكثر شيوعاً" : "Most Popular"}
                   </span>
-                  <div className="inline-flex items-center gap-1.5 font-bold text-gray-900 dark:text-white text-sm">
-                    <span className="w-5 h-5 rounded-md bg-[var(--primary)]/10 border border-[var(--primary)]/30 flex items-center justify-center text-[var(--primary)]">
-                      <Zap className="w-3 h-3 fill-current" />
+                  <div className="inline-flex items-center gap-1.5 font-bold text-ink text-sm">
+                    <span className="w-5 h-5 rounded-md bg-primary-soft border border-primary/25 flex items-center justify-center text-primary-text">
+                      <Zap className="w-3 h-3" />
                     </span>
                     <span>Plus</span>
                   </div>
                 </th>
                 <th className="afab-th py-4 text-center w-1/5">
-                  <div className="inline-flex items-center gap-1.5 font-bold text-gray-900 dark:text-white text-sm">
-                    <span className="w-5 h-5 rounded-md bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 flex items-center justify-center text-amber-600 dark:text-amber-400">
-                      <Crown className="w-3.5 h-3.5 fill-current" />
+                  <div className="inline-flex items-center gap-1.5 font-bold text-ink text-sm">
+                    <span className="w-5 h-5 rounded-md bg-premium-soft border border-premium/30 flex items-center justify-center text-premium">
+                      <Crown className="w-3.5 h-3.5" />
                     </span>
                     <span>Pro</span>
                   </div>
@@ -1492,7 +1495,7 @@ function PlansScreenInner({ embedded = false }: { embedded?: boolean }) {
             <tbody className="afab-tbody">
               {comparisonRows.map((row, index) => (
                 <tr key={index} className="afab-tr">
-                  <td className="afab-td font-medium flex items-center gap-1.5 text-start text-gray-900 dark:text-white">
+                  <td className="afab-td font-medium flex items-center gap-1.5 text-start text-ink">
                     <span>{row.name}</span>
                     {row.hasInfo && (
                       <div className="relative inline-block">
@@ -1502,12 +1505,12 @@ function PlansScreenInner({ embedded = false }: { embedded?: boolean }) {
                             setActiveTooltip(`comp-${row.name}`)
                           }
                           onMouseLeave={() => setActiveTooltip(null)}
-                          className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
+                          className="text-ink-subtle hover:text-ink"
                         >
                           <Info className="w-3.5 h-3.5" />
                         </button>
                         {activeTooltip === `comp-${row.name}` && (
-                          <div className="afab-popover absolute z-30 bottom-full start-0 mb-2 w-56 text-[11px] font-normal text-gray-700 dark:text-gray-300">
+                          <div className="afab-popover absolute z-30 bottom-full start-0 mb-2 w-56 text-[11px] font-normal text-ink-muted">
                             {row.tooltip}
                           </div>
                         )}
@@ -1515,31 +1518,31 @@ function PlansScreenInner({ embedded = false }: { embedded?: boolean }) {
                     )}
                   </td>
 
-                  <td className="afab-td text-center text-gray-500 dark:text-gray-400">
+                  <td className="afab-td text-center text-ink-muted">
                     {typeof row.free === "boolean" ? (
                       row.free ? (
-                        <Check className="w-4 h-4 text-emerald-500 dark:text-emerald-400 mx-auto stroke-[2.5]" />
+                        <Check className="w-4 h-4 text-primary mx-auto stroke-[2.5]" />
                       ) : (
-                        <span className="text-gray-400 dark:text-gray-600">✕</span>
+                        <span className="text-ink-subtle">—</span>
                       )
                     ) : (
                       <span>{row.free}</span>
                     )}
                   </td>
 
-                  <td className="afab-td text-center bg-[var(--primary)]/[0.04] border-x border-[var(--primary)]/20">
+                  <td className="afab-td text-center bg-primary-soft/20 border-x border-primary/15">
                     {typeof row.plus === "boolean" ? (
                       row.plus ? (
-                        <Check className="w-4 h-4 text-emerald-500 dark:text-emerald-400 mx-auto stroke-[2.5]" />
+                        <Check className="w-4 h-4 text-primary mx-auto stroke-[2.5]" />
                       ) : (
-                        <span className="text-gray-400 dark:text-gray-600">✕</span>
+                        <span className="text-ink-subtle">—</span>
                       )
                     ) : (
                       <span
                         className={`font-semibold ${
                           row.highlight
-                            ? "text-emerald-600 dark:text-emerald-400"
-                            : "text-gray-900 dark:text-white"
+                            ? "text-positive"
+                            : "text-ink"
                         }`}
                       >
                         {row.plus}
@@ -1550,16 +1553,16 @@ function PlansScreenInner({ embedded = false }: { embedded?: boolean }) {
                   <td className="afab-td text-center">
                     {typeof row.pro === "boolean" ? (
                       row.pro ? (
-                        <Check className="w-4 h-4 text-emerald-500 dark:text-emerald-400 mx-auto stroke-[2.5]" />
+                        <Check className="w-4 h-4 text-primary mx-auto stroke-[2.5]" />
                       ) : (
-                        <span className="text-gray-400 dark:text-gray-600">✕</span>
+                        <span className="text-ink-subtle">—</span>
                       )
                     ) : (
                       <span
                         className={`font-semibold ${
                           row.highlight
-                            ? "text-emerald-600 dark:text-emerald-400"
-                            : "text-gray-900 dark:text-white"
+                            ? "text-positive"
+                            : "text-ink"
                         }`}
                       >
                         {row.pro}
@@ -1591,18 +1594,18 @@ function PlansScreenInner({ embedded = false }: { embedded?: boolean }) {
                 {history.subscriptionHistory.map((item) => (
                   <div
                     key={item.id}
-                    className="p-3 rounded-xl bg-gray-50 dark:bg-[#080c18] border border-gray-200/70 dark:border-gray-800 text-xs space-y-1"
+                    className="p-3 rounded-xl bg-surface-subtle border border-border text-xs space-y-1"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-bold text-gray-900 dark:text-white">
+                      <span className="font-bold text-ink">
                         {item.eventType.replace(/_/g, " ")}
                       </span>
-                      <span className="text-[10px] text-gray-400">
+                      <span className="text-[10px] text-ink-subtle tabular-nums">
                         {formatDate(item.createdAt)}
                       </span>
                     </div>
                     {item.details && (
-                      <p className="text-gray-600 dark:text-gray-400">
+                      <p className="text-ink-muted">
                         {item.details}
                       </p>
                     )}
@@ -1631,25 +1634,25 @@ function PlansScreenInner({ embedded = false }: { embedded?: boolean }) {
                   {history.paymentHistory.map((pay) => (
                     <div
                       key={pay.id}
-                      className="p-3 rounded-xl bg-gray-50 dark:bg-[#080c18] border border-gray-200/70 dark:border-gray-800 text-xs flex items-center justify-between gap-3"
+                      className="p-3 rounded-xl bg-surface-subtle border border-border text-xs flex items-center justify-between gap-3"
                     >
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="font-bold text-gray-900 dark:text-white">
+                          <bdi dir="ltr" className="font-bold text-ink tabular-nums">
                             ${(pay.amountCents / 100).toFixed(2)}{" "}
                             {pay.currency}
-                          </span>
+                          </bdi>
                           <span
                             className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
                               pay.status === "PAID"
-                                ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                                : "bg-red-500/10 text-red-600 dark:text-red-400"
+                                ? "bg-positive-soft text-positive"
+                                : "bg-negative-soft text-negative"
                             }`}
                           >
                             {pay.status}
                           </span>
                         </div>
-                        <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">
+                        <p className="text-[11px] text-ink-muted mt-0.5 tabular-nums">
                           {formatDate(pay.paidAt || pay.failedAt || pay.createdAt)}
                           {pay.failureReason ? ` • ${pay.failureReason}` : ""}
                         </p>
@@ -1660,7 +1663,7 @@ function PlansScreenInner({ embedded = false }: { embedded?: boolean }) {
                           href={pay.hostedInvoiceUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="text-[var(--primary)] hover:underline inline-flex items-center gap-1 font-semibold"
+                          className="text-primary-text hover:underline inline-flex items-center gap-1 font-semibold"
                         >
                           <span>{isAr ? "الفاتورة" : "Invoice"}</span>
                           <ExternalLink className="w-3 h-3" />

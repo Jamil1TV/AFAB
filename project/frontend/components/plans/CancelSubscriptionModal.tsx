@@ -64,7 +64,7 @@ export function CancelSubscriptionModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg p-6 bg-white dark:bg-[#0c101c] border border-gray-200 dark:border-gray-800 shadow-2xl rounded-3xl">
+      <DialogContent className="max-w-lg p-6 bg-surface-raised border border-border shadow-[var(--elevation-2)] rounded-2xl">
         <DialogHeader className="text-start space-y-3">
           <div className="h-12 w-12 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-600 dark:text-amber-400">
             <AlertTriangle className="w-6 h-6" />
@@ -89,7 +89,7 @@ export function CancelSubscriptionModal({
 
         <div className="my-3 space-y-3">
           {/* Key lifecycle guarantees */}
-          <div className="rounded-2xl bg-gray-50 dark:bg-[#080c18] border border-gray-200/80 dark:border-gray-800 p-4 space-y-2.5 text-xs">
+          <div className="rounded-xl bg-surface-subtle border border-border p-4 space-y-2.5 text-xs">
             <div className="flex items-start gap-2.5">
               <Calendar className="w-4 h-4 text-[var(--primary)] shrink-0 mt-0.5" />
               <div>
@@ -172,10 +172,10 @@ export function CancelSubscriptionModal({
                           setSelectedBusinessId(biz.id);
                         }
                       }}
-                      className={`flex items-center justify-between p-2.5 rounded-xl border text-xs cursor-pointer transition-all ${
+                      className={`flex items-center justify-between p-2.5 rounded-xl border text-xs cursor-pointer transition-colors ${
                         isSelected
-                          ? "bg-white dark:bg-[#0c101c] border-[var(--primary)] shadow-sm"
-                          : "bg-white/60 dark:bg-[#080c18]/60 border-gray-200 dark:border-gray-800 hover:border-[var(--primary)]/40"
+                          ? "bg-surface border-primary"
+                          : "bg-surface-subtle border-border hover:border-primary/40"
                       }`}
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
@@ -233,7 +233,7 @@ export function CancelSubscriptionModal({
             type="button"
             disabled={isSubmitting || (businesses.length > 1 && !selectedBusinessId)}
             onClick={handleConfirm}
-            className="px-4 py-2 rounded-xl text-xs font-bold border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 transition-all inline-flex items-center gap-1.5 disabled:opacity-50"
+            className="afab-btn-danger px-4 py-2 text-xs inline-flex items-center gap-1.5 disabled:opacity-50"
           >
             {isSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
             <span>{isAr ? "تأكيد الإلغاء" : "Confirm Cancellation"}</span>

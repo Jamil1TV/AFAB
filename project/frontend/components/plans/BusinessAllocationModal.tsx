@@ -12,7 +12,6 @@ import {
   Building2,
   Check,
   Lock,
-  Sparkles,
   Loader2,
   AlertCircle,
   ShieldCheck,
@@ -115,7 +114,7 @@ export function BusinessAllocationModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-xl p-6 bg-white dark:bg-[#0c101c] border border-gray-200 dark:border-gray-800 shadow-2xl rounded-3xl">
+      <DialogContent className="max-w-xl p-6 bg-surface-raised border border-border shadow-[var(--elevation-2)] rounded-2xl">
         <DialogHeader className="text-start space-y-2.5">
           <div className="flex items-center justify-between gap-3">
             <div className="h-11 w-11 rounded-2xl bg-[var(--primary)]/10 border border-[var(--primary)]/25 flex items-center justify-center text-[var(--primary)]">
@@ -180,12 +179,12 @@ export function BusinessAllocationModal({
                     toggleBusiness(biz.id);
                   }
                 }}
-                className={`flex items-center justify-between p-3 rounded-2xl border transition-all ${
+                className={`flex items-center justify-between p-3 rounded-xl border transition-colors ${
                   checked
-                    ? "bg-[var(--primary)]/10 border-[var(--primary)] shadow-sm cursor-pointer"
+                    ? "bg-primary-soft border-primary cursor-pointer"
                     : disabledToAdd
-                    ? "bg-gray-50/60 dark:bg-[#080c18]/50 border-gray-200 dark:border-gray-800/70 opacity-65 cursor-not-allowed"
-                    : "bg-white dark:bg-[#080c18] border-gray-200 dark:border-gray-800 hover:border-[var(--primary)]/40 cursor-pointer"
+                    ? "bg-surface-subtle border-border opacity-60 cursor-not-allowed"
+                    : "bg-surface border-border hover:border-primary/40 cursor-pointer"
                 }`}
               >
                 <div className="flex items-center gap-3 min-w-0 flex-1">
@@ -193,8 +192,8 @@ export function BusinessAllocationModal({
                   <div
                     className={`w-5 h-5 rounded-md flex items-center justify-center border transition-colors shrink-0 ${
                       checked
-                        ? "bg-[var(--primary)] border-[var(--primary)] text-white"
-                        : "border-gray-300 dark:border-gray-700 bg-white dark:bg-[#0c101c]"
+                        ? "bg-primary border-primary text-primary-foreground"
+                        : "border-border bg-surface"
                     }`}
                   >
                     {checked && <Check className="w-3.5 h-3.5 stroke-[3]" />}
@@ -264,7 +263,7 @@ export function BusinessAllocationModal({
         </div>
 
         {/* Summary of Editable vs Read-Only Outcome */}
-        <div className="rounded-2xl bg-gray-50 dark:bg-[#080c18] border border-gray-200 dark:border-gray-800 p-3.5 space-y-2 text-xs">
+        <div className="rounded-xl bg-surface-subtle border border-border p-3.5 space-y-2 text-xs">
             <div className="flex items-start gap-2">
               <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
               <p className="text-gray-700 dark:text-gray-300">
@@ -325,7 +324,7 @@ export function BusinessAllocationModal({
             {isSubmitting ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
             ) : (
-              <Sparkles className="w-3.5 h-3.5" />
+              <Check className="w-3.5 h-3.5" />
             )}
             <span>
               {mode === "DOWNGRADE"

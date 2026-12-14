@@ -15,7 +15,6 @@ import {
   TrendingUp, 
   ShieldCheck, 
   Loader2, 
-  Sparkles,
   ArrowDownToLine,
   RefreshCw,
   Clock,
@@ -540,7 +539,7 @@ export function DataExportSettings({
       {/* ── Top Header with Brand Logo Badge ── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
         <div className="flex items-center gap-3.5">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-gray-200 dark:border-gray-800/80 bg-white dark:bg-[#070a14] shadow-sm p-1.5">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-surface p-1.5">
             <img 
               src="/assets/afab-logo-light.png" 
               alt="AFAB Logo" 
@@ -553,10 +552,10 @@ export function DataExportSettings({
             />
           </div>
           <div>
-            <h1 className="text-xl sm:text-2xl font-extrabold text-gray-900 dark:text-white">
+            <h1 className="text-xl sm:text-2xl font-extrabold text-ink">
               {t("dataExport.title")}
             </h1>
-            <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-0.5">
+            <p className="text-xs sm:text-sm text-ink-muted mt-0.5">
               {t("dataExport.description")}
             </p>
           </div>
@@ -567,7 +566,7 @@ export function DataExportSettings({
           size="sm"
           onClick={fetchAllData}
           disabled={loadingData}
-          className="self-start sm:self-auto rounded-xl border-gray-200 dark:border-gray-800 text-xs text-gray-600 dark:text-gray-300 gap-1.5 h-9"
+          className="afab-btn-secondary self-start sm:self-auto text-xs gap-1.5 h-9"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loadingData ? "animate-spin" : ""}`} />
           <span>{t("dataExport.refresh")}</span>
@@ -575,12 +574,12 @@ export function DataExportSettings({
       </div>
 
       {/* ── PERIOD FILTER & CONTROLS BAR ── */}
-      <div className="rounded-2xl border border-gray-200 dark:border-gray-800/60 bg-white dark:bg-[#0c101c] p-4 sm:p-5 shadow-xs space-y-4">
+      <div className="afab-card p-4 sm:p-5 space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex items-center gap-2 text-sm font-bold text-gray-900 dark:text-white">
-            <Filter className="w-4 h-4 text-[var(--primary)]" />
+          <div className="flex items-center gap-2 text-sm font-bold text-ink">
+            <Filter className="w-4 h-4 text-primary-text" />
             <span>{t("dataExport.periodFilter")}</span>
-            <span className="rounded-full bg-purple-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-[var(--primary)]">
+            <span className="rounded-full bg-primary-soft border border-primary/20 px-2.5 py-0.5 text-[11px] font-semibold text-primary-text">
               {activeDateRange.label}
             </span>
           </div>
@@ -592,10 +591,10 @@ export function DataExportSettings({
                 id="period-select-filter"
                 value={selectedPeriod}
                 onChange={(e) => setSelectedPeriod(e.target.value)}
-                className="w-full appearance-none rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-white/[0.03] px-3.5 py-2 text-xs font-medium text-gray-800 dark:text-gray-200 hover:border-gray-300 dark:hover:border-gray-700 focus:outline-hidden focus:ring-2 focus:ring-[var(--primary)] cursor-pointer"
+                className="w-full appearance-none rounded-xl border border-border bg-surface-subtle px-3.5 py-2 text-xs font-medium text-ink hover:border-primary/40 focus:outline-hidden focus:ring-2 focus:ring-primary cursor-pointer"
               >
                 {PERIOD_PRESETS.map((p) => (
-                  <option key={p.id} value={p.id} className="dark:bg-[#0c101c]">
+                  <option key={p.id} value={p.id} className="bg-surface text-ink">
                     {isAr ? p.labelAr : p.labelEn}
                   </option>
                 ))}
@@ -608,10 +607,10 @@ export function DataExportSettings({
                 id="currency-select-filter"
                 value={selectedCurrency}
                 onChange={(e) => setSelectedCurrency(e.target.value)}
-                className="w-full appearance-none rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-white/[0.03] px-3 py-2 text-xs font-medium text-gray-800 dark:text-gray-200 hover:border-gray-300 dark:hover:border-gray-700 focus:outline-hidden focus:ring-2 focus:ring-[var(--primary)] cursor-pointer"
+                className="w-full appearance-none rounded-xl border border-border bg-surface-subtle px-3 py-2 text-xs font-medium text-ink hover:border-primary/40 focus:outline-hidden focus:ring-2 focus:ring-primary cursor-pointer"
               >
                 {["USD", "EUR", "SAR", "AED", "TND", "GBP", "CAD", "KWD"].map((curr) => (
-                  <option key={curr} value={curr} className="dark:bg-[#0c101c]">
+                  <option key={curr} value={curr} className="bg-surface text-ink">
                     {curr}
                   </option>
                 ))}
@@ -622,9 +621,9 @@ export function DataExportSettings({
 
         {/* Custom Date Range Pickers (shown only when custom is selected) */}
         {selectedPeriod === "custom" && (
-          <div className="pt-3 border-t border-gray-100 dark:border-gray-800/60 flex flex-col sm:flex-row items-center gap-3">
+          <div className="pt-3 border-t border-border flex flex-col sm:flex-row items-center gap-3">
             <div className="w-full sm:w-auto flex-1 flex items-center gap-2">
-              <label htmlFor="custom-start-date" className="text-xs text-gray-500 whitespace-nowrap">
+              <label htmlFor="custom-start-date" className="text-xs text-ink-muted whitespace-nowrap">
                 {t("dataExport.startDate")}:
               </label>
               <Input
@@ -636,7 +635,7 @@ export function DataExportSettings({
               />
             </div>
             <div className="w-full sm:w-auto flex-1 flex items-center gap-2">
-              <label htmlFor="custom-end-date" className="text-xs text-gray-500 whitespace-nowrap">
+              <label htmlFor="custom-end-date" className="text-xs text-ink-muted whitespace-nowrap">
                 {t("dataExport.endDate")}:
               </label>
               <Input
@@ -653,78 +652,76 @@ export function DataExportSettings({
 
       {/* ── Live Data Counters for the Selected Period ── */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="rounded-2xl border border-gray-200 dark:border-gray-800/60 bg-white dark:bg-[#0c101c] p-4 shadow-xs">
-          <div className="flex items-center justify-between text-xs font-medium text-gray-500 dark:text-gray-400">
+        <div className="afab-card p-4">
+          <div className="flex items-center justify-between text-xs font-medium text-ink-muted">
             <span>{isAr ? "معاملات الفترة" : "Period Transactions"}</span>
-            <Receipt className="w-4 h-4 text-[var(--primary)]" />
+            <Receipt className="w-4 h-4 text-primary-text" />
           </div>
-          <div className="mt-2 text-2xl font-bold text-gray-900 dark:text-white">
-            {loadingData ? <Loader2 className="w-5 h-5 animate-spin text-gray-400" /> : filteredTransactions.length}
+          <div className="mt-2 text-2xl font-bold text-ink tabular-nums">
+            {loadingData ? <Loader2 className="w-5 h-5 animate-spin text-ink-subtle" /> : filteredTransactions.length}
           </div>
-          <div className="mt-1 text-[11px] text-gray-400 truncate">
+          <div className="mt-1 text-[11px] text-ink-subtle truncate">
             {activeDateRange.label}
           </div>
         </div>
 
-        <div className="rounded-2xl border border-gray-200 dark:border-gray-800/60 bg-white dark:bg-[#0c101c] p-4 shadow-xs">
-          <div className="flex items-center justify-between text-xs font-medium text-gray-500 dark:text-gray-400">
+        <div className="afab-card p-4">
+          <div className="flex items-center justify-between text-xs font-medium text-ink-muted">
             <span>{isAr ? "دليل العملاء" : "Clients Directory"}</span>
-            <Users className="w-4 h-4 text-emerald-500" />
+            <Users className="w-4 h-4 text-positive" />
           </div>
-          <div className="mt-2 text-2xl font-bold text-gray-900 dark:text-white">
-            {loadingData ? <Loader2 className="w-5 h-5 animate-spin text-gray-400" /> : filteredCustomers.length}
+          <div className="mt-2 text-2xl font-bold text-ink tabular-nums">
+            {loadingData ? <Loader2 className="w-5 h-5 animate-spin text-ink-subtle" /> : filteredCustomers.length}
           </div>
-          <div className="mt-1 text-[11px] text-gray-400">
+          <div className="mt-1 text-[11px] text-ink-subtle">
             {isAr ? "معرفات وطلبات" : "IDs & order records"}
           </div>
         </div>
 
-        <div className="rounded-2xl border border-gray-200 dark:border-gray-800/60 bg-white dark:bg-[#0c101c] p-4 shadow-xs">
-          <div className="flex items-center justify-between text-xs font-medium text-gray-500 dark:text-gray-400">
+        <div className="afab-card p-4">
+          <div className="flex items-center justify-between text-xs font-medium text-ink-muted">
             <span>{isAr ? "فواتير الفترة" : "Period Invoices"}</span>
-            <FileText className="w-4 h-4 text-sky-500" />
+            <FileText className="w-4 h-4 text-petrol" />
           </div>
-          <div className="mt-2 text-2xl font-bold text-gray-900 dark:text-white">
-            {loadingData ? <Loader2 className="w-5 h-5 animate-spin text-gray-400" /> : filteredInvoices.length}
+          <div className="mt-2 text-2xl font-bold text-ink tabular-nums">
+            {loadingData ? <Loader2 className="w-5 h-5 animate-spin text-ink-subtle" /> : filteredInvoices.length}
           </div>
-          <div className="mt-1 text-[11px] text-gray-400 truncate">
+          <div className="mt-1 text-[11px] text-ink-subtle truncate">
             {activeDateRange.label}
           </div>
         </div>
 
-        <div className="rounded-2xl border border-gray-200 dark:border-gray-800/60 bg-white dark:bg-[#0c101c] p-4 shadow-xs">
-          <div className="flex items-center justify-between text-xs font-medium text-gray-500 dark:text-gray-400">
+        <div className="afab-card p-4">
+          <div className="flex items-center justify-between text-xs font-medium text-ink-muted">
             <span>{isAr ? "صافي التدفق للفترة" : "Net Flow (Period)"}</span>
-            <Coins className="w-4 h-4 text-amber-500" />
+            <Coins className="w-4 h-4 text-premium" />
           </div>
-          <div className="mt-2 text-2xl font-bold text-gray-900 dark:text-white truncate">
+          <div className="mt-2 text-2xl font-bold text-ink truncate tabular-nums">
             {loadingData ? (
-              <Loader2 className="w-5 h-5 animate-spin text-gray-400" />
+              <Loader2 className="w-5 h-5 animate-spin text-ink-subtle" />
             ) : (
-              formatCurrency(filteredSummary.netBalance, selectedCurrency)
+              <bdi dir="ltr">{formatCurrency(filteredSummary.netBalance, selectedCurrency)}</bdi>
             )}
           </div>
-          <div className="mt-1 text-[11px] text-gray-400 truncate">
+          <div className="mt-1 text-[11px] text-ink-subtle truncate">
             {activeDateRange.label}
           </div>
         </div>
       </div>
 
       {/* ── MASTER COMPLETE ARCHIVE CARD ── */}
-      <div className="relative overflow-hidden rounded-3xl border border-purple-200 dark:border-purple-900/40 bg-gradient-to-br from-purple-50/80 via-white to-indigo-50/50 dark:from-[#131127] dark:via-[#0c101c] dark:to-[#171333] p-6 sm:p-8 shadow-sm">
-        <div className="absolute top-0 end-0 -mt-8 -me-8 w-48 h-48 bg-purple-500/10 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+      <div className="afab-card border-primary/30 p-6 sm:p-8">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-2 max-w-xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-100 dark:bg-purple-950/60 border border-purple-200 dark:border-purple-800/50 text-xs font-semibold text-purple-700 dark:text-purple-300">
+            <div className="afab-badge afab-badge-primary px-3 py-1 inline-flex items-center gap-2 text-xs font-semibold">
               <Database className="w-3.5 h-3.5" />
               <span>{t("dataExport.completeArchive")}</span>
-              <span className="text-[10px] opacity-75">({activeDateRange.label})</span>
+              <span className="text-[10px] opacity-80">({activeDateRange.label})</span>
             </div>
-            <h2 className="text-xl sm:text-2xl font-extrabold text-gray-900 dark:text-white">
+            <h2 className="text-xl sm:text-2xl font-extrabold text-ink">
               {t("dataExport.completeArchiveTitle")}
             </h2>
-            <p className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
+            <p className="text-sm text-ink-muted leading-relaxed">
               {t("dataExport.completeArchiveDesc")}
             </p>
           </div>
@@ -735,7 +732,7 @@ export function DataExportSettings({
               onClick={() => openExportModal("master-excel")}
               disabled={loadingData || exportingMasterExcel}
               size="lg"
-              className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-md shadow-emerald-500/20 rounded-xl flex items-center justify-center gap-2.5 h-12 px-6"
+              className="bg-positive hover:bg-positive/90 text-white font-semibold rounded-xl flex items-center justify-center gap-2.5 h-11 px-5"
             >
               {exportingMasterExcel ? (
                 <Loader2 className="w-5 h-5 animate-spin" />
@@ -750,7 +747,7 @@ export function DataExportSettings({
               onClick={() => openExportModal("master-pdf")}
               disabled={loadingData || exportingMasterPdf}
               size="lg"
-              className="bg-[var(--primary)] hover:bg-[var(--primary-hover,#7c3aed)] text-white font-semibold shadow-md shadow-purple-500/25 rounded-xl flex items-center justify-center gap-2.5 h-12 px-6"
+              className="afab-btn-primary rounded-xl flex items-center justify-center gap-2.5 h-11 px-5"
             >
               {exportingMasterPdf ? (
                 <Loader2 className="w-5 h-5 animate-spin" />
@@ -766,10 +763,10 @@ export function DataExportSettings({
               disabled={loadingData}
               variant="outline"
               size="lg"
-              className="border-gray-200 dark:border-gray-800 bg-white/80 dark:bg-gray-900/60 hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-200 rounded-xl flex items-center justify-center gap-2 h-12 px-4"
+              className="afab-btn-secondary rounded-xl flex items-center justify-center gap-2 h-11 px-4"
               title={t("dataExport.printView")}
             >
-              <Printer className="w-4 h-4 text-gray-500" />
+              <Printer className="w-4 h-4 text-ink-muted" />
               <span className="hidden sm:inline">{t("dataExport.printView")}</span>
             </Button>
           </div>
@@ -780,51 +777,51 @@ export function DataExportSettings({
       <div>
         <div className="mb-4 flex items-center justify-between">
           <div>
-            <h3 className="text-base font-bold text-gray-900 dark:text-white">
+            <h3 className="text-base font-bold text-ink">
               {t("dataExport.modularExports")}
             </h3>
-            <p className="text-xs text-gray-500 dark:text-gray-400">
-              {t("dataExport.modularExportsDesc")} — <span className="font-semibold text-[var(--primary)]">{activeDateRange.label}</span>
+            <p className="text-xs text-ink-muted">
+              {t("dataExport.modularExportsDesc")} — <span className="font-semibold text-primary-text">{activeDateRange.label}</span>
             </p>
           </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {/* 1. Transactions */}
-          <div className="rounded-2xl border border-gray-200 dark:border-gray-800/60 bg-white dark:bg-[#0c101c] p-5 shadow-xs flex flex-col justify-between hover:border-[var(--primary)]/40 transition-colors">
+          <div className="afab-card p-5 flex flex-col justify-between hover:border-primary/40 transition-colors">
             <div>
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2.5">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-500/10 text-[var(--primary)]">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-soft text-primary-text">
                     <Receipt className="w-5 h-5" />
                   </div>
                   <div>
-                    <h4 className="font-bold text-gray-900 dark:text-white text-sm">
+                    <h4 className="font-bold text-ink text-sm">
                       {t("dataExport.transactions")}
                     </h4>
-                    <span className="text-xs text-gray-400">
+                    <span className="text-xs text-ink-subtle tabular-nums">
                       {filteredTransactions.length} {t("dataExport.transactionsRecords")}
                     </span>
                   </div>
                 </div>
               </div>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mb-5 leading-relaxed">
+              <p className="text-xs text-ink-muted mb-5 leading-relaxed">
                 {t("dataExport.transactionsDesc")}
               </p>
             </div>
 
-            <div className="flex items-center gap-2 pt-3 border-t border-gray-100 dark:border-gray-800/60">
+            <div className="flex items-center gap-2 pt-3 border-t border-border">
               <Button
                 size="sm"
                 variant="outline"
                 onClick={() => openExportModal("transactions-excel")}
                 disabled={exportingModule === "transactions-excel"}
-                className="flex-1 border-gray-200 dark:border-gray-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/20 hover:text-emerald-600 text-xs gap-1.5 h-9"
+                className="flex-1 border-border hover:bg-positive-soft hover:text-positive hover:border-positive/30 text-xs gap-1.5 h-9"
               >
                 {exportingModule === "transactions-excel" ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
                 ) : (
-                  <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600" />
+                  <FileSpreadsheet className="w-3.5 h-3.5 text-positive" />
                 )}
                 <span>Excel (.xlsx)</span>
               </Button>
@@ -833,12 +830,12 @@ export function DataExportSettings({
                 variant="outline"
                 onClick={() => openExportModal("transactions-pdf")}
                 disabled={exportingModule === "transactions-pdf"}
-                className="flex-1 border-gray-200 dark:border-gray-800 hover:bg-purple-50 dark:hover:bg-purple-950/20 hover:text-[var(--primary)] text-xs gap-1.5 h-9"
+                className="flex-1 border-border hover:bg-primary-soft hover:text-primary-text hover:border-primary/30 text-xs gap-1.5 h-9"
               >
                 {exportingModule === "transactions-pdf" ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
                 ) : (
-                  <FileText className="w-3.5 h-3.5 text-[var(--primary)]" />
+                  <FileText className="w-3.5 h-3.5 text-primary-text" />
                 )}
                 <span>PDF (.pdf)</span>
               </Button>
@@ -846,40 +843,40 @@ export function DataExportSettings({
           </div>
 
           {/* 2. Customers Registry */}
-          <div className="rounded-2xl border border-gray-200 dark:border-gray-800/60 bg-white dark:bg-[#0c101c] p-5 shadow-xs flex flex-col justify-between hover:border-emerald-500/40 transition-colors">
+          <div className="afab-card p-5 flex flex-col justify-between hover:border-positive/40 transition-colors">
             <div>
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2.5">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-positive-soft text-positive">
                     <Users className="w-5 h-5" />
                   </div>
                   <div>
-                    <h4 className="font-bold text-gray-900 dark:text-white text-sm">
+                    <h4 className="font-bold text-ink text-sm">
                       {t("dataExport.customers")}
                     </h4>
-                    <span className="text-xs text-gray-400">
+                    <span className="text-xs text-ink-subtle tabular-nums">
                       {filteredCustomers.length} {t("dataExport.customersRecords")}
                     </span>
                   </div>
                 </div>
               </div>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mb-5 leading-relaxed">
+              <p className="text-xs text-ink-muted mb-5 leading-relaxed">
                 {t("dataExport.customersDesc")}
               </p>
             </div>
 
-            <div className="flex items-center gap-2 pt-3 border-t border-gray-100 dark:border-gray-800/60">
+            <div className="flex items-center gap-2 pt-3 border-t border-border">
               <Button
                 size="sm"
                 variant="outline"
                 onClick={() => openExportModal("customers-excel")}
                 disabled={exportingModule === "customers-excel"}
-                className="flex-1 border-gray-200 dark:border-gray-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/20 hover:text-emerald-600 text-xs gap-1.5 h-9"
+                className="flex-1 border-border hover:bg-positive-soft hover:text-positive hover:border-positive/30 text-xs gap-1.5 h-9"
               >
                 {exportingModule === "customers-excel" ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
                 ) : (
-                  <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600" />
+                  <FileSpreadsheet className="w-3.5 h-3.5 text-positive" />
                 )}
                 <span>Excel (.xlsx)</span>
               </Button>
@@ -888,12 +885,12 @@ export function DataExportSettings({
                 variant="outline"
                 onClick={() => openExportModal("customers-pdf")}
                 disabled={exportingModule === "customers-pdf"}
-                className="flex-1 border-gray-200 dark:border-gray-800 hover:bg-purple-50 dark:hover:bg-purple-950/20 hover:text-[var(--primary)] text-xs gap-1.5 h-9"
+                className="flex-1 border-border hover:bg-primary-soft hover:text-primary-text hover:border-primary/30 text-xs gap-1.5 h-9"
               >
                 {exportingModule === "customers-pdf" ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
                 ) : (
-                  <FileText className="w-3.5 h-3.5 text-[var(--primary)]" />
+                  <FileText className="w-3.5 h-3.5 text-primary-text" />
                 )}
                 <span>PDF (.pdf)</span>
               </Button>
@@ -901,40 +898,40 @@ export function DataExportSettings({
           </div>
 
           {/* 3. Invoices & Billing */}
-          <div className="rounded-2xl border border-gray-200 dark:border-gray-800/60 bg-white dark:bg-[#0c101c] p-5 shadow-xs flex flex-col justify-between hover:border-sky-500/40 transition-colors">
+          <div className="afab-card p-5 flex flex-col justify-between hover:border-petrol/40 transition-colors">
             <div>
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2.5">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-petrol-soft text-petrol">
                     <FileText className="w-5 h-5" />
                   </div>
                   <div>
-                    <h4 className="font-bold text-gray-900 dark:text-white text-sm">
+                    <h4 className="font-bold text-ink text-sm">
                       {t("dataExport.invoices")}
                     </h4>
-                    <span className="text-xs text-gray-400">
+                    <span className="text-xs text-ink-subtle tabular-nums">
                       {filteredInvoices.length} {t("dataExport.invoicesRecords")}
                     </span>
                   </div>
                 </div>
               </div>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mb-5 leading-relaxed">
+              <p className="text-xs text-ink-muted mb-5 leading-relaxed">
                 {t("dataExport.invoicesDesc")}
               </p>
             </div>
 
-            <div className="flex items-center gap-2 pt-3 border-t border-gray-100 dark:border-gray-800/60">
+            <div className="flex items-center gap-2 pt-3 border-t border-border">
               <Button
                 size="sm"
                 variant="outline"
                 onClick={() => openExportModal("invoices-excel")}
                 disabled={exportingModule === "invoices-excel"}
-                className="flex-1 border-gray-200 dark:border-gray-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/20 hover:text-emerald-600 text-xs gap-1.5 h-9"
+                className="flex-1 border-border hover:bg-positive-soft hover:text-positive hover:border-positive/30 text-xs gap-1.5 h-9"
               >
                 {exportingModule === "invoices-excel" ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
                 ) : (
-                  <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600" />
+                  <FileSpreadsheet className="w-3.5 h-3.5 text-positive" />
                 )}
                 <span>Excel (.xlsx)</span>
               </Button>
@@ -943,12 +940,12 @@ export function DataExportSettings({
                 variant="outline"
                 onClick={() => openExportModal("invoices-pdf")}
                 disabled={exportingModule === "invoices-pdf"}
-                className="flex-1 border-gray-200 dark:border-gray-800 hover:bg-purple-50 dark:hover:bg-purple-950/20 hover:text-[var(--primary)] text-xs gap-1.5 h-9"
+                className="flex-1 border-border hover:bg-primary-soft hover:text-primary-text hover:border-primary/30 text-xs gap-1.5 h-9"
               >
                 {exportingModule === "invoices-pdf" ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
                 ) : (
-                  <FileText className="w-3.5 h-3.5 text-[var(--primary)]" />
+                  <FileText className="w-3.5 h-3.5 text-primary-text" />
                 )}
                 <span>PDF (.pdf)</span>
               </Button>
@@ -956,40 +953,40 @@ export function DataExportSettings({
           </div>
 
           {/* 4. Financial Statements (P&L) */}
-          <div className="rounded-2xl border border-gray-200 dark:border-gray-800/60 bg-white dark:bg-[#0c101c] p-5 shadow-xs flex flex-col justify-between hover:border-amber-500/40 transition-colors">
+          <div className="afab-card p-5 flex flex-col justify-between hover:border-premium/40 transition-colors">
             <div>
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2.5">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-premium-soft text-premium">
                     <TrendingUp className="w-5 h-5" />
                   </div>
                   <div>
-                    <h4 className="font-bold text-gray-900 dark:text-white text-sm">
+                    <h4 className="font-bold text-ink text-sm">
                       {t("dataExport.reports")}
                     </h4>
-                    <span className="text-xs text-gray-400">
+                    <span className="text-xs text-ink-subtle">
                       {activeDateRange.label}
                     </span>
                   </div>
                 </div>
               </div>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mb-5 leading-relaxed">
+              <p className="text-xs text-ink-muted mb-5 leading-relaxed">
                 {t("dataExport.reportsDesc")}
               </p>
             </div>
 
-            <div className="flex items-center gap-2 pt-3 border-t border-gray-100 dark:border-gray-800/60">
+            <div className="flex items-center gap-2 pt-3 border-t border-border">
               <Button
                 size="sm"
                 variant="outline"
                 onClick={() => openExportModal("reports-excel")}
                 disabled={exportingModule === "reports-excel"}
-                className="flex-1 border-gray-200 dark:border-gray-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/20 hover:text-emerald-600 text-xs gap-1.5 h-9"
+                className="flex-1 border-border hover:bg-positive-soft hover:text-positive hover:border-positive/30 text-xs gap-1.5 h-9"
               >
                 {exportingModule === "reports-excel" ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
                 ) : (
-                  <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600" />
+                  <FileSpreadsheet className="w-3.5 h-3.5 text-positive" />
                 )}
                 <span>Excel / CSV</span>
               </Button>
@@ -998,12 +995,12 @@ export function DataExportSettings({
                 variant="outline"
                 onClick={() => openExportModal("reports-pdf")}
                 disabled={exportingModule === "reports-pdf"}
-                className="flex-1 border-gray-200 dark:border-gray-800 hover:bg-purple-50 dark:hover:bg-purple-950/20 hover:text-[var(--primary)] text-xs gap-1.5 h-9"
+                className="flex-1 border-border hover:bg-primary-soft hover:text-primary-text hover:border-primary/30 text-xs gap-1.5 h-9"
               >
                 {exportingModule === "reports-pdf" ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
                 ) : (
-                  <FileText className="w-3.5 h-3.5 text-[var(--primary)]" />
+                  <FileText className="w-3.5 h-3.5 text-primary-text" />
                 )}
                 <span>Official PDF</span>
               </Button>
@@ -1013,15 +1010,15 @@ export function DataExportSettings({
       </div>
 
       {/* ── SECURITY & COMPLIANCE BADGE ── */}
-      <div className="rounded-2xl border border-gray-200 dark:border-gray-800/60 bg-gray-50/70 dark:bg-white/[0.02] p-5 flex items-start gap-4">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+      <div className="rounded-xl border border-border bg-surface-subtle p-5 flex items-start gap-4">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-positive-soft text-positive">
           <ShieldCheck className="w-5 h-5" />
         </div>
         <div className="space-y-1">
-          <h4 className="text-sm font-semibold text-gray-900 dark:text-white">
+          <h4 className="text-sm font-semibold text-ink">
             {t("dataExport.securityTitle")}
           </h4>
-          <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">
+          <p className="text-xs text-ink-muted leading-relaxed">
             {t("dataExport.securityDesc")}
           </p>
         </div>

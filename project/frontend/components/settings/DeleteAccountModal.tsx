@@ -18,8 +18,8 @@ import {
   Building2,
   CheckCircle2,
   Download,
+  Layers,
   ShieldAlert,
-  Sparkles,
   Trash2,
 } from "lucide-react";
 
@@ -179,9 +179,9 @@ export function DeleteAccountModal({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="flex flex-col gap-0 w-[calc(100%-2rem)] sm:max-w-[480px] rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#0d1117] p-0 overflow-hidden shadow-2xl">
+      <DialogContent className="flex flex-col gap-0 w-[calc(100%-2rem)] sm:max-w-[480px] rounded-2xl border border-border bg-surface-raised p-0 overflow-hidden shadow-[var(--elevation-2)]">
         {/* GitHub-style Top Header Bar */}
-        <div className="w-full min-w-0 px-5 py-3.5 pe-12 border-b border-gray-200 dark:border-gray-800 flex items-center justify-between gap-3">
+        <div className="w-full min-w-0 px-5 py-3.5 pe-12 border-b border-border flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 min-w-0">
             {step > 1 && (
               <button
@@ -191,17 +191,17 @@ export function DeleteAccountModal({
                   setStep((prev) => (prev === 3 ? 2 : 1));
                 }}
                 disabled={isDeleting}
-                className="p-1 -ms-1 rounded-lg text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/[0.06] transition-colors cursor-pointer shrink-0"
+                className="p-1 -ms-1 rounded-lg text-ink-muted hover:text-ink hover:bg-surface-subtle transition-colors cursor-pointer shrink-0"
                 title={isArabic ? "رجوع" : "Back"}
               >
                 <ArrowLeft className="w-4 h-4 rtl:rotate-180" />
               </button>
             )}
-            <DialogTitle className="text-sm font-bold text-gray-900 dark:text-white truncate">
+            <DialogTitle className="text-sm font-bold text-ink truncate">
               {isArabic ? `حذف ${fullName}` : `Delete ${fullName}`}
             </DialogTitle>
           </div>
-          <span className="text-[11px] font-mono text-gray-400 dark:text-gray-500 shrink-0">
+          <span className="text-[11px] font-mono text-ink-subtle shrink-0 tabular-nums">
             {step}/3
           </span>
         </div>
@@ -210,33 +210,33 @@ export function DeleteAccountModal({
           {/* GitHub-style Centered Target Identity Block */}
           <div className="flex flex-col items-center text-center pt-1 pb-2">
             <div className="relative mb-3">
-              <Avatar className="w-14 h-14 border-2 border-gray-200 dark:border-gray-700 bg-gray-100 dark:bg-[#161b22]">
+              <Avatar className="w-14 h-14 border-2 border-border bg-surface-subtle">
                 <AvatarImage src={profile?.avatarUrl || undefined} />
-                <AvatarFallback className="text-base font-bold bg-red-500/10 text-red-600 dark:text-red-400">
+                <AvatarFallback className="text-base font-bold bg-negative-soft text-negative">
                   {initials || "U"}
                 </AvatarFallback>
               </Avatar>
-              <span className="absolute -bottom-1 -end-1 w-5 h-5 rounded-full bg-red-600 text-white flex items-center justify-center ring-2 ring-white dark:ring-[#0d1117]">
+              <span className="absolute -bottom-1 -end-1 w-5 h-5 rounded-full bg-negative text-white flex items-center justify-center ring-2 ring-surface-raised">
                 <ShieldAlert className="w-3 h-3" />
               </span>
             </div>
 
-            <h3 className="text-lg font-bold text-gray-900 dark:text-white tracking-tight">
+            <h3 className="text-lg font-bold text-ink tracking-tight">
               {fullName}
             </h3>
-            <p className="text-xs text-gray-500 dark:text-gray-400 font-mono mt-0.5">
+            <p className="text-xs text-ink-muted font-mono mt-0.5">
               {email}
             </p>
 
-            <div className="flex items-center justify-center gap-4 mt-2.5 text-xs text-gray-500 dark:text-gray-400">
+            <div className="flex items-center justify-center gap-4 mt-2.5 text-xs text-ink-muted">
               <span className="inline-flex items-center gap-1.5">
-                <Building2 className="w-3.5 h-3.5 text-gray-400" />
+                <Building2 className="w-3.5 h-3.5 text-ink-subtle" />
                 {business?.name ||
                   profile?.businessName ||
                   (isArabic ? "مساحة عملي" : "My Workspace")}
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-[var(--primary)]" />
+                <Layers className="w-3.5 h-3.5 text-primary-text" />
                 {(profile?.planTier || "FREE").toUpperCase()}
               </span>
             </div>
@@ -244,10 +244,10 @@ export function DeleteAccountModal({
 
           {/* ── STEP 1: Confirm Data Export First ── */}
           {step === 1 && (
-            <div className="space-y-4 animate-in fade-in duration-200">
-              <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50/80 dark:bg-[#161b22]/80 p-4 space-y-3">
+            <div className="space-y-4">
+              <div className="rounded-xl border border-border bg-surface-subtle p-4 space-y-3">
                 <div className="flex items-start gap-3">
-                  <div className="w-9 h-9 rounded-lg bg-[var(--primary)]/10 text-[var(--primary-hover)] dark:text-[var(--primary)] flex items-center justify-center shrink-0">
+                  <div className="w-9 h-9 rounded-lg bg-primary-soft text-primary-text flex items-center justify-center shrink-0">
                     <Download className="w-4 h-4" />
                   </div>
                   <div className="space-y-1 min-w-0">
@@ -315,7 +315,7 @@ export function DeleteAccountModal({
                     type="button"
                     onClick={handleExportBeforeDelete}
                     disabled={isExporting}
-                    className="w-full py-2.5 px-4 rounded-lg border border-[var(--primary)]/40 bg-[var(--primary)]/10 hover:bg-[var(--primary)]/20 text-[var(--primary-hover)] dark:text-[#c4b5fd] text-xs font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-60"
+                    className="afab-btn-soft w-full py-2.5 px-4 text-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
                   >
                     {isExporting ? (
                       <>
@@ -340,7 +340,7 @@ export function DeleteAccountModal({
                 type="button"
                 onClick={() => setStep(2)}
                 disabled={isExporting}
-                className="w-full py-2.5 px-4 rounded-lg border border-gray-300 dark:border-gray-700 bg-gray-100 hover:bg-gray-200 dark:bg-[#21262d] dark:hover:bg-[#30363d] text-gray-900 dark:text-gray-100 text-sm font-semibold text-center leading-snug transition-colors cursor-pointer disabled:opacity-50"
+                className="afab-btn-secondary w-full py-2.5 px-4 text-sm text-center leading-snug cursor-pointer disabled:opacity-50"
               >
                 {exportDone
                   ? isArabic
@@ -355,36 +355,36 @@ export function DeleteAccountModal({
 
           {/* ── STEP 2: GitHub-style "Unexpected bad things" Warning ── */}
           {step === 2 && (
-            <div className="space-y-4 animate-in fade-in duration-200">
-              <div className="rounded-lg border border-amber-500/40 bg-amber-50 dark:bg-amber-950/35 px-4 py-3 flex items-center gap-3">
-                <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
-                <p className="text-xs font-semibold text-amber-900 dark:text-amber-200">
+            <div className="space-y-4">
+              <div className="rounded-lg border border-warning/35 bg-warning-soft px-4 py-3 flex items-center gap-3">
+                <AlertTriangle className="w-4 h-4 text-warning shrink-0" />
+                <p className="text-xs font-semibold text-warning">
                   {isArabic
                     ? "ستحدث أشياء غير قابلة للتراجع إذا لم تقرأ هذا!"
                     : "Unexpected bad things will happen if you don’t read this!"}
                 </p>
               </div>
 
-              <div className="relative ps-5 py-1 space-y-2.5 text-xs text-gray-600 dark:text-gray-300 leading-relaxed">
-                <span className="absolute start-1.5 top-2.5 bottom-2.5 w-px bg-gray-300 dark:bg-gray-700" />
-                <span className="absolute start-[3px] top-2.5 w-2 h-2 rounded-full bg-gray-400 dark:bg-gray-500" />
+              <div className="relative ps-5 py-1 space-y-2.5 text-xs text-ink-muted leading-relaxed">
+                <span className="absolute start-1.5 top-2.5 bottom-2.5 w-px bg-border" />
+                <span className="absolute start-[3px] top-2.5 w-2 h-2 rounded-full bg-ink-subtle" />
                 <p>
                   {isArabic ? (
                     <>
-                      سيؤدي هذا إلى حذف حساب <strong className="text-gray-900 dark:text-white">{fullName}</strong>{" "}
+                      سيؤدي هذا إلى حذف حساب <strong className="text-ink">{fullName}</strong>{" "}
                       (<span className="font-mono">{email}</span>) نهائياً، بما في ذلك جميع الشركات ومساحات العمل
                       والمعاملات المالية والفئات والاشتراكات والجلسات النشطة.
                     </>
                   ) : (
                     <>
                       This will deactivate and anonymize the{" "}
-                      <strong className="text-gray-900 dark:text-white">{fullName}</strong>{" "}
+                      <strong className="text-ink">{fullName}</strong>{" "}
                       user account (<span className="font-mono">{email}</span>) and revoke all active sessions.
                       Archived business financial ledgers and audit trails are preserved safely — owned active businesses must be transferred or archived first.
                     </>
                   )}
                 </p>
-                <p className="text-red-600 dark:text-red-400 font-medium">
+                <p className="text-negative font-medium">
                   {isArabic
                     ? "هذا الإجراء نهائي ولا يمكن استعادة الحساب أو البيانات بعد الحذف."
                     : "This action is permanent and cannot be undone."}
@@ -394,7 +394,7 @@ export function DeleteAccountModal({
               <button
                 type="button"
                 onClick={() => setStep(3)}
-                className="w-full py-2.5 px-4 rounded-lg border border-gray-300 dark:border-gray-700 bg-gray-100 hover:bg-gray-200 dark:bg-[#21262d] dark:hover:bg-[#30363d] text-gray-900 dark:text-gray-100 text-sm font-semibold transition-colors cursor-pointer"
+                className="afab-btn-secondary w-full py-2.5 px-4 text-sm cursor-pointer"
               >
                 {isArabic
                   ? "لقد قرأت وفهمت هذه الآثار"
@@ -405,18 +405,18 @@ export function DeleteAccountModal({
 
           {/* ── STEP 3: GitHub-style Type Phrase to Confirm ── */}
           {step === 3 && (
-            <form onSubmit={handleConfirmDelete} className="space-y-4 animate-in fade-in duration-200">
+            <form onSubmit={handleConfirmDelete} className="space-y-4">
               {preflight && !preflight.canDelete && (
-                <div className="p-3.5 rounded-lg border border-amber-500/40 bg-amber-50 dark:bg-amber-950/35 text-amber-900 dark:text-amber-200 space-y-2.5 text-xs">
+                <div className="p-3.5 rounded-lg border border-warning/35 bg-warning-soft text-warning space-y-2.5 text-xs">
                   <div className="flex items-start gap-2">
-                    <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+                    <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-warning" />
                     <p className="font-medium leading-relaxed">{preflight.guidance}</p>
                   </div>
                   <div className="space-y-1.5">
                     {preflight.blockingBusinesses.map((b) => (
                       <div
                         key={b.businessId}
-                        className="flex items-center justify-between gap-2 rounded-md bg-white/80 dark:bg-[#0d1117]/80 px-2.5 py-2 border border-amber-500/20"
+                        className="flex items-center justify-between gap-2 rounded-md bg-surface px-2.5 py-2 border border-warning/25 text-ink"
                       >
                         <span className="font-semibold truncate">{b.businessName}</span>
                         <button
@@ -477,10 +477,10 @@ export function DeleteAccountModal({
                   onChange={(e) => setConfirmInput(e.target.value)}
                   disabled={isDeleting}
                   placeholder={expectedPhrase}
-                  className={`w-full rounded-lg px-3.5 py-2.5 text-sm font-mono text-left bg-white dark:bg-[#0d1117] text-gray-900 dark:text-white placeholder:text-gray-400/60 dark:placeholder:text-gray-600 border-2 outline-none transition-colors ${
+                  className={`w-full rounded-lg px-3.5 py-2.5 text-sm font-mono text-left bg-surface text-ink placeholder:text-ink-subtle border-2 outline-none transition-colors ${
                     isPhraseMatch
-                      ? "border-emerald-500 focus:border-emerald-500"
-                      : "border-red-500/75 focus:border-red-500"
+                      ? "border-positive focus:border-positive"
+                      : "border-negative/75 focus:border-negative"
                   }`}
                 />
               </div>
@@ -488,10 +488,10 @@ export function DeleteAccountModal({
               <button
                 type="submit"
                 disabled={!isPhraseMatch || isDeleting || (preflight !== null && !preflight.canDelete)}
-                className={`w-full py-2.5 px-4 rounded-lg text-sm font-semibold flex items-center justify-center gap-2 transition-all border ${
+                className={`w-full py-2.5 px-4 rounded-lg text-sm font-semibold flex items-center justify-center gap-2 transition-colors border ${
                   isPhraseMatch && !isDeleting && !(preflight !== null && !preflight.canDelete)
-                    ? "bg-red-600 hover:bg-red-700 text-white border-red-600 shadow-lg shadow-red-600/20 cursor-pointer"
-                    : "bg-gray-100 dark:bg-[#21262d] text-red-500/60 dark:text-red-400/50 border-gray-200 dark:border-gray-800 cursor-not-allowed"
+                    ? "bg-negative hover:bg-negative/90 text-white border-negative cursor-pointer"
+                    : "bg-surface-subtle text-negative/50 border-border cursor-not-allowed"
                 }`}
               >
                 {isDeleting ? (

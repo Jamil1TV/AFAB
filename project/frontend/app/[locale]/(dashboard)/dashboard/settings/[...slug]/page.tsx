@@ -33,14 +33,17 @@ export default function SettingsCatchAllPage() {
   const currentTab = tabs.find(t => t.id === activeTab);
 
   return (
-    <div className="afab-card p-12 text-center">
-      <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--primary)]/10 text-[var(--primary)]">
-        {currentTab?.icon || <Settings className="w-6 h-6" />}
+    <div className="afab-card p-12 text-center max-w-2xl mx-auto">
+      <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-primary-soft text-primary-text border border-primary/20">
+        {currentTab?.icon || <Settings className="w-5 h-5" />}
       </div>
-      <h3 className="afab-card-title mb-2">
+      <div className="mb-3">
+        <span className="afab-badge afab-badge-neutral">Planned</span>
+      </div>
+      <h3 className="afab-card-title mb-2 text-ink">
         {currentTab?.label || t("comingSoon") || "Coming Soon"}
       </h3>
-      <p className="afab-card-subtitle">
+      <p className="afab-card-subtitle text-ink-muted max-w-md mx-auto">
         {t("comingSoonDesc") || "This section is coming soon."}
       </p>
     </div>

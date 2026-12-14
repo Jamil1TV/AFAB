@@ -288,7 +288,7 @@ export function SecuritySettings({ profile }: { profile: any }) {
             </div>
             <Dialog open={isPwdModalOpen} onOpenChange={setIsPwdModalOpen}>
               <DialogTrigger render={<Button variant="outline" className="afab-btn-secondary shrink-0">{t("security.changePassword")}</Button>} />
-              <DialogContent className="sm:max-w-[425px] rounded-3xl border-gray-200 dark:border-gray-800/80 bg-white dark:bg-[#0c101c] p-6 sm:p-8 shadow-2xl">
+              <DialogContent className="sm:max-w-[425px] rounded-2xl border-border bg-surface-raised p-6 sm:p-8 shadow-[var(--elevation-2)]">
                 <DialogHeader>
                   <DialogTitle className="afab-card-title">{t("security.changePassword")}</DialogTitle>
                 </DialogHeader>
@@ -557,7 +557,7 @@ export function SecuritySettings({ profile }: { profile: any }) {
 
       {/* 2FA Setup Modal */}
       <Dialog open={isSetupModalOpen} onOpenChange={setIsSetupModalOpen}>
-        <DialogContent className="sm:max-w-[480px] rounded-3xl border-gray-200 dark:border-gray-800/80 bg-white dark:bg-[#0c101c] p-6 sm:p-8 shadow-2xl">
+        <DialogContent className="sm:max-w-[480px] rounded-2xl border-border bg-surface-raised p-6 sm:p-8 shadow-[var(--elevation-2)]">
           <DialogHeader>
             <DialogTitle className="afab-card-title flex items-center gap-2">
               <ShieldCheck className="w-5 h-5 text-[var(--primary)]" />
@@ -577,7 +577,7 @@ export function SecuritySettings({ profile }: { profile: any }) {
               </div>
 
               {/* QR Code */}
-              <div className="flex justify-center p-4 bg-white rounded-2xl border border-gray-200 shadow-sm mx-auto w-fit">
+              <div className="flex justify-center p-4 bg-[var(--paper)] rounded-2xl border border-[var(--paper-border)] mx-auto w-fit">
                 <QRCodeSVG value={setupData.qrCodeUri} size={180} level="M" />
               </div>
 
@@ -643,12 +643,12 @@ export function SecuritySettings({ profile }: { profile: any }) {
                   autoFocus
                 >
                   <InputOTPGroup className="gap-2">
-                    <InputOTPSlot index={0} className="h-12 w-11 rounded-xl text-lg font-bold border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-[#080c18] text-gray-900 dark:text-white" />
-                    <InputOTPSlot index={1} className="h-12 w-11 rounded-xl text-lg font-bold border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-[#080c18] text-gray-900 dark:text-white" />
-                    <InputOTPSlot index={2} className="h-12 w-11 rounded-xl text-lg font-bold border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-[#080c18] text-gray-900 dark:text-white" />
-                    <InputOTPSlot index={3} className="h-12 w-11 rounded-xl text-lg font-bold border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-[#080c18] text-gray-900 dark:text-white" />
-                    <InputOTPSlot index={4} className="h-12 w-11 rounded-xl text-lg font-bold border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-[#080c18] text-gray-900 dark:text-white" />
-                    <InputOTPSlot index={5} className="h-12 w-11 rounded-xl text-lg font-bold border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-[#080c18] text-gray-900 dark:text-white" />
+                    <InputOTPSlot index={0} className="h-12 w-11 rounded-xl text-lg font-mono font-bold border-border bg-surface-subtle text-ink" />
+                    <InputOTPSlot index={1} className="h-12 w-11 rounded-xl text-lg font-mono font-bold border-border bg-surface-subtle text-ink" />
+                    <InputOTPSlot index={2} className="h-12 w-11 rounded-xl text-lg font-mono font-bold border-border bg-surface-subtle text-ink" />
+                    <InputOTPSlot index={3} className="h-12 w-11 rounded-xl text-lg font-mono font-bold border-border bg-surface-subtle text-ink" />
+                    <InputOTPSlot index={4} className="h-12 w-11 rounded-xl text-lg font-mono font-bold border-border bg-surface-subtle text-ink" />
+                    <InputOTPSlot index={5} className="h-12 w-11 rounded-xl text-lg font-mono font-bold border-border bg-surface-subtle text-ink" />
                   </InputOTPGroup>
                 </InputOTP>
               </div>
@@ -687,7 +687,7 @@ export function SecuritySettings({ profile }: { profile: any }) {
               {/* Codes Grid */}
               <div className="afab-inset grid grid-cols-2 gap-2 p-4">
                 {setupData.backupCodes.map((code, idx) => (
-                  <div key={idx} className="font-mono text-center text-xs py-1.5 px-2 bg-white dark:bg-[#0c101c] rounded-lg border border-gray-200 dark:border-gray-800/60 font-semibold tracking-wider text-gray-800 dark:text-gray-200">
+                  <div key={idx} className="font-mono text-center text-xs py-1.5 px-2 bg-surface rounded-lg border border-border font-semibold tracking-wider text-ink">
                     {code}
                   </div>
                 ))}
@@ -729,7 +729,7 @@ export function SecuritySettings({ profile }: { profile: any }) {
 
       {/* 2FA Manage / Disable Modal */}
       <Dialog open={isManageModalOpen} onOpenChange={setIsManageModalOpen}>
-        <DialogContent className="sm:max-w-[480px] rounded-3xl border-gray-200 dark:border-gray-800/80 bg-white dark:bg-[#0c101c] p-6 sm:p-8 shadow-2xl">
+        <DialogContent className="sm:max-w-[480px] rounded-2xl border-border bg-surface-raised p-6 sm:p-8 shadow-[var(--elevation-2)]">
           <DialogHeader>
             <DialogTitle className="afab-card-title flex items-center gap-2">
               <ShieldCheck className="w-5 h-5 text-emerald-500" />
@@ -764,9 +764,9 @@ export function SecuritySettings({ profile }: { profile: any }) {
 
               {regeneratedCodes && (
                 <div className="pt-2 space-y-3">
-                  <div className="grid grid-cols-2 gap-2 bg-white dark:bg-[#0c101c] p-3 rounded-xl border border-gray-200 dark:border-gray-800/60">
+                  <div className="grid grid-cols-2 gap-2 bg-surface p-3 rounded-xl border border-border">
                     {regeneratedCodes.map((code, idx) => (
-                      <div key={idx} className="font-mono text-center text-xs py-1 px-2 bg-gray-50 dark:bg-[#080c18] rounded-lg font-semibold tracking-wider text-gray-800 dark:text-gray-200">
+                      <div key={idx} className="font-mono text-center text-xs py-1 px-2 bg-surface-subtle rounded-lg font-semibold tracking-wider text-ink">
                         {code}
                       </div>
                     ))}

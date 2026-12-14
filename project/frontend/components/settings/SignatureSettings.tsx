@@ -20,9 +20,11 @@ import {
   Plus,
   Tag,
   X,
-  Layers,
-  Sparkles
+  Layers
 } from "lucide-react";
+
+const INK_CHARCOAL = "#1C1A17";
+const INK_ROYAL_BLUE = "#1E3A8A";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
@@ -79,7 +81,7 @@ export function SignatureSettings({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [isDrawing, setIsDrawing] = useState(false);
   const [hasCanvasStrokes, setHasCanvasStrokes] = useState(false);
-  const [strokeColor, setStrokeColor] = useState<string>("#0f172a");
+  const [strokeColor, setStrokeColor] = useState<string>(INK_CHARCOAL);
 
   // Load registry on mount and whenever business changes
   const refreshRegistry = () => {
@@ -312,20 +314,20 @@ export function SignatureSettings({
       {/* ── Top Header ── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
         <div className="flex items-center gap-3.5">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-gray-200 dark:border-gray-800/80 bg-white dark:bg-[#070a14] shadow-sm p-2 text-[var(--primary)]">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-surface p-2 text-primary-text">
             <FileSignature className="h-6 w-6" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-xl sm:text-2xl font-extrabold text-gray-900 dark:text-white">
+              <h1 className="text-xl sm:text-2xl font-extrabold text-ink">
                 {isAr ? "إدارة التواقيع الحية والأختام" : "Wet Signatures & Signatory Vault"}
               </h1>
-              <span className="rounded-full bg-purple-500/10 border border-purple-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-[var(--primary)] inline-flex items-center gap-1">
+              <span className="rounded-full bg-primary-soft border border-primary/25 px-2.5 py-0.5 text-[11px] font-semibold text-primary-text inline-flex items-center gap-1 tabular-nums">
                 <Layers className="w-3 h-3" />
                 {signatures.length} {isAr ? "تواقيع محفوظة" : "Saved"}
               </span>
             </div>
-            <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-0.5">
+            <p className="text-xs sm:text-sm text-ink-muted mt-0.5">
               {isAr
                 ? "احفظ عدة تواقيع رسمية، اختر التوقيع النشط المعتمد، وقم بتعديله أو حذفه بكل سهولة ليُدمج في الفواتير وصادرات إكسل و PDF."
                 : "Save multiple wet signatures, choose which one is active, edit details, or delete. The active signature certifies invoices and exports."}
@@ -341,7 +343,7 @@ export function SignatureSettings({
               const el = document.getElementById("signature-editor-card");
               el?.scrollIntoView({ behavior: "smooth" });
             }}
-            className="self-start sm:self-auto bg-[var(--primary)] hover:bg-[var(--primary-hover,#7c3aed)] text-white text-xs font-semibold rounded-xl h-9 px-4 gap-1.5 shadow-sm"
+            className="afab-btn-primary self-start sm:self-auto text-xs h-9 px-4 gap-1.5"
           >
             <Plus className="w-4 h-4" />
             <span>{isAr ? "إضافة توقيع جديد" : "Add New Signature"}</span>
@@ -352,24 +354,24 @@ export function SignatureSettings({
       {/* ── SECTION 1: SAVED SIGNATURES VAULT (GALLERY & SELECTOR) ── */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 text-sm font-bold text-gray-900 dark:text-white">
-            <Stamp className="w-4 h-4 text-[var(--primary)]" />
+          <div className="flex items-center gap-2 text-sm font-bold text-ink">
+            <Stamp className="w-4 h-4 text-primary-text" />
             <span>{isAr ? "سجل التواقيع المحفوظة (اختر التوقيع المعتمد)" : "Saved Signatures Vault (Choose Active)"}</span>
           </div>
-          <span className="text-xs text-gray-500 dark:text-gray-400">
+          <span className="text-xs text-ink-muted">
             {isAr ? "انقر على أي توقيع لتعيينه كنشط" : "Click any signature to set it active"}
           </span>
         </div>
 
         {signatures.length === 0 ? (
-          <div className="rounded-3xl border border-dashed border-gray-300 dark:border-gray-800 bg-gray-50/50 dark:bg-white/[0.02] p-8 text-center space-y-3">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-purple-500/10 text-[var(--primary)]">
+          <div className="rounded-2xl border border-dashed border-border bg-surface-subtle p-8 text-center space-y-3">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-primary-soft text-primary-text">
               <FileSignature className="h-6 w-6" />
             </div>
-            <h3 className="text-sm font-bold text-gray-900 dark:text-white">
+            <h3 className="text-sm font-bold text-ink">
               {isAr ? "لا يوجد تواقيع محفوظة بعد" : "No signatures saved yet"}
             </h3>
-            <p className="text-xs text-gray-500 dark:text-gray-400 max-w-sm mx-auto">
+            <p className="text-xs text-ink-muted max-w-sm mx-auto">
               {isAr
                 ? "قم برفع صورة توقيعك أو ارسمه مباشرة باستخدام اللوحة أدناه لحفظه في سجلك المعتمد."
                 : "Upload or draw your signature below to save it in your registry and certify documents."}
@@ -384,31 +386,31 @@ export function SignatureSettings({
               return (
                 <div
                   key={sig.id}
-                  className={`group relative flex flex-col justify-between rounded-3xl border transition-all p-5 bg-white dark:bg-[#0c101c] shadow-xs ${
+                  className={`afab-card group relative flex flex-col justify-between transition-colors p-5 ${
                     isActive
-                      ? "border-emerald-500/60 dark:border-emerald-500/50 ring-2 ring-emerald-500/20"
+                      ? "border-positive/60 ring-2 ring-positive/20"
                       : isBeingEdited
-                      ? "border-purple-500/60 dark:border-purple-500/50 ring-2 ring-purple-500/20"
-                      : "border-gray-200 dark:border-gray-800/80 hover:border-gray-300 dark:hover:border-gray-700"
+                      ? "border-primary/60 ring-2 ring-primary/20"
+                      : "hover:border-primary/40"
                   }`}
                 >
                   {/* Top Header of Card */}
-                  <div className="flex items-start justify-between gap-2 pb-3 border-b border-gray-100 dark:border-gray-800/70">
+                  <div className="flex items-start justify-between gap-2 pb-3 border-b border-border">
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5">
-                        <Tag className="w-3.5 h-3.5 text-[var(--primary)] shrink-0" />
-                        <h4 className="text-xs sm:text-sm font-bold text-gray-900 dark:text-white truncate">
+                        <Tag className="w-3.5 h-3.5 text-primary-text shrink-0" />
+                        <h4 className="text-xs sm:text-sm font-bold text-ink truncate">
                           {sig.label}
                         </h4>
                       </div>
-                      <p className="text-[11px] text-gray-500 dark:text-gray-400 truncate mt-0.5">
+                      <p className="text-[11px] text-ink-muted truncate mt-0.5">
                         {sig.signatoryName} • {sig.signatoryTitle}
                       </p>
                     </div>
 
                     {/* Active Badge */}
                     {isActive ? (
-                      <span className="shrink-0 rounded-full bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 inline-flex items-center gap-1">
+                      <span className="afab-badge afab-badge-positive shrink-0 inline-flex items-center gap-1 text-[10px]">
                         <CheckCircle2 className="w-3 h-3" />
                         <span>{isAr ? "النشط والمعتمد" : "Active & In Use"}</span>
                       </span>
@@ -416,7 +418,7 @@ export function SignatureSettings({
                       <button
                         type="button"
                         onClick={() => handleSelectActive(sig.id)}
-                        className="shrink-0 text-[11px] font-semibold text-gray-500 hover:text-[var(--primary)] hover:underline flex items-center gap-1 transition-colors"
+                        className="shrink-0 text-[11px] font-semibold text-ink-muted hover:text-primary-text hover:underline flex items-center gap-1 transition-colors"
                       >
                         <Check className="w-3 h-3" />
                         <span>{isAr ? "تعيين كنشط" : "Set as Active"}</span>
@@ -424,10 +426,10 @@ export function SignatureSettings({
                     )}
                   </div>
 
-                  {/* Signature Visual Canvas Display */}
+                  {/* Signature Visual Canvas Display — crisp paper surface preserves ink contrast */}
                   <div 
                     onClick={() => !isActive && handleSelectActive(sig.id)}
-                    className="cursor-pointer my-3 rounded-2xl border border-gray-100 dark:border-gray-800/60 bg-gray-50/60 dark:bg-white/[0.02] p-3 flex items-center justify-center h-28 overflow-hidden hover:bg-gray-100/50 dark:hover:bg-white/[0.04] transition-colors"
+                    className="cursor-pointer my-3 rounded-xl border border-[var(--paper-border)] bg-[var(--paper)] p-3 flex items-center justify-center h-28 overflow-hidden transition-colors"
                     title={isActive ? (isAr ? "التوقيع النشط حالياً" : "Currently Active") : (isAr ? "انقر لتعيينه كنشط" : "Click to set as active")}
                   >
                     <img
@@ -438,7 +440,7 @@ export function SignatureSettings({
                   </div>
 
                   {/* Card Actions Footer */}
-                  <div className="pt-2 flex items-center justify-between border-t border-gray-100 dark:border-gray-800/70">
+                  <div className="pt-2 flex items-center justify-between border-t border-border">
                     <div className="flex items-center gap-1">
                       <Button
                         type="button"
@@ -447,8 +449,8 @@ export function SignatureSettings({
                         onClick={() => handleStartEdit(sig)}
                         className={`rounded-xl text-xs h-8 px-2.5 gap-1 ${
                           isBeingEdited
-                            ? "bg-purple-50 dark:bg-purple-950/30 text-[var(--primary)] font-bold"
-                            : "text-gray-600 dark:text-gray-300 hover:text-gray-900"
+                            ? "bg-primary-soft text-primary-text font-semibold"
+                            : "text-ink-muted hover:text-ink"
                         }`}
                         title={isAr ? "تعديل هذا التوقيع" : "Edit signature details"}
                       >
@@ -487,21 +489,21 @@ export function SignatureSettings({
       </div>
 
       {/* ── SECTION 2: ADD OR EDIT SIGNATURE WORKSPACE ── */}
-      <div id="signature-editor-card" className="grid grid-cols-1 lg:grid-cols-12 gap-8 pt-4 border-t border-gray-200 dark:border-gray-800/60">
+      <div id="signature-editor-card" className="grid grid-cols-1 lg:grid-cols-12 gap-8 pt-4 border-t border-border">
         {/* Left Column: Form and Capture Controls (7 cols) */}
         <div className="lg:col-span-7 space-y-6">
           {/* Active Edit Mode Banner */}
           {editingId ? (
-            <div className="flex items-center justify-between p-3.5 rounded-2xl bg-purple-50/80 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800/60">
+            <div className="flex items-center justify-between p-3.5 rounded-xl bg-primary-soft border border-primary/25">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--primary)] text-white">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
                   <Edit3 className="w-4 h-4" />
                 </div>
                 <div>
-                  <h4 className="text-xs font-bold text-gray-900 dark:text-white">
+                  <h4 className="text-xs font-bold text-ink">
                     {isAr ? `أنت تقوم بتعديل: ${signatureLabel}` : `Editing Signature: ${signatureLabel}`}
                   </h4>
-                  <p className="text-[11px] text-gray-500 dark:text-gray-400">
+                  <p className="text-[11px] text-ink-muted">
                     {isAr ? "يمكنك تحديث الاسم، المسمى، التسمية، أو رفع/رسم حبر جديد." : "Update the label, signatory details, or re-upload/draw new ink."}
                   </p>
                 </div>
@@ -511,28 +513,28 @@ export function SignatureSettings({
                 variant="outline"
                 size="sm"
                 onClick={handleCancelEdit}
-                className="rounded-xl text-xs h-8 px-3 border-purple-300 dark:border-purple-800 text-purple-700 dark:text-purple-300 gap-1"
+                className="afab-btn-secondary text-xs h-8 px-3 gap-1"
               >
                 <X className="w-3.5 h-3.5" />
                 <span>{isAr ? "إلغاء التعديل" : "Cancel"}</span>
               </Button>
             </div>
           ) : (
-            <div className="flex items-center gap-2 text-sm font-bold text-gray-900 dark:text-white pb-1">
-              <Plus className="w-4 h-4 text-[var(--primary)]" />
+            <div className="flex items-center gap-2 text-sm font-bold text-ink pb-1">
+              <Plus className="w-4 h-4 text-primary-text" />
               <span>{isAr ? "إضافة توقيع حي جديد" : "Add a New Wet Signature"}</span>
             </div>
           )}
 
           {/* Mode Switcher Tabs */}
-          <div className="flex items-center p-1 rounded-2xl bg-gray-100 dark:bg-white/[0.04] border border-gray-200 dark:border-gray-800/80">
+          <div className="flex items-center p-1 rounded-xl bg-surface-subtle border border-border">
             <button
               type="button"
               onClick={() => setActiveMode("upload")}
-              className={`flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-xs font-semibold transition-all ${
+              className={`flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs font-semibold transition-colors ${
                 activeMode === "upload"
-                  ? "bg-white dark:bg-[#0c101c] text-gray-900 dark:text-white shadow-xs"
-                  : "text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
+                  ? "bg-surface text-ink border border-border"
+                  : "text-ink-muted hover:text-ink border border-transparent"
               }`}
             >
               <Upload className="w-4 h-4" />
@@ -541,10 +543,10 @@ export function SignatureSettings({
             <button
               type="button"
               onClick={() => setActiveMode("draw")}
-              className={`flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-xs font-semibold transition-all ${
+              className={`flex-1 flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-xs font-semibold transition-colors ${
                 activeMode === "draw"
-                  ? "bg-white dark:bg-[#0c101c] text-gray-900 dark:text-white shadow-xs"
-                  : "text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
+                  ? "bg-surface text-ink border border-border"
+                  : "text-ink-muted hover:text-ink border border-transparent"
               }`}
             >
               <PenTool className="w-4 h-4" />
@@ -554,7 +556,7 @@ export function SignatureSettings({
 
           {/* Capture Option 1: File Upload */}
           {activeMode === "upload" && (
-            <div className="rounded-3xl border-2 border-dashed border-gray-300 dark:border-gray-800 bg-white dark:bg-[#0c101c] p-6 sm:p-8 text-center space-y-4 hover:border-[var(--primary)]/60 transition-colors">
+            <div className="rounded-2xl border-2 border-dashed border-border bg-surface p-6 sm:p-8 text-center space-y-4 hover:border-primary/60 transition-colors">
               <input
                 id="signature-file-input"
                 type="file"
@@ -563,15 +565,15 @@ export function SignatureSettings({
                 className="hidden"
               />
 
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-purple-500/10 text-[var(--primary)] shadow-sm">
-                <Upload className="h-6 w-6" />
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-primary-soft text-primary-text">
+                <Upload className="h-5 w-5" />
               </div>
 
               <div>
-                <h3 className="text-sm sm:text-base font-bold text-gray-900 dark:text-white">
+                <h3 className="text-sm sm:text-base font-bold text-ink">
                   {isAr ? "اسحب وأفلت صورة توقيعك هنا" : "Drop your signature image here"}
                 </h3>
-                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 max-w-sm mx-auto">
+                <p className="text-xs text-ink-muted mt-1 max-w-sm mx-auto">
                   {isAr
                     ? "يدعم صيغ PNG أو JPEG حتى 5 ميجابايت. يُفضل توقيع بخط واضح على ورقة بيضاء."
                     : "Supports PNG or JPEG up to 5MB. A photo or scan of your signature on white paper works great."}
@@ -583,7 +585,7 @@ export function SignatureSettings({
                   type="button"
                   onClick={() => document.getElementById("signature-file-input")?.click()}
                   disabled={isProcessing}
-                  className="bg-[var(--primary)] hover:bg-[var(--primary-hover,#7c3aed)] text-white text-xs font-semibold rounded-xl h-10 px-5 gap-2 shadow-sm"
+                  className="afab-btn-primary text-xs h-10 px-5 gap-2"
                 >
                   <Upload className="w-4 h-4" />
                   <span>{isProcessing ? (isAr ? "جاري المعالجة..." : "Processing...") : (isAr ? "استعراض الملفات..." : "Browse Files...")}</span>
@@ -591,15 +593,15 @@ export function SignatureSettings({
               </div>
 
               {/* Background transparency option */}
-              <div className="pt-3 border-t border-gray-100 dark:border-gray-800/80 flex items-center justify-center gap-2">
+              <div className="pt-3 border-t border-border flex items-center justify-center gap-2">
                 <input
                   id="make-transparent-check"
                   type="checkbox"
                   checked={makeTransparent}
                   onChange={(e) => setMakeTransparent(e.target.checked)}
-                  className="rounded text-[var(--primary)] focus:ring-[var(--primary)] h-4 w-4"
+                  className="rounded text-primary focus:ring-primary h-4 w-4"
                 />
-                <label htmlFor="make-transparent-check" className="text-xs text-gray-600 dark:text-gray-300 font-medium cursor-pointer">
+                <label htmlFor="make-transparent-check" className="text-xs text-ink-muted font-medium cursor-pointer">
                   {isAr ? "إزالة خلفية الورقة تلقائياً (حبر شفاف نقي)" : "Auto-remove paper background (Pure transparent ink)"}
                 </label>
               </div>
@@ -608,31 +610,33 @@ export function SignatureSettings({
 
           {/* Capture Option 2: Live Drawing Pad */}
           {activeMode === "draw" && (
-            <div className="rounded-3xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#0c101c] p-5 shadow-xs space-y-4">
+            <div className="afab-card p-5 space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <PenTool className="w-4 h-4 text-[var(--primary)]" />
-                  <span className="text-xs font-bold text-gray-900 dark:text-white">
+                  <PenTool className="w-4 h-4 text-primary-text" />
+                  <span className="text-xs font-bold text-ink">
                     {isAr ? "لوحة رسم التوقيع الحي" : "Sign Live with Touch, Mouse or Pen"}
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => setStrokeColor("#0f172a")}
-                    className={`w-5 h-5 rounded-full border ${strokeColor === "#0f172a" ? "ring-2 ring-purple-500" : ""} bg-slate-900`}
-                    title="Black / Dark Ink"
+                    onClick={() => setStrokeColor(INK_CHARCOAL)}
+                    className={`w-5 h-5 rounded-full border border-border ${strokeColor === INK_CHARCOAL ? "ring-2 ring-primary ring-offset-2 ring-offset-surface" : ""}`}
+                    style={{ backgroundColor: INK_CHARCOAL }}
+                    title="Charcoal Ink"
                   />
                   <button
                     type="button"
-                    onClick={() => setStrokeColor("#1d4ed8")}
-                    className={`w-5 h-5 rounded-full border ${strokeColor === "#1d4ed8" ? "ring-2 ring-purple-500" : ""} bg-blue-700`}
+                    onClick={() => setStrokeColor(INK_ROYAL_BLUE)}
+                    className={`w-5 h-5 rounded-full border border-border ${strokeColor === INK_ROYAL_BLUE ? "ring-2 ring-primary ring-offset-2 ring-offset-surface" : ""}`}
+                    style={{ backgroundColor: INK_ROYAL_BLUE }}
                     title="Royal Blue Ink"
                   />
                   <button
                     type="button"
                     onClick={clearCanvas}
-                    className="p-1 rounded-lg text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
+                    className="p-1 rounded-lg text-ink-subtle hover:text-ink"
                     title={isAr ? "مسح اللوحة" : "Clear Canvas"}
                   >
                     <Eraser className="w-4 h-4" />
@@ -640,8 +644,8 @@ export function SignatureSettings({
                 </div>
               </div>
 
-              {/* Canvas Container */}
-              <div className="relative rounded-2xl border-2 border-dashed border-gray-200 dark:border-gray-800 bg-gray-50/70 dark:bg-white/[0.02] overflow-hidden flex items-center justify-center h-48 cursor-crosshair">
+              {/* Canvas Container — Always crisp white paper frame for realistic wet ink */}
+              <div className="relative rounded-xl border-2 border-dashed border-[var(--paper-border)] bg-[var(--paper)] text-[var(--paper-ink)] overflow-hidden flex items-center justify-center h-48 cursor-crosshair">
                 <canvas
                   ref={canvasRef}
                   width={600}
@@ -656,8 +660,8 @@ export function SignatureSettings({
                   className="w-full h-full touch-none"
                 />
                 {!hasCanvasStrokes && (
-                  <div className="absolute pointer-events-none text-center text-xs text-gray-400">
-                    <PenTool className="w-5 h-5 mx-auto mb-1 opacity-40" />
+                  <div className="absolute pointer-events-none text-center text-xs text-[var(--paper-muted)]">
+                    <PenTool className="w-5 h-5 mx-auto mb-1 opacity-50" />
                     <span>{isAr ? "وقع هنا بإصبعك أو بالفأرة" : "Sign here with finger or mouse"}</span>
                   </div>
                 )}
@@ -669,7 +673,7 @@ export function SignatureSettings({
                   variant="outline"
                   size="sm"
                   onClick={clearCanvas}
-                  className="rounded-xl text-xs h-9 px-3 gap-1.5"
+                  className="afab-btn-secondary text-xs h-9 px-3 gap-1.5"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>{isAr ? "إعادة تعيين" : "Reset Pad"}</span>
@@ -679,7 +683,7 @@ export function SignatureSettings({
                   size="sm"
                   onClick={applyCanvasDrawing}
                   disabled={!hasCanvasStrokes}
-                  className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl h-9 px-4 gap-1.5"
+                  className="bg-positive hover:bg-positive/90 text-white text-xs font-semibold rounded-xl h-9 px-4 gap-1.5"
                 >
                   <Check className="w-3.5 h-3.5" />
                   <span>{isAr ? "اعتماد هذا التوقيع" : "Use This Drawing"}</span>
@@ -689,16 +693,16 @@ export function SignatureSettings({
           )}
 
           {/* ── Metadata & Configuration Card ── */}
-          <div className="rounded-3xl border border-gray-200 dark:border-gray-800/80 bg-white dark:bg-[#0c101c] p-6 shadow-xs space-y-4">
-            <div className="flex items-center gap-2 text-sm font-bold text-gray-900 dark:text-white">
-              <UserCheck className="w-4 h-4 text-[var(--primary)]" />
+          <div className="afab-card p-6 space-y-4">
+            <div className="flex items-center gap-2 text-sm font-bold text-ink">
+              <UserCheck className="w-4 h-4 text-primary-text" />
               <span>{isAr ? "تفاصيل التوقيع والمفوض" : "Signature & Signatory Metadata"}</span>
             </div>
 
             <div className="space-y-4">
               {/* Signature Label */}
               <div>
-                <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
+                <label className="block text-xs font-semibold text-ink-muted mb-1.5">
                   {isAr ? "اسم / وصف التوقيع للتمييز:" : "Signature Label / Identifier:"}
                 </label>
                 <Input
@@ -713,7 +717,7 @@ export function SignatureSettings({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {/* Signatory Name */}
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
+                  <label className="block text-xs font-semibold text-ink-muted mb-1.5">
                     {isAr ? "اسم المفوض بالتوقيع:" : "Full Signatory Name:"}
                   </label>
                   <Input
@@ -727,7 +731,7 @@ export function SignatureSettings({
 
                 {/* Signatory Title */}
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1.5">
+                  <label className="block text-xs font-semibold text-ink-muted mb-1.5">
                     {isAr ? "المسمى الوظيفي / الصفة:" : "Signatory Title / Position:"}
                   </label>
                   <Input
@@ -742,12 +746,12 @@ export function SignatureSettings({
 
               {/* Set as Active Default Checkbox */}
               <div className="pt-2">
-                <label className="flex items-center gap-2.5 text-xs text-gray-700 dark:text-gray-300 cursor-pointer">
+                <label className="flex items-center gap-2.5 text-xs text-ink cursor-pointer">
                   <input
                     type="checkbox"
                     checked={makeDefaultOnSave}
                     onChange={(e) => setMakeDefaultOnSave(e.target.checked)}
-                    className="rounded text-[var(--primary)] focus:ring-[var(--primary)] h-4 w-4"
+                    className="rounded text-primary focus:ring-primary h-4 w-4"
                   />
                   <span className="font-semibold">
                     {isAr ? "تعيين هذا التوقيع كنشط ومعتمد فور الحفظ" : "Set this signature as active and certified immediately"}
@@ -757,18 +761,18 @@ export function SignatureSettings({
 
               {/* Global Auto-apply Preference */}
               <div className="pt-2">
-                <label className="flex items-start gap-3 p-3.5 rounded-2xl bg-purple-50/50 dark:bg-purple-950/20 border border-purple-200/60 dark:border-purple-900/40 cursor-pointer">
+                <label className="flex items-start gap-3 p-3.5 rounded-xl bg-primary-soft/60 border border-primary/25 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={autoApply}
                     onChange={(e) => handleToggleAutoApply(e.target.checked)}
-                    className="rounded text-[var(--primary)] focus:ring-[var(--primary)] h-4 w-4 mt-0.5"
+                    className="rounded text-primary focus:ring-primary h-4 w-4 mt-0.5"
                   />
                   <div>
-                    <span className="text-xs font-bold text-gray-900 dark:text-white block">
+                    <span className="text-xs font-bold text-ink block">
                       {isAr ? "تضمين التوقيع النشط تلقائياً في الفواتير وصادرات البيانات" : "Automatically stamp active signature onto Invoices & Data Exports"}
                     </span>
-                    <span className="text-[11px] text-gray-500 dark:text-gray-400 block mt-0.5 leading-relaxed">
+                    <span className="text-[11px] text-ink-muted block mt-0.5 leading-relaxed">
                       {isAr
                         ? "عند التفعيل، سيظهر توقيعك النشط مع ختم المصادقة في فواتير العملاء وصادرات إكسل وملفات PDF المعتمدة."
                         : "When enabled, your active signature and seal are stamped onto invoices, PDF reports, and Excel workbooks."}
@@ -779,13 +783,13 @@ export function SignatureSettings({
             </div>
 
             {/* Action buttons */}
-            <div className="pt-3 border-t border-gray-100 dark:border-gray-800 flex items-center justify-end gap-3">
+            <div className="pt-3 border-t border-border flex items-center justify-end gap-3">
               {editingId && (
                 <Button
                   type="button"
                   variant="outline"
                   onClick={handleCancelEdit}
-                  className="rounded-xl text-xs h-10 px-4 border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300"
+                  className="afab-btn-secondary text-xs h-10 px-4"
                 >
                   {isAr ? "إلغاء التعديل" : "Cancel"}
                 </Button>
@@ -795,7 +799,7 @@ export function SignatureSettings({
                 type="button"
                 onClick={handleSave}
                 disabled={!signatureData}
-                className="bg-[var(--primary)] hover:bg-[var(--primary-hover,#7c3aed)] text-white font-semibold rounded-xl text-xs h-10 px-6 gap-2 shadow-sm shadow-purple-500/20"
+                className="afab-btn-primary text-xs h-10 px-6 gap-2"
               >
                 <Check className="w-4 h-4" />
                 <span>
@@ -811,63 +815,63 @@ export function SignatureSettings({
         {/* ── Right Column: Live Certified Document Preview (5 cols) ── */}
         <div className="lg:col-span-5 space-y-4">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-xs font-bold text-gray-700 dark:text-gray-300">
-              <Eye className="w-4 h-4 text-[var(--primary)]" />
+            <div className="flex items-center gap-2 text-xs font-bold text-ink">
+              <Eye className="w-4 h-4 text-primary-text" />
               <span>{isAr ? "معاينة الوثيقة المعتمدة بالتوقيع النشط" : "Live Certified Document Preview"}</span>
             </div>
-            <span className="text-[10px] text-gray-400">
+            <span className="text-[10px] text-ink-subtle">
               {isAr ? "نموذج الفاتورة والتقرير" : "Official Invoice & Report Spec"}
             </span>
           </div>
 
-          {/* Paper Document Card */}
-          <div className="relative rounded-3xl border border-gray-200 dark:border-gray-800/80 bg-white dark:bg-[#0c101c] p-6 shadow-md overflow-hidden space-y-6">
+          {/* Paper Document Card — Crisp paper surface (--paper) so wet-ink & stamp look like an authentic printed sheet */}
+          <div className="relative rounded-2xl border border-[var(--paper-border)] bg-[var(--paper)] text-[var(--paper-ink)] p-6 shadow-[var(--elevation-1)] overflow-hidden space-y-6">
             {/* Watermark badge */}
-            <div className="flex items-center justify-between border-b border-gray-100 dark:border-gray-800 pb-4">
+            <div className="flex items-center justify-between border-b border-[var(--paper-border)] pb-4">
               <div className="flex items-center gap-2.5">
-                <div className="h-8 w-8 rounded-lg border border-gray-200 dark:border-gray-800 p-1 flex items-center justify-center bg-white dark:bg-[#070a14]">
+                <div className="h-8 w-8 rounded-lg border border-[var(--paper-border)] p-1 flex items-center justify-center bg-[var(--paper)]">
                   <img src="/assets/afab-logo-light.png" alt="AFAB Logo" className="h-full w-full object-contain" />
                 </div>
                 <div>
-                  <h4 className="text-xs font-bold text-gray-900 dark:text-white">
+                  <h4 className="text-xs font-bold text-[var(--paper-ink)]">
                     {business?.name || "AFAB Enterprise"}
                   </h4>
-                  <p className="text-[10px] text-gray-400">
+                  <p className="text-[10px] text-[var(--paper-muted)] font-mono">
                     Official Certified Record #849201
                   </p>
                 </div>
               </div>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold border border-emerald-500/20">
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-positive-soft text-positive font-semibold border border-positive/25">
                 CERTIFIED
               </span>
             </div>
 
             {/* Mock voucher content */}
-            <div className="space-y-2 text-xs text-gray-500 dark:text-gray-400">
+            <div className="space-y-2 text-xs text-[var(--paper-muted)]">
               <div className="flex justify-between text-[11px]">
                 <span>Document Status:</span>
-                <span className="font-semibold text-gray-900 dark:text-white">Authorized & Verified</span>
+                <span className="font-semibold text-[var(--paper-ink)]">Authorized & Verified</span>
               </div>
               <div className="flex justify-between text-[11px]">
                 <span>Active Signature Label:</span>
-                <span className="font-semibold text-[var(--primary)]">
+                <span className="font-semibold text-primary">
                   {editingId && signatureLabel ? signatureLabel : activeSignature?.label || "No Active Signature"}
                 </span>
               </div>
               <div className="flex justify-between text-[11px]">
                 <span>Security Standard:</span>
-                <span className="font-semibold text-[var(--primary)]">AFAB 256-Bit Digital Seal</span>
+                <span className="font-semibold text-primary">AFAB 256-Bit Digital Seal</span>
               </div>
             </div>
 
             {/* Signature Placement Box */}
-            <div className="pt-4 border-t-2 border-dashed border-gray-100 dark:border-gray-800">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-2 flex items-center justify-between">
+            <div className="pt-4 border-t-2 border-dashed border-[var(--paper-border)]">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--paper-muted)] mb-2 flex items-center justify-between">
                 <span>{isAr ? "التوقيع الحي المعتمد" : "Authorized Wet Signature"}</span>
-                <Stamp className="w-3.5 h-3.5 text-purple-500/60" />
+                <Stamp className="w-3.5 h-3.5 text-primary/70" />
               </div>
 
-              <div className="relative rounded-2xl border border-gray-200/80 dark:border-gray-800 bg-gray-50/50 dark:bg-white/[0.02] p-4 min-h-[110px] flex flex-col justify-end">
+              <div className="relative rounded-xl border border-[var(--paper-border)] bg-[var(--paper)] p-4 min-h-[110px] flex flex-col justify-end">
                 {previewSignatureData ? (
                   <div className="flex flex-col items-start space-y-1">
                     <div className="h-16 w-44 flex items-center justify-start">
@@ -877,17 +881,17 @@ export function SignatureSettings({
                         className="max-h-full max-w-full object-contain filter contrast-125"
                       />
                     </div>
-                    <div className="border-t border-gray-300 dark:border-gray-700 w-44 pt-1">
-                      <p className="text-xs font-bold text-gray-900 dark:text-white">
+                    <div className="border-t border-[var(--paper-border)] w-44 pt-1">
+                      <p className="text-xs font-bold text-[var(--paper-ink)]">
                         {previewName}
                       </p>
-                      <p className="text-[10px] text-gray-500 dark:text-gray-400">
+                      <p className="text-[10px] text-[var(--paper-muted)]">
                         {previewTitle}
                       </p>
                     </div>
                   </div>
                 ) : (
-                  <div className="h-20 flex flex-col items-center justify-center text-center text-xs text-gray-400 border border-dashed border-gray-200 dark:border-gray-800 rounded-xl p-2">
+                  <div className="h-20 flex flex-col items-center justify-center text-center text-xs text-[var(--paper-muted)] border border-dashed border-[var(--paper-border)] rounded-xl p-2">
                     <PenTool className="w-4 h-4 mb-1 opacity-50" />
                     <span>{isAr ? "لم يتم تعيين توقيع حي بعد" : "No signature selected yet"}</span>
                   </div>
@@ -896,9 +900,9 @@ export function SignatureSettings({
             </div>
 
             {/* Bottom Certification Notice */}
-            <div className="rounded-xl bg-purple-50/50 dark:bg-purple-950/20 p-3 border border-purple-200/50 dark:border-purple-900/40 flex items-start gap-2.5">
-              <ShieldCheck className="w-4 h-4 text-[var(--primary)] shrink-0 mt-0.5" />
-              <p className="text-[10px] text-gray-600 dark:text-gray-300 leading-relaxed">
+            <div className="rounded-xl bg-primary-soft p-3 border border-primary/25 flex items-start gap-2.5">
+              <ShieldCheck className="w-4 h-4 text-primary-text shrink-0 mt-0.5" />
+              <p className="text-[10px] text-ink leading-relaxed">
                 {isAr
                   ? "يتم تشفير التوقيع النشط محلياً وختمه بصرياً على جميع الفواتير وصادرات إكسل وتقارير PDF المعتمدة للمنشأة."
                   : "The active signature is encrypted, locally cached, and automatically stamped on customer invoices and financial exports."}

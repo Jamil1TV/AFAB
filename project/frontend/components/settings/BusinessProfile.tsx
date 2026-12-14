@@ -84,13 +84,13 @@ export function BusinessProfile({ business }: { business: any }) {
 
         <div className="afab-card p-6 space-y-8">
           {error && (
-            <div className="p-4 rounded-xl border border-red-500/20 bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 flex items-start gap-3 text-sm">
+            <div className="p-4 rounded-xl border border-negative/25 bg-negative-soft text-negative flex items-start gap-3 text-sm">
               <AlertCircle className="w-5 h-5 shrink-0" />
               <p>{error}</p>
             </div>
           )}
           {success && (
-            <div className="p-4 rounded-xl border border-emerald-500/20 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-start gap-3 text-sm">
+            <div className="p-4 rounded-xl border border-positive/25 bg-positive-soft text-positive flex items-start gap-3 text-sm">
               <CheckCircle2 className="w-5 h-5 shrink-0" />
               <p>{t("saved")}</p>
             </div>
@@ -100,7 +100,7 @@ export function BusinessProfile({ business }: { business: any }) {
           <div>
             <Label className="afab-label mb-3">{t("businessProfile.logo")}</Label>
             <div className="flex flex-wrap items-center gap-6">
-              <div className="relative w-24 h-24 rounded-2xl border-2 border-dashed border-gray-200 dark:border-gray-800 overflow-hidden flex items-center justify-center bg-gray-50/50 dark:bg-[#080c18]">
+              <div className="relative w-24 h-24 rounded-2xl border-2 border-dashed border-border overflow-hidden flex items-center justify-center bg-surface-subtle">
                 <Image src={formData.logoUrl} alt="Logo" fill className="object-cover" unoptimized />
               </div>
               <div className="space-y-2">
@@ -140,7 +140,7 @@ export function BusinessProfile({ business }: { business: any }) {
             </div>
           </div>
 
-          <div className="border-t border-gray-100 dark:border-gray-800/60"></div>
+          <div className="border-t border-border"></div>
 
           {/* Business Info */}
           <div className="space-y-6">
@@ -271,7 +271,7 @@ export function BusinessProfile({ business }: { business: any }) {
             </div>
           </div>
 
-          <div className="border-t border-gray-100 dark:border-gray-800/60 pt-6 flex flex-wrap justify-end gap-3">
+          <div className="border-t border-border pt-6 flex flex-wrap justify-end gap-3">
             <Button variant="outline" className="afab-btn-secondary min-w-[120px]">{t("businessProfile.cancel") || "Cancel"}</Button>
             <Button
               onClick={handleSave}

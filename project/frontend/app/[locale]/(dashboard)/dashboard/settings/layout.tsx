@@ -43,25 +43,25 @@ export default function SettingsLayout({
       <div className="flex h-full">
         
         {/* ── Desktop Settings Sidebar (fixed, scrolls independently) ── */}
-        <aside className={`hidden lg:flex flex-col shrink-0 border-r rtl:border-r-0 rtl:border-l border-gray-200 dark:border-gray-800/60 bg-white dark:bg-[#0c101c] transition-all duration-300 ease-in-out overflow-x-hidden ${
-          collapsed ? "w-[60px]" : "w-60"
+        <aside className={`hidden lg:flex flex-col shrink-0 border-e border-border bg-surface transition-all duration-300 ease-in-out overflow-x-hidden ${
+          collapsed ? "w-[56px]" : "w-[224px]"
         }`}>
           
           {/* Settings Header */}
-          <div className={`shrink-0 p-4 border-b border-gray-100 dark:border-gray-800/60 ${collapsed ? "px-2" : ""}`}>
+          <div className={`shrink-0 p-4 border-b border-border ${collapsed ? "px-2" : ""}`}>
             {!collapsed && (
               <div className="min-w-0 text-start">
-                <h2 className="text-lg font-bold text-gray-900 dark:text-white truncate">
+                <h2 className="text-lg font-bold text-ink truncate">
                   {t("title")}
                 </h2>
-                <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 truncate">
+                <p className="text-xs text-ink-muted mt-0.5 truncate">
                   {t("subtitle")}
                 </p>
               </div>
             )}
             {collapsed && (
               <div className="flex justify-center">
-                <Settings className="w-5 h-5 text-gray-400" />
+                <Settings className="w-5 h-5 text-ink-subtle" />
               </div>
             )}
           </div>
@@ -76,17 +76,17 @@ export default function SettingsLayout({
                   href={tab.path}
                   prefetch={devSafePrefetch}
                   title={collapsed ? tab.label : undefined}
-                  className={`group flex items-center ${collapsed ? "justify-center" : "gap-3"} px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 relative
+                  className={`group flex items-center ${collapsed ? "justify-center" : "gap-3"} px-3 py-2.5 rounded-xl text-sm font-medium transition-colors duration-150 relative
                     ${isActive 
-                      ? "bg-[var(--primary)]/10 text-[var(--primary)] dark:text-[var(--primary)]" 
-                      : "text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-white/[0.05] hover:text-gray-900 dark:hover:text-white"
+                      ? "bg-primary-soft text-primary-text font-medium" 
+                      : "text-ink-muted hover:bg-surface-subtle hover:text-ink"
                     }`}
                 >
                   {/* Active indicator bar */}
                   {isActive && (
-                    <div className="absolute start-0 top-1/2 -translate-y-1/2 w-[3px] h-5 bg-[var(--primary)] rounded-full" />
+                    <div className="absolute start-0 top-1/2 -translate-y-1/2 w-[2px] h-5 bg-primary rounded-full" />
                   )}
-                  <span className={`shrink-0 ${isActive ? "text-[var(--primary)]" : "text-gray-400 dark:text-gray-500 group-hover:text-gray-600 dark:group-hover:text-gray-300"}`}>
+                  <span className={`shrink-0 ${isActive ? "text-primary-text" : "text-ink-subtle group-hover:text-ink-muted"}`}>
                     {tab.icon}
                   </span>
                   {!collapsed && <span className="truncate">{tab.label}</span>}
@@ -96,11 +96,11 @@ export default function SettingsLayout({
           </nav>
 
           {/* Collapse Toggle */}
-          <div className="shrink-0 border-t border-gray-100 dark:border-gray-800/60 p-2">
+          <div className="shrink-0 border-t border-border p-2">
             <button
               onClick={() => setCollapsed(!collapsed)}
               title={collapsed ? (t("expand") || "Expand") : (t("collapse") || "Collapse")}
-              className="flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/[0.05] transition-colors"
+              className="flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-ink-subtle hover:text-ink hover:bg-surface-subtle transition-colors"
             >
               {collapsed ? <PanelLeftOpen className="h-4 w-4 rtl:rotate-180" /> : <PanelLeftClose className="h-4 w-4 rtl:rotate-180" />}
               {!collapsed && <span>{t("collapse") || "Collapse"}</span>}
@@ -115,27 +115,27 @@ export default function SettingsLayout({
             {/* Mobile Navigation (horizontally scrollable tab strip + dropdown, visible < lg) */}
             <div className="lg:hidden space-y-3">
               <div>
-                <h2 className="text-lg font-bold text-gray-900 dark:text-white">
+                <h2 className="text-lg font-bold text-ink">
                   {t("title")}
                 </h2>
-                <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                <p className="text-xs text-ink-muted mt-0.5">
                   {t("subtitle")}
                 </p>
               </div>
-              <nav className="flex items-center gap-1.5 overflow-x-auto scrollbar-none rounded-2xl border border-gray-200 bg-white p-1.5 shadow-sm dark:border-gray-800/60 dark:bg-[#0c101c]">
+              <nav className="flex items-center gap-1 overflow-x-auto scrollbar-none border-b border-border">
                 {tabs.map((tab) => {
                   const isActive = pathname === tab.path;
                   return (
                     <Link
                       key={tab.id}
                       href={tab.path}
-                      className={`inline-flex items-center gap-2 whitespace-nowrap rounded-xl px-3 py-2 text-xs font-semibold transition-all ${
+                      className={`inline-flex items-center gap-2 whitespace-nowrap px-3 py-2.5 text-xs transition-colors border-b-2 -mb-px ${
                         isActive
-                          ? "bg-[var(--primary)]/10 text-[var(--primary)] dark:text-[var(--primary)]"
-                          : "text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-white/[0.05] hover:text-gray-900 dark:hover:text-white"
+                          ? "border-primary text-primary-text font-semibold"
+                          : "border-transparent text-ink-muted hover:text-ink font-medium"
                       }`}
                     >
-                      <span className={isActive ? "text-[var(--primary)]" : "text-gray-400 dark:text-gray-500"}>
+                      <span className={isActive ? "text-primary-text" : "text-ink-subtle"}>
                         {tab.icon}
                       </span>
                       {tab.label}
@@ -146,17 +146,17 @@ export default function SettingsLayout({
 
               <button
                 onClick={() => setMobileNavOpen(!mobileNavOpen)}
-                className="afab-card flex items-center justify-between w-full px-4 py-3 text-sm font-medium text-gray-900 dark:text-white"
+                className="afab-card flex items-center justify-between w-full px-4 py-3 text-sm font-medium text-ink"
               >
                 <div className="flex items-center gap-3">
-                  <span className="text-[var(--primary)]">{activeTab.icon}</span>
+                  <span className="text-primary-text">{activeTab.icon}</span>
                   {activeTab.label}
                 </div>
-                <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform duration-200 ${mobileNavOpen ? "rotate-180" : ""}`} />
+                <ChevronDown className={`w-4 h-4 text-ink-subtle transition-transform duration-200 ${mobileNavOpen ? "rotate-180" : ""}`} />
               </button>
               
               {mobileNavOpen && (
-                <div className="afab-popover overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
+                <div className="afab-popover overflow-hidden p-1.5">
                   {tabs.map((tab) => {
                     const isActive = pathname === tab.path;
                     return (
@@ -167,11 +167,11 @@ export default function SettingsLayout({
                         onClick={() => setMobileNavOpen(false)}
                         className={`flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-medium transition-colors
                           ${isActive 
-                            ? "bg-[var(--primary)]/10 text-[var(--primary)] dark:text-[var(--primary)]" 
-                            : "text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-white/[0.05] hover:text-gray-900 dark:hover:text-white"
+                            ? "bg-primary-soft text-primary-text" 
+                            : "text-ink-muted hover:bg-surface-subtle hover:text-ink"
                           }`}
                       >
-                        <span className={isActive ? "text-[var(--primary)]" : "text-gray-400 dark:text-gray-500"}>
+                        <span className={isActive ? "text-primary-text" : "text-ink-subtle"}>
                           {tab.icon}
                         </span>
                         {tab.label}
