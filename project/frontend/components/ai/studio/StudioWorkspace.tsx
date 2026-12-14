@@ -47,7 +47,7 @@ import {
   Redo2,
   Save,
   ShieldAlert,
-  Sparkles,
+  Wand2,
   Target,
   Undo2,
   Upload,
@@ -65,7 +65,7 @@ import {
 } from "recharts";
 import { toast } from "sonner";
 import { ChartContainer } from "@/components/ui/chart-container";
-import { chartTooltipStyle } from "@/lib/design-tokens";
+import { chartTooltipStyle, CHART_SERIES, chartSemantic } from "@/lib/design-tokens";
 import {
   DecisionStudioApi,
   type GraphValidationReport,
@@ -1136,7 +1136,7 @@ function StudioWorkspaceInner({
           label: se.label || undefined,
           style: isPendingRemoval
             ? {
-                stroke: "#f43f5e",
+                stroke: "var(--negative)",
                 strokeWidth: 2,
                 strokeDasharray: "4 4",
                 opacity: 0.45,
@@ -1161,7 +1161,7 @@ function StudioWorkspaceInner({
             type: "smoothstep",
             animated: true,
             style: {
-              stroke: "#E5A93D",
+              stroke: "var(--primary)",
               strokeWidth: 2.5,
               strokeDasharray: "6 4",
             },
@@ -1844,19 +1844,27 @@ function StudioWorkspaceInner({
     if (!ctx) return;
     ctx.scale(scale, scale);
 
-    ctx.fillStyle = "#070b14";
+    const rootStyle = getComputedStyle(document.documentElement);
+    const resolveToken = (tokenOrVar: string, fallback: string): string => {
+      const match = tokenOrVar.match(/var\((--[^),\s]+)\)/);
+      const varName = match ? match[1] : tokenOrVar.startsWith("--") ? tokenOrVar : "";
+      if (!varName) return tokenOrVar || fallback;
+      return rootStyle.getPropertyValue(varName).trim() || fallback;
+    };
+
+    ctx.fillStyle = resolveToken("--background", "white");
     ctx.fillRect(0, 0, width, height);
-    ctx.fillStyle = "#1e293b";
+    ctx.fillStyle = resolveToken("--border-strong", "gray");
     for (let gx = 24; gx < width; gx += 28) {
       for (let gy = 24; gy < height; gy += 28) {
         ctx.fillRect(gx, gy, 1.5, 1.5);
       }
     }
 
-    ctx.fillStyle = "#E5A93D";
+    ctx.fillStyle = resolveToken("--primary", "green");
     ctx.font = "bold 18px Inter, sans-serif";
     ctx.fillText(`AFAB Decision Flow Studio — ${graph.name}`, 28, 36);
-    ctx.fillStyle = "#94a3b8";
+    ctx.fillStyle = resolveToken("--muted-foreground", "gray");
     ctx.font = "12px Inter, sans-serif";
     ctx.fillText(
       `${graph.baseCurrency} · ${graph.timeHorizon?.count || 6}M · Variant: ${activeVariantId}${
@@ -1879,7 +1887,7 @@ function StudioWorkspaceInner({
       const ty = dst.position.y - minY + 70;
       const dx = Math.abs(tx - sx) * 0.45 + 30;
 
-      ctx.strokeStyle = "#38bdf8";
+      ctx.strokeStyle = resolveToken("--secondary-accent", "teal");
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(sx, sy);
@@ -1895,22 +1903,23 @@ function StudioWorkspaceInner({
       const w = 244;
       const h = 116;
 
-      ctx.fillStyle = "#0d1424";
-      ctx.strokeStyle = style?.accentHex || "#6366f1";
+      const nodeAccent = resolveToken(style?.accentHex || "--primary", "green");
+      ctx.fillStyle = resolveToken("--surface", "white");
+      ctx.strokeStyle = nodeAccent;
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.roundRect(x, y, w, h, 12);
       ctx.fill();
       ctx.stroke();
 
-      ctx.fillStyle = style?.accentHex || "#6366f1";
+      ctx.fillStyle = nodeAccent;
       ctx.fillRect(x, y, w, 5);
 
-      ctx.fillStyle = "#f8fafc";
+      ctx.fillStyle = resolveToken("--foreground", "black");
       ctx.font = "bold 13px Inter, sans-serif";
       ctx.fillText((n.label || n.type).slice(0, 26), x + 14, y + 32);
 
-      ctx.fillStyle = "#94a3b8";
+      ctx.fillStyle = resolveToken("--muted-foreground", "gray");
       ctx.font = "11px monospace";
       ctx.fillText(n.type, x + 14, y + 52);
 
@@ -1918,10 +1927,10 @@ function StudioWorkspaceInner({
       if (tr) {
         ctx.fillStyle =
           tr.status === "FAILED"
-            ? "#f43f5e"
+            ? resolveToken("--negative", "red")
             : tr.status === "WARNING"
-            ? "#f59e0b"
-            : "#10b981";
+            ? resolveToken("--warning", "orange")
+            : resolveToken("--positive", "green");
         ctx.font = "bold 11px Inter, sans-serif";
         ctx.fillText(`${tr.status} (${tr.durationMs}ms)`, x + 14, y + 92);
       }
@@ -2181,8 +2190,8 @@ function StudioWorkspaceInner({
 
   if (loadingInit) {
     return (
-      <div className="flex-1 min-h-[520px] h-full w-full rounded-2xl border border-gray-200 dark:border-white/10 bg-white/60 dark:bg-[#070b14] flex items-center justify-center gap-3 text-sm text-gray-500">
-        <Loader2 className="w-5 h-5 animate-spin text-[#E5A93D]" />
+      <div className="flex-1 min-h-[520px] h-full w-full rounded-xl border border-border bg-surface flex items-center justify-center gap-3 text-sm text-muted-foreground">
+        <Loader2 className="w-5 h-5 animate-spin text-primary-text" />
         <span>
           {isArabic
             ? "جاري تهيئة استوديو التدفق المالي..."
@@ -2195,17 +2204,17 @@ function StudioWorkspaceInner({
   return (
     <div
       dir={isArabic ? "rtl" : "ltr"}
-      className="rounded-2xl border border-gray-200 dark:border-white/[0.08] bg-white dark:bg-[#070b14] shadow-xl flex flex-col flex-1 min-h-[520px] h-full w-full overflow-hidden relative"
+      className="rounded-xl border border-border bg-background shadow-sm flex flex-col flex-1 min-h-[520px] h-full w-full overflow-hidden relative"
     >
-      {/* Single Slim 48px Glass Command Header */}
-      <header className="h-12 shrink-0 border-b border-gray-200 dark:border-white/[0.08] bg-white/95 dark:bg-[#0b1120]/95 backdrop-blur-md px-3 flex items-center justify-between gap-2 z-30">
+      {/* Single Slim 48px Command Header */}
+      <header className="h-12 shrink-0 border-b border-border bg-surface px-3 flex items-center justify-between gap-2 z-30">
         {/* Left: Drawer Toggle, Flows Popover, Single Editable Title, Horizon, Save Pill, + New */}
         <div className="flex items-center gap-1.5 min-w-0">
           <button
             type="button"
             onClick={() => setLeftOpen((v) => !v)}
             title={isArabic ? "مكتبة العقد" : "Toggle Blocks Drawer"}
-            className="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-white/[0.06] text-gray-600 dark:text-slate-300 shrink-0"
+            className="p-1.5 rounded-lg hover:bg-surface-subtle text-text-secondary shrink-0"
           >
             {leftOpen ? (
               <PanelLeftClose className="w-4 h-4" />
@@ -2214,7 +2223,7 @@ function StudioWorkspaceInner({
             )}
           </button>
 
-          {/* Obsidian Flow Switcher Popover (No duplicate text beside title) */}
+          {/* Flow Switcher Popover */}
           <div
             data-studio-tour="flows"
             className="relative shrink-0"
@@ -2224,18 +2233,18 @@ function StudioWorkspaceInner({
               type="button"
               onClick={() => setFlowsMenuOpen((v) => !v)}
               title={isArabic ? "التبديل بين النماذج" : "Switch Saved Flow"}
-              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-white/[0.04] hover:border-[#E5A93D]/60 text-[11px] font-medium text-gray-700 dark:text-slate-200 transition-colors"
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-border bg-surface-subtle hover:border-primary/50 text-[11px] font-medium text-foreground transition-colors"
             >
-              <FolderOpen className="w-3.5 h-3.5 text-[#E5A93D]" />
+              <FolderOpen className="w-3.5 h-3.5 text-primary-text" />
               <span className="hidden sm:inline">
                 {isArabic ? `النماذج (${studios.length})` : `Flows (${studios.length})`}
               </span>
-              <ChevronDown className="w-3 h-3 text-gray-400" />
+              <ChevronDown className="w-3 h-3 text-muted-foreground" />
             </button>
 
             {flowsMenuOpen && (
-              <div className="absolute start-0 top-9 w-64 rounded-xl border border-gray-200 dark:border-white/15 bg-white dark:bg-[#0f172a] shadow-2xl p-1.5 space-y-0.5 z-50 text-xs max-h-72 overflow-y-auto custom-scrollbar">
-                <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-gray-400">
+              <div className="afab-popover absolute start-0 top-9 w-64 p-1.5 space-y-0.5 z-50 text-xs max-h-72 overflow-y-auto custom-scrollbar">
+                <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                   {isArabic ? "النماذج المحفوظة" : "Saved Decision Flows"}
                 </div>
                 {studios.map((s) => {
@@ -2250,10 +2259,10 @@ function StudioWorkspaceInner({
                         const det = await DecisionStudioApi.getStudio(s.id);
                         await applyLoadedStudio(det);
                       }}
-                      className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-start transition-colors ${
+                      className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-md text-start transition-colors ${
                         isCurrent
-                          ? "bg-[#E5A93D]/15 text-[#E5A93D] font-semibold"
-                          : "hover:bg-gray-100 dark:hover:bg-white/[0.06] text-gray-800 dark:text-slate-200"
+                          ? "bg-primary-soft text-primary-text font-semibold"
+                          : "hover:bg-surface-subtle text-foreground"
                       }`}
                     >
                       <span className="truncate">{s.name}</span>
@@ -2300,7 +2309,7 @@ function StudioWorkspaceInner({
                       setFlowsMenuOpen(false);
                       setShowOnboarding(true);
                     }}
-                    className="w-full flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[#E5A93D] hover:bg-[#E5A93D]/10 font-semibold"
+                    className="w-full flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-primary-text hover:bg-primary-soft font-semibold"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>{isArabic ? "نموذج جديد / قوالب" : "New Flow or Template"}</span>
@@ -2317,10 +2326,10 @@ function StudioWorkspaceInner({
               commitGraphUpdate((prev) => ({ ...prev, name: e.target.value }))
             }
             aria-label={isArabic ? "اسم النموذج" : "Studio Name"}
-            className="w-28 sm:w-44 md:w-52 rounded-lg border border-transparent hover:border-gray-300 dark:hover:border-white/15 focus:border-[#E5A93D] bg-transparent px-2 py-1 text-xs font-bold text-gray-900 dark:text-white truncate focus:outline-none"
+            className="w-28 sm:w-44 md:w-52 rounded-md border border-transparent hover:border-border focus:border-primary bg-transparent px-2 py-1 text-xs font-semibold text-foreground truncate focus:outline-none"
           />
 
-          {/* Custom Obsidian Time Horizon Popover */}
+          {/* Time Horizon Popover */}
           <div
             data-studio-tour="horizon"
             className="relative shrink-0"
@@ -2330,14 +2339,14 @@ function StudioWorkspaceInner({
               type="button"
               aria-label={isArabic ? "الأفق الزمني" : "Time Horizon"}
               onClick={() => setHorizonMenuOpen((v) => !v)}
-              className="inline-flex items-center gap-1 rounded-lg border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-white/[0.04] hover:border-[#E5A93D]/60 px-2 py-1 text-[11px] font-mono font-semibold text-gray-800 dark:text-slate-100 transition-colors"
+              className="inline-flex items-center gap-1 rounded-md border border-border bg-surface-subtle hover:border-primary/50 px-2 py-1 text-[11px] font-mono font-semibold text-foreground transition-colors"
             >
               <span>{graph.timeHorizon?.count || 6}M</span>
-              <ChevronDown className="w-3 h-3 text-gray-400" />
+              <ChevronDown className="w-3 h-3 text-muted-foreground" />
             </button>
 
             {horizonMenuOpen && (
-              <div className="absolute start-0 top-9 w-28 rounded-xl border border-gray-200 dark:border-white/15 bg-white dark:bg-[#0f172a] shadow-2xl p-1 space-y-0.5 z-50 text-xs">
+              <div className="afab-popover absolute start-0 top-9 w-28 p-1 space-y-0.5 z-50 text-xs">
                 {[3, 6, 9, 12, 18, 24].map((m) => {
                   const active = (graph.timeHorizon?.count || 6) === m;
                   return (
@@ -2354,10 +2363,10 @@ function StudioWorkspaceInner({
                           },
                         }));
                       }}
-                      className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg font-mono text-[11px] transition-colors ${
+                      className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-md font-mono text-[11px] transition-colors ${
                         active
-                          ? "bg-[#E5A93D]/15 text-[#E5A93D] font-bold"
-                          : "hover:bg-gray-100 dark:hover:bg-white/[0.06] text-gray-800 dark:text-slate-200"
+                          ? "bg-primary-soft text-primary-text font-semibold"
+                          : "hover:bg-surface-subtle text-foreground"
                       }`}
                     >
                       <span>{m}M</span>
@@ -2408,9 +2417,9 @@ function StudioWorkspaceInner({
             type="button"
             onClick={() => setShowOnboarding(true)}
             title={isArabic ? "نموذج جديد / قوالب" : "New Flow or Template"}
-            className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-gray-200 dark:border-white/10 text-[11px] font-semibold"
+            className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-surface-subtle hover:bg-surface border border-border text-[11px] font-semibold text-foreground"
           >
-            <Plus className="w-3.5 h-3.5 text-[#E5A93D]" />
+            <Plus className="w-3.5 h-3.5 text-primary-text" />
             <span className="hidden xl:inline">
               {isArabic ? "جديد" : "New"}
             </span>
@@ -2421,7 +2430,7 @@ function StudioWorkspaceInner({
             onClick={() => setTourOpen(true)}
             title={isArabic ? "جولة إرشادية خطوة بخطوة" : "Interactive Step-by-Step Guide"}
             aria-label={isArabic ? "دليل الاستخدام" : "Interactive Guide"}
-            className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#E5A93D]/10 hover:bg-[#E5A93D]/20 border border-[#E5A93D]/30 text-[11px] font-semibold text-[#b77c15] dark:text-[#E5A93D] transition-colors shrink-0"
+            className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-primary-soft hover:bg-primary/15 border border-primary/30 text-[11px] font-semibold text-primary-text transition-colors shrink-0"
           >
             <HelpCircle className="w-3.5 h-3.5" />
             <span className="hidden lg:inline">
@@ -2480,7 +2489,7 @@ function StudioWorkspaceInner({
               type="button"
               aria-label={isArabic ? "فرع What-If" : "Variant"}
               onClick={() => setVariantMenuOpen((v) => !v)}
-              className="inline-flex items-center gap-1 px-1 py-0.5 text-[11px] font-medium text-gray-800 dark:text-slate-100 hover:text-[#E5A93D] transition-colors max-w-[116px]"
+              className="inline-flex items-center gap-1 px-1 py-0.5 text-[11px] font-medium text-foreground hover:text-primary-text transition-colors max-w-[116px]"
             >
               <Layers className="w-3 h-3 text-amber-500 shrink-0" />
               <span className="truncate">
@@ -2507,8 +2516,8 @@ function StudioWorkspaceInner({
             </button>
 
             {variantMenuOpen && (
-              <div className="absolute end-0 top-9 w-48 rounded-xl border border-gray-200 dark:border-white/15 bg-white dark:bg-[#0f172a] shadow-2xl p-1 space-y-0.5 z-50 text-xs">
-                <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-gray-400">
+              <div className="afab-popover absolute end-0 top-9 w-48 p-1 space-y-0.5 z-50 text-xs">
+                <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                   {isArabic ? "فروع What-If" : "Scenario Variants"}
                 </div>
                 {(
@@ -2530,10 +2539,10 @@ function StudioWorkspaceInner({
                         setVariantMenuOpen(false);
                         setActiveVariantId(v.id);
                       }}
-                      className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-start transition-colors ${
+                      className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md text-start transition-colors ${
                         active
-                          ? "bg-[#E5A93D]/15 text-[#E5A93D] font-bold"
-                          : "hover:bg-gray-100 dark:hover:bg-white/[0.06] text-gray-800 dark:text-slate-200"
+                          ? "bg-primary-soft text-primary-text font-semibold"
+                          : "hover:bg-surface-subtle text-foreground"
                       }`}
                     >
                       <span className="truncate">{v.name}</span>
@@ -2551,7 +2560,7 @@ function StudioWorkspaceInner({
             disabled={!studioDetail}
             onClick={() => setGoalSeekModalOpen(true)}
             title={isArabic ? "البحث العكسي للأهداف" : "Deterministic Goal-Seek Target Solver"}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[#E5A93D]/40 bg-[#E5A93D]/10 hover:bg-[#E5A93D]/20 text-[#b77c15] dark:text-[#E5A93D] text-[11px] font-semibold transition-colors disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-primary/35 bg-primary-soft hover:bg-primary/15 text-primary-text text-[11px] font-semibold transition-colors disabled:opacity-50"
           >
             <Target className="w-3.5 h-3.5" />
             <span className="hidden md:inline">
@@ -2567,19 +2576,19 @@ function StudioWorkspaceInner({
               setRightOpen(true);
               setRightTab("ai");
             }}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-fuchsia-500/35 bg-fuchsia-500/10 hover:bg-fuchsia-500/20 text-fuchsia-600 dark:text-fuchsia-300 text-[11px] font-semibold transition-colors"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-accent-2/35 bg-accent-2-soft hover:bg-accent-2/20 text-accent-2 text-[11px] font-semibold transition-colors"
           >
-            <Sparkles className="w-3.5 h-3.5" />
+            <Brain className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Gemma AI</span>
           </button>
 
-          {/* Primary Amber-Gold Run Simulation CTA */}
+          {/* Primary Forest Run Simulation CTA */}
           <button
             type="button"
             data-studio-tour="simulate"
             onClick={handleRunSimulation}
             disabled={runningSimulation || !studioDetail}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#E5A93D] hover:bg-[#d89b2d] text-slate-950 font-bold text-[11px] shadow-[0_0_18px_rgba(229,169,61,0.28)] disabled:opacity-50 transition-all"
+            className="afab-btn-primary px-3 py-1.5 text-[11px]"
           >
             {runningSimulation ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -2595,13 +2604,13 @@ function StudioWorkspaceInner({
               type="button"
               onClick={() => setMoreMenuOpen((v) => !v)}
               aria-label="More Studio Actions"
-              className="p-1.5 rounded-lg border border-gray-200 dark:border-white/10 hover:bg-gray-100 dark:hover:bg-white/[0.06] text-gray-600 dark:text-slate-300"
+              className="p-1.5 rounded-md border border-border hover:bg-surface-subtle text-text-secondary"
             >
               <MoreHorizontal className="w-4 h-4" />
             </button>
 
             {moreMenuOpen && (
-              <div className="absolute end-0 top-9 w-56 rounded-xl border border-gray-200 dark:border-white/15 bg-white dark:bg-[#0f172a] shadow-2xl p-1.5 space-y-0.5 z-50 text-xs">
+              <div className="afab-popover absolute end-0 top-9 w-56 p-1.5 space-y-0.5 z-50 text-xs">
                 <div className="lg:hidden space-y-0.5 border-b border-gray-200 dark:border-white/10 pb-1 mb-1">
                   <button
                     type="button"
@@ -2691,7 +2700,7 @@ function StudioWorkspaceInner({
                   }}
                   className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-white/[0.06] text-start"
                 >
-                  <GitCompare className="w-3.5 h-3.5 text-violet-400" />
+                  <GitCompare className="w-3.5 h-3.5 text-accent-2" />
                   <span>{isArabic ? "مقارنة التشغيلات" : "Compare Runs"}</span>
                 </button>
                 <button
@@ -2701,9 +2710,9 @@ function StudioWorkspaceInner({
                     setImportTargetNodeId(null);
                     setImportModalOpen(true);
                   }}
-                  className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-white/[0.06] text-start"
+                  className="w-full flex items-center gap-2 px-2.5 py-2 rounded-md hover:bg-surface-subtle text-start"
                 >
-                  <Upload className="w-3.5 h-3.5 text-indigo-400" />
+                  <Upload className="w-3.5 h-3.5 text-primary-text" />
                   <span>{isArabic ? "استيراد ملف CSV/XLSX" : "Import CSV / XLSX / PDF"}</span>
                 </button>
                 <button
@@ -2712,9 +2721,9 @@ function StudioWorkspaceInner({
                     setMoreMenuOpen(false);
                     setShareModalOpen(true);
                   }}
-                  className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-white/[0.06] text-start"
+                  className="w-full flex items-center gap-2 px-2.5 py-2 rounded-md hover:bg-surface-subtle text-start"
                 >
-                  <Download className="w-3.5 h-3.5 text-[#E5A93D]" />
+                  <Download className="w-3.5 h-3.5 text-primary-text" />
                   <span>{isArabic ? "تصدير ومشاركة" : "Export & Share"}</span>
                 </button>
               </div>
@@ -2792,7 +2801,7 @@ function StudioWorkspaceInner({
         <div
           data-studio-tour="canvas"
           dir="ltr"
-          className="afab-studio-canvas flex-1 min-w-0 h-full relative bg-slate-50 dark:bg-[#070b14]"
+          className="afab-studio-canvas flex-1 min-w-0 h-full relative bg-background"
         >
           <ReactFlow
             nodes={rfNodes}
@@ -2823,7 +2832,7 @@ function StudioWorkspaceInner({
               variant={BackgroundVariant.Dots}
               gap={22}
               size={1.2}
-              color="#334155"
+              color="var(--border-strong)"
             />
             <Controls
               showInteractive={false}
@@ -2845,9 +2854,9 @@ function StudioWorkspaceInner({
           {graph.nodes.length <= 1 && (
             <div
               dir={isArabic ? "rtl" : "ltr"}
-              className="pointer-events-auto absolute top-4 left-1/2 -translate-x-1/2 z-20 max-w-[calc(100%-2rem)] rounded-full border border-gray-200 dark:border-white/15 bg-white/95 dark:bg-[#0d1424]/95 backdrop-blur-md px-4 py-1.5 shadow-lg flex flex-wrap sm:flex-nowrap items-center justify-center gap-x-3 gap-y-1 text-xs"
+              className="pointer-events-auto absolute top-4 left-1/2 -translate-x-1/2 z-20 max-w-[calc(100%-2rem)] rounded-full border border-border bg-surface-raised px-4 py-1.5 shadow-[var(--elevation-2)] flex flex-wrap sm:flex-nowrap items-center justify-center gap-x-3 gap-y-1 text-xs"
             >
-              <span className="text-gray-600 dark:text-slate-300">
+              <span className="text-text-secondary">
                 {isArabic
                   ? "اسحب العقد أو جرّب نموذج المحاكاة المتكامل"
                   : "Drag blocks or run a ready multi-node simulation"}
@@ -2856,7 +2865,7 @@ function StudioWorkspaceInner({
                 type="button"
                 disabled={launchingTestBuild || runningSimulation}
                 onClick={() => void handleLaunchTestBuild()}
-                className="whitespace-nowrap shrink-0 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#E5A93D] hover:bg-[#d89b2d] text-slate-950 font-bold text-[11px] disabled:opacity-50 transition-colors"
+                className="whitespace-nowrap shrink-0 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-primary hover:bg-primary-hover text-primary-foreground font-semibold text-[11px] disabled:opacity-50 transition-colors"
               >
                 {launchingTestBuild ? (
                   <Loader2 className="w-3 h-3 animate-spin" />
@@ -2877,7 +2886,7 @@ function StudioWorkspaceInner({
               <button
                 type="button"
                 onClick={() => setShowOnboarding(true)}
-                className="whitespace-nowrap shrink-0 font-bold text-[#E5A93D] hover:underline"
+                className="whitespace-nowrap shrink-0 font-semibold text-primary-text hover:underline"
               >
                 {isArabic ? "كل القوالب ←" : "Templates →"}
               </button>
@@ -2895,7 +2904,7 @@ function StudioWorkspaceInner({
                   <button
                     type="button"
                     onClick={() => setValidationMenuOpen((v) => !v)}
-                    className="rounded-full bg-rose-600/95 hover:bg-rose-500 text-white px-3 py-1 text-[11px] font-semibold shadow-lg flex items-center gap-1.5 transition-colors"
+                    className="rounded-full bg-negative hover:opacity-90 text-white px-3 py-1 text-[11px] font-semibold shadow-sm flex items-center gap-1.5 transition-opacity"
                   >
                     <ShieldAlert className="w-3.5 h-3.5" />
                     <span>
@@ -2920,12 +2929,12 @@ function StudioWorkspaceInner({
                           : "Auto-wire missing inputs and fix structural validation errors"
                       );
                     }}
-                    className="rounded-full bg-[#E5A93D] hover:bg-[#d89b2d] text-slate-950 px-3 py-1 text-[11px] font-bold shadow-lg flex items-center gap-1.5 transition-colors disabled:opacity-50"
+                    className="rounded-full bg-primary hover:bg-primary-hover text-primary-foreground px-3 py-1 text-[11px] font-semibold shadow-sm flex items-center gap-1.5 transition-colors disabled:opacity-50"
                   >
                     {aiLoading ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
                     ) : (
-                      <Sparkles className="w-3.5 h-3.5" />
+                      <Wand2 className="w-3.5 h-3.5" />
                     )}
                     <span>{isArabic ? "إصلاح بالذكاء" : "Fix Wiring with AI"}</span>
                   </button>
@@ -2941,9 +2950,9 @@ function StudioWorkspaceInner({
                         : `Analyze Decision Flow Studio "${graph.name}" (Verdict: ${activeRun.result?.verdict}, Deficit Prob: ${activeRun.result?.deficitProbabilityPct}%, Ending: ${activeRun.result?.endingScenario} ${graph.baseCurrency}).`
                     )
                   }
-                  className="rounded-full bg-white/90 dark:bg-[#0d1424]/90 border border-gray-200 dark:border-white/15 px-3 py-1 text-[11px] font-semibold shadow-md hover:border-[#E5A93D] flex items-center gap-1.5"
+                  className="rounded-full bg-surface-raised border border-border px-3 py-1 text-[11px] font-semibold shadow-sm hover:border-accent-2 flex items-center gap-1.5"
                 >
-                  <Brain className="w-3.5 h-3.5 text-[#E5A93D]" />
+                  <Brain className="w-3.5 h-3.5 text-accent-2" />
                   <span>
                     {isArabic ? "اسأل المساعد" : "Ask Copilot"}
                   </span>
@@ -2952,7 +2961,7 @@ function StudioWorkspaceInner({
             </div>
 
             {validationMenuOpen && validation && !validation.valid && (
-              <div className="w-72 sm:w-80 rounded-xl border border-rose-500/30 bg-white/95 dark:bg-[#0d1424]/95 backdrop-blur-xl shadow-2xl p-2 space-y-1 text-xs">
+              <div className="w-72 sm:w-80 rounded-xl border border-negative/30 bg-surface-raised shadow-[var(--elevation-2)] p-2 space-y-1 text-xs">
                 <div className="flex items-center justify-between px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-rose-400">
                   <span>
                     {isArabic ? "تفاصيل التحقق" : "Click an issue to focus node"}
@@ -3092,16 +3101,16 @@ function StudioWorkspaceInner({
 
       {/* Onboarding / New Flow Modal */}
       {showOnboarding && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-3xl rounded-2xl border border-gray-200 dark:border-white/15 bg-white dark:bg-[#0d1424] shadow-2xl overflow-hidden">
-            <div className="px-5 py-4 border-b border-gray-200 dark:border-white/10 flex items-center justify-between">
+        <div className="afab-overlay p-4">
+          <div className="afab-modal max-w-3xl !p-0 overflow-hidden">
+            <div className="px-5 py-4 border-b border-border flex items-center justify-between">
               <div>
-                <h2 className="text-base font-bold">
+                <h2 className="text-base font-semibold text-foreground">
                   {isArabic
                     ? "إنشاء تدفق قرار مالي"
                     : "Create Decision Flow"}
                 </h2>
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-muted-foreground">
                   {isArabic
                     ? "ابدأ من قالب جاهز أو صف سيناريو عملك للذكاء الاصطناعي."
                     : "Pick a validated template, describe your scenario to Gemma 4, or start blank."}
@@ -3110,7 +3119,7 @@ function StudioWorkspaceInner({
               <button
                 type="button"
                 onClick={() => setShowOnboarding(false)}
-                className="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-white/10"
+                className="afab-icon-btn"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -3118,9 +3127,9 @@ function StudioWorkspaceInner({
 
             <div className="p-5 space-y-5 max-h-[80vh] overflow-y-auto">
               {/* Highlighted Instant 14-Node Test Lab Banner */}
-              <div className="rounded-xl border border-[#E5A93D]/40 bg-[#E5A93D]/[0.07] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="rounded-lg border border-primary/35 bg-primary-soft/30 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="space-y-1">
-                  <div className="flex items-center gap-2 text-xs font-bold text-[#E5A93D]">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-primary-text">
                     <FlaskConical className="w-4 h-4" />
                     <span>
                       {isArabic
@@ -3128,7 +3137,7 @@ function StudioWorkspaceInner({
                         : "Interactive Simulation Test Lab (14-Node Pre-Wired Build)"}
                     </span>
                   </div>
-                  <p className="text-[11px] text-gray-600 dark:text-slate-300">
+                  <p className="text-[11px] text-text-secondary">
                     {isArabic
                       ? "ينشئ ويُشغّل مباشرة مساراً يجمع السجل الحي والتوظيف وصدمة الصرف -8% ومونت كارلو 1000 مسار وملخص Gemma AI."
                       : "Instantly spawns & runs a complete connected pipeline with Baseline, AR, -8% FX Stress, Hire Plan, 1,000-Path Monte Carlo & Gemma Brief."}
@@ -3139,7 +3148,7 @@ function StudioWorkspaceInner({
                     type="button"
                     disabled={launchingTestBuild || runningSimulation}
                     onClick={() => void handleLaunchTestBuild()}
-                    className="px-3.5 py-2 rounded-lg bg-[#E5A93D] hover:bg-[#d89b2d] text-slate-950 font-bold text-xs shrink-0 inline-flex items-center justify-center gap-1.5 disabled:opacity-50 shadow-lg"
+                    className="afab-btn-primary px-3.5 py-2 text-xs shrink-0"
                   >
                     {launchingTestBuild ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -3154,7 +3163,7 @@ function StudioWorkspaceInner({
                     type="button"
                     disabled={launchingTestBuild || runningSimulation}
                     onClick={() => void handleLaunchBadTestBuild()}
-                    className="px-3.5 py-2 rounded-lg border border-rose-500/40 bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 font-bold text-xs shrink-0 inline-flex items-center justify-center gap-1.5 disabled:opacity-50"
+                    className="afab-btn-danger px-3.5 py-2 text-xs shrink-0"
                   >
                     <AlertTriangle className="w-3.5 h-3.5" />
                     <span>
@@ -3164,9 +3173,9 @@ function StudioWorkspaceInner({
                 </div>
               </div>
 
-              <div className="rounded-xl border border-fuchsia-500/25 bg-fuchsia-500/5 p-4 space-y-2.5">
-                <div className="flex items-center gap-2 text-xs font-bold text-fuchsia-500">
-                  <Sparkles className="w-4 h-4" />
+              <div className="rounded-lg border border-accent-2/30 bg-accent-2-soft/30 p-4 space-y-2.5">
+                <div className="flex items-center gap-2 text-xs font-semibold text-accent-2">
+                  <Brain className="w-4 h-4" />
                   <span>
                     {isArabic
                       ? "بناء تلقائي عبر Gemma 4"
@@ -3183,18 +3192,18 @@ function StudioWorkspaceInner({
                         ? "مثال: توظيف مطورين براتب 3200 واختبار انخفاض الإيرادات 10%..."
                         : "e.g., Hire 2 developers at $3,500/mo, launch campaign with 12% uplift..."
                     }
-                    className="flex-1 rounded-lg border border-gray-300 dark:border-white/15 bg-white dark:bg-black/40 px-3 py-2 text-xs focus:outline-none focus:border-fuchsia-500"
+                    className="flex-1 afab-input px-3 py-2 text-xs"
                   />
                   <button
                     type="button"
                     disabled={!onboardingPrompt.trim() || aiLoading}
                     onClick={() => handleAiCompose(onboardingPrompt.trim())}
-                    className="px-4 py-2 rounded-lg bg-[#E5A93D] text-slate-950 font-bold text-xs disabled:opacity-50 inline-flex items-center justify-center gap-1.5"
+                    className="afab-btn-primary px-4 py-2 text-xs shrink-0"
                   >
                     {aiLoading ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
                     ) : (
-                      <Sparkles className="w-3.5 h-3.5" />
+                      <Wand2 className="w-3.5 h-3.5" />
                     )}
                     <span>{isArabic ? "توليد" : "Generate Flow"}</span>
                   </button>
@@ -3203,7 +3212,7 @@ function StudioWorkspaceInner({
 
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-gray-500">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                     {isArabic ? "القوالب الجاهزة" : "Validated Templates"}
                   </h3>
                   <button
@@ -3214,7 +3223,7 @@ function StudioWorkspaceInner({
                         sourceType: "BLANK",
                       })
                     }
-                    className="text-xs font-semibold text-[#E5A93D] hover:underline flex items-center gap-1"
+                    className="text-xs font-semibold text-primary-text hover:underline flex items-center gap-1"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     {isArabic ? "لوحة فارغة" : "Start Blank"}
@@ -3231,17 +3240,17 @@ function StudioWorkspaceInner({
                           templateKey: tpl.key,
                         })
                       }
-                      className="text-start rounded-xl border border-gray-200 dark:border-white/10 hover:border-[#E5A93D] bg-gray-50/70 dark:bg-white/[0.03] p-3 transition-colors"
+                      className="text-start rounded-lg border border-border hover:border-primary/50 bg-surface-subtle p-3 transition-colors"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-bold">
+                        <span className="text-xs font-semibold text-foreground">
                           {isArabic ? tpl.titleAr : tpl.titleEn}
                         </span>
-                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500 font-semibold">
+                        <span className="afab-badge-positive text-[10px] tabular-nums">
                           {tpl.recommendedHorizonMonths}M
                         </span>
                       </div>
-                      <p className="text-[11px] text-gray-500 mt-1 line-clamp-2">
+                      <p className="text-[11px] text-muted-foreground mt-1 line-clamp-2">
                         {isArabic ? tpl.descriptionAr : tpl.descriptionEn}
                       </p>
                     </button>
@@ -3255,11 +3264,11 @@ function StudioWorkspaceInner({
 
       {/* Versions Modal */}
       {versionsModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-lg rounded-2xl border border-gray-200 dark:border-white/15 bg-white dark:bg-[#0d1424] shadow-2xl overflow-hidden">
-            <div className="px-4 py-3 border-b border-gray-200 dark:border-white/10 flex items-center justify-between">
-              <h3 className="text-sm font-bold flex items-center gap-2">
-                <History className="w-4 h-4 text-[#E5A93D]" />
+        <div className="afab-overlay p-4">
+          <div className="afab-modal max-w-lg !p-0 overflow-hidden">
+            <div className="px-4 py-3 border-b border-border flex items-center justify-between">
+              <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
+                <History className="w-4 h-4 text-primary-text" />
                 {isArabic ? "سجل النسخ" : "Version Snapshots"}
               </h3>
               <button
@@ -3293,7 +3302,7 @@ function StudioWorkspaceInner({
                     <button
                       type="button"
                       onClick={() => handleRestoreVersion(ver.id)}
-                      className="px-2.5 py-1.5 rounded-lg bg-[#E5A93D]/15 text-[#E5A93D] text-xs font-semibold hover:bg-[#E5A93D]/25"
+                      className="afab-btn-soft px-2.5 py-1.5 text-xs"
                     >
                       {isArabic ? "استعادة" : "Restore"}
                     </button>
@@ -3307,11 +3316,11 @@ function StudioWorkspaceInner({
 
       {/* Compare Runs Modal */}
       {compareModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-4xl rounded-2xl border border-gray-200 dark:border-white/15 bg-white dark:bg-[#0d1424] shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
-            <div className="px-5 py-3.5 border-b border-gray-200 dark:border-white/10 flex items-center justify-between shrink-0">
-              <h3 className="text-sm font-bold flex items-center gap-2">
-                <GitCompare className="w-4 h-4 text-[#E5A93D]" />
+        <div className="afab-overlay p-4">
+          <div className="afab-modal max-w-4xl !p-0 overflow-hidden flex flex-col max-h-[88vh]">
+            <div className="px-5 py-3.5 border-b border-border flex items-center justify-between shrink-0">
+              <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
+                <GitCompare className="w-4 h-4 text-primary-text" />
                 {isArabic
                   ? "مقارنة تشغيلات الاستوديو"
                   : "Compare Studio Runs & Variants"}
@@ -3340,10 +3349,10 @@ function StudioWorkspaceInner({
                       return (
                         <label
                           key={r.id}
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs cursor-pointer ${
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border text-xs cursor-pointer ${
                             checked
-                              ? "border-[#E5A93D] bg-[#E5A93D]/10 font-semibold"
-                              : "border-gray-200 dark:border-white/10"
+                              ? "border-primary bg-primary-soft font-semibold text-foreground"
+                              : "border-border text-text-secondary"
                           }`}
                         >
                           <input
@@ -3373,7 +3382,7 @@ function StudioWorkspaceInner({
                         compareLoading || selectedCompareRunIds.length < 2
                       }
                       onClick={handleExecuteCompare}
-                      className="px-3 py-1.5 rounded-lg bg-[#E5A93D] text-slate-950 font-bold text-xs disabled:opacity-50 inline-flex items-center gap-1"
+                      className="afab-btn-primary px-3 py-1.5 text-xs"
                     >
                       {compareLoading ? (
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -3414,15 +3423,10 @@ function StudioWorkspaceInner({
                               <CartesianGrid strokeDasharray="3 3" opacity={0.18} />
                               <XAxis dataKey="month" tick={{ fontSize: 10 }} />
                               <YAxis tick={{ fontSize: 10 }} width={62} />
-                              <ReferenceLine y={0} stroke="#f43f5e" />
+                              <ReferenceLine y={0} stroke={chartSemantic.negative} />
                               <Tooltip {...chartTooltipStyle} />
                               {compareResult.columns.map((col, cIdx) => {
-                                const colors = [
-                                  "#E5A93D",
-                                  "#10b981",
-                                  "#6366f1",
-                                  "#ec4899",
-                                ];
+                                const colors = CHART_SERIES;
                                 return (
                                   <Line
                                     key={col.runId}

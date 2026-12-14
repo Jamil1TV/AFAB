@@ -105,10 +105,10 @@ export function StudioShareModal({
   return (
     <div
       dir={isArabic ? "rtl" : "ltr"}
-      className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
+      className="afab-overlay p-4"
     >
-      <div className="w-full max-w-lg rounded-2xl border border-gray-200 dark:border-white/10 bg-white dark:bg-[#0f172a] shadow-2xl overflow-hidden">
-        <div className="px-5 py-4 border-b border-gray-200 dark:border-white/10 flex items-center justify-between">
+      <div className="afab-modal max-w-lg !p-0 overflow-hidden">
+        <div className="px-5 py-4 border-b border-border flex items-center justify-between">
           <div className="flex items-center gap-2 font-bold text-sm text-gray-900 dark:text-white">
             <Download className="h-4 w-4 text-[var(--primary)]" />
             <span>
@@ -155,7 +155,7 @@ export function StudioShareModal({
                 {exportingFmt === "XLSX" ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
-                  <FileSpreadsheet className="h-4 w-4 text-indigo-500" />
+                  <FileSpreadsheet className="h-4 w-4 text-primary-text" />
                 )}
                 <span>XLSX</span>
               </button>
@@ -203,12 +203,12 @@ export function StudioShareModal({
               <select
                 value={expiresHours}
                 onChange={(e) => setExpiresHours(Number(e.target.value))}
-                className="rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-[#0f172a] text-gray-900 dark:text-slate-100 dark:[color-scheme:dark] px-3 py-1.5 text-xs"
+                className="afab-select px-3 py-1.5 text-xs"
               >
-                <option value={12} className="bg-white text-gray-900 dark:bg-[#0f172a] dark:text-slate-100">12h</option>
-                <option value={24} className="bg-white text-gray-900 dark:bg-[#0f172a] dark:text-slate-100">24h</option>
-                <option value={48} className="bg-white text-gray-900 dark:bg-[#0f172a] dark:text-slate-100">48h</option>
-                <option value={168} className="bg-white text-gray-900 dark:bg-[#0f172a] dark:text-slate-100">7d</option>
+                <option value={12} className="bg-surface-raised text-foreground">12h</option>
+                <option value={24} className="bg-surface-raised text-foreground">24h</option>
+                <option value={48} className="bg-surface-raised text-foreground">48h</option>
+                <option value={168} className="bg-surface-raised text-foreground">7d</option>
               </select>
               <button
                 type="button"

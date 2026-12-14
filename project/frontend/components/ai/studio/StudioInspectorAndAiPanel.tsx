@@ -11,7 +11,6 @@ import {
   GitFork,
   Loader2,
   Sliders,
-  Sparkles,
   Trash2,
   Wand2,
   X,
@@ -98,22 +97,22 @@ export function StudioInspectorAndAiPanel({
     <aside
       dir={isArabic ? "rtl" : "ltr"}
       aria-label={isArabic ? "فاحص العقدة والمساعد الذكي" : "Inspector & AI Assistant"}
-      className="w-[300px] xl:w-[320px] shrink-0 border-s border-gray-200 dark:border-white/[0.08] bg-white/95 dark:bg-[#090f1e]/95 backdrop-blur-md flex flex-col h-full overflow-hidden z-30 max-2xl:absolute max-2xl:inset-y-0 max-2xl:end-0 max-2xl:shadow-2xl"
+      className="w-[300px] xl:w-[320px] shrink-0 border-s border-border bg-surface flex flex-col h-full overflow-hidden z-30 max-2xl:absolute max-2xl:inset-y-0 max-2xl:end-0 max-2xl:shadow-[var(--elevation-2)]"
     >
       {/* Clean Contextual Header with Close Button */}
-      <div className="px-3.5 py-2.5 border-b border-gray-200 dark:border-white/[0.08] flex items-center justify-between gap-2">
+      <div className="px-3.5 py-2.5 border-b border-border flex items-center justify-between gap-2">
         <div className="min-w-0">
           {effectiveTab === "ai" ? (
-            <div className="flex items-center gap-1.5 text-xs font-bold text-gray-900 dark:text-white">
-              <Sparkles className="h-3.5 w-3.5 text-[#E5A93D]" />
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
+              <Brain className="h-3.5 w-3.5 text-accent-2" />
               <span>{isArabic ? "مساعد Gemma 4" : "AFAB AI Studio"}</span>
             </div>
           ) : selectedNode && descriptor ? (
             <div className="min-w-0">
-              <div className="text-xs font-bold text-gray-900 dark:text-white truncate">
+              <div className="text-xs font-semibold text-foreground truncate">
                 {resolveStudioNodeTitle(selectedNode, descriptor, isArabic)}
               </div>
-              <div className="text-[10px] text-emerald-500 font-medium">
+              <div className="text-[10px] text-positive font-medium">
                 ●{" "}
                 {isArabic
                   ? STUDIO_CATEGORY_STYLES[descriptor.category].labelAr
@@ -121,7 +120,7 @@ export function StudioInspectorAndAiPanel({
               </div>
             </div>
           ) : (
-            <span className="text-xs font-semibold text-gray-500">
+            <span className="text-xs font-semibold text-muted-foreground">
               {isArabic ? "فاحص النموذج" : "Node Inspector"}
             </span>
           )}
@@ -130,14 +129,14 @@ export function StudioInspectorAndAiPanel({
           type="button"
           onClick={onClosePanel}
           aria-label={isArabic ? "إغلاق" : "Close inspector"}
-          className="p-1 rounded-lg text-gray-400 hover:text-gray-700 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/10"
+          className="afab-icon-btn"
         >
           <X className="h-4 w-4" />
         </button>
       </div>
 
       {/* Stitch 3-Tab Underline Switcher */}
-      <div className="grid grid-cols-3 border-b border-gray-200 dark:border-white/[0.08] px-2 pt-1 text-[11px] font-semibold">
+      <div className="grid grid-cols-3 border-b border-border px-2 pt-1 text-[11px] font-semibold">
         <button
           type="button"
           onClick={() => {
@@ -146,8 +145,8 @@ export function StudioInspectorAndAiPanel({
           }}
           className={`py-2 flex items-center justify-center gap-1 border-b-2 transition-colors ${
             effectiveTab === "config"
-              ? "border-[#E5A93D] text-gray-900 dark:text-white"
-              : "border-transparent text-gray-500 hover:text-gray-800 dark:hover:text-slate-200"
+              ? "border-primary text-foreground"
+              : "border-transparent text-muted-foreground hover:text-foreground"
           }`}
         >
           <Sliders className="h-3 w-3" />
@@ -161,8 +160,8 @@ export function StudioInspectorAndAiPanel({
           }}
           className={`py-2 flex items-center justify-center gap-1 border-b-2 transition-colors ${
             effectiveTab === "ports"
-              ? "border-[#E5A93D] text-gray-900 dark:text-white"
-              : "border-transparent text-gray-500 hover:text-gray-800 dark:hover:text-slate-200"
+              ? "border-primary text-foreground"
+              : "border-transparent text-muted-foreground hover:text-foreground"
           }`}
         >
           <GitFork className="h-3 w-3" />
@@ -176,11 +175,11 @@ export function StudioInspectorAndAiPanel({
           }}
           className={`py-2 flex items-center justify-center gap-1 border-b-2 transition-colors ${
             effectiveTab === "ai"
-              ? "border-fuchsia-500 text-fuchsia-600 dark:text-fuchsia-300"
-              : "border-transparent text-gray-500 hover:text-gray-800 dark:hover:text-slate-200"
+              ? "border-accent-2 text-accent-2"
+              : "border-transparent text-muted-foreground hover:text-foreground"
           }`}
         >
-          <Sparkles className="h-3 w-3" />
+          <Brain className="h-3 w-3" />
           <span>{isArabic ? "الذكاء" : "AI Advice"}</span>
         </button>
       </div>
@@ -192,7 +191,7 @@ export function StudioInspectorAndAiPanel({
             <>
               <div className="space-y-2.5">
                 <div>
-                  <label className="text-[10px] font-bold uppercase tracking-wider text-gray-500 block mb-1">
+                  <label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground block mb-1">
                     {isArabic ? "اسم العقدة" : "Display Label"}
                   </label>
                   <input
@@ -201,10 +200,10 @@ export function StudioInspectorAndAiPanel({
                     onChange={(e) =>
                       onUpdateNodeLabel(selectedNode.id, e.target.value)
                     }
-                    className="w-full rounded-lg border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-white/[0.04] px-2.5 py-1.5 text-xs font-semibold focus:outline-none focus:border-[#E5A93D]"
+                    className="afab-input px-2.5 py-1.5 text-xs font-semibold"
                   />
                 </div>
-                <p className="text-[11px] text-gray-500 dark:text-slate-400 leading-relaxed">
+                <p className="text-[11px] text-muted-foreground leading-relaxed">
                   {isArabic ? descriptor.descriptionAr : descriptor.descriptionEn}
                 </p>
               </div>
@@ -216,8 +215,8 @@ export function StudioInspectorAndAiPanel({
                       key={idx}
                       className={`p-2 rounded-lg border text-[11px] flex items-start gap-2 ${
                         iss.severity === "ERROR"
-                          ? "border-rose-500/40 bg-rose-500/10 text-rose-600 dark:text-rose-300"
-                          : "border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-300"
+                          ? "border-negative/35 bg-negative-soft text-negative"
+                          : "border-warning/35 bg-warning-soft text-warning"
                       }`}
                     >
                       <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
@@ -231,7 +230,7 @@ export function StudioInspectorAndAiPanel({
                 <button
                   type="button"
                   onClick={() => onOpenImportWizard(selectedNode.id)}
-                  className="w-full py-2 px-3 rounded-lg border border-dashed border-[#E5A93D]/60 bg-[#E5A93D]/5 hover:bg-[#E5A93D]/15 text-xs font-semibold text-[#b77c15] dark:text-[#E5A93D] flex items-center justify-center gap-2"
+                  className="w-full py-2 px-3 rounded-lg border border-dashed border-primary/50 bg-primary-soft/30 hover:bg-primary-soft/60 text-xs font-semibold text-primary-text flex items-center justify-center gap-2"
                 >
                   <FileSpreadsheet className="h-4 w-4" />
                   <span>
@@ -280,13 +279,13 @@ export function StudioInspectorAndAiPanel({
                                 e.target.value
                               )
                             }
-                            className="w-full rounded-lg border border-gray-200 dark:border-white/10 bg-white dark:bg-[#0f172a] text-gray-900 dark:text-slate-100 dark:[color-scheme:dark] px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#E5A93D]"
+                            className="afab-select w-full px-2.5 py-1.5 text-xs"
                           >
                             {param.options.map((o) => (
                               <option
                                 key={o.value}
                                 value={o.value}
-                                className="bg-white text-gray-900 dark:bg-[#0f172a] dark:text-slate-100"
+                                className="bg-surface-raised text-foreground"
                               >
                                 {isArabic ? o.labelAr : o.labelEn}
                               </option>
@@ -304,9 +303,9 @@ export function StudioInspectorAndAiPanel({
                                   e.target.checked
                                 )
                               }
-                              className="rounded accent-[#E5A93D]"
+                              className="rounded accent-primary"
                             />
-                            <span className="text-gray-600 dark:text-slate-300">
+                            <span className="text-text-secondary">
                               {isArabic ? "مفعّل" : "Enabled"}
                             </span>
                           </label>
@@ -322,7 +321,7 @@ export function StudioInspectorAndAiPanel({
                                 e.target.value
                               )
                             }
-                            className="w-full rounded-lg border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-white/[0.04] px-2.5 py-1.5 text-xs font-mono"
+                            className="afab-input px-2.5 py-1.5 text-xs font-mono"
                           />
                         ) : param.dataType === "NUMBER" ||
                           param.dataType === "PERCENTAGE" ||
@@ -344,7 +343,7 @@ export function StudioInspectorAndAiPanel({
                                 Number.isFinite(parsed) ? parsed : 0
                               );
                             }}
-                            className="w-full rounded-lg border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-white/[0.04] px-2.5 py-1.5 text-xs font-mono focus:outline-none focus:border-[#E5A93D]"
+                            className="afab-input px-2.5 py-1.5 text-xs font-mono tabular-nums"
                           />
                         ) : (
                           <input
@@ -378,22 +377,22 @@ export function StudioInspectorAndAiPanel({
                     type="checkbox"
                     checked={Boolean(selectedNode.disabled)}
                     onChange={() => onToggleBypass(selectedNode.id)}
-                    className="rounded accent-[#E5A93D]"
+                    className="rounded accent-primary"
                   />
                 </label>
               )}
 
               {/* Quick AI Callout Card inside Inspector */}
-              <div className="rounded-xl border border-fuchsia-500/25 bg-fuchsia-500/[0.05] p-3 space-y-2">
-                <div className="flex items-center gap-1.5 text-[11px] font-bold text-fuchsia-600 dark:text-fuchsia-300">
-                  <Sparkles className="h-3.5 w-3.5" />
+              <div className="rounded-lg border border-accent-2/30 bg-accent-2-soft/30 p-3 space-y-2">
+                <div className="flex items-center gap-1.5 text-[11px] font-semibold text-accent-2">
+                  <Brain className="h-3.5 w-3.5" />
                   <span>{isArabic ? "تحليل سريع من Gemma 4" : "AFAB AI Quick Check"}</span>
                 </div>
                 <button
                   type="button"
                   disabled={aiLoading}
                   onClick={() => onAiExplainNode(selectedNode.id)}
-                  className="w-full py-1.5 px-2.5 rounded-lg bg-fuchsia-600/15 hover:bg-fuchsia-600/25 text-fuchsia-700 dark:text-fuchsia-200 text-[11px] font-semibold transition-colors"
+                  className="w-full py-1.5 px-2.5 rounded-md bg-accent-2-soft hover:bg-accent-2/20 text-accent-2 text-[11px] font-semibold transition-colors"
                 >
                   {isArabic
                     ? "اشرح أثر هذه العقدة على السيولة →"
@@ -490,9 +489,9 @@ export function StudioInspectorAndAiPanel({
 
         {effectiveTab === "ai" && (
           <div className="space-y-3.5">
-            <div className="rounded-xl border border-fuchsia-500/25 bg-fuchsia-500/[0.05] p-3 space-y-2">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-gray-900 dark:text-white">
-                <Brain className="h-3.5 w-3.5 text-fuchsia-500" />
+            <div className="rounded-lg border border-accent-2/30 bg-accent-2-soft/30 p-3 space-y-2">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
+                <Brain className="h-3.5 w-3.5 text-accent-2" />
                 <span>
                   {isArabic ? "بناء تدفق من وصف نصي" : "Describe → Draft Flow"}
                 </span>
@@ -506,13 +505,13 @@ export function StudioInspectorAndAiPanel({
                     ? "مثال: نموذج 12 شهراً لتوظيف مهندسين وزيادة التسويق 15%..."
                     : "e.g., 12-month expansion hiring 2 devs with 15% marketing boost..."
                 }
-                className="w-full rounded-lg border border-gray-200 dark:border-white/10 bg-white dark:bg-slate-950/60 px-2.5 py-2 text-xs"
+                className="afab-input px-2.5 py-2 text-xs"
               />
               <button
                 type="button"
                 disabled={aiLoading || !composePrompt.trim()}
                 onClick={() => onAiCompose(composePrompt)}
-                className="w-full py-1.5 px-3 rounded-lg bg-[#E5A93D] text-slate-950 text-xs font-bold hover:bg-[#d89b2d] disabled:opacity-50 flex items-center justify-center gap-1.5"
+                className="afab-btn-primary w-full py-1.5 px-3 text-xs"
               >
                 {aiLoading ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -528,14 +527,14 @@ export function StudioInspectorAndAiPanel({
                 type="button"
                 disabled={aiLoading}
                 onClick={() => onAiSuggestPatches()}
-                className="p-2.5 rounded-lg border border-gray-200 dark:border-white/10 hover:border-fuchsia-500/50 text-start text-xs font-semibold flex items-center justify-between"
+                className="p-2.5 rounded-lg border border-border hover:border-accent-2/50 text-start text-xs font-semibold flex items-center justify-between transition-colors"
               >
                 <span>
                   {isArabic
                     ? "تشخيص النموذج واقتراح تعديلات"
                     : "Diagnose & Suggest Patches"}
                 </span>
-                <Sparkles className="h-3.5 w-3.5 text-fuchsia-400" />
+                <Wand2 className="h-3.5 w-3.5 text-accent-2" />
               </button>
 
               <div className="flex gap-1.5">
@@ -552,13 +551,13 @@ export function StudioInspectorAndAiPanel({
                       ? "اسأل عن النتائج..."
                       : "Ask how results were computed..."
                   }
-                  className="flex-1 rounded-lg border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-white/[0.04] px-2.5 py-1.5 text-xs"
+                  className="flex-1 afab-input px-2.5 py-1.5 text-xs"
                 />
                 <button
                   type="button"
                   disabled={aiLoading}
                   onClick={() => onAiExplainNode(selectedNode?.id, explainQ)}
-                  className="px-2.5 py-1.5 rounded-lg border border-gray-200 dark:border-white/10 text-xs font-semibold hover:border-[#E5A93D]"
+                  className="afab-btn-secondary px-2.5 py-1.5 text-xs"
                 >
                   {isArabic ? "اشرح" : "Ask"}
                 </button>
@@ -568,33 +567,33 @@ export function StudioInspectorAndAiPanel({
                 type="button"
                 disabled={aiLoading}
                 onClick={onAiDocumentRun}
-                className="p-2.5 rounded-lg border border-gray-200 dark:border-white/10 hover:border-fuchsia-500/50 text-start text-xs font-semibold flex items-center justify-between"
+                className="p-2.5 rounded-lg border border-border hover:border-accent-2/50 text-start text-xs font-semibold flex items-center justify-between transition-colors"
               >
                 <span>
                   {isArabic
                     ? "توثيق التقرير التنفيذي"
                     : "Document Run Brief"}
                 </span>
-                <FileText className="h-3.5 w-3.5 text-gray-400" />
+                <FileText className="h-3.5 w-3.5 text-muted-foreground" />
               </button>
             </div>
 
             {aiProposal && (
-              <div className="rounded-xl border border-fuchsia-500/35 bg-white dark:bg-[#0d1424] p-3 space-y-2.5 shadow-md">
+              <div className="rounded-lg border border-accent-2/35 bg-surface-raised p-3 space-y-2.5 shadow-sm">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[10.5px] font-bold text-fuchsia-500">
+                  <span className="text-[10.5px] font-semibold text-accent-2">
                     {aiProposal.intent}
                   </span>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-gray-100 dark:bg-white/10 text-gray-500 dark:text-slate-300 font-mono">
+                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-surface-subtle text-muted-foreground font-mono">
                     {aiProposal.aiModel || "fallback"}
                   </span>
                 </div>
-                <p className="text-xs text-gray-800 dark:text-slate-200 leading-relaxed whitespace-pre-wrap">
+                <p className="text-xs text-foreground leading-relaxed whitespace-pre-wrap">
                   {aiProposal.summary}
                 </p>
 
                 {aiProposal.warnings?.length > 0 && (
-                  <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-2 space-y-1 text-[10.5px] text-amber-600 dark:text-amber-300">
+                  <div className="rounded-lg border border-warning/30 bg-warning-soft p-2 space-y-1 text-[10.5px] text-warning">
                     {aiProposal.warnings.slice(0, 4).map((w, wi) => (
                       <div key={wi}>• {w}</div>
                     ))}
@@ -606,9 +605,9 @@ export function StudioInspectorAndAiPanel({
                     {aiProposal.patches.map((patch, idx) => (
                       <div
                         key={idx}
-                        className="p-2 rounded-lg border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-black/30 space-y-1 text-[11px]"
+                        className="p-2 rounded-lg border border-border bg-surface-subtle space-y-1 text-[11px]"
                       >
-                        <div className="flex items-center justify-between gap-1.5 font-semibold text-gray-900 dark:text-slate-100">
+                        <div className="flex items-center justify-between gap-1.5 font-semibold text-foreground">
                           <span className="truncate">
                             {patch.op === "ADD_NODE"
                               ? `+ ${patch.nodeToAdd?.label || patch.targetNodeType}`
@@ -618,7 +617,7 @@ export function StudioInspectorAndAiPanel({
                               ? `✂ ${patch.targetNodeId} (${patch.parameterKey || ""})`
                               : `${patch.targetNodeId} · ${patch.parameterKey || patch.op}`}
                           </span>
-                          <span className="text-[9px] px-1 py-0.5 rounded bg-fuchsia-500/10 text-fuchsia-400 font-mono shrink-0">
+                          <span className="text-[9px] px-1 py-0.5 rounded bg-accent-2-soft text-accent-2 font-mono shrink-0">
                             {patch.op}
                           </span>
                         </div>

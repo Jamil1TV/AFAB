@@ -6,7 +6,7 @@ import {
   ChevronRight,
   Plus,
   Search,
-  Sparkles,
+  Layers,
   Star,
 } from "lucide-react";
 import type {
@@ -97,12 +97,12 @@ export function StudioLibrarySidebar({
       data-studio-tour="palette"
       dir={isArabic ? "rtl" : "ltr"}
       aria-label={isArabic ? "مكتبة العقد المالية" : "Financial Node Library"}
-      className="w-[214px] xl:w-[236px] shrink-0 border-e border-gray-200 dark:border-white/[0.08] bg-white/95 dark:bg-[#090f1e]/95 backdrop-blur-md flex flex-col h-full overflow-hidden z-20 max-lg:absolute max-lg:inset-y-0 max-lg:start-0 max-lg:shadow-2xl"
+      className="w-[214px] xl:w-[236px] shrink-0 border-e border-border bg-sidebar flex flex-col h-full overflow-hidden z-20 max-lg:absolute max-lg:inset-y-0 max-lg:start-0 max-lg:shadow-[var(--elevation-2)]"
     >
       {/* Compact Search Header */}
-      <div className="p-2.5 border-b border-gray-200 dark:border-white/[0.08]">
+      <div className="p-2.5 border-b border-border">
         <div className="relative">
-          <Search className="h-3.5 w-3.5 text-gray-400 absolute top-2.5 start-2.5" />
+          <Search className="h-3.5 w-3.5 text-muted-foreground absolute top-2.5 start-2.5" />
           <input
             type="text"
             value={search}
@@ -110,7 +110,7 @@ export function StudioLibrarySidebar({
             placeholder={
               isArabic ? "بحث في العقد..." : "Filter blocks..."
             }
-            className="w-full rounded-lg border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-white/[0.04] ps-8 pe-2.5 py-1.5 text-xs focus:outline-none focus:border-[#E5A93D]/60"
+            className="afab-input ps-8 pe-2.5 py-1.5 text-xs"
           />
         </div>
       </div>
@@ -120,7 +120,7 @@ export function StudioLibrarySidebar({
         {/* Favorites as Compact Draggable Quick-Add Chips */}
         {!search && favoriteDescriptors.length > 0 && (
           <div className="space-y-1.5">
-            <div className="px-1.5 text-[10px] font-bold uppercase tracking-wider text-amber-500 flex items-center gap-1">
+            <div className="px-1.5 text-[10px] font-semibold uppercase tracking-wider text-warning flex items-center gap-1">
               <Star className="h-2.5 w-2.5 fill-current" />
               <span>{isArabic ? "إضافة سريعة" : "Quick Add"}</span>
             </div>
@@ -134,18 +134,18 @@ export function StudioLibrarySidebar({
                     onDragStart={(e) => handleDragStart(e, d)}
                     onClick={() => onAddNode(d)}
                     title={isArabic ? d.descriptionAr : d.descriptionEn}
-                    className="group flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-lg border border-amber-500/20 bg-amber-500/[0.04] hover:border-[#E5A93D]/55 hover:bg-amber-500/10 cursor-pointer transition-all"
+                    className="group flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-lg border border-primary/25 bg-primary-soft/30 hover:border-primary/50 hover:bg-primary-soft/60 cursor-pointer transition-colors"
                   >
                     <div className="flex items-center gap-2 min-w-0 flex-1">
                       <span
                         className="h-2 w-2 rounded-full shrink-0"
                         style={{ backgroundColor: st.accentHex }}
                       />
-                      <span className="text-[11px] font-semibold text-gray-800 dark:text-slate-100 truncate">
+                      <span className="text-[11px] font-semibold text-foreground truncate">
                         {isArabic ? d.titleAr : d.titleEn}
                       </span>
                     </div>
-                    <Plus className="h-3 w-3 text-[#E5A93D] opacity-80 group-hover:opacity-100 shrink-0" />
+                    <Plus className="h-3 w-3 text-primary-text opacity-80 group-hover:opacity-100 shrink-0" />
                   </div>
                 );
               })}
@@ -207,9 +207,9 @@ export function StudioLibrarySidebar({
 
         {/* Compact Quick Templates at Bottom */}
         {!search && templates.length > 0 && (
-          <div className="pt-2 border-t border-gray-200 dark:border-white/[0.07] space-y-1.5">
-            <div className="px-1.5 text-[10px] font-bold uppercase tracking-wider text-[var(--primary)] flex items-center gap-1">
-              <Sparkles className="h-2.5 w-2.5" />
+          <div className="pt-2 border-t border-border space-y-1.5">
+            <div className="px-1.5 text-[10px] font-semibold uppercase tracking-wider text-primary-text flex items-center gap-1">
+              <Layers className="h-2.5 w-2.5" />
               <span>{isArabic ? "قوالب فورية" : "Starter Templates"}</span>
             </div>
             <div className="space-y-1">
@@ -219,7 +219,7 @@ export function StudioLibrarySidebar({
                   type="button"
                   onClick={() => onLoadTemplate(t.key)}
                   title={isArabic ? t.descriptionAr : t.descriptionEn}
-                  className="w-full text-start text-[11px] px-2.5 py-1.5 rounded-lg border border-gray-200/80 dark:border-white/[0.08] bg-gray-50/70 dark:bg-white/[0.03] hover:border-[#E5A93D]/60 text-gray-700 dark:text-slate-200 truncate transition-colors"
+                  className="w-full text-start text-[11px] px-2.5 py-1.5 rounded-lg border border-border bg-surface hover:border-primary/50 text-text-secondary hover:text-foreground truncate transition-colors"
                 >
                   {isArabic ? t.titleAr : t.titleEn}
                 </button>
@@ -280,7 +280,7 @@ function NodePaletteRow({
           type="button"
           onClick={() => onAddNode(desc)}
           aria-label={isArabic ? "إضافة العقدة" : "Add node"}
-          className="p-0.5 rounded bg-[#E5A93D]/15 text-[#b77c15] dark:text-[#E5A93D] hover:bg-[#E5A93D] hover:text-slate-950 transition-colors"
+          className="p-0.5 rounded bg-primary-soft text-primary-text hover:bg-primary hover:text-primary-foreground transition-colors"
         >
           <Plus className="h-3 w-3" />
         </button>

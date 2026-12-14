@@ -16,7 +16,6 @@ import {
   PlayCircle,
   Power,
   Sliders,
-  Sparkles,
   Trash2,
   XCircle,
 } from "lucide-react";
@@ -157,18 +156,18 @@ export const FinancialStudioNode = memo(function FinancialStudioNode({
   const metricPreview = formatTracePreview(trace, isArabic);
 
   const ringClass = isGhost
-    ? "border-[#E5A93D] border-dashed ring-2 ring-[#E5A93D]/35 bg-[#E5A93D]/[0.05] shadow-[0_0_24px_rgba(229,169,61,0.22)] opacity-90"
+    ? "border-primary border-dashed ring-2 ring-primary/30 bg-primary-soft/30 opacity-90"
     : selected
-    ? "border-[#E5A93D] ring-2 ring-[#E5A93D]/40 shadow-[0_0_26px_rgba(229,169,61,0.18)]"
+    ? "border-primary ring-2 ring-primary/35"
     : status === "failed"
-    ? "border-rose-500/80 ring-1 ring-rose-500/30 shadow-[0_8px_24px_rgba(244,63,94,0.10)]"
+    ? "border-negative/80 ring-1 ring-negative/25"
     : status === "warning"
-    ? "border-amber-400/75 ring-1 ring-amber-400/25 shadow-[0_8px_24px_rgba(245,158,11,0.08)]"
+    ? "border-warning/75 ring-1 ring-warning/25"
     : status === "running"
-    ? "border-[var(--primary)] ring-2 ring-[var(--primary)]/40 animate-pulse"
+    ? "border-primary ring-2 ring-primary/35 motion-safe:animate-pulse"
     : status === "succeeded"
-    ? "border-emerald-500/50 shadow-[0_0_20px_rgba(16,185,129,0.10)]"
-    : "border-gray-200/90 dark:border-white/[0.12] hover:border-gray-300 dark:hover:border-white/25";
+    ? "border-positive/50"
+    : "border-border hover:border-border-strong";
 
   const inputs = descriptor?.inputs || [];
   const outputs = descriptor?.outputs || [];
@@ -176,21 +175,21 @@ export const FinancialStudioNode = memo(function FinancialStudioNode({
 
   return (
     <div
-      className={`group relative w-[282px] sm:w-[292px] rounded-2xl border bg-white/95 dark:bg-[#0c1322]/95 shadow-xl backdrop-blur-md transition-all ${ringClass} ${
+      className={`group relative w-[282px] sm:w-[292px] rounded-xl border bg-surface shadow-sm transition-colors ${ringClass} ${
         studioNode.disabled ? "opacity-55 border-dashed" : ""
       }`}
     >
       {/* Ghost AI Preview Strip */}
       {isGhost && (
-        <div className="absolute -top-6 start-2 px-2 py-0.5 rounded-md bg-[#E5A93D] text-slate-950 text-[9.5px] font-bold tracking-wide shadow-md z-30 flex items-center gap-1">
-          <Sparkles className="h-2.5 w-2.5" />
+        <div className="absolute -top-6 start-2 px-2 py-0.5 rounded-md bg-primary text-primary-foreground text-[9.5px] font-semibold tracking-wide shadow-sm z-30 flex items-center gap-1">
+          <Brain className="h-2.5 w-2.5" />
           <span>{isArabic ? "معاينة الربط التلقائي" : "AI WIRE PREVIEW"}</span>
         </div>
       )}
 
       {/* Quick Floating Hover Action Strip */}
       {!isGhost && (
-        <div className="nodrag nopan opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity flex items-center gap-0.5 absolute -top-9 end-2 px-1.5 py-0.5 rounded-lg bg-white/95 dark:bg-[#11192e]/95 border border-gray-200 dark:border-white/15 shadow-lg z-30 backdrop-blur-md">
+        <div className="nodrag nopan opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity flex items-center gap-0.5 absolute -top-9 end-2 px-1.5 py-0.5 rounded-lg bg-surface-raised border border-border shadow-[var(--elevation-2)] z-30">
         {onAskAiExplain && (
           <button
             type="button"
@@ -199,9 +198,9 @@ export const FinancialStudioNode = memo(function FinancialStudioNode({
               e.stopPropagation();
               onAskAiExplain(studioNode.id);
             }}
-            className="p-1 rounded hover:bg-[#E5A93D]/15 text-[#E5A93D]"
+            className="p-1 rounded hover:bg-accent-2-soft text-accent-2"
           >
-            <Sparkles className="h-3.5 w-3.5" />
+            <Brain className="h-3.5 w-3.5" />
           </button>
         )}
         {onDuplicateNode && (
@@ -274,18 +273,18 @@ export const FinancialStudioNode = memo(function FinancialStudioNode({
               {Boolean(variantOverrideCount && variantOverrideCount > 0) && (
                 <span
                   title={isArabic ? "تعديلات فرع What-If النشط" : "Active variant parameter override(s)"}
-                  className="text-[9px] px-1.5 py-[1px] rounded bg-[#E5A93D]/20 text-[#b77c15] dark:text-[#E5A93D] border border-[#E5A93D]/40 font-bold"
+                  className="text-[9px] px-1.5 py-[1px] rounded bg-primary-soft text-primary-text border border-primary/30 font-semibold tabular-nums"
                 >
                   {isArabic ? `Δ ${variantOverrideCount}` : `Δ ${variantOverrideCount}`}
                 </span>
               )}
               {studioNode.disabled && (
-                <span className="text-[9px] px-1.5 py-[1px] rounded bg-gray-200/70 dark:bg-white/10 text-gray-500 dark:text-slate-400 font-medium">
+                <span className="text-[9px] px-1.5 py-[1px] rounded bg-surface-subtle text-muted-foreground font-medium">
                   {isArabic ? "معطّل" : "Bypass"}
                 </span>
               )}
               {status === "running" && (
-                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#E5A93D]" />
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-primary-text" />
               )}
               {status === "succeeded" && (
                 <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
@@ -338,7 +337,7 @@ export const FinancialStudioNode = memo(function FinancialStudioNode({
                         background: pv.colorHex,
                         width: 11,
                         height: 11,
-                        border: "2px solid #0c1322",
+                        border: "2px solid var(--surface)",
                         left: -20,
                       }}
                       title={`${isArabic ? inp.labelAr : inp.labelEn} (${inp.portType})`}
@@ -397,7 +396,7 @@ export const FinancialStudioNode = memo(function FinancialStudioNode({
                         background: pv.colorHex,
                         width: 11,
                         height: 11,
-                        border: "2px solid #0c1322",
+                        border: "2px solid var(--surface)",
                         right: -20,
                       }}
                       title={`${isArabic ? outp.labelAr : outp.labelEn} (${outp.portType})`}
@@ -417,7 +416,7 @@ export const FinancialStudioNode = memo(function FinancialStudioNode({
               <span className="text-gray-500 dark:text-slate-400 truncate">
                 {metricPreview.key}
               </span>
-              <span className="font-mono font-bold text-gray-900 dark:text-[#E5A93D] shrink-0">
+              <span className="font-mono font-semibold text-primary-text tabular-nums shrink-0">
                 {metricPreview.value}
               </span>
             </div>

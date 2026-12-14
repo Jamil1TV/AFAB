@@ -112,10 +112,10 @@ export function StudioImportModal({
   return (
     <div
       dir={isArabic ? "rtl" : "ltr"}
-      className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
+      className="afab-overlay p-4"
     >
-      <div className="w-full max-w-2xl rounded-2xl border border-gray-200 dark:border-white/10 bg-white dark:bg-[#0f172a] shadow-2xl overflow-hidden">
-        <div className="px-5 py-4 border-b border-gray-200 dark:border-white/10 flex items-center justify-between">
+      <div className="afab-modal max-w-2xl !p-0 overflow-hidden">
+        <div className="px-5 py-4 border-b border-border flex items-center justify-between">
           <div className="flex items-center gap-2 font-bold text-sm text-gray-900 dark:text-white">
             <FileSpreadsheet className="h-4 w-4 text-[var(--primary)]" />
             <span>
@@ -195,14 +195,14 @@ export function StudioImportModal({
                             [field]: e.target.value,
                           }))
                         }
-                        className="w-full rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-[#0f172a] text-gray-900 dark:text-slate-100 dark:[color-scheme:dark] px-2.5 py-1.5 text-xs"
+                        className="afab-select w-full px-2.5 py-1.5 text-xs"
                       >
-                        <option value="" className="bg-white text-gray-900 dark:bg-[#0f172a] dark:text-slate-100">--</option>
+                        <option value="" className="bg-surface-raised text-foreground">--</option>
                         {preview.detectedColumns.map((c) => (
                           <option
                             key={c}
                             value={c}
-                            className="bg-white text-gray-900 dark:bg-[#0f172a] dark:text-slate-100"
+                            className="bg-surface-raised text-foreground"
                           >
                             {c}
                           </option>

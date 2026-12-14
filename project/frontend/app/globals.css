@@ -778,7 +778,7 @@ html[data-font-size="large"] {
 .afab-studio-canvas .react-flow {
   --xy-minimap-background-color: var(--surface);
   --xy-minimap-mask-background-color: var(--surface-subtle);
-  --xy-minimap-mask-stroke-color: var(--premium);
+  --xy-minimap-mask-stroke-color: var(--primary);
   --xy-minimap-mask-stroke-width: 1.5;
   --xy-controls-button-background-color: var(--surface);
   --xy-controls-button-background-color-hover: var(--surface-subtle);

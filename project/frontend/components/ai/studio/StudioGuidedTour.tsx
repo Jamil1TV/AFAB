@@ -6,7 +6,7 @@ import {
   ArrowRight,
   Check,
   MousePointerClick,
-  Sparkles,
+  Compass,
   X,
 } from "lucide-react";
 
@@ -207,25 +207,25 @@ export function StudioGuidedTour({
           <div
             onClick={handleClose}
             style={{ top: 0, left: 0, right: 0, height: spotTop }}
-            className="fixed z-[80] bg-[#04070f]/60 backdrop-blur-[1px] transition-all duration-200"
+            className="fixed z-[80] bg-[var(--scrim)] transition-all duration-200"
           />
           <div
             onClick={handleClose}
             style={{ top: spotBottom, left: 0, right: 0, bottom: 0 }}
-            className="fixed z-[80] bg-[#04070f]/60 backdrop-blur-[1px] transition-all duration-200"
+            className="fixed z-[80] bg-[var(--scrim)] transition-all duration-200"
           />
           <div
             onClick={handleClose}
             style={{ top: spotTop, height: spotH, left: 0, width: spotLeft }}
-            className="fixed z-[80] bg-[#04070f]/60 backdrop-blur-[1px] transition-all duration-200"
+            className="fixed z-[80] bg-[var(--scrim)] transition-all duration-200"
           />
           <div
             onClick={handleClose}
             style={{ top: spotTop, height: spotH, left: spotRight, right: 0 }}
-            className="fixed z-[80] bg-[#04070f]/60 backdrop-blur-[1px] transition-all duration-200"
+            className="fixed z-[80] bg-[var(--scrim)] transition-all duration-200"
           />
 
-          {/* Pulsing Gold Highlight Frame Around Target */}
+          {/* Focus Frame Around Target */}
           <div
             style={{
               top: spotTop,
@@ -233,25 +233,25 @@ export function StudioGuidedTour({
               width: spotW,
               height: spotH,
             }}
-            className="fixed z-[81] pointer-events-none rounded-xl border-2 border-[#E5A93D] shadow-[0_0_28px_rgba(229,169,61,0.5)] transition-all duration-200"
+            className="fixed z-[81] pointer-events-none rounded-lg border-2 border-primary ring-4 ring-primary/20 transition-all duration-200"
           />
         </>
       ) : (
         <div
           onClick={handleClose}
-          className="fixed inset-0 z-[80] bg-[#04070f]/65 backdrop-blur-[1px]"
+          className="fixed inset-0 z-[80] bg-[var(--scrim)]"
         />
       )}
 
       {/* Sleek Floating Coachmark Card */}
       <div
         style={{ top: cardTop, left: cardLeft, width: effCardW }}
-        className="fixed z-[82] rounded-2xl border border-[#E5A93D]/45 bg-white/95 dark:bg-[#0d1424]/95 backdrop-blur-xl shadow-[0_18px_48px_rgba(0,0,0,0.55)] p-3.5 space-y-2.5 transition-all duration-200"
+        className="fixed z-[82] rounded-xl border border-border bg-surface-raised shadow-[var(--elevation-2)] p-3.5 space-y-2.5 transition-all duration-200"
       >
         {/* Top Meta + Close */}
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 text-[10.5px] font-bold text-[#b77c15] dark:text-[#E5A93D]">
-            <Sparkles className="w-3.5 h-3.5" />
+          <div className="flex items-center gap-1.5 text-[10.5px] font-semibold text-primary-text">
+            <Compass className="w-3.5 h-3.5" />
             <span>
               {isArabic
                 ? `خطوة ${safeIndex + 1} من ${steps.length}`
@@ -262,7 +262,7 @@ export function StudioGuidedTour({
             type="button"
             onClick={handleClose}
             aria-label={isArabic ? "تخطي الجولة" : "Skip guide"}
-            className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-gray-400 hover:text-gray-700 dark:hover:text-white"
+            className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-muted-foreground hover:text-foreground"
           >
             <span>{isArabic ? "تخطي" : "Skip"}</span>
             <X className="w-3.5 h-3.5" />
@@ -271,17 +271,17 @@ export function StudioGuidedTour({
 
         {/* Title & Compact Hint */}
         <div className="space-y-1">
-          <h4 className="text-[13px] font-bold text-gray-900 dark:text-white leading-snug">
+          <h4 className="text-[13px] font-semibold text-foreground leading-snug">
             {isArabic ? currentStep.titleAr : currentStep.titleEn}
           </h4>
-          <p className="text-[11.5px] text-gray-600 dark:text-slate-300 leading-relaxed">
+          <p className="text-[11.5px] text-text-secondary leading-relaxed">
             {isArabic ? currentStep.hintAr : currentStep.hintEn}
           </p>
         </div>
 
         {/* Action Prompt Chip ("Click this...") */}
         {(currentStep.actionEn || currentStep.actionAr) && (
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#E5A93D]/12 border border-[#E5A93D]/30 text-[10.5px] font-semibold text-[#b77c15] dark:text-[#E5A93D]">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-primary-soft border border-primary/30 text-[10.5px] font-semibold text-primary-text">
             <MousePointerClick className="w-3 h-3 shrink-0" />
             <span>
               {isArabic ? currentStep.actionAr : currentStep.actionEn}
@@ -290,7 +290,7 @@ export function StudioGuidedTour({
         )}
 
         {/* Progress Dots + Next / Back Controls */}
-        <div className="pt-1 flex items-center justify-between gap-2 border-t border-gray-200/80 dark:border-white/[0.08]">
+        <div className="pt-1 flex items-center justify-between gap-2 border-t border-border">
           <div className="flex items-center gap-1">
             {steps.map((s, idx) => (
               <button
@@ -300,10 +300,10 @@ export function StudioGuidedTour({
                 onClick={() => setStepIndex(idx)}
                 className={`h-1.5 rounded-full transition-all ${
                   idx === safeIndex
-                    ? "w-4 bg-[#E5A93D]"
+                    ? "w-4 bg-primary"
                     : idx < safeIndex
-                    ? "w-1.5 bg-emerald-500"
-                    : "w-1.5 bg-gray-300 dark:bg-white/20"
+                    ? "w-1.5 bg-positive"
+                    : "w-1.5 bg-border-strong"
                 }`}
               />
             ))}
@@ -314,7 +314,7 @@ export function StudioGuidedTour({
               <button
                 type="button"
                 onClick={handleBack}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-gray-200 dark:border-white/15 text-[11px] font-semibold text-gray-600 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-white/10"
+                className="afab-btn-secondary px-2.5 py-1 text-[11px]"
               >
                 {isArabic ? (
                   <ArrowRight className="w-3 h-3" />
@@ -327,7 +327,7 @@ export function StudioGuidedTour({
             <button
               type="button"
               onClick={handleNext}
-              className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-[#E5A93D] hover:bg-[#d89b2d] text-slate-950 text-[11px] font-bold shadow-md transition-colors"
+              className="afab-btn-primary px-3 py-1 text-[11px]"
             >
               <span>
                 {isLast

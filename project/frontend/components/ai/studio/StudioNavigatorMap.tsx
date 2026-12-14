@@ -37,15 +37,15 @@ const DEFAULT_NODE_H = 195;
 function statusDotColor(status: FinancialNodeRenderData["status"]): string {
   switch (status) {
     case "succeeded":
-      return "#10b981";
+      return "var(--positive)";
     case "failed":
-      return "#f43f5e";
+      return "var(--negative)";
     case "warning":
-      return "#f59e0b";
+      return "var(--warning)";
     case "running":
-      return "#E5A93D";
+      return "var(--primary)";
     default:
-      return "#64748b";
+      return "var(--muted-foreground)";
   }
 }
 
@@ -86,7 +86,7 @@ export function StudioNavigatorMap({
         selected: Boolean(n.selected),
         disabled: Boolean(d?.studioNode?.disabled),
         status: d?.status ?? "idle",
-        accentHex: style?.accentHex ?? "#E5A93D",
+        accentHex: style?.accentHex ?? "var(--primary)",
         categoryTag: isArabic ? style?.labelAr : style?.labelEn,
         title,
       };
@@ -240,9 +240,9 @@ export function StudioNavigatorMap({
           type="button"
           onClick={() => setCollapsed(false)}
           dir={isArabic ? "rtl" : "ltr"}
-          className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-gray-200/90 dark:border-white/15 bg-white/95 dark:bg-[#0b1120]/95 backdrop-blur-xl shadow-xl text-[11px] font-semibold text-gray-800 dark:text-slate-100 hover:border-[#E5A93D]/60 transition-colors"
+          className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-border bg-surface-raised shadow-[var(--elevation-2)] text-[11px] font-semibold text-foreground hover:border-primary/50 transition-colors"
         >
-          <Compass className="w-3.5 h-3.5 text-[#E5A93D]" />
+          <Compass className="w-3.5 h-3.5 text-primary-text" />
           <span>{isArabic ? "خريطة التدفق" : "Flow Radar"}</span>
           <span className="font-mono text-[10px] text-gray-500 dark:text-slate-400">
             {nodeBoxes.length}n · {camRect.zoomPct}%
@@ -264,40 +264,40 @@ export function StudioNavigatorMap({
       <div
         data-studio-tour="radar"
         dir={isArabic ? "rtl" : "ltr"}
-        className="relative w-[236px] lg:w-[260px] rounded-2xl border border-gray-200/90 dark:border-white/[0.14] bg-white/95 dark:bg-[#090f1f]/95 backdrop-blur-xl shadow-[0_14px_38px_rgba(0,0,0,0.45)] overflow-hidden select-none"
+        className="relative w-[236px] lg:w-[260px] rounded-xl border border-border bg-surface-raised shadow-[var(--elevation-2)] overflow-hidden select-none"
       >
         {/* Hover Node Preview Floating Strip */}
         {hoveredNode && (
-          <div className="absolute top-8 start-2 end-2 z-20 pointer-events-none px-2.5 py-1.5 rounded-lg border border-gray-200 dark:border-white/15 bg-white/95 dark:bg-[#111a31]/95 shadow-lg flex items-center justify-between gap-2 text-[10.5px]">
+          <div className="absolute top-8 start-2 end-2 z-20 pointer-events-none px-2.5 py-1.5 rounded-md border border-border bg-surface-raised shadow-[var(--elevation-2)] flex items-center justify-between gap-2 text-[10.5px]">
             <div className="flex items-center gap-1.5 min-w-0">
               <span
                 className="h-2 w-2 rounded-full shrink-0"
                 style={{ backgroundColor: hoveredNode.accentHex }}
               />
-              <span className="font-semibold text-gray-900 dark:text-slate-100 truncate">
+              <span className="font-semibold text-foreground truncate">
                 {hoveredNode.title}
               </span>
             </div>
-            <span className="text-[9.5px] font-mono text-[#E5A93D] shrink-0">
+            <span className="text-[9.5px] font-mono text-primary-text shrink-0">
               {isArabic ? "انقر للتركيز" : "Click to focus"}
             </span>
           </div>
         )}
 
         {/* Header Bar */}
-        <div className="h-7 px-2.5 border-b border-gray-200/80 dark:border-white/[0.08] flex items-center justify-between gap-2 bg-gray-50/80 dark:bg-white/[0.025]">
+        <div className="h-7 px-2.5 border-b border-border flex items-center justify-between gap-2 bg-surface-subtle">
           <div className="flex items-center gap-1.5 min-w-0">
-            <Compass className="w-3.5 h-3.5 text-[#E5A93D] shrink-0" />
-            <span className="text-[10.5px] font-bold tracking-tight text-gray-800 dark:text-slate-100 truncate">
+            <Compass className="w-3.5 h-3.5 text-primary-text shrink-0" />
+            <span className="text-[10.5px] font-semibold tracking-tight text-foreground truncate">
               {isArabic ? "خريطة التدفق" : "Flow Radar"}
             </span>
-            <span className="px-1.5 py-[1px] rounded bg-gray-200/70 dark:bg-white/[0.07] text-[9.5px] font-mono text-gray-600 dark:text-slate-300 shrink-0">
+            <span className="px-1.5 py-[1px] rounded bg-surface border border-border text-[9.5px] font-mono text-muted-foreground tabular-nums shrink-0">
               {nodeBoxes.length}n · {wirePaths.length}e
             </span>
           </div>
 
           <div className="flex items-center gap-1 shrink-0">
-            <span className="px-1.5 py-[1px] rounded text-[9.5px] font-mono font-semibold text-[#b77c15] dark:text-[#E5A93D] bg-[#E5A93D]/12">
+            <span className="px-1.5 py-[1px] rounded text-[9.5px] font-mono font-semibold text-primary-text bg-primary-soft tabular-nums">
               {camRect.zoomPct}%
             </span>
             <button
@@ -306,7 +306,7 @@ export function StudioNavigatorMap({
                 void rf.fitView({ padding: 0.22, maxZoom: 1, duration: 240 })
               }
               title={isArabic ? "ملاءمة جميع العقد" : "Fit all nodes"}
-              className="p-1 rounded hover:bg-gray-200/70 dark:hover:bg-white/10 text-gray-500 dark:text-slate-300"
+              className="p-1 rounded hover:bg-surface text-muted-foreground hover:text-foreground"
             >
               <Maximize2 className="w-3 h-3" />
             </button>
@@ -314,7 +314,7 @@ export function StudioNavigatorMap({
               type="button"
               onClick={() => setCollapsed(true)}
               title={isArabic ? "تصغير الخريطة" : "Minimize map"}
-              className="p-1 rounded hover:bg-gray-200/70 dark:hover:bg-white/10 text-gray-500 dark:text-slate-300"
+              className="p-1 rounded hover:bg-surface text-muted-foreground hover:text-foreground"
             >
               <ChevronDown className="w-3 h-3" />
             </button>
@@ -324,7 +324,7 @@ export function StudioNavigatorMap({
         {/* Interactive Radar Viewport */}
         <div
           dir="ltr"
-          className="relative h-[134px] w-full bg-slate-100/90 dark:bg-[#0c1427]"
+          className="relative h-[134px] w-full bg-background"
         >
           <svg
             ref={svgRef}
@@ -386,7 +386,7 @@ export function StudioNavigatorMap({
                 key={wire.id}
                 d={wire.d}
                 fill="none"
-                stroke={wire.selected ? "#E5A93D" : wire.stroke}
+                stroke={wire.selected ? "var(--primary)" : wire.stroke}
                 strokeWidth={strokeUnit * (wire.selected ? 2.4 : 1.7)}
                 strokeOpacity={0.85}
                 strokeDasharray={
@@ -433,13 +433,13 @@ export function StudioNavigatorMap({
                     width={b.w}
                     height={b.h}
                     rx={18}
-                    fill="#111a30"
-                    fillOpacity={b.disabled ? 0.48 : 0.94}
+                    fill="var(--surface)"
+                    fillOpacity={b.disabled ? 0.48 : 0.96}
                     stroke={
                       b.selected
-                        ? "#E5A93D"
+                        ? "var(--primary)"
                         : b.status === "failed"
-                        ? "#f43f5e"
+                        ? "var(--negative)"
                         : b.accentHex
                     }
                     strokeWidth={
@@ -495,7 +495,7 @@ export function StudioNavigatorMap({
                   <text
                     x={b.x + b.w * 0.07}
                     y={b.y + b.h * 0.64}
-                    fill="#e2e8f0"
+                    fill="var(--foreground)"
                     fontSize={nodeFont}
                     fontWeight="700"
                     clipPath={`url(#${safeClipId})`}
@@ -513,20 +513,21 @@ export function StudioNavigatorMap({
               y={worldBounds.y - worldBounds.h}
               width={worldBounds.w * 3}
               height={worldBounds.h * 3}
-              fill="rgba(3, 6, 14, 0.52)"
+              fill="var(--scrim)"
               mask="url(#afab-radar-viewport-mask)"
               pointerEvents="none"
             />
 
-            {/* Active Camera Viewport Gold Frame */}
+            {/* Active Camera Viewport Frame */}
             <rect
               x={camRect.x}
               y={camRect.y}
               width={camRect.w}
               height={camRect.h}
               rx={strokeUnit * 3}
-              fill="rgba(229, 169, 61, 0.04)"
-              stroke="#E5A93D"
+              fill="var(--primary-soft)"
+              fillOpacity={0.25}
+              stroke="var(--primary)"
               strokeWidth={strokeUnit * 1.5}
               strokeOpacity={0.92}
               pointerEvents="none"
