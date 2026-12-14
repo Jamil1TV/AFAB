@@ -1,0 +1,2269 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="light" data-accent="forest" data-density="comfortable">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AFAB — Ledger Design System v2 · Dashboard Prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ═══════════════════════════════════════════════════════════════════
+       AFAB Design System v2 ("Ledger") — Tokens from MASTER.md
+       Warm Alabaster / Charcoal · Forest Primary · Petrol Secondary · Gold Pro
+       ═══════════════════════════════════════════════════════════════════ */
+    :root {
+      color-scheme: light;
+      --font-sans: "IBM Plex Sans", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+      --font-arabic: "IBM Plex Sans Arabic", "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+      /* Surfaces & Text (Light — Warm Alabaster) */
+      --background: #F7F5F0;
+      --surface: #FFFFFF;
+      --surface-subtle: #F2EFE8;
+      --surface-raised: #FFFFFF;
+      --sidebar: #F2EFE9;
+      --border: #E4DFD5;
+      --border-strong: #D2CBBE;
+      --foreground: #1C1B18;
+      --text-secondary: #57534B;
+      --muted-foreground: #77716A;
+      --text-disabled: #B1AA9E;
+
+      /* Brand & Accents (Default: Forest) */
+      --primary: #1F5A3F;
+      --primary-hover: #194A34;
+      --primary-foreground: #FFFFFF;
+      --primary-text: #1F5A3F;
+      --primary-soft: #E7F0EA;
+      --secondary-accent: #1F5560;
+      --secondary-accent-soft: #E3EEF0;
+      --ring: #1F5A3F;
+
+      /* Pro / Executive Gold (Locked) */
+      --premium: #8C6420;
+      --premium-soft: #F7EEDA;
+
+      /* Financial Semantics (Locked — never altered by presets) */
+      --positive: #15803D;
+      --positive-soft: #E8F5EC;
+      --negative: #B42318;
+      --negative-soft: #FBECEA;
+      --warning: #B45309;
+      --warning-soft: #FCF1E3;
+      --neutral: #6B655B;
+      --neutral-soft: #F0EDE7;
+
+      /* Chart Series (Light) */
+      --chart-1: #1F5A3F;
+      --chart-1-fill: rgba(31, 90, 63, 0.10);
+      --chart-2: #2A6A75;
+      --chart-3: #C2A878;
+      --chart-4: #A0614A;
+      --chart-5: #6B7280;
+
+      /* Elevation & Scrim */
+      --elevation-1: 0 1px 2px rgba(28, 27, 24, 0.06);
+      --elevation-2: 0 8px 24px -8px rgba(28, 27, 24, 0.18), 0 0 0 1px var(--border);
+      --scrim: rgba(20, 19, 17, 0.48);
+
+      /* Motion (Dial 3/10) */
+      --motion-fast: 120ms;
+      --motion-base: 180ms;
+      --ease: cubic-bezier(0.2, 0, 0, 1);
+
+      /* Layout & Density (6/10 Comfortable default) */
+      --sidebar-width: 248px;
+      --card-pad: 20px;
+      --grid-gap: 16px;
+      --section-gap: 24px;
+      --row-height: 44px;
+      --control-height: 36px;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --background: #131210;
+      --surface: #1B1A17;
+      --surface-subtle: #171614;
+      --surface-raised: #22201D;
+      --sidebar: #161513;
+      --border: #2C2A26;
+      --border-strong: #3B3833;
+      --foreground: #EDEAE3;
+      --text-secondary: #B8B2A7;
+      --muted-foreground: #8F897F;
+      --text-disabled: #5A5650;
+
+      --primary: #2F7351;
+      --primary-hover: #378260;
+      --primary-foreground: #FFFFFF;
+      --primary-text: #7FC09C;
+      --primary-soft: #1C2B23;
+      --secondary-accent: #6FB3BE;
+      --secondary-accent-soft: #18282B;
+      --ring: #7FC09C;
+
+      --premium: #D9B464;
+      --premium-soft: #2A2316;
+
+      --positive: #4ADE80;
+      --positive-soft: #15281C;
+      --negative: #F97066;
+      --negative-soft: #2E1A17;
+      --warning: #F5B54A;
+      --warning-soft: #2C2213;
+      --neutral: #A39D92;
+      --neutral-soft: #24221F;
+
+      --chart-1: #5FAE85;
+      --chart-1-fill: rgba(95, 174, 133, 0.12);
+      --chart-2: #6FB3BE;
+      --chart-3: #CDB68A;
+      --chart-4: #C98A72;
+      --chart-5: #9CA3AF;
+
+      --elevation-1: none;
+      --elevation-2: 0 12px 32px -8px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--border);
+      --scrim: rgba(0, 0, 0, 0.64);
+    }
+
+    /* Curated 3-Preset Accents (Surfaces & Financial Semantics Stay Locked) */
+    [data-accent="petrol"][data-theme="light"] {
+      --primary: #1F5560;
+      --primary-hover: #194650;
+      --primary-foreground: #FFFFFF;
+      --primary-text: #1F5560;
+      --primary-soft: #E3EEF0;
+      --secondary-accent: #1F5A3F;
+      --secondary-accent-soft: #E7F0EA;
+      --ring: #1F5560;
+    }
+    [data-accent="petrol"][data-theme="dark"] {
+      --primary: #2A6A75;
+      --primary-hover: #347C88;
+      --primary-foreground: #FFFFFF;
+      --primary-text: #6FB3BE;
+      --primary-soft: #18282B;
+      --secondary-accent: #7FC09C;
+      --secondary-accent-soft: #1C2B23;
+      --ring: #6FB3BE;
+    }
+    [data-accent="graphite"][data-theme="light"] {
+      --primary: #2B2925;
+      --primary-hover: #1C1B18;
+      --primary-foreground: #FFFFFF;
+      --primary-text: #1C1B18;
+      --primary-soft: #ECE8E0;
+      --ring: #2B2925;
+    }
+    [data-accent="graphite"][data-theme="dark"] {
+      --primary: #E7E3DB;
+      --primary-hover: #F5F3EE;
+      --primary-foreground: #141311;
+      --primary-text: #EDEAE3;
+      --primary-soft: #2A2824;
+      --ring: #EDEAE3;
+    }
+
+    /* Density Dial */
+    [data-density="compact"] {
+      --card-pad: 16px;
+      --grid-gap: 12px;
+      --section-gap: 18px;
+      --row-height: 36px;
+      --control-height: 32px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      :root {
+        --motion-fast: 0ms;
+        --motion-base: 0ms;
+      }
+    }
+
+    /* Base Reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 22px;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    [dir="rtl"] body {
+      font-family: var(--font-arabic);
+      line-height: 24px;
+    }
+    button, input, select {
+      font: inherit;
+      color: inherit;
+    }
+    button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
+      outline: 2px solid var(--ring);
+      outline-offset: 2px;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      letter-spacing: 0;
+    }
+
+    /* ─── Prototype Review Bar (Outside App Shell) ───────────────────── */
+    .proto-bar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: #1C1B18;
+      color: #EDEAE3;
+      border-bottom: 1px solid #36332E;
+      padding: 8px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+    }
+    .proto-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .proto-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #2C2A26;
+      color: #D9B464;
+      border: 1px solid #3B3833;
+    }
+    .proto-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .proto-group {
+      display: inline-flex;
+      align-items: center;
+      background: #282622;
+      border: 1px solid #3B3833;
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .proto-btn {
+      border: none;
+      background: transparent;
+      color: #B8B2A7;
+      padding: 4px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 11.5px;
+      font-weight: 500;
+      transition: background var(--motion-fast) var(--ease), color var(--motion-fast) var(--ease);
+    }
+    .proto-btn:hover { color: #FFFFFF; }
+    .proto-btn.active {
+      background: #EDEAE3;
+      color: #141311;
+    }
+    .proto-swatch {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      margin-inline-end: 5px;
+      vertical-align: middle;
+    }
+
+    /* ─── App Shell ─────────────────────────────────────────────────── */
+    .app-shell {
+      display: flex;
+      min-height: calc(100vh - 45px);
+      background: var(--background);
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: var(--sidebar-width);
+      flex-shrink: 0;
+      background: var(--sidebar);
+      border-inline-end: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 45px;
+      height: calc(100vh - 45px);
+      transition: width var(--motion-base) var(--ease);
+      z-index: 40;
+    }
+    .sidebar.collapsed { width: 64px; }
+
+    .sidebar-top {
+      height: 56px;
+      padding: 0 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .biz-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      cursor: pointer;
+      text-align: start;
+      transition: background var(--motion-fast) var(--ease), border-color var(--motion-fast) var(--ease);
+    }
+    .biz-btn:hover {
+      background: var(--surface);
+      border-color: var(--border);
+    }
+    .biz-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: var(--primary);
+      color: var(--primary-foreground);
+      display: grid;
+      place-items: center;
+      font-weight: 600;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+    .biz-meta { min-width: 0; flex: 1; }
+    .biz-name {
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: block;
+    }
+    .biz-sub {
+      font-size: 11px;
+      color: var(--muted-foreground);
+      display: block;
+    }
+    .sidebar.collapsed .biz-meta,
+    .sidebar.collapsed .biz-chevron,
+    .sidebar.collapsed .nav-label,
+    .sidebar.collapsed .nav-tag,
+    .sidebar.collapsed .nav-group-title,
+    .sidebar.collapsed .pro-sidebar-card,
+    .sidebar.collapsed .user-meta,
+    .sidebar.collapsed .collapse-label { display: none; }
+    .sidebar.collapsed .biz-btn { justify-content: center; padding: 6px 0; }
+
+    .sidebar-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .nav-group { display: flex; flex-direction: column; gap: 2px; }
+    .nav-group-title {
+      padding: 0 10px 4px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted-foreground);
+    }
+    [dir="rtl"] .nav-group-title,
+    [dir="rtl"] .overline {
+      letter-spacing: 0;
+      text-transform: none;
+      font-size: 12px;
+    }
+    .sidebar.collapsed .nav-group {
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+    .sidebar.collapsed .nav-group:first-child {
+      padding-top: 0;
+      border-top: none;
+    }
+
+    .nav-item {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      text-decoration: none;
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      width: 100%;
+      text-align: start;
+      transition: background var(--motion-fast) var(--ease), color var(--motion-fast) var(--ease);
+    }
+    .nav-item:hover {
+      background: var(--surface-subtle);
+      color: var(--foreground);
+    }
+    .nav-item.active {
+      background: var(--primary-soft);
+      color: var(--primary-text);
+    }
+    .nav-item.active::before {
+      content: "";
+      position: absolute;
+      inset-inline-start: 0;
+      top: 6px;
+      bottom: 6px;
+      width: 2.5px;
+      border-radius: 999px;
+      background: var(--primary);
+    }
+    .nav-item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .sidebar.collapsed .nav-item { justify-content: center; padding: 8px; }
+    .nav-tag {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 500;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted-foreground);
+    }
+    .nav-tag.ai {
+      background: var(--secondary-accent-soft);
+      border-color: transparent;
+      color: var(--secondary-accent);
+    }
+
+    .sidebar-footer {
+      padding: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .pro-sidebar-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-inline-start: 2.5px solid var(--premium);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .pro-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      align-self: flex-start;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 6px;
+      background: var(--premium-soft);
+      color: var(--premium);
+    }
+    .pro-sidebar-card p {
+      margin: 0;
+      font-size: 12px;
+      line-height: 17px;
+      color: var(--text-secondary);
+    }
+    .pro-link {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--premium);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .user-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 8px;
+    }
+    .user-row:hover { background: var(--surface-subtle); }
+    .avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--foreground);
+      flex-shrink: 0;
+    }
+    .user-meta { min-width: 0; flex: 1; }
+    .user-name { font-size: 13px; font-weight: 500; display: block; }
+    .user-email {
+      font-size: 11.5px;
+      color: var(--muted-foreground);
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* ─── Main Column & Top Header ──────────────────────────────────── */
+    .main-col {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .topbar {
+      height: 56px;
+      position: sticky;
+      top: 45px;
+      z-index: 30;
+      background: color-mix(in srgb, var(--surface) 94%, transparent);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--elevation-1);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .topbar-start {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .mobile-menu-btn {
+      display: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--muted-foreground);
+    }
+    .breadcrumb strong { color: var(--foreground); font-weight: 500; }
+    .topbar-end {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-inline-start: auto;
+    }
+    .copilot-trigger {
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--foreground);
+      cursor: pointer;
+      transition: border-color var(--motion-fast) var(--ease), background var(--motion-fast) var(--ease);
+    }
+    .copilot-trigger:hover {
+      background: var(--surface);
+      border-color: var(--primary);
+    }
+    .kbd {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted-foreground);
+    }
+    .icon-btn {
+      position: relative;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      display: inline-grid;
+      place-items: center;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: background var(--motion-fast) var(--ease), color var(--motion-fast) var(--ease);
+    }
+    .icon-btn:hover {
+      background: var(--surface-subtle);
+      color: var(--foreground);
+    }
+    .notif-dot {
+      position: absolute;
+      top: 7px;
+      inset-inline-end: 8px;
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--primary);
+    }
+    .btn-premium-outline {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid color-mix(in srgb, var(--premium) 38%, transparent);
+      background: var(--premium-soft);
+      color: var(--premium);
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    /* ─── Dashboard Container ───────────────────────────────────────── */
+    .content {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--section-gap);
+    }
+
+    /* Band 1: Welcome Header */
+    .welcome-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .page-title {
+      margin: 0;
+      font-size: 24px;
+      line-height: 32px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .page-subtitle {
+      margin: 4px 0 0;
+      font-size: 13.5px;
+      color: var(--muted-foreground);
+    }
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .seg-btn {
+      height: 30px;
+      padding: 0 12px;
+      border: 1px solid transparent;
+      background: transparent;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all var(--motion-fast) var(--ease);
+    }
+    .seg-btn:hover { color: var(--foreground); }
+    .seg-btn.active {
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--foreground);
+      box-shadow: var(--elevation-1);
+    }
+
+    /* Band 2: Unified Swiss KPI Band */
+    .kpi-band {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      overflow: hidden;
+    }
+    .kpi-cell {
+      padding: var(--card-pad);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      border-inline-end: 1px solid var(--border);
+    }
+    .kpi-cell:last-child { border-inline-end: none; }
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .kpi-label {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--muted-foreground);
+    }
+    .ask-ai-mini {
+      height: 24px;
+      padding: 0 7px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--secondary-accent);
+      font-size: 11px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      opacity: 0.85;
+      transition: background var(--motion-fast) var(--ease), opacity var(--motion-fast) var(--ease);
+    }
+    .ask-ai-mini:hover {
+      background: var(--secondary-accent-soft);
+      opacity: 1;
+    }
+    .kpi-value {
+      font-size: 26px;
+      line-height: 32px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--foreground);
+    }
+    .kpi-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .delta-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .delta-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .delta-chip.pos { background: var(--positive-soft); color: var(--positive); }
+    .delta-chip.neg { background: var(--negative-soft); color: var(--negative); }
+    .delta-vs { font-size: 12px; color: var(--muted-foreground); }
+
+    /* Cards & Grids */
+    .grid-12 {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: var(--grid-gap);
+    }
+    .col-8 { grid-column: span 8; }
+    .col-4 { grid-column: span 4; }
+    .col-6 { grid-column: span 6; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+    }
+    .card-header {
+      padding: 16px var(--card-pad);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .card-title-wrap { display: flex; flex-direction: column; gap: 2px; }
+    .card-title {
+      margin: 0;
+      font-size: 15.5px;
+      line-height: 22px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-sub {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--muted-foreground);
+    }
+    .card-body { padding: var(--card-pad); }
+
+    .text-link {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--primary-text);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0;
+    }
+    .text-link:hover { text-decoration: underline; }
+
+    /* Chart & Legend */
+    .chart-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .dot { width: 8px; height: 8px; border-radius: 999px; flex-shrink: 0; }
+    .btn-subtle {
+      height: 28px;
+      padding: 0 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .btn-subtle:hover { color: var(--foreground); background: var(--surface); }
+
+    .chart-stage {
+      position: relative;
+      width: 100%;
+    }
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: var(--surface-raised);
+      border-radius: 10px;
+      box-shadow: var(--elevation-2);
+      padding: 10px 12px;
+      font-size: 12px;
+      min-width: 165px;
+      opacity: 0;
+      transition: opacity var(--motion-fast) var(--ease);
+      z-index: 10;
+    }
+    .chart-tooltip.visible { opacity: 1; }
+    .tt-head {
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--foreground);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 4px;
+    }
+    .tt-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 3px;
+    }
+
+    /* AI Insights List */
+    .ai-tag {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 500;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--secondary-accent-soft);
+      color: var(--secondary-accent);
+    }
+    .divide-list { display: flex; flex-direction: column; }
+    .insight-row {
+      padding: 14px var(--card-pad);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .insight-row:last-child { border-bottom: none; }
+    .insight-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .insight-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--foreground);
+    }
+    .insight-copy {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 18px;
+      color: var(--text-secondary);
+    }
+
+    /* Ledger Table */
+    .table-scroll { overflow-x: auto; }
+    table.ledger {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 560px;
+    }
+    table.ledger thead th {
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+      padding: 9px 16px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted-foreground);
+      text-align: start;
+      white-space: nowrap;
+    }
+    [dir="rtl"] table.ledger thead th {
+      font-size: 12px;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+    table.ledger thead th.num,
+    table.ledger tbody td.num { text-align: end; }
+    table.ledger tbody tr {
+      height: var(--row-height);
+      border-bottom: 1px solid var(--border);
+      transition: background var(--motion-fast) var(--ease);
+    }
+    table.ledger tbody tr:last-child { border-bottom: none; }
+    table.ledger tbody tr:hover { background: var(--surface-subtle); }
+    table.ledger tbody td {
+      padding: 8px 16px;
+      font-size: 13.5px;
+      vertical-align: middle;
+    }
+    .tx-desc { font-weight: 500; color: var(--foreground); display: block; }
+    .tx-cat { font-size: 12px; color: var(--muted-foreground); }
+    .ref-pill {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-secondary);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .status-badge.paid { background: var(--positive-soft); color: var(--positive); }
+    .status-badge.pending { background: var(--warning-soft); color: var(--warning); }
+    .status-badge.overdue { background: var(--negative-soft); color: var(--negative); }
+    .amount-pos { color: var(--positive); font-weight: 600; }
+    .amount-neg { color: var(--foreground); font-weight: 500; }
+
+    /* Expense Categories Proportional Bar + Ranked List */
+    .prop-bar {
+      height: 10px;
+      width: 100%;
+      border-radius: 6px;
+      overflow: hidden;
+      display: flex;
+      gap: 2px;
+      margin-bottom: 16px;
+    }
+    .cat-list { display: flex; flex-direction: column; gap: 12px; }
+    .cat-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+    }
+    .cat-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .cat-name { font-weight: 500; color: var(--foreground); }
+    .cat-right { display: flex; align-items: center; gap: 12px; white-space: nowrap; }
+    .cat-pct { font-size: 12px; color: var(--muted-foreground); }
+    .cat-val { font-weight: 600; color: var(--foreground); }
+
+    /* Reminders & Top Customers */
+    .list-row {
+      padding: 12px var(--card-pad);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .list-row:last-child { border-bottom: none; }
+    .list-main { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .tile-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .item-title { font-size: 13.5px; font-weight: 500; display: block; }
+    .item-sub {
+      font-size: 12px;
+      color: var(--muted-foreground);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Upgrade Banner (Gold Edge, Zero Gradients) */
+    .upgrade-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-inline-start: 3px solid var(--premium);
+      border-radius: 12px;
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .upgrade-copy { display: flex; flex-direction: column; gap: 4px; }
+    .upgrade-title {
+      font-size: 14.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .upgrade-desc {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    /* RTL Directional Flip */
+    [dir="rtl"] .flip-rtl { transform: scaleX(-1); }
+
+    /* Mobile Drawer Scrim */
+    .drawer-scrim {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: var(--scrim);
+      z-index: 45;
+    }
+    .drawer-scrim.open { display: block; }
+
+    /* ─── Responsive Breakpoints ─────────────────────────────────────── */
+    @media (max-width: 1100px) {
+      .kpi-band { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .kpi-cell:nth-child(2) { border-inline-end: none; }
+      .kpi-cell:nth-child(1),
+      .kpi-cell:nth-child(2) { border-bottom: 1px solid var(--border); }
+      .col-8, .col-4, .col-6 { grid-column: span 12; }
+    }
+    @media (max-width: 960px) {
+      .sidebar {
+        position: fixed;
+        top: 0;
+        inset-inline-start: 0;
+        height: 100vh;
+        transform: translateX(-100%);
+        transition: transform var(--motion-base) var(--ease);
+        z-index: 50;
+      }
+      [dir="rtl"] .sidebar { transform: translateX(100%); }
+      .sidebar.mobile-open { transform: translateX(0); }
+      .mobile-menu-btn { display: inline-flex; }
+      .topbar { padding: 0 16px; }
+      .content { padding: 16px; }
+    }
+    @media (max-width: 600px) {
+      .kpi-band { grid-template-columns: 1fr; }
+      .kpi-cell { border-inline-end: none; border-bottom: 1px solid var(--border); }
+      .kpi-cell:last-child { border-bottom: none; }
+      .copilot-label, .breadcrumb { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ═══ PROTOTYPE REVIEW BAR (Not part of AFAB app chrome) ═══ -->
+  <div class="proto-bar" role="region" aria-label="Prototype review controls">
+    <div class="proto-brand">
+      <span class="proto-pill">PROTOTYPE · LEDGER v2</span>
+      <span>Static preview of <code class="mono" style="color:#EDEAE3;">design-system/afab/MASTER.md</code> — no production code modified</span>
+    </div>
+    <div class="proto-controls">
+      <div class="proto-group" role="group" aria-label="Theme">
+        <button class="proto-btn active" data-set-theme="light">Light</button>
+        <button class="proto-btn" data-set-theme="dark">Dark</button>
+      </div>
+      <div class="proto-group" role="group" aria-label="Language and direction">
+        <button class="proto-btn active" data-set-lang="en">EN · LTR</button>
+        <button class="proto-btn" data-set-lang="ar">العربية · RTL</button>
+      </div>
+      <div class="proto-group" role="group" aria-label="Accent preset">
+        <button class="proto-btn active" data-set-accent="forest"><span class="proto-swatch" style="background:#1F5A3F;"></span>Forest</button>
+        <button class="proto-btn" data-set-accent="petrol"><span class="proto-swatch" style="background:#1F5560;"></span>Petrol</button>
+        <button class="proto-btn" data-set-accent="graphite"><span class="proto-swatch" style="background:#2B2925;"></span>Graphite</button>
+      </div>
+      <div class="proto-group" role="group" aria-label="Density">
+        <button class="proto-btn active" data-set-density="comfortable">Comfortable</button>
+        <button class="proto-btn" data-set-density="compact">Compact</button>
+      </div>
+      <button class="proto-btn" id="toggleSidebarBtn" style="border:1px solid #3B3833;border-radius:6px;background:#282622;color:#EDEAE3;">Collapse Rail</button>
+    </div>
+  </div>
+
+  <div class="drawer-scrim" id="drawerScrim"></div>
+
+  <!-- ═══ AFAB APPLICATION SHELL ═══ -->
+  <div class="app-shell">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+      <div class="sidebar-top">
+        <button class="biz-btn" type="button" aria-label="Switch business workspace">
+          <span class="biz-mark">A</span>
+          <span class="biz-meta">
+            <span class="biz-name" data-i18n="bizName">Al-Noor Trading LLC</span>
+            <span class="biz-sub" data-i18n="bizSub">Base: USD · Plus Plan</span>
+          </span>
+          <svg class="biz-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-group">
+          <a class="nav-item active" href="#overview">
+            <span class="nav-item-left">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+              <span class="nav-label" data-i18n="navOverview">Overview</span>
+            </span>
+          </a>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-title" data-i18n="grpMoney">Money</div>
+          <a class="nav-item" href="#transactions">
+            <span class="nav-item-left">
+              <svg class="flip-rtl" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
+              <span class="nav-label" data-i18n="navTransactions">Transactions</span>
+            </span>
+          </a>
+          <a class="nav-item" href="#revenue">
+            <span class="nav-item-left">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+              <span class="nav-label" data-i18n="navRevenue">Revenue</span>
+            </span>
+          </a>
+          <a class="nav-item" href="#expenses">
+            <span class="nav-item-left">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/></svg>
+              <span class="nav-label" data-i18n="navExpenses">Expenses</span>
+            </span>
+          </a>
+          <a class="nav-item" href="#invoices">
+            <span class="nav-item-left">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+              <span class="nav-label" data-i18n="navInvoices">Invoices</span>
+            </span>
+          </a>
+          <a class="nav-item" href="#customers">
+            <span class="nav-item-left">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              <span class="nav-label" data-i18n="navCustomers">Customers</span>
+            </span>
+          </a>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-title" data-i18n="grpInsights">Insights</div>
+          <a class="nav-item" href="#reports">
+            <span class="nav-item-left">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+              <span class="nav-label" data-i18n="navReports">Reports</span>
+            </span>
+          </a>
+          <a class="nav-item" href="#pulse">
+            <span class="nav-item-left">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></svg>
+              <span class="nav-label" data-i18n="navPulse">Pulse Health</span>
+            </span>
+          </a>
+          <a class="nav-item" href="#currencies">
+            <span class="nav-item-left">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/></svg>
+              <span class="nav-label" data-i18n="navCurrencies">Currencies</span>
+            </span>
+            <span class="nav-tag">FX</span>
+          </a>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-title" data-i18n="grpIntelligence">Intelligence</div>
+          <a class="nav-item" href="#ai">
+            <span class="nav-item-left">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 10h8"/><path d="M8 14h4"/></svg>
+              <span class="nav-label" data-i18n="navAi">AI Assistant</span>
+            </span>
+            <span class="nav-tag ai">AI</span>
+          </a>
+          <a class="nav-item" href="#decision-lab">
+            <span class="nav-item-left">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"/><path d="M8.5 2h7"/><path d="M7 16h10"/></svg>
+              <span class="nav-label" data-i18n="navDecisionLab">Decision Lab</span>
+            </span>
+            <span class="nav-tag ai">AI</span>
+          </a>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-title" data-i18n="grpWorkspace">Workspace</div>
+          <a class="nav-item" href="#calendar">
+            <span class="nav-item-left">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>
+              <span class="nav-label" data-i18n="navCalendar">Calendar</span>
+            </span>
+          </a>
+          <a class="nav-item" href="#settings">
+            <span class="nav-item-left">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+              <span class="nav-label" data-i18n="navSettings">Settings</span>
+            </span>
+          </a>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="pro-sidebar-card">
+          <span class="pro-badge">PRO</span>
+          <p data-i18n="sidebarProCopy">Unlock 5 workspaces, unlimited PDF statements &amp; Decision Lab solver.</p>
+          <a href="#upgrade" class="pro-link">
+            <span data-i18n="sidebarProCta">Upgrade to Pro</span>
+            <svg class="flip-rtl" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
+        </div>
+
+        <div class="user-row">
+          <div class="avatar">MK</div>
+          <div class="user-meta">
+            <span class="user-name" data-i18n="userName">Mohammed Khaled</span>
+            <span class="user-email">m.khaled@alnoor.co</span>
+          </div>
+          <button class="icon-btn" id="sidebarCollapseIconBtn" type="button" aria-label="Collapse sidebar">
+            <svg class="flip-rtl" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="main-col">
+
+      <!-- Top Header -->
+      <header class="topbar">
+        <div class="topbar-start">
+          <button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Open navigation">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+          </button>
+          <div class="breadcrumb">
+            <span>AFAB</span>
+            <span>/</span>
+            <strong data-i18n="navOverview">Overview</strong>
+          </div>
+        </div>
+
+        <div class="topbar-end">
+          <button class="copilot-trigger" type="button" aria-label="Ask AI Copilot">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--secondary-accent)" stroke-width="1.85" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span class="copilot-label" data-i18n="askCopilot">Ask Copilot</span>
+            <kbd class="kbd"><bdi dir="ltr">⌘K</bdi></kbd>
+          </button>
+
+          <button class="icon-btn" id="quickLangBtn" type="button" aria-label="Switch language">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+          </button>
+
+          <button class="icon-btn" id="quickThemeBtn" type="button" aria-label="Toggle theme">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+
+          <button class="icon-btn" type="button" aria-label="Notifications">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+            <span class="notif-dot" aria-hidden="true"></span>
+          </button>
+
+          <a href="#upgrade" class="btn-premium-outline" data-i18n="upgradeShort">Upgrade to Pro</a>
+        </div>
+      </header>
+
+      <!-- Main Dashboard Content -->
+      <main class="content" id="overview">
+
+        <!-- Band 1: Welcome Header & Period Selector -->
+        <section class="welcome-row">
+          <div>
+            <h1 class="page-title" data-i18n="welcomeTitle">Good morning, Mohammed</h1>
+            <p class="page-subtitle" data-i18n="welcomeSub">Financial position across operating accounts as of December 14, 2026.</p>
+          </div>
+          <div class="segmented" role="tablist" aria-label="Reporting period">
+            <button class="seg-btn" role="tab" data-period="weekly" data-i18n="periodWeekly">Weekly</button>
+            <button class="seg-btn active" role="tab" data-period="monthly" data-i18n="periodMonthly">Monthly</button>
+            <button class="seg-btn" role="tab" data-period="yearly" data-i18n="periodYearly">Yearly</button>
+          </div>
+        </section>
+
+        <!-- Band 2: Unified 4-Cell Hairline KPI Band -->
+        <section class="kpi-band" aria-label="Key financial metrics">
+          <!-- Total Revenue -->
+          <div class="kpi-cell">
+            <div class="kpi-top">
+              <span class="kpi-label" data-i18n="kpiRevenue">Total Revenue</span>
+              <button class="ask-ai-mini" type="button" aria-label="Ask AI about Total Revenue">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                <span data-i18n="askAi">Ask AI</span>
+              </button>
+            </div>
+            <div class="kpi-value" id="valRevenue"><bdi dir="ltr">$148,920.00</bdi></div>
+            <div class="kpi-bottom">
+              <div class="delta-wrap">
+                <span class="delta-chip pos" id="deltaRevenue"><bdi dir="ltr">▲ +12.4%</bdi></span>
+                <span class="delta-vs" id="vsLabel1" data-i18n="vsPrevMonth">vs. Nov</span>
+              </div>
+              <svg width="52" height="20" viewBox="0 0 52 20" fill="none" aria-hidden="true">
+                <polyline id="sparkRevenue" points="1,16 11,13 21,14 31,9 41,7 51,3" stroke="var(--primary-text)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Total Expenses (Inverted: down is positive) -->
+          <div class="kpi-cell">
+            <div class="kpi-top">
+              <span class="kpi-label" data-i18n="kpiExpenses">Total Expenses</span>
+              <button class="ask-ai-mini" type="button" aria-label="Ask AI about Total Expenses">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                <span data-i18n="askAi">Ask AI</span>
+              </button>
+            </div>
+            <div class="kpi-value" id="valExpenses"><bdi dir="ltr">$61,480.00</bdi></div>
+            <div class="kpi-bottom">
+              <div class="delta-wrap">
+                <span class="delta-chip pos" id="deltaExpenses"><bdi dir="ltr">▼ −3.8%</bdi></span>
+                <span class="delta-vs" id="vsLabel2" data-i18n="vsPrevMonth">vs. Nov</span>
+              </div>
+              <svg width="52" height="20" viewBox="0 0 52 20" fill="none" aria-hidden="true">
+                <polyline id="sparkExpenses" points="1,6 11,8 21,7 31,11 41,12 51,14" stroke="var(--secondary-accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Net Profit -->
+          <div class="kpi-cell">
+            <div class="kpi-top">
+              <span class="kpi-label" data-i18n="kpiProfit">Net Profit</span>
+              <button class="ask-ai-mini" type="button" aria-label="Ask AI about Net Profit">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                <span data-i18n="askAi">Ask AI</span>
+              </button>
+            </div>
+            <div class="kpi-value" id="valProfit"><bdi dir="ltr">$87,440.00</bdi></div>
+            <div class="kpi-bottom">
+              <div class="delta-wrap">
+                <span class="delta-chip pos" id="deltaProfit"><bdi dir="ltr">▲ +18.9%</bdi></span>
+                <span class="delta-vs" id="vsLabel3" data-i18n="vsPrevMonth">vs. Nov</span>
+              </div>
+              <svg width="52" height="20" viewBox="0 0 52 20" fill="none" aria-hidden="true">
+                <polyline id="sparkProfit" points="1,17 11,15 21,13 31,10 41,6 51,2" stroke="var(--primary-text)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Cash Flow -->
+          <div class="kpi-cell">
+            <div class="kpi-top">
+              <span class="kpi-label" data-i18n="kpiCashflow">Cash Flow</span>
+              <button class="ask-ai-mini" type="button" aria-label="Ask AI about Cash Flow">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                <span data-i18n="askAi">Ask AI</span>
+              </button>
+            </div>
+            <div class="kpi-value" id="valCashflow"><bdi dir="ltr">$112,350.00</bdi></div>
+            <div class="kpi-bottom">
+              <div class="delta-wrap">
+                <span class="delta-chip neg" id="deltaCashflow"><bdi dir="ltr">▼ −1.6%</bdi></span>
+                <span class="delta-vs" id="vsLabel4" data-i18n="vsPrevMonth">vs. Nov</span>
+              </div>
+              <svg width="52" height="20" viewBox="0 0 52 20" fill="none" aria-hidden="true">
+                <polyline id="sparkCashflow" points="1,9 11,7 21,10 31,8 41,11 51,12" stroke="var(--primary-text)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+          </div>
+        </section>
+
+        <!-- Band 3: Primary Analytics (8/4 Split) -->
+        <section class="grid-12">
+          <!-- Cash Flow & Revenue Chart -->
+          <article class="card col-8">
+            <header class="card-header">
+              <div class="card-title-wrap">
+                <h2 class="card-title" data-i18n="chartTitle">Cash Flow &amp; Revenue</h2>
+                <p class="card-sub" data-i18n="chartSub">Trailing 6-period operating revenue vs. expenses</p>
+              </div>
+              <div class="chart-actions">
+                <div class="legend">
+                  <span class="legend-item"><span class="dot" style="background:var(--chart-1);"></span><span data-i18n="legRevenue">Revenue</span></span>
+                  <span class="legend-item"><span class="dot" style="background:var(--chart-2);"></span><span data-i18n="legExpenses">Expenses</span></span>
+                </div>
+                <button class="btn-subtle" id="chartTableToggle" type="button" data-i18n="viewTable">View table</button>
+              </div>
+            </header>
+            <div class="card-body">
+              <div class="chart-stage" id="chartStage">
+                <svg id="revenueSvg" viewBox="0 0 680 230" width="100%" height="230" role="img" aria-label="Revenue and expenses chart">
+                  <!-- Horizontal solid hairlines only -->
+                  <g stroke="var(--border)" stroke-width="1">
+                    <line x1="48" y1="20" x2="660" y2="20" />
+                    <line x1="48" y1="65" x2="660" y2="65" />
+                    <line x1="48" y1="110" x2="660" y2="110" />
+                    <line x1="48" y1="155" x2="660" y2="155" />
+                    <line x1="48" y1="200" x2="660" y2="200" />
+                  </g>
+                  <!-- Y Axis Labels -->
+                  <g id="chartYLabels" fill="var(--muted-foreground)" font-size="11" font-family="IBM Plex Sans, sans-serif" text-anchor="end"></g>
+                  <!-- X Axis Labels -->
+                  <g id="chartXLabels" fill="var(--muted-foreground)" font-size="11" font-family="IBM Plex Sans, sans-serif" text-anchor="middle"></g>
+                  <!-- Series Paths -->
+                  <path id="revAreaPath" fill="var(--chart-1-fill)" />
+                  <path id="revLinePath" fill="none" stroke="var(--chart-1)" stroke-width="2" stroke-linejoin="round" />
+                  <path id="expLinePath" fill="none" stroke="var(--chart-2)" stroke-width="2" stroke-dasharray="4 3" stroke-linejoin="round" />
+                  <!-- Interactive Points -->
+                  <g id="chartHitTargets"></g>
+                </svg>
+                <div class="chart-tooltip" id="chartTooltip"></div>
+              </div>
+
+              <!-- Accessible Table Fallback -->
+              <div class="table-scroll" id="chartTableWrap" hidden>
+                <table class="ledger" style="min-width:420px;">
+                  <thead>
+                    <tr>
+                      <th data-i18n="thPeriod">Period</th>
+                      <th class="num" data-i18n="legRevenue">Revenue</th>
+                      <th class="num" data-i18n="legExpenses">Expenses</th>
+                      <th class="num" data-i18n="thNet">Net</th>
+                    </tr>
+                  </thead>
+                  <tbody id="chartFallbackBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </article>
+
+          <!-- Executive Pulse (AI Insights) -->
+          <article class="card col-4">
+            <header class="card-header">
+              <div class="card-title-wrap">
+                <h2 class="card-title">
+                  <span class="ai-tag">AI</span>
+                  <span data-i18n="pulseTitle">Executive Pulse</span>
+                </h2>
+                <p class="card-sub" data-i18n="pulseSub">Verified signals from your ledger</p>
+              </div>
+              <a class="text-link" href="#pulse" data-i18n="openPulse">Pulse</a>
+            </header>
+            <div class="divide-list">
+              <div class="insight-row">
+                <div class="insight-head">
+                  <span class="insight-title"><span class="dot" style="background:var(--positive);"></span><span data-i18n="ins1Title">Gross margin expanded</span></span>
+                  <span class="mono" style="color:var(--positive);"><bdi dir="ltr">+2.8 pts</bdi></span>
+                </div>
+                <p class="insight-copy" data-i18n="ins1Copy">Cloud infrastructure costs fell 11% after reserved capacity migration in Q4.</p>
+                <a class="text-link" href="#reports" data-i18n="reviewAction">Review →</a>
+              </div>
+              <div class="insight-row">
+                <div class="insight-head">
+                  <span class="insight-title"><span class="dot" style="background:var(--warning);"></span><span data-i18n="ins2Title">3 receivables past due</span></span>
+                  <span class="mono" style="color:var(--warning);"><bdi dir="ltr">$14,800</bdi></span>
+                </div>
+                <p class="insight-copy" data-i18n="ins2Copy">Al-Majd Logistics accounts for 62% of overdue balance (14 days past terms).</p>
+                <a class="text-link" href="#invoices" data-i18n="sendReminder">Send notice →</a>
+              </div>
+              <div class="insight-row">
+                <div class="insight-head">
+                  <span class="insight-title"><span class="dot" style="background:var(--secondary-accent);"></span><span data-i18n="ins3Title">EUR FX exposure</span></span>
+                  <span class="mono" style="color:var(--secondary-accent);"><bdi dir="ltr">€28,500</bdi></span>
+                </div>
+                <p class="insight-copy" data-i18n="ins3Copy">EUR/USD moved −1.4% this week; hedging Q1 payables saves ~$410.</p>
+                <a class="text-link" href="#currencies" data-i18n="simulateFx">Simulate FX →</a>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- Band 4: Recent Transactions & Expense Categories (8/4 Split) -->
+        <section class="grid-12">
+          <!-- Recent Transactions -->
+          <article class="card col-8">
+            <header class="card-header">
+              <div class="card-title-wrap">
+                <h2 class="card-title" data-i18n="txTitle">Recent Transactions</h2>
+                <p class="card-sub" data-i18n="txSub">Latest posted and pending ledger entries</p>
+              </div>
+              <a class="text-link" href="#transactions" data-i18n="viewAll">View all →</a>
+            </header>
+            <div class="table-scroll">
+              <table class="ledger">
+                <thead>
+                  <tr>
+                    <th data-i18n="thDate">Date</th>
+                    <th data-i18n="thDesc">Description</th>
+                    <th data-i18n="thRef">Reference</th>
+                    <th data-i18n="thStatus">Status</th>
+                    <th class="num" data-i18n="thAmount">Amount</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td style="color:var(--muted-foreground);white-space:nowrap;" data-i18n="date1">Dec 14</td>
+                    <td>
+                      <span class="tx-desc" data-i18n="tx1Desc">Enterprise Retainer — Gulf Tech</span>
+                      <span class="tx-cat" data-i18n="tx1Cat">Consulting Revenue</span>
+                    </td>
+                    <td><span class="ref-pill"><bdi dir="ltr">INV-2026-0142</bdi></span></td>
+                    <td><span class="status-badge paid"><span class="dot" style="background:var(--positive);"></span><span data-i18n="stPosted">Posted</span></span></td>
+                    <td class="num amount-pos"><bdi dir="ltr">+$24,500.00</bdi></td>
+                  </tr>
+                  <tr>
+                    <td style="color:var(--muted-foreground);white-space:nowrap;" data-i18n="date2">Dec 13</td>
+                    <td>
+                      <span class="tx-desc" data-i18n="tx2Desc">AWS Infrastructure — Production</span>
+                      <span class="tx-cat" data-i18n="tx2Cat">Cloud &amp; Hosting</span>
+                    </td>
+                    <td><span class="ref-pill"><bdi dir="ltr">TXN-4821</bdi></span></td>
+                    <td><span class="status-badge paid"><span class="dot" style="background:var(--positive);"></span><span data-i18n="stPosted">Posted</span></span></td>
+                    <td class="num amount-neg"><bdi dir="ltr">−$3,420.00</bdi></td>
+                  </tr>
+                  <tr>
+                    <td style="color:var(--muted-foreground);white-space:nowrap;" data-i18n="date3">Dec 12</td>
+                    <td>
+                      <span class="tx-desc" data-i18n="tx3Desc">Q4 Office Lease — Riyadh HQ</span>
+                      <span class="tx-cat" data-i18n="tx3Cat">Facilities</span>
+                    </td>
+                    <td><span class="ref-pill"><bdi dir="ltr">TXN-4819</bdi></span></td>
+                    <td><span class="status-badge pending"><span class="dot" style="background:var(--warning);"></span><span data-i18n="stPending">Pending</span></span></td>
+                    <td class="num amount-neg"><bdi dir="ltr">−$8,900.00</bdi></td>
+                  </tr>
+                  <tr>
+                    <td style="color:var(--muted-foreground);white-space:nowrap;" data-i18n="date4">Dec 10</td>
+                    <td>
+                      <span class="tx-desc" data-i18n="tx4Desc">Annual Platform License — Meridian</span>
+                      <span class="tx-cat" data-i18n="tx4Cat">SaaS Subscriptions</span>
+                    </td>
+                    <td><span class="ref-pill"><bdi dir="ltr">INV-2026-0139</bdi></span></td>
+                    <td><span class="status-badge paid"><span class="dot" style="background:var(--positive);"></span><span data-i18n="stPosted">Posted</span></span></td>
+                    <td class="num amount-pos"><bdi dir="ltr">+$18,200.00</bdi></td>
+                  </tr>
+                  <tr>
+                    <td style="color:var(--muted-foreground);white-space:nowrap;" data-i18n="date5">Dec 08</td>
+                    <td>
+                      <span class="tx-desc" data-i18n="tx5Desc">Legal &amp; Compliance Audit</span>
+                      <span class="tx-cat" data-i18n="tx5Cat">Professional Fees</span>
+                    </td>
+                    <td><span class="ref-pill"><bdi dir="ltr">TXN-4812</bdi></span></td>
+                    <td><span class="status-badge overdue"><span class="dot" style="background:var(--negative);"></span><span data-i18n="stReview">Flagged</span></span></td>
+                    <td class="num amount-neg"><bdi dir="ltr">−$2,340.00</bdi></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+
+          <!-- Expense Categories (Proportional Bar + Ranked List) -->
+          <article class="card col-4">
+            <header class="card-header">
+              <div class="card-title-wrap">
+                <h2 class="card-title" data-i18n="expCatTitle">Expense Mix</h2>
+                <p class="card-sub" data-i18n="expCatSub">Share of operating spend</p>
+              </div>
+              <span class="mono" style="font-weight:500;"><bdi dir="ltr">$61,480</bdi></span>
+            </header>
+            <div class="card-body">
+              <div class="prop-bar" role="img" aria-label="Expense categories breakdown bar">
+                <div style="width:42%;background:var(--chart-1);" title="Payroll 42%"></div>
+                <div style="width:24%;background:var(--chart-2);" title="Cloud & Ops 24%"></div>
+                <div style="width:16%;background:var(--chart-3);" title="Facilities 16%"></div>
+                <div style="width:11%;background:var(--chart-4);" title="Legal & Tax 11%"></div>
+                <div style="width:7%;background:var(--chart-5);" title="Other 7%"></div>
+              </div>
+              <div class="cat-list">
+                <div class="cat-item">
+                  <span class="cat-left"><span class="dot" style="background:var(--chart-1);"></span><span class="cat-name" data-i18n="cat1">Payroll &amp; Benefits</span></span>
+                  <span class="cat-right"><span class="cat-pct"><bdi dir="ltr">42%</bdi></span><span class="cat-val"><bdi dir="ltr">$25,820</bdi></span></span>
+                </div>
+                <div class="cat-item">
+                  <span class="cat-left"><span class="dot" style="background:var(--chart-2);"></span><span class="cat-name" data-i18n="cat2">Cloud &amp; Operations</span></span>
+                  <span class="cat-right"><span class="cat-pct"><bdi dir="ltr">24%</bdi></span><span class="cat-val"><bdi dir="ltr">$14,755</bdi></span></span>
+                </div>
+                <div class="cat-item">
+                  <span class="cat-left"><span class="dot" style="background:var(--chart-3);"></span><span class="cat-name" data-i18n="cat3">Facilities &amp; Lease</span></span>
+                  <span class="cat-right"><span class="cat-pct"><bdi dir="ltr">16%</bdi></span><span class="cat-val"><bdi dir="ltr">$9,837</bdi></span></span>
+                </div>
+                <div class="cat-item">
+                  <span class="cat-left"><span class="dot" style="background:var(--chart-4);"></span><span class="cat-name" data-i18n="cat4">Legal &amp; Compliance</span></span>
+                  <span class="cat-right"><span class="cat-pct"><bdi dir="ltr">11%</bdi></span><span class="cat-val"><bdi dir="ltr">$6,763</bdi></span></span>
+                </div>
+                <div class="cat-item">
+                  <span class="cat-left"><span class="dot" style="background:var(--chart-5);"></span><span class="cat-name" data-i18n="cat5">Travel &amp; Other</span></span>
+                  <span class="cat-right"><span class="cat-pct"><bdi dir="ltr">7%</bdi></span><span class="cat-val"><bdi dir="ltr">$4,305</bdi></span></span>
+                </div>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- Band 5: Reminders & Top Customers (6/6 Split) -->
+        <section class="grid-12">
+          <article class="card col-6">
+            <header class="card-header">
+              <div class="card-title-wrap">
+                <h2 class="card-title" data-i18n="remTitle">Upcoming Commitments</h2>
+                <p class="card-sub" data-i18n="remSub">Scheduled bills &amp; invoice maturities</p>
+              </div>
+              <a class="text-link" href="#calendar" data-i18n="openCalendar">Calendar →</a>
+            </header>
+            <div class="divide-list">
+              <div class="list-row">
+                <div class="list-main">
+                  <span class="tile-icon">15</span>
+                  <div>
+                    <span class="item-title" data-i18n="rem1Title">VAT Quarterly Filing</span>
+                    <span class="item-sub">
+                      <span class="status-badge overdue" data-i18n="dueTomorrow">Due tomorrow</span>
+                      <span class="mono"><bdi dir="ltr">TAX-Q4</bdi></span>
+                    </span>
+                  </div>
+                </div>
+                <span style="font-weight:600;"><bdi dir="ltr">$12,400.00</bdi></span>
+              </div>
+              <div class="list-row">
+                <div class="list-main">
+                  <span class="tile-icon">18</span>
+                  <div>
+                    <span class="item-title" data-i18n="rem2Title">Al-Majd Logistics Receivable</span>
+                    <span class="item-sub">
+                      <span class="status-badge pending" data-i18n="dueIn4">In 4 days</span>
+                      <span class="mono"><bdi dir="ltr">INV-2026-0128</bdi></span>
+                    </span>
+                  </div>
+                </div>
+                <span class="amount-pos"><bdi dir="ltr">+$9,200.00</bdi></span>
+              </div>
+              <div class="list-row">
+                <div class="list-main">
+                  <span class="tile-icon">28</span>
+                  <div>
+                    <span class="item-title" data-i18n="rem3Title">December Payroll Run</span>
+                    <span class="item-sub">
+                      <span class="status-badge paid" style="background:var(--neutral-soft);color:var(--neutral);" data-i18n="scheduled">Scheduled</span>
+                      <span class="mono"><bdi dir="ltr">PAY-1226</bdi></span>
+                    </span>
+                  </div>
+                </div>
+                <span style="font-weight:600;"><bdi dir="ltr">$25,820.00</bdi></span>
+              </div>
+            </div>
+          </article>
+
+          <article class="card col-6">
+            <header class="card-header">
+              <div class="card-title-wrap">
+                <h2 class="card-title" data-i18n="custTitle">Top Customers</h2>
+                <p class="card-sub" data-i18n="custSub">Ranked by recognized revenue</p>
+              </div>
+              <a class="text-link" href="#customers" data-i18n="directory">Directory →</a>
+            </header>
+            <div class="divide-list">
+              <div class="list-row">
+                <div class="list-main">
+                  <span class="tile-icon">GT</span>
+                  <div>
+                    <span class="item-title" data-i18n="cust1Name">Gulf Tech Solutions</span>
+                    <span class="item-sub">
+                      <span class="mono"><bdi dir="ltr">CST-1001</bdi></span>
+                      <span data-i18n="cust1Orders">· 14 orders</span>
+                    </span>
+                  </div>
+                </div>
+                <span style="font-weight:600;"><bdi dir="ltr">$68,400.00</bdi></span>
+              </div>
+              <div class="list-row">
+                <div class="list-main">
+                  <span class="tile-icon">MR</span>
+                  <div>
+                    <span class="item-title" data-i18n="cust2Name">Meridian Capital Group</span>
+                    <span class="item-sub">
+                      <span class="mono"><bdi dir="ltr">CST-1014</bdi></span>
+                      <span data-i18n="cust2Orders">· 9 orders</span>
+                    </span>
+                  </div>
+                </div>
+                <span style="font-weight:600;"><bdi dir="ltr">$42,150.00</bdi></span>
+              </div>
+              <div class="list-row">
+                <div class="list-main">
+                  <span class="tile-icon">AM</span>
+                  <div>
+                    <span class="item-title" data-i18n="cust3Name">Al-Majd Logistics</span>
+                    <span class="item-sub">
+                      <span class="mono"><bdi dir="ltr">CST-1022</bdi></span>
+                      <span data-i18n="cust3Orders">· 7 orders</span>
+                    </span>
+                  </div>
+                </div>
+                <span style="font-weight:600;"><bdi dir="ltr">$29,800.00</bdi></span>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- Band 6: Restrained Gold-Edge Upgrade Banner -->
+        <section class="upgrade-banner" id="upgrade" aria-label="Plan upgrade">
+          <div class="upgrade-copy">
+            <div class="upgrade-title">
+              <span class="pro-badge">PRO</span>
+              <span data-i18n="bannerTitle">Scale your treasury &amp; multi-entity reporting</span>
+            </div>
+            <p class="upgrade-desc" data-i18n="bannerDesc">Manage up to 5 business entities, automated FX hedging alerts, and board-ready P&amp;L statements.</p>
+          </div>
+          <a href="#plans" class="btn-premium-outline" data-i18n="bannerCta">Compare Plans</a>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const html = document.documentElement;
+      const sidebar = document.getElementById("sidebar");
+      const scrim = document.getElementById("drawerScrim");
+
+      const periodData = {
+        weekly: {
+          rev: "$36,410.00", revD: "▲ +6.2%", revPos: true,
+          exp: "$14,190.00", expD: "▼ −2.1%", expPos: true,
+          prof: "$22,220.00", profD: "▲ +11.4%", profPos: true,
+          cash: "$28,650.00", cashD: "▲ +4.8%", cashPos: true,
+          vsEn: "vs. last wk", vsAr: "مقارنة بالأسبوع الماضي",
+          labelsEn: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+          labelsAr: ["الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"],
+          revSeries: [5200, 6100, 5800, 7400, 6910, 5000],
+          expSeries: [2400, 2100, 2650, 2300, 2540, 2200]
+        },
+        monthly: {
+          rev: "$148,920.00", revD: "▲ +12.4%", revPos: true,
+          exp: "$61,480.00", expD: "▼ −3.8%", expPos: true,
+          prof: "$87,440.00", profD: "▲ +18.9%", profPos: true,
+          cash: "$112,350.00", cashD: "▼ −1.6%", cashPos: false,
+          vsEn: "vs. Nov", vsAr: "مقارنة بنوفمبر",
+          labelsEn: ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+          labelsAr: ["يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"],
+          revSeries: [98000, 112000, 108500, 126000, 132500, 148920],
+          expSeries: [59000, 64000, 61200, 66500, 63900, 61480]
+        },
+        yearly: {
+          rev: "$1,642,800.00", revD: "▲ +24.7%", revPos: true,
+          exp: "$718,400.00", expD: "▲ +4.1%", expPos: false,
+          prof: "$924,400.00", profD: "▲ +31.2%", profPos: true,
+          cash: "$1,085,200.00", cashD: "▲ +19.5%", cashPos: true,
+          vsEn: "vs. FY25", vsAr: "مقارنة بعام ٢٠٢٥",
+          labelsEn: ["2021", "2022", "2023", "2024", "2025", "2026"],
+          labelsAr: ["2021", "2022", "2023", "2024", "2025", "2026"],
+          revSeries: [620000, 810000, 990000, 1180000, 1317000, 1642800],
+          expSeries: [390000, 480000, 560000, 645000, 690000, 718400]
+        }
+      };
+
+      const i18n = {
+        en: {
+          bizName: "Al-Noor Trading LLC",
+          bizSub: "Base: USD · Plus Plan",
+          navOverview: "Overview",
+          grpMoney: "Money",
+          navTransactions: "Transactions",
+          navRevenue: "Revenue",
+          navExpenses: "Expenses",
+          navInvoices: "Invoices",
+          navCustomers: "Customers",
+          grpInsights: "Insights",
+          navReports: "Reports",
+          navPulse: "Pulse Health",
+          navCurrencies: "Currencies",
+          grpIntelligence: "Intelligence",
+          navAi: "AI Assistant",
+          navDecisionLab: "Decision Lab",
+          grpWorkspace: "Workspace",
+          navCalendar: "Calendar",
+          navSettings: "Settings",
+          sidebarProCopy: "Unlock 5 workspaces, unlimited PDF statements & Decision Lab solver.",
+          sidebarProCta: "Upgrade to Pro",
+          userName: "Mohammed Khaled",
+          askCopilot: "Ask Copilot",
+          upgradeShort: "Upgrade to Pro",
+          welcomeTitle: "Good morning, Mohammed",
+          welcomeSub: "Financial position across operating accounts as of December 14, 2026.",
+          periodWeekly: "Weekly",
+          periodMonthly: "Monthly",
+          periodYearly: "Yearly",
+          kpiRevenue: "Total Revenue",
+          kpiExpenses: "Total Expenses",
+          kpiProfit: "Net Profit",
+          kpiCashflow: "Cash Flow",
+          askAi: "Ask AI",
+          chartTitle: "Cash Flow & Revenue",
+          chartSub: "Trailing 6-period operating revenue vs. expenses",
+          legRevenue: "Revenue",
+          legExpenses: "Expenses",
+          viewTable: "View table",
+          viewChart: "View chart",
+          thPeriod: "Period",
+          thNet: "Net",
+          pulseTitle: "Executive Pulse",
+          pulseSub: "Verified signals from your ledger",
+          openPulse: "Pulse",
+          ins1Title: "Gross margin expanded",
+          ins1Copy: "Cloud infrastructure costs fell 11% after reserved capacity migration in Q4.",
+          reviewAction: "Review →",
+          ins2Title: "3 receivables past due",
+          ins2Copy: "Al-Majd Logistics accounts for 62% of overdue balance (14 days past terms).",
+          sendReminder: "Send notice →",
+          ins3Title: "EUR FX exposure",
+          ins3Copy: "EUR/USD moved −1.4% this week; hedging Q1 payables saves ~$410.",
+          simulateFx: "Simulate FX →",
+          txTitle: "Recent Transactions",
+          txSub: "Latest posted and pending ledger entries",
+          viewAll: "View all →",
+          thDate: "Date",
+          thDesc: "Description",
+          thRef: "Reference",
+          thStatus: "Status",
+          thAmount: "Amount",
+          date1: "Dec 14", date2: "Dec 13", date3: "Dec 12", date4: "Dec 10", date5: "Dec 08",
+          tx1Desc: "Enterprise Retainer — Gulf Tech", tx1Cat: "Consulting Revenue",
+          tx2Desc: "AWS Infrastructure — Production", tx2Cat: "Cloud & Hosting",
+          tx3Desc: "Q4 Office Lease — Riyadh HQ", tx3Cat: "Facilities",
+          tx4Desc: "Annual Platform License — Meridian", tx4Cat: "SaaS Subscriptions",
+          tx5Desc: "Legal & Compliance Audit", tx5Cat: "Professional Fees",
+          stPosted: "Posted", stPending: "Pending", stReview: "Flagged",
+          expCatTitle: "Expense Mix",
+          expCatSub: "Share of operating spend",
+          cat1: "Payroll & Benefits", cat2: "Cloud & Operations", cat3: "Facilities & Lease", cat4: "Legal & Compliance", cat5: "Travel & Other",
+          remTitle: "Upcoming Commitments",
+          remSub: "Scheduled bills & invoice maturities",
+          openCalendar: "Calendar →",
+          rem1Title: "VAT Quarterly Filing", dueTomorrow: "Due tomorrow",
+          rem2Title: "Al-Majd Logistics Receivable", dueIn4: "In 4 days",
+          rem3Title: "December Payroll Run", scheduled: "Scheduled",
+          custTitle: "Top Customers",
+          custSub: "Ranked by recognized revenue",
+          directory: "Directory →",
+          cust1Name: "Gulf Tech Solutions", cust1Orders: "· 14 orders",
+          cust2Name: "Meridian Capital Group", cust2Orders: "· 9 orders",
+          cust3Name: "Al-Majd Logistics", cust3Orders: "· 7 orders",
+          bannerTitle: "Scale your treasury & multi-entity reporting",
+          bannerDesc: "Manage up to 5 business entities, automated FX hedging alerts, and board-ready P&L statements.",
+          bannerCta: "Compare Plans"
+        },
+        ar: {
+          bizName: "شركة النور للتجارة",
+          bizSub: "العملة: USD · باقة بلس",
+          navOverview: "نظرة عامة",
+          grpMoney: "المالية",
+          navTransactions: "المعاملات",
+          navRevenue: "الإيرادات",
+          navExpenses: "المصروفات",
+          navInvoices: "الفواتير",
+          navCustomers: "العملاء",
+          grpInsights: "التحليلات",
+          navReports: "التقارير",
+          navPulse: "نبض الصحة المالية",
+          navCurrencies: "العملات",
+          grpIntelligence: "الذكاء المالي",
+          navAi: "المساعد الذكي",
+          navDecisionLab: "مختبر القرارات",
+          grpWorkspace: "مساحة العمل",
+          navCalendar: "التقويم",
+          navSettings: "الإعدادات",
+          sidebarProCopy: "افتح 5 منشآت وتقارير PDF غير محدودة ومختبر القرارات المتقدم.",
+          sidebarProCta: "الترقية إلى برو",
+          userName: "محمد خالد",
+          askCopilot: "اسأل المساعد",
+          upgradeShort: "الترقية إلى برو",
+          welcomeTitle: "صباح الخير، محمد",
+          welcomeSub: "المركز المالي للحسابات التشغيلية حتى 14 ديسمبر 2026.",
+          periodWeekly: "أسبوعي",
+          periodMonthly: "شهري",
+          periodYearly: "سنوي",
+          kpiRevenue: "إجمالي الإيرادات",
+          kpiExpenses: "إجمالي المصروفات",
+          kpiProfit: "صافي الربح",
+          kpiCashflow: "التدفق النقدي",
+          askAi: "تحليل",
+          chartTitle: "التدفق النقدي والإيرادات",
+          chartSub: "مقارنة الإيرادات والمصروفات لآخر 6 فترات",
+          legRevenue: "الإيرادات",
+          legExpenses: "المصروفات",
+          viewTable: "عرض كجدول",
+          viewChart: "عرض الرسم",
+          thPeriod: "الفترة",
+          thNet: "الصافي",
+          pulseTitle: "النبض التنفيذي",
+          pulseSub: "مؤشرات موثقة من دفتر الأستاذ",
+          openPulse: "النبض",
+          ins1Title: "تحسن هامش الربح الإجمالي",
+          ins1Copy: "انخفضت تكاليف السحابة بنسبة 11% بعد الترقية إلى السعة المحجوزة.",
+          reviewAction: "مراجعة ←",
+          ins2Title: "3 فواتير مستحقة التحصيل",
+          ins2Copy: "تمثل المجد للخدمات 62% من الرصيد المتأخر (14 يوماً بعد الاستحقاق).",
+          sendReminder: "إرسال إشعار ←",
+          ins3Title: "انكشاف عملة اليورو",
+          ins3Copy: "تحرك EUR/USD بنسبة −1.4%؛ التحوط للربع الأول يوفر قرابة $410.",
+          simulateFx: "محاكاة الصرف ←",
+          txTitle: "أحدث المعاملات",
+          txSub: "آخر القيود المرحلة والمعلقة في السجل",
+          viewAll: "عرض الكل ←",
+          thDate: "التاريخ",
+          thDesc: "البيان",
+          thRef: "المرجع",
+          thStatus: "الحالة",
+          thAmount: "المبلغ",
+          date1: "14 ديسمبر", date2: "13 ديسمبر", date3: "12 ديسمبر", date4: "10 ديسمبر", date5: "08 ديسمبر",
+          tx1Desc: "عقد استشارات سنوي — تقنية الخليج", tx1Cat: "إيرادات استشارية",
+          tx2Desc: "البنية السحابية AWS — الإنتاج", tx2Cat: "السحابة والاستضافة",
+          tx3Desc: "إيجار المقر الرئيسي — الرياض", tx3Cat: "المرافق والإيجار",
+          tx4Desc: "ترخيص المنصة السنوي — ميريديان", tx4Cat: "اشتراكات البرمجيات",
+          tx5Desc: "تدقيق قانوني وامتثال مالي", tx5Cat: "أتعاب مهنية",
+          stPosted: "مرحل", stPending: "معلق", stReview: "للمراجعة",
+          expCatTitle: "توزيع المصروفات",
+          expCatSub: "الحصة من الإنفاق التشغيلي",
+          cat1: "الرواتب والمزايا", cat2: "السحابة والتشغيل", cat3: "المرافق والإيجارات", cat4: "القانونية والامتثال", cat5: "السفر وأخرى",
+          remTitle: "الالتزامات القادمة",
+          remSub: "الفواتير المجدولة وتواريخ الاستحقاق",
+          openCalendar: "التقويم ←",
+          rem1Title: "إقرار ضريبة القيمة المضافة", dueTomorrow: "يستحق غداً",
+          rem2Title: "مستحقات شركة المجد اللوجستية", dueIn4: "خلال 4 أيام",
+          rem3Title: "مسير رواتب ديسمبر", scheduled: "مجدول",
+          custTitle: "كبار العملاء",
+          custSub: "مرتبون حسب الإيراد المحقق",
+          directory: "الدليل ←",
+          cust1Name: "حلول تقنية الخليج", cust1Orders: "· 14 طلباً",
+          cust2Name: "مجموعة ميريديان كابيتال", cust2Orders: "· 9 طلبات",
+          cust3Name: "المجد للخدمات اللوجستية", cust3Orders: "· 7 طلبات",
+          bannerTitle: "وسّع إدارة الخزينة والتقارير متعددة الكيانات",
+          bannerDesc: "أدر حتى 5 منشآت، مع تنبيهات التحوط للعملات وقوائم الدخل الجاهزة لمجلس الإدارة.",
+          bannerCta: "مقارنة الباقات"
+        }
+      };
+
+      let currentLang = "en";
+      let currentPeriod = "monthly";
+      let tableView = false;
+
+      function formatShort(num) {
+        if (num >= 1000000) return "$" + (num / 1000000).toFixed(2) + "M";
+        if (num >= 1000) return "$" + Math.round(num / 1000) + "K";
+        return "$" + num;
+      }
+      function formatMoney(num) {
+        return "$" + num.toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+      }
+
+      function renderChart() {
+        const d = periodData[currentPeriod];
+        const isRtl = currentLang === "ar";
+        const labels = isRtl ? [...d.labelsAr].reverse() : d.labelsEn;
+        const rev = isRtl ? [...d.revSeries].reverse() : d.revSeries;
+        const exp = isRtl ? [...d.expSeries].reverse() : d.expSeries;
+
+        const maxVal = Math.max(...rev, ...exp) * 1.15;
+        const left = 54, right = 656, top = 20, bottom = 200;
+        const w = right - left, h = bottom - top;
+
+        const yGroup = document.getElementById("chartYLabels");
+        yGroup.innerHTML = "";
+        for (let i = 0; i <= 4; i++) {
+          const val = (maxVal / 4) * (4 - i);
+          const y = top + (h / 4) * i + 4;
+          const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          t.setAttribute("x", "44");
+          t.setAttribute("y", y);
+          t.textContent = formatShort(val);
+          yGroup.appendChild(t);
+        }
+
+        const xGroup = document.getElementById("chartXLabels");
+        const hitsGroup = document.getElementById("chartHitTargets");
+        xGroup.innerHTML = "";
+        hitsGroup.innerHTML = "";
+
+        const revPts = [];
+        const expPts = [];
+        labels.forEach((lbl, idx) => {
+          const x = left + (w / (labels.length - 1)) * idx;
+          const yRev = bottom - (rev[idx] / maxVal) * h;
+          const yExp = bottom - (exp[idx] / maxVal) * h;
+          revPts.push([x, yRev]);
+          expPts.push([x, yExp]);
+
+          const xt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          xt.setAttribute("x", x);
+          xt.setAttribute("y", "220");
+          xt.textContent = lbl;
+          xGroup.appendChild(xt);
+
+          // Hover circle + hit column
+          const c1 = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+          c1.setAttribute("cx", x); c1.setAttribute("cy", yRev); c1.setAttribute("r", "3.5");
+          c1.setAttribute("fill", "var(--chart-1)");
+
+          const c2 = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+          c2.setAttribute("cx", x); c2.setAttribute("cy", yExp); c2.setAttribute("r", "3");
+          c2.setAttribute("fill", "var(--chart-2)");
+
+          const hit = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+          hit.setAttribute("x", x - 35); hit.setAttribute("y", top);
+          hit.setAttribute("width", "70"); hit.setAttribute("height", h);
+          hit.setAttribute("fill", "transparent");
+          hit.style.cursor = "crosshair";
+
+          hit.addEventListener("mouseenter", () => showTooltip(x, yRev, lbl, rev[idx], exp[idx]));
+          hit.addEventListener("mouseleave", hideTooltip);
+
+          hitsGroup.appendChild(c1);
+          hitsGroup.appendChild(c2);
+          hitsGroup.appendChild(hit);
+        });
+
+        const lineRev = revPts.map((p, i) => (i === 0 ? "M" : "L") + p[0] + " " + p[1]).join(" ");
+        const areaRev = lineRev + ` L ${revPts[revPts.length - 1][0]} ${bottom} L ${revPts[0][0]} ${bottom} Z`;
+        const lineExp = expPts.map((p, i) => (i === 0 ? "M" : "L") + p[0] + " " + p[1]).join(" ");
+
+        document.getElementById("revLinePath").setAttribute("d", lineRev);
+        document.getElementById("revAreaPath").setAttribute("d", areaRev);
+        document.getElementById("expLinePath").setAttribute("d", lineExp);
+
+        // Populate accessible fallback table
+        const tbody = document.getElementById("chartFallbackBody");
+        tbody.innerHTML = "";
+        d.labelsEn.forEach((_, idx) => {
+          const lbl = currentLang === "ar" ? d.labelsAr[idx] : d.labelsEn[idx];
+          const r = d.revSeries[idx], e = d.expSeries[idx], net = r - e;
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${lbl}</td>
+            <td class="num"><bdi dir="ltr">${formatMoney(r)}</bdi></td>
+            <td class="num"><bdi dir="ltr">${formatMoney(e)}</bdi></td>
+            <td class="num amount-pos"><bdi dir="ltr">+${formatMoney(net)}</bdi></td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      function showTooltip(svgX, svgY, label, r, e) {
+        const tt = document.getElementById("chartTooltip");
+        const stage = document.getElementById("chartStage");
+        const pctX = (svgX / 680) * stage.clientWidth;
+        const leftPos = Math.min(Math.max(pctX - 80, 8), stage.clientWidth - 175);
+        tt.style.left = leftPos + "px";
+        tt.style.top = Math.max(8, svgY - 72) + "px";
+        tt.innerHTML = `
+          <div class="tt-head">${label}</div>
+          <div class="tt-row"><span>${i18n[currentLang].legRevenue}</span><strong><bdi dir="ltr">${formatMoney(r)}</bdi></strong></div>
+          <div class="tt-row"><span>${i18n[currentLang].legExpenses}</span><strong><bdi dir="ltr">${formatMoney(e)}</bdi></strong></div>
+        `;
+        tt.classList.add("visible");
+      }
+      function hideTooltip() {
+        document.getElementById("chartTooltip").classList.remove("visible");
+      }
+
+      function applyPeriod(period) {
+        currentPeriod = period;
+        const d = periodData[period];
+        document.getElementById("valRevenue").innerHTML = `<bdi dir="ltr">${d.rev}</bdi>`;
+        document.getElementById("valExpenses").innerHTML = `<bdi dir="ltr">${d.exp}</bdi>`;
+        document.getElementById("valProfit").innerHTML = `<bdi dir="ltr">${d.prof}</bdi>`;
+        document.getElementById("valCashflow").innerHTML = `<bdi dir="ltr">${d.cash}</bdi>`;
+
+        setDelta("deltaRevenue", d.revD, d.revPos);
+        setDelta("deltaExpenses", d.expD, d.expPos);
+        setDelta("deltaProfit", d.profD, d.profPos);
+        setDelta("deltaCashflow", d.cashD, d.cashPos);
+
+        const vsTxt = currentLang === "ar" ? d.vsAr : d.vsEn;
+        ["vsLabel1", "vsLabel2", "vsLabel3", "vsLabel4"].forEach((id) => {
+          document.getElementById(id).textContent = vsTxt;
+        });
+
+        document.querySelectorAll("[data-period]").forEach((b) => {
+          b.classList.toggle("active", b.dataset.period === period);
+        });
+        renderChart();
+      }
+
+      function setDelta(id, text, isPos) {
+        const el = document.getElementById(id);
+        el.innerHTML = `<bdi dir="ltr">${text}</bdi>`;
+        el.className = "delta-chip " + (isPos ? "pos" : "neg");
+      }
+
+      function applyLang(lang) {
+        currentLang = lang;
+        html.lang = lang;
+        html.dir = lang === "ar" ? "rtl" : "ltr";
+        const dict = i18n[lang];
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const key = el.dataset.i18n;
+          if (dict[key]) el.textContent = dict[key];
+        });
+        document.getElementById("chartTableToggle").textContent = tableView ? dict.viewChart : dict.viewTable;
+        document.querySelectorAll("[data-set-lang]").forEach((b) => {
+          b.classList.toggle("active", b.dataset.setLang === lang);
+        });
+        applyPeriod(currentPeriod);
+      }
+
+      function applyTheme(theme) {
+        html.dataset.theme = theme;
+        document.querySelectorAll("[data-set-theme]").forEach((b) => {
+          b.classList.toggle("active", b.dataset.setTheme === theme);
+        });
+      }
+
+      function applyAccent(accent) {
+        html.dataset.accent = accent;
+        document.querySelectorAll("[data-set-accent]").forEach((b) => {
+          b.classList.toggle("active", b.dataset.setAccent === accent);
+        });
+      }
+
+      function applyDensity(density) {
+        html.dataset.density = density;
+        document.querySelectorAll("[data-set-density]").forEach((b) => {
+          b.classList.toggle("active", b.dataset.setDensity === density);
+        });
+      }
+
+      // Wire prototype bar controls
+      document.querySelectorAll("[data-set-theme]").forEach((b) => b.addEventListener("click", () => applyTheme(b.dataset.setTheme)));
+      document.querySelectorAll("[data-set-lang]").forEach((b) => b.addEventListener("click", () => applyLang(b.dataset.setLang)));
+      document.querySelectorAll("[data-set-accent]").forEach((b) => b.addEventListener("click", () => applyAccent(b.dataset.setAccent)));
+      document.querySelectorAll("[data-set-density]").forEach((b) => b.addEventListener("click", () => applyDensity(b.dataset.setDensity)));
+
+      document.getElementById("quickLangBtn").addEventListener("click", () => applyLang(currentLang === "en" ? "ar" : "en"));
+      document.getElementById("quickThemeBtn").addEventListener("click", () => applyTheme(html.dataset.theme === "light" ? "dark" : "light"));
+
+      document.querySelectorAll("[data-period]").forEach((b) => b.addEventListener("click", () => applyPeriod(b.dataset.period)));
+
+      document.getElementById("chartTableToggle").addEventListener("click", () => {
+        tableView = !tableView;
+        document.getElementById("chartStage").hidden = tableView;
+        document.getElementById("chartTableWrap").hidden = !tableView;
+        document.getElementById("chartTableToggle").textContent = tableView ? i18n[currentLang].viewChart : i18n[currentLang].viewTable;
+      });
+
+      function toggleCollapse() {
+        sidebar.classList.toggle("collapsed");
+        document.getElementById("toggleSidebarBtn").textContent = sidebar.classList.contains("collapsed") ? "Expand Rail" : "Collapse Rail";
+      }
+      document.getElementById("toggleSidebarBtn").addEventListener("click", toggleCollapse);
+      document.getElementById("sidebarCollapseIconBtn").addEventListener("click", toggleCollapse);
+
+      // Mobile drawer
+      document.getElementById("mobileMenuBtn").addEventListener("click", () => {
+        sidebar.classList.add("mobile-open");
+        scrim.classList.add("open");
+      });
+      scrim.addEventListener("click", () => {
+        sidebar.classList.remove("mobile-open");
+        scrim.classList.remove("open");
+      });
+
+      renderChart();
+    })();
+  </script>
+</body>
+</html>
