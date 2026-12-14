@@ -2,34 +2,41 @@
 
 import { useEffect } from "react";
 import { useTheme } from "next-themes";
-import { applyAppearance, getStoredAppearance } from "@/lib/appearance";
+import {
+  APPEARANCE_STORAGE_KEY,
+  applyAppearance,
+  getStoredAppearance,
+  migrateAppearanceSettings,
+} from "@/lib/appearance";
 
 /**
- * Initializes and dynamically synchronizes appearance settings
- * (accent colors, font family, typography scale, border radius, and dark surface tones)
- * across every page and component in the application.
+ * Initializes and synchronizes Ledger v2 appearance attributes
+ * (accent preset, density, and text scale) across hydration and browser tabs.
  */
 export function AppearanceInitializer() {
   const { setTheme } = useTheme();
 
   useEffect(() => {
-    // Synchronously apply appearance CSS tokens on hydration without overriding next-themes
-    applyAppearance(getStoredAppearance(), undefined, { persist: false, broadcast: false });
+    applyAppearance(getStoredAppearance(), undefined, {
+      persist: false,
+      broadcast: false,
+    });
 
-    // React only to cross-tab storage updates
     const handleStorage = (e: StorageEvent) => {
-      if (e.key === "afab_appearance_settings" && e.newValue) {
+      if (e.key === APPEARANCE_STORAGE_KEY && e.newValue) {
         try {
-          const parsed = JSON.parse(e.newValue);
-          applyAppearance(parsed, setTheme, { persist: false, broadcast: false });
+          const migrated = migrateAppearanceSettings(JSON.parse(e.newValue));
+          applyAppearance(migrated, setTheme, {
+            persist: false,
+            broadcast: false,
+          });
         } catch {
-          // ignore parsing error
+          // Ignore invalid JSON from cross-tab storage
         }
       }
     };
 
     window.addEventListener("storage", handleStorage);
-
     return () => {
       window.removeEventListener("storage", handleStorage);
     };

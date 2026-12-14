@@ -1,67 +1,63 @@
 /**
- * AFAB Design Tokens
+ * AFAB Design Tokens — "Ledger" v2
  * ────────────────────────────────────────────────────
- * Source of truth: the approved reference pages (Dashboard, Transactions,
- * Expenses, Revenue, Invoices). Mirrors the CSS variables in globals.css.
- * Use these constants in TypeScript code (charts, animations, etc.)
- * For CSS-level theming, see globals.css CSS custom properties.
+ * Mirrors the CSS semantic variables in app/globals.css and MASTER.md.
+ * Use these constants in TypeScript (Recharts, SVG helpers, canvas, etc.).
  * ────────────────────────────────────────────────────
  */
 
 /* ── Typography Scale ── */
 export const typography = {
   "display-lg": {
-    fontFamily: "Poppins",
-    fontSize: "48px",
-    fontWeight: "700",
-    lineHeight: "56px",
-    letterSpacing: "-0.02em",
-  },
-  "headline-lg": {
-    fontFamily: "Poppins",
-    fontSize: "32px",
-    fontWeight: "600",
-    lineHeight: "40px",
+    fontFamily: "var(--font-display)",
+    fontSize: "56px",
+    fontWeight: "400",
+    lineHeight: "60px",
     letterSpacing: "-0.01em",
   },
+  "headline-lg": {
+    fontFamily: "var(--font-sans)",
+    fontSize: "36px",
+    fontWeight: "600",
+    lineHeight: "44px",
+    letterSpacing: "-0.015em",
+  },
   "headline-lg-mobile": {
-    fontFamily: "Poppins",
+    fontFamily: "var(--font-sans)",
     fontSize: "28px",
     fontWeight: "600",
     lineHeight: "36px",
   },
   "headline-md": {
-    fontFamily: "Poppins",
+    fontFamily: "var(--font-sans)",
     fontSize: "24px",
     fontWeight: "600",
     lineHeight: "32px",
     letterSpacing: "-0.01em",
   },
   "body-lg": {
-    fontFamily: "Inter",
-    fontSize: "18px",
-    fontWeight: "400",
-    lineHeight: "28px",
-  },
-  "body-md": {
-    fontFamily: "Inter",
+    fontFamily: "var(--font-sans)",
     fontSize: "16px",
     fontWeight: "400",
     lineHeight: "24px",
   },
-  "label-md": {
-    fontFamily: "Inter",
+  "body-md": {
+    fontFamily: "var(--font-sans)",
     fontSize: "14px",
+    fontWeight: "400",
+    lineHeight: "22px",
+  },
+  "label-md": {
+    fontFamily: "var(--font-sans)",
+    fontSize: "13px",
     fontWeight: "500",
     lineHeight: "20px",
-    letterSpacing: "0.01em",
   },
   "label-sm": {
-    fontFamily: "Inter",
+    fontFamily: "var(--font-sans)",
     fontSize: "12px",
-    fontWeight: "600",
+    fontWeight: "500",
     lineHeight: "16px",
-    letterSpacing: "0.03em",
   },
 } as const;
 
@@ -75,111 +71,139 @@ export const spacing = {
   xl: "32px",
   "2xl": "48px",
   "3xl": "64px",
-  containerMax: "1440px",
-  gutter: "24px",
+  containerMax: "1280px",
+  gutter: "16px",
   marginMobile: "16px",
-  marginDesktop: "40px",
+  marginDesktop: "24px",
 } as const;
 
-/* ── Border Radius (ROUND_TWELVE / 0.75rem base) ── */
+/* ── Border Radius (8px base — Ledger geometry) ── */
 export const radii = {
-  sm: "0.375rem",   // 6px
-  DEFAULT: "0.75rem", // 12px
-  md: "0.75rem",   // 12px
-  lg: "1rem",      // 16px — standard cards
-  xl: "1.5rem",    // 24px
-  full: "9999px",  // pill
+  sm: "0.375rem", // 6px — badges, chips
+  DEFAULT: "0.5rem", // 8px — buttons, inputs
+  md: "0.5rem", // 8px
+  lg: "0.75rem", // 12px — cards, tables
+  xl: "0.875rem", // 14px — modals, drawers
+  full: "9999px", // avatars, dots
 } as const;
 
 /* ── Breakpoints ── */
 export const breakpoints = {
-  mobile: "768px",     // < 768px: 4 columns, 16px margins
-  tablet: "1024px",    // 768-1024px: 8 columns, 24px margins
-  desktop: "1440px",   // > 1024px: 12 columns, 40px margins
+  mobile: "768px",
+  tablet: "1024px",
+  desktop: "1280px",
 } as const;
 
-/* ── Light Theme Palette ── */
+/* ── Light Theme Palette (Warm Alabaster + Forest) ── */
 export const lightPalette = {
-  background: "#f8f9fb",
-  surface: "#ffffff",
-  surfaceInset: "#f9fafb",
-  primary: "#8b5cf6",
-  primaryHover: "#7c3aed",
-  onPrimary: "#ffffff",
-  secondary: "#f5f3ff",
-  onSecondary: "#7c3aed",
-  muted: "#f3f4f6",
-  mutedForeground: "#6b7280",
-  accent: "#f5f3ff",
-  accentForeground: "#7c3aed",
-  error: "#ef4444",
-  onBackground: "#111827",
-  onSurface: "#111827",
-  outline: "#e5e7eb",
-  success: "#10b981",
-  warning: "#f59e0b",
-  info: "#0ea5e9",
+  background: "#F7F5F0",
+  surface: "#FFFFFF",
+  surfaceSubtle: "#F2EFE8",
+  surfaceInset: "#F2EFE8",
+  surfaceRaised: "#FFFFFF",
+  sidebar: "#F2EFE9",
+  primary: "#1F5A3F",
+  primaryHover: "#194A34",
+  onPrimary: "#FFFFFF",
+  primaryText: "#1F5A3F",
+  primarySoft: "#E7F0EA",
+  secondaryAccent: "#1F5560",
+  secondaryAccentSoft: "#E3EEF0",
+  premium: "#8C6420",
+  premiumSoft: "#F7EEDA",
+  secondary: "#E7F0EA",
+  onSecondary: "#1F5A3F",
+  muted: "#F0EDE7",
+  mutedForeground: "#77716A",
+  accent: "#E7F0EA",
+  accentForeground: "#1F5A3F",
+  error: "#B42318",
+  onBackground: "#1C1B18",
+  onSurface: "#1C1B18",
+  outline: "#E4DFD5",
+  outlineStrong: "#D2CBBE",
+  success: "#15803D",
+  warning: "#B45309",
+  info: "#1F5560",
 } as const;
 
-/* ── Dark Theme Palette ── */
+/* ── Dark Theme Palette (Warm Charcoal + Forest) ── */
 export const darkPalette = {
-  background: "#060813",
-  surface: "#0c101c",
-  surfaceInset: "#080c18",
-  primary: "#8b5cf6",
-  primaryHover: "#7c3aed",
-  onPrimary: "#ffffff",
-  secondary: "#191832",
-  onSecondary: "#c4b5fd",
-  muted: "#141826",
-  mutedForeground: "#9ca3af",
-  accent: "#191832",
-  accentForeground: "#c4b5fd",
-  error: "#ef4444",
-  onBackground: "#f9fafb",
-  onSurface: "#f9fafb",
-  outline: "#171f2c",
-  success: "#34d399",
-  warning: "#fbbf24",
-  info: "#38bdf8",
+  background: "#131210",
+  surface: "#1B1A17",
+  surfaceSubtle: "#171614",
+  surfaceInset: "#171614",
+  surfaceRaised: "#22201D",
+  sidebar: "#161513",
+  primary: "#2F7351",
+  primaryHover: "#378260",
+  onPrimary: "#FFFFFF",
+  primaryText: "#7FC09C",
+  primarySoft: "#1C2B23",
+  secondaryAccent: "#6FB3BE",
+  secondaryAccentSoft: "#18282B",
+  premium: "#D9B464",
+  premiumSoft: "#2A2316",
+  secondary: "#1C2B23",
+  onSecondary: "#7FC09C",
+  muted: "#24221F",
+  mutedForeground: "#8F897F",
+  accent: "#1C2B23",
+  accentForeground: "#7FC09C",
+  error: "#F97066",
+  onBackground: "#EDEAE3",
+  onSurface: "#EDEAE3",
+  outline: "#2C2A26",
+  outlineStrong: "#3B3833",
+  success: "#4ADE80",
+  warning: "#F5B54A",
+  info: "#6FB3BE",
 } as const;
 
-/* ── Chart Color Palettes (recharts) ──
-   Series order follows the reference charts: revenue purple, expenses sky,
-   then emerald / amber / pink / indigo for categorical breakdowns. */
+/* ── Chart Color Palettes (Recharts) ── */
 export const chartColors = {
-  light: ["var(--primary)", "#0ea5e9", "#10b981", "#f59e0b", "#ec4899", "#6366f1"],
-  dark: ["var(--primary)", "#38bdf8", "#34d399", "#fbbf24", "#f472b6", "#818cf8"],
+  light: ["#1F5A3F", "#2A6A75", "#C2A878", "#A0614A", "#6B7280", "#B9B2A5"],
+  dark: ["#5FAE85", "#6FB3BE", "#CDB68A", "#C98A72", "#9CA3AF", "#5A5650"],
 } as const;
 
-/** Single categorical palette that reads well on both themes. */
-export const CHART_PALETTE = ["var(--primary)", "#0ea5e9", "#10b981", "#f59e0b", "#ec4899", "#6366f1"] as const;
+/** Ordered categorical series that resolves cleanly via CSS tokens in both themes. */
+export const CHART_SERIES = [
+  "var(--chart-1)",
+  "var(--chart-2)",
+  "var(--chart-3)",
+  "var(--chart-4)",
+  "var(--chart-5)",
+] as const;
+
+/** Alias preserved for existing chart imports. */
+export const CHART_PALETTE = CHART_SERIES;
 
 export const chartSemantic = {
-  revenue: "var(--primary)",
-  expenses: "#0ea5e9",
-  positive: "#10b981",
-  negative: "#ef4444",
-  neutral: "#64748b",
+  revenue: "var(--chart-1)",
+  expenses: "var(--chart-2)",
+  positive: "var(--positive)",
+  negative: "var(--negative)",
+  neutral: "var(--neutral)",
 } as const;
 
-/** Tooltip style shared by every recharts chart (same as Dashboard RevenueChart). */
+/** Tooltip style shared across Recharts components. */
 export const chartTooltipStyle = {
   contentStyle: {
-    backgroundColor: "rgba(12, 16, 28, 0.9)",
-    borderColor: "var(--primary)",
-    borderRadius: "12px",
-    color: "#fff",
+    backgroundColor: "var(--surface-raised)",
+    borderColor: "var(--border)",
+    borderWidth: "1px",
+    borderRadius: "10px",
+    color: "var(--foreground)",
     fontSize: "12px",
-    boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1)",
+    boxShadow: "var(--elevation-2)",
   },
-  itemStyle: { color: "#e5e7eb" },
-  labelStyle: { color: "#9ca3af" },
+  itemStyle: { color: "var(--foreground)" },
+  labelStyle: { color: "var(--muted-foreground)", fontWeight: 500 },
 } as const;
 
 /* ── Elevation Shadows ── */
 export const shadows = {
-  level1: "0 1px 2px 0 rgba(0, 0, 0, 0.05)", // shadow-sm on cards
-  level2: "0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)",
-  hover: "0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 4px 10px -5px rgba(0, 0, 0, 0.04)",
+  level1: "var(--elevation-1)",
+  level2: "var(--elevation-2)",
+  hover: "var(--elevation-1)",
 } as const;

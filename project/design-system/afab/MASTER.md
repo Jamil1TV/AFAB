@@ -1,6 +1,6 @@
 # AFAB Design System — MASTER (v2 "Ledger")
 
-> **Status:** DRAFT — awaiting owner approval. No application code has been changed.
+> **Status:** APPROVED — Implementation active on `rebuild_design_system_afab`.
 > **Branch:** `rebuild_design_system_afab` (isolated from `master`).
 > **Pattern:** ui-ux-pro-max *Master + Overrides*. This file is the global source of truth.
 > When building a page, read this file, then `pages/<page>.md`. If a page file exists, its rules **override** this file; otherwise this file applies unchanged.
@@ -419,9 +419,9 @@ Lint guard (Phase 6): ESLint rule / CI grep fails on `#[0-9a-fA-F]{6}` in `compo
 
 ---
 
-## 16. Open questions for the owner
+## 16. Locked decisions (owner confirmed)
 
-1. **Arabic digits:** Latin digits (`1,240.50`) in Arabic UI (recommended for finance) or Arabic-Indic (`١٬٢٤٠٫٥٠`)?
-2. **Default theme:** Light-first (recommended for the warm editorial identity) or follow System?
-3. **Top bar start edge:** Show a subtle current-section breadcrumb on the start edge of the top bar alongside the `⌘K` Copilot trigger, or keep the start edge completely minimal?
-4. **Accent presets:** Forest / Petrol / Graphite — OK, or do you want a fourth?
+1. **Arabic numerals:** Keep Latin digits (`1,240.50`) in Arabic UI (`lib/currency.ts` / `ar-u-nu-latn`).
+2. **Default theme:** Follow System (`defaultTheme="system"`).
+3. **Top bar start edge:** Keep the subtle current-section breadcrumb on the start edge alongside `⌘K` Copilot.
+4. **Curated accent presets:** Strictly 3 presets — **Forest / Petrol / Graphite** (no fourth preset).

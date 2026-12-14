@@ -5,54 +5,80 @@
 @custom-variant dark (&:is(.dark *));
 
 /* ──────────────────────────────────────────────────────
-   AFAB Design System — "AFAB Project UI"
-   Source of truth: the approved reference pages
-   (Dashboard, Transactions, Expenses, Revenue, Invoices).
-   Fonts: Inter (primary) + Poppins (marketing headlines)
-   Primary: Purple #8b5cf6 (hover #7c3aed)
-   Surfaces (dark): page #060813 · card #0c101c · inset #080c18
-   Surfaces (light): page #f8f9fb · card #ffffff · inset #f9fafb
-   Cards: rounded-2xl · Controls: rounded-xl · Modals: rounded-3xl
-   Shared component classes live in the "AFAB COMPONENT CLASSES"
-   section at the bottom of this file (afab-*).
+   AFAB Design System v2 ("Ledger")
+   Warm Editorial Stone + Forest Green + Petrol + Gold Pro
+   Fonts: IBM Plex Sans / IBM Plex Sans Arabic / IBM Plex Mono / Instrument Serif
    ────────────────────────────────────────────────────── */
 
 @theme inline {
   /* ── Fonts ── */
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-heading: "Poppins", "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-plex-sans), var(--font-plex-arabic), ui-sans-serif, system-ui, sans-serif;
+  --font-arabic: var(--font-plex-arabic), var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-plex-sans), var(--font-plex-arabic), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-instrument-serif), var(--font-plex-sans), Georgia, serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, monospace;
 
-  /* ── Color tokens (Tailwind v4 bridging) ── */
+  /* ── Surface & Border Tokens ── */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary-hover: var(--primary-hover);
+  --color-surface: var(--surface);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-surface-raised: var(--surface-raised);
   --color-surface-inset: var(--surface-inset);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--surface-raised);
+  --color-popover-foreground: var(--popover-foreground);
   --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  /* ── Chart colors ── */
+  /* ── Text Tokens ── */
+  --color-text-secondary: var(--text-secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-text-disabled: var(--text-disabled);
+
+  /* ── Brand & Accents ── */
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-text: var(--primary-text);
+  --color-primary-soft: var(--primary-soft);
+  --color-secondary: var(--secondary);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-2: var(--secondary-accent);
+  --color-accent-2-soft: var(--secondary-accent-soft);
+  --color-premium: var(--premium);
+  --color-premium-soft: var(--premium-soft);
+
+  /* ── Financial Semantics ── */
+  --color-positive: var(--positive);
+  --color-positive-soft: var(--positive-soft);
+  --color-negative: var(--negative);
+  --color-negative-soft: var(--negative-soft);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-soft: var(--warning-soft);
+  --color-neutral: var(--neutral);
+  --color-neutral-soft: var(--neutral-soft);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+
+  /* ── Chart Series ── */
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
 
-  /* ── Sidebar colors ── */
+  /* ── Sidebar ── */
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -62,399 +88,455 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  /* ── AFAB Semantic Colors ── */
-  --color-success: var(--success);
-  --color-success-foreground: var(--success-foreground);
-  --color-warning: var(--warning);
-  --color-warning-foreground: var(--warning-foreground);
-  --color-info: var(--info);
-  --color-info-foreground: var(--info-foreground);
-
-  /* ── Radius (12px base — rounded modern cards) ── */
-  --radius-sm: calc(var(--radius) * 0.5);
-  --radius-md: calc(var(--radius) * 0.75);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.33);
-  --radius-2xl: calc(var(--radius) * 1.67);
-  --radius-3xl: calc(var(--radius) * 2);
-  --radius-4xl: calc(var(--radius) * 2.67);
+  /* ── Radius (8px base — Swiss disciplined geometry) ── */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+  --radius-2xl: 14px;
+  --radius-3xl: 16px;
+  --radius-4xl: 20px;
 }
 
 /* ══════════════════════════════════════════════════════
-   LIGHT MODE — AFAB Project UI
-   Background: #f8f9fb (soft cool gray)
-   Cards: #ffffff
-   Primary: AFAB Purple #8b5cf6 (hover #7c3aed)
-   Sidebar: White with purple active states
+   LIGHT MODE — Warm Alabaster & Forest Green
    ══════════════════════════════════════════════════════ */
 
 :root {
   color-scheme: light;
-  /* ── Core surface ── */
-  --background: #f8f9fb;
-  --foreground: #111827;
 
-  /* ── Card / Popover ── */
-  --card: #ffffff;
-  --card-foreground: #111827;
-  --popover: #ffffff;
-  --popover-foreground: #111827;
+  /* ── Surfaces ── */
+  --background: #F7F5F0;
+  --surface: #FFFFFF;
+  --surface-subtle: #F2EFE8;
+  --surface-inset: #F2EFE8;
+  --surface-raised: #FFFFFF;
+  --card: #FFFFFF;
+  --popover: #FFFFFF;
+  --sidebar: #F2EFE9;
 
-  /* ── Inset surface (inputs, table heads, toolbars inside cards) ── */
-  --surface-inset: #f9fafb;
+  /* ── Hairlines & Inputs ── */
+  --border: #E4DFD5;
+  --border-strong: #D2CBBE;
+  --input: #D2CBBE;
 
-  /* ── Primary: AFAB Purple (same hue as reference buttons) ── */
-  --primary: #8b5cf6;
-  --primary-hover: #7c3aed;
-  --primary-foreground: #ffffff;
+  /* ── Typography Colors ── */
+  --foreground: #1C1B18;
+  --card-foreground: #1C1B18;
+  --popover-foreground: #1C1B18;
+  --text-secondary: #57534B;
+  --muted: #F0EDE7;
+  --muted-foreground: #77716A;
+  --text-disabled: #B1AA9E;
 
-  /* ── Secondary: Soft Purple ── */
-  --secondary: #f5f3ff;
-  --secondary-foreground: #7c3aed;
+  /* ── Brand & Accents (Default: Forest) ── */
+  --primary: #1F5A3F;
+  --primary-hover: #194A34;
+  --primary-foreground: #FFFFFF;
+  --primary-text: #1F5A3F;
+  --primary-soft: #E7F0EA;
+  --secondary: #E7F0EA;
+  --secondary-foreground: #1F5A3F;
+  --accent: #E7F0EA;
+  --accent-foreground: #1F5A3F;
+  --secondary-accent: #1F5560;
+  --secondary-accent-soft: #E3EEF0;
+  --ring: #1F5A3F;
 
-  /* ── Muted (chips, skeletons, neutral pills) ── */
-  --muted: #f3f4f6;
-  --muted-foreground: #6b7280;
+  /* ── Pro / Executive Gold (Locked) ── */
+  --premium: #8C6420;
+  --premium-soft: #F7EEDA;
 
-  /* ── Accent ── */
-  --accent: #f5f3ff;
-  --accent-foreground: #7c3aed;
+  /* ── Financial Semantics (Locked) ── */
+  --positive: #15803D;
+  --positive-soft: #E8F5EC;
+  --negative: #B42318;
+  --negative-soft: #FBECEA;
+  --destructive: #B42318;
+  --warning: #B45309;
+  --warning-soft: #FCF1E3;
+  --warning-foreground: #1C1B18;
+  --neutral: #6B655B;
+  --neutral-soft: #F0EDE7;
+  --success: #15803D;
+  --success-foreground: #FFFFFF;
+  --info: #1F5560;
+  --info-foreground: #FFFFFF;
 
-  /* ── Destructive (Error) ── */
-  --destructive: #ef4444;
-
-  /* ── Borders & Inputs ── */
-  --border: #e5e7eb;
-  --input: #e5e7eb;
-  --ring: #8b5cf6;
-
-  /* ── Radius: 12px base ── */
-  --radius: 0.75rem;
-
-  /* ── Chart palette (matches reference charts) ── */
-  --chart-1: var(--primary);
-  --chart-2: #10b981;
-  --chart-3: #f59e0b;
-  --chart-4: #0ea5e9;
-  --chart-5: #ec4899;
+  /* ── Chart Series ── */
+  --chart-1: #1F5A3F;
+  --chart-2: #2A6A75;
+  --chart-3: #C2A878;
+  --chart-4: #A0614A;
+  --chart-5: #6B7280;
 
   /* ── Sidebar ── */
-  --sidebar: #f9fafb;
-  --sidebar-foreground: #4b5563;
-  --sidebar-primary: #8b5cf6;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #f5f3ff;
-  --sidebar-accent-foreground: #7c3aed;
-  --sidebar-border: #e5e7eb;
-  --sidebar-ring: #8b5cf6;
+  --sidebar-foreground: #57534B;
+  --sidebar-primary: #1F5A3F;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #E7F0EA;
+  --sidebar-accent-foreground: #1F5A3F;
+  --sidebar-border: #E4DFD5;
+  --sidebar-ring: #1F5A3F;
 
-  /* ── AFAB Semantic: Success / Warning / Info ── */
-  --success: #10b981;
-  --success-foreground: #ffffff;
-  --warning: #f59e0b;
-  --warning-foreground: #111827;
-  --info: #0ea5e9;
-  --info-foreground: #ffffff;
+  /* ── Paper surface (Invoices & Signature canvas) ── */
+  --paper: #FFFFFF;
+  --paper-ink: #1C1B18;
+
+  /* ── Radius, Elevation & Motion ── */
+  --radius: 0.5rem;
+  --motion-fast: 120ms;
+  --motion-base: 180ms;
+  --motion-slow: 240ms;
+  --motion-ease: cubic-bezier(0.2, 0, 0, 1);
+  --elevation-1: 0 1px 2px rgba(28, 27, 24, 0.06);
+  --elevation-2: 0 8px 24px -8px rgba(28, 27, 24, 0.18), 0 0 0 1px var(--border);
+  --scrim: rgba(20, 19, 17, 0.48);
 }
 
 /* ══════════════════════════════════════════════════════
-   DARK MODE — AFAB Project UI
-   Background: #060813 (ultra-deep dark)
-   Sidebar: #080c18 (dark navy panel)
-   Cards: #0c101c (raised dark surface)
-   Primary: Same purple, brighter in dark context
+   DARK MODE — Warm Charcoal & Forest Green
    ══════════════════════════════════════════════════════ */
 
 .dark {
   color-scheme: dark;
-  /* ── Core surface ── */
-  --background: #060813;
-  --foreground: #f9fafb;
 
-  /* ── Card / Popover ── */
-  --card: #0c101c;
-  --card-foreground: #f9fafb;
-  --popover: #0c101c;
-  --popover-foreground: #f9fafb;
+  /* ── Surfaces ── */
+  --background: #131210;
+  --surface: #1B1A17;
+  --surface-subtle: #171614;
+  --surface-inset: #171614;
+  --surface-raised: #22201D;
+  --card: #1B1A17;
+  --popover: #22201D;
+  --sidebar: #161513;
 
-  /* ── Inset surface (inputs, table heads, toolbars inside cards) ── */
-  --surface-inset: #080c18;
+  /* ── Hairlines & Inputs ── */
+  --border: #2C2A26;
+  --border-strong: #3B3833;
+  --input: #3B3833;
 
-  /* ── Primary: AFAB Purple ── */
-  --primary: #8b5cf6;
-  --primary-hover: #7c3aed;
-  --primary-foreground: #ffffff;
+  /* ── Typography Colors ── */
+  --foreground: #EDEAE3;
+  --card-foreground: #EDEAE3;
+  --popover-foreground: #EDEAE3;
+  --text-secondary: #B8B2A7;
+  --muted: #24221F;
+  --muted-foreground: #8F897F;
+  --text-disabled: #5A5650;
 
-  /* ── Secondary: Purple tint on dark ── */
-  --secondary: #191832;
-  --secondary-foreground: #c4b5fd;
+  /* ── Brand & Accents (Default: Forest) ── */
+  --primary: #2F7351;
+  --primary-hover: #378260;
+  --primary-foreground: #FFFFFF;
+  --primary-text: #7FC09C;
+  --primary-soft: #1C2B23;
+  --secondary: #1C2B23;
+  --secondary-foreground: #7FC09C;
+  --accent: #1C2B23;
+  --accent-foreground: #7FC09C;
+  --secondary-accent: #6FB3BE;
+  --secondary-accent-soft: #18282B;
+  --ring: #7FC09C;
 
-  /* ── Muted ── */
-  --muted: #141826;
-  --muted-foreground: #9ca3af;
+  /* ── Pro / Executive Gold (Locked) ── */
+  --premium: #D9B464;
+  --premium-soft: #2A2316;
 
-  /* ── Accent ── */
-  --accent: #191832;
-  --accent-foreground: #c4b5fd;
+  /* ── Financial Semantics (Locked) ── */
+  --positive: #4ADE80;
+  --positive-soft: #15281C;
+  --negative: #F97066;
+  --negative-soft: #2E1A17;
+  --destructive: #F97066;
+  --warning: #F5B54A;
+  --warning-soft: #2C2213;
+  --warning-foreground: #141311;
+  --neutral: #A39D92;
+  --neutral-soft: #24221F;
+  --success: #4ADE80;
+  --success-foreground: #0A1C15;
+  --info: #6FB3BE;
+  --info-foreground: #0A1D22;
 
-  /* ── Destructive ── */
-  --destructive: #ef4444;
-
-  /* ── Borders & Inputs (gray-800/60 on cards, gray-800 on inputs) ── */
-  --border: #171f2c;
-  --input: #1f2937;
-  --ring: #8b5cf6;
-
-  /* ── Chart palette ── */
-  --chart-1: var(--primary);
-  --chart-2: #34d399;
-  --chart-3: #fbbf24;
-  --chart-4: #38bdf8;
-  --chart-5: #f472b6;
+  /* ── Chart Series ── */
+  --chart-1: #5FAE85;
+  --chart-2: #6FB3BE;
+  --chart-3: #CDB68A;
+  --chart-4: #C98A72;
+  --chart-5: #9CA3AF;
 
   /* ── Sidebar ── */
-  --sidebar: #080c18;
-  --sidebar-foreground: #9ca3af;
-  --sidebar-primary: #8b5cf6;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #191832;
-  --sidebar-accent-foreground: #c4b5fd;
-  --sidebar-border: #171f2c;
-  --sidebar-ring: #8b5cf6;
+  --sidebar-foreground: #B8B2A7;
+  --sidebar-primary: #2F7351;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #1C2B23;
+  --sidebar-accent-foreground: #7FC09C;
+  --sidebar-border: #2C2A26;
+  --sidebar-ring: #7FC09C;
 
-  /* ── AFAB Semantic ── */
-  --success: #34d399;
-  --success-foreground: #064e3b;
-  --warning: #fbbf24;
-  --warning-foreground: #78350f;
-  --info: #38bdf8;
-  --info-foreground: #0c2a3f;
+  --elevation-1: none;
+  --elevation-2: 0 12px 32px -8px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--border);
+  --scrim: rgba(0, 0, 0, 0.64);
 }
 
 /* ══════════════════════════════════════════════════════
-   BASE LAYER STYLES
+   CURATED ACCENT PRESETS (Forest / Petrol / Graphite)
+   Surfaces & Financial Semantics remain locked
+   ══════════════════════════════════════════════════════ */
+
+html[data-accent="petrol"] {
+  --primary: #1F5560;
+  --primary-hover: #194650;
+  --primary-foreground: #FFFFFF;
+  --primary-text: #1F5560;
+  --primary-soft: #E3EEF0;
+  --secondary: #E3EEF0;
+  --secondary-foreground: #1F5560;
+  --accent: #E3EEF0;
+  --accent-foreground: #1F5560;
+  --secondary-accent: #1F5A3F;
+  --secondary-accent-soft: #E7F0EA;
+  --ring: #1F5560;
+  --sidebar-primary: #1F5560;
+  --sidebar-accent: #E3EEF0;
+  --sidebar-accent-foreground: #1F5560;
+  --sidebar-ring: #1F5560;
+}
+
+html.dark[data-accent="petrol"] {
+  --primary: #2A6A75;
+  --primary-hover: #347C88;
+  --primary-foreground: #FFFFFF;
+  --primary-text: #6FB3BE;
+  --primary-soft: #18282B;
+  --secondary: #18282B;
+  --secondary-foreground: #6FB3BE;
+  --accent: #18282B;
+  --accent-foreground: #6FB3BE;
+  --secondary-accent: #7FC09C;
+  --secondary-accent-soft: #1C2B23;
+  --ring: #6FB3BE;
+  --sidebar-primary: #2A6A75;
+  --sidebar-accent: #18282B;
+  --sidebar-accent-foreground: #6FB3BE;
+  --sidebar-ring: #6FB3BE;
+}
+
+html[data-accent="graphite"] {
+  --primary: #2B2925;
+  --primary-hover: #1C1B18;
+  --primary-foreground: #FFFFFF;
+  --primary-text: #1C1B18;
+  --primary-soft: #ECE8E0;
+  --secondary: #ECE8E0;
+  --secondary-foreground: #1C1B18;
+  --accent: #ECE8E0;
+  --accent-foreground: #1C1B18;
+  --ring: #2B2925;
+  --sidebar-primary: #2B2925;
+  --sidebar-accent: #ECE8E0;
+  --sidebar-accent-foreground: #1C1B18;
+  --sidebar-ring: #2B2925;
+}
+
+html.dark[data-accent="graphite"] {
+  --primary: #E7E3DB;
+  --primary-hover: #F5F3EE;
+  --primary-foreground: #141311;
+  --primary-text: #EDEAE3;
+  --primary-soft: #2A2824;
+  --secondary: #2A2824;
+  --secondary-foreground: #EDEAE3;
+  --accent: #2A2824;
+  --accent-foreground: #EDEAE3;
+  --ring: #EDEAE3;
+  --sidebar-primary: #E7E3DB;
+  --sidebar-primary-foreground: #141311;
+  --sidebar-accent: #2A2824;
+  --sidebar-accent-foreground: #EDEAE3;
+  --sidebar-ring: #EDEAE3;
+}
+
+/* ══════════════════════════════════════════════════════
+   BASE LAYER & RTL TYPOGRAPHY RULES
    ══════════════════════════════════════════════════════ */
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
+  }
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground font-sans;
     font-variant-numeric: tabular-nums;
+  }
+  [dir="rtl"] body {
+    font-family: var(--font-arabic);
+    line-height: 1.65;
+  }
+  [dir="rtl"] .afab-thead,
+  [dir="rtl"] .afab-overline {
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 0.75rem;
   }
   button:not(:disabled),
   [role="button"]:not(:disabled) {
     cursor: pointer;
   }
-  html {
-    @apply font-sans;
-    scroll-behavior: smooth;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
   }
 }
 
 /* ══════════════════════════════════════════════════════
-   AFAB TYPOGRAPHY SYSTEM
-   Inter (body/labels) + Poppins (headlines)
+   AFAB TYPOGRAPHY CLASSES (No hardcoded font strings)
    ══════════════════════════════════════════════════════ */
 
 @layer base {
-  /* Display Large: Hero financial numbers */
   .text-display-lg {
-    font-family: "Poppins", "Inter", sans-serif;
-    font-size: 48px;
-    font-weight: 700;
-    line-height: 56px;
-    letter-spacing: -0.02em;
+    font-family: var(--font-display);
+    font-size: 3rem;
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+  }
+  [dir="rtl"] .text-display-lg {
+    font-family: var(--font-arabic);
+    font-weight: 600;
+    letter-spacing: 0;
   }
 
-  /* Headline Large: Page titles */
   .text-headline-lg {
-    font-family: "Poppins", "Inter", sans-serif;
-    font-size: 32px;
+    font-family: var(--font-sans);
+    font-size: 2rem;
     font-weight: 600;
-    line-height: 40px;
-    letter-spacing: -0.01em;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
   }
 
-  /* Headline Large Mobile */
   .text-headline-lg-mobile {
-    font-family: "Poppins", "Inter", sans-serif;
-    font-size: 28px;
+    font-family: var(--font-sans);
+    font-size: 1.75rem;
     font-weight: 600;
-    line-height: 36px;
+    line-height: 1.28;
   }
 
-  /* Headline Medium: Card/Section titles */
   .text-headline-md {
-    font-family: "Poppins", "Inter", sans-serif;
-    font-size: 24px;
+    font-family: var(--font-sans);
+    font-size: 1.5rem;
     font-weight: 600;
-    line-height: 32px;
+    line-height: 1.33;
     letter-spacing: -0.01em;
   }
 
-  /* Body Large: Primary content */
   .text-body-lg {
-    font-family: "Inter", sans-serif;
-    font-size: 18px;
+    font-family: var(--font-sans);
+    font-size: 1.125rem;
     font-weight: 400;
-    line-height: 28px;
+    line-height: 1.55;
   }
 
-  /* Body Medium: Standard content */
   .text-body-md {
-    font-family: "Inter", sans-serif;
-    font-size: 16px;
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
     font-weight: 400;
-    line-height: 24px;
+    line-height: 1.55;
   }
 
-  /* Label Medium: Form labels, table headers */
   .text-label-md {
-    font-family: "Inter", sans-serif;
-    font-size: 14px;
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
     font-weight: 500;
-    line-height: 20px;
-    letter-spacing: 0.01em;
+    line-height: 1.45;
   }
 
-  /* Label Small: Timestamps, meta */
   .text-label-sm {
-    font-family: "Inter", sans-serif;
-    font-size: 12px;
-    font-weight: 600;
-    line-height: 16px;
-    letter-spacing: 0.03em;
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.35;
   }
 }
 
 /* ══════════════════════════════════════════════════════
-   STAT CARD TOP ACCENT BORDERS (from mockups)
-   Purple, blue, green, orange top stripes
+   SEMANTIC UTILITIES & ELEVATION
    ══════════════════════════════════════════════════════ */
 
 @layer utilities {
-  .stat-accent-purple {
-    border-top: 3px solid #7c3aed;
-  }
-  .stat-accent-blue {
-    border-top: 3px solid #3b82f6;
-  }
-  .stat-accent-green {
-    border-top: 3px solid #10b981;
-  }
-  .stat-accent-orange {
-    border-top: 3px solid #f59e0b;
-  }
-  .stat-accent-pink {
-    border-top: 3px solid #ec4899;
-  }
-}
+  .stat-accent-forest { border-top: 2px solid var(--primary); }
+  .stat-accent-petrol { border-top: 2px solid var(--secondary-accent); }
+  .stat-accent-green  { border-top: 2px solid var(--positive); }
+  .stat-accent-amber  { border-top: 2px solid var(--warning); }
+  .stat-accent-gold   { border-top: 2px solid var(--premium); }
 
-/* ══════════════════════════════════════════════════════
-   ELEVATION SYSTEM
-   ══════════════════════════════════════════════════════ */
-
-@layer utilities {
   .elevation-1 {
     border: 1px solid var(--border);
-    background: var(--card);
-    border-radius: var(--radius);
+    background: var(--surface);
+    border-radius: 12px;
+    box-shadow: var(--elevation-1);
   }
 
   .elevation-2 {
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1),
-                0 2px 4px -1px rgba(0, 0, 0, 0.06);
-    background: var(--card);
-    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--surface-raised);
+    border-radius: 14px;
+    box-shadow: var(--elevation-2);
   }
 
   .elevation-hover {
-    transition: box-shadow 0.2s ease, transform 0.2s ease;
+    transition: border-color var(--motion-fast) var(--motion-ease);
   }
   .elevation-hover:hover {
-    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1),
-                0 4px 10px -5px rgba(0, 0, 0, 0.04);
-    transform: translateY(-1px);
-  }
-}
-
-/* ══════════════════════════════════════════════════════
-   AFAB COMPONENT UTILITIES
-   ══════════════════════════════════════════════════════ */
-
-@layer utilities {
-  /* Purple gradient button (Upgrade, CTA) */
-  .bg-gradient-purple {
-    background: linear-gradient(90deg, #9333ea 0%, #4f46e5 100%);
-    color: #ffffff;
+    border-color: var(--border-strong);
   }
 
-  /* AI gradient (purple to emerald) */
-  .bg-ai-gradient {
-    background: linear-gradient(135deg, #8b5cf6 0%, #10b981 100%);
-    color: #ffffff;
-  }
-
-  /* Glass effect for sidebar/modals */
-  .glass {
-    background: rgba(255, 255, 255, 0.7);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-  }
-  .dark .glass {
-    background: rgba(12, 16, 28, 0.7);
-  }
-
-  /* Insight card positive border */
   .insight-positive {
-    border-left: 3px solid var(--success);
+    border-inline-start: 2.5px solid var(--positive);
   }
   .insight-negative {
-    border-left: 3px solid var(--destructive);
+    border-inline-start: 2.5px solid var(--negative);
   }
 
-  /* Status chips with low-opacity backgrounds */
   .chip-success {
-    background: rgba(16, 185, 129, 0.1);
-    color: var(--success);
+    background: var(--positive-soft);
+    color: var(--positive);
   }
   .chip-warning {
-    background: rgba(245, 158, 11, 0.1);
+    background: var(--warning-soft);
     color: var(--warning);
   }
   .chip-error {
-    background: rgba(239, 68, 68, 0.1);
-    color: var(--destructive);
+    background: var(--negative-soft);
+    color: var(--negative);
   }
   .chip-info {
-    background: rgba(59, 130, 246, 0.1);
-    color: var(--info);
+    background: var(--secondary-accent-soft);
+    color: var(--secondary-accent);
   }
-  .chip-purple {
-    background: rgba(124, 58, 237, 0.1);
-    color: var(--primary);
-  }
-
-  /* Sidebar active state glow */
-  .sidebar-active-glow {
-    box-shadow: 0 0 12px var(--glow-color, rgba(139, 92, 246, 0.3));
+  .chip-primary {
+    background: var(--primary-soft);
+    color: var(--primary-text);
   }
 
-  /* Thin themed scrollbar (used by the dashboard shell) */
+  /* Thin themed scrollbar */
   .custom-scrollbar {
     scrollbar-width: thin;
-    scrollbar-color: rgba(156, 163, 175, 0.35) transparent;
+    scrollbar-color: var(--border-strong) transparent;
   }
   .custom-scrollbar::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+    width: 7px;
+    height: 7px;
   }
   .custom-scrollbar::-webkit-scrollbar-thumb {
-    background: rgba(156, 163, 175, 0.35);
+    background: var(--border-strong);
     border-radius: 9999px;
   }
   .custom-scrollbar::-webkit-scrollbar-track {
@@ -469,457 +551,201 @@
 }
 
 /* ══════════════════════════════════════════════════════
-   AFAB COMPONENT CLASSES
-   Canonical building blocks distilled from the reference
-   pages (Dashboard / Transactions / Expenses / Revenue /
-   Invoices). Prefer these over re-typing long class lists.
-   They live in the components layer, so any Tailwind
-   utility added next to them (e.g. "afab-card p-6") wins.
+   AFAB COMPONENT CLASSES (Semantic Ledger Aliases)
+   Preserved for incremental migration across Phases 2–7
    ══════════════════════════════════════════════════════ */
 
 @layer components {
   /* ── Page shell ── */
   .afab-page {
-    @apply mx-auto w-full max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:px-8;
+    @apply mx-auto w-full max-w-[1280px] space-y-6 px-4 py-6 sm:px-6;
   }
   .afab-page-title {
-    @apply text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl dark:text-white;
+    @apply text-2xl font-semibold tracking-tight text-foreground;
   }
   .afab-page-subtitle {
-    @apply mt-1.5 text-sm text-gray-500 dark:text-gray-400;
+    @apply mt-1 text-sm text-muted-foreground;
   }
 
   /* ── Surfaces ── */
   .afab-card {
-    @apply rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800/60 dark:bg-[#0c101c];
+    @apply rounded-xl border border-border bg-surface;
   }
   .afab-card-hover {
-    @apply transition-all duration-300 hover:-translate-y-1 hover:shadow-lg dark:hover:shadow-[var(--primary)]/5;
+    @apply transition-colors duration-150 hover:border-border-strong;
   }
   .afab-card-title {
-    @apply text-lg font-bold text-gray-900 dark:text-white;
+    @apply text-base font-semibold text-foreground;
   }
   .afab-card-subtitle {
-    @apply text-sm text-gray-500 dark:text-gray-400;
+    @apply text-xs text-muted-foreground;
   }
-  /* Nested panel inside a card (summary boxes, detail rows) */
   .afab-inset {
-    @apply rounded-2xl border border-gray-100 bg-gray-50/50 dark:border-gray-800/60 dark:bg-[#080c18];
+    @apply rounded-xl border border-border bg-surface-subtle;
   }
-  /* Filter / search toolbar container */
   .afab-toolbar {
-    @apply rounded-2xl border border-gray-200 bg-white/70 p-4 shadow-sm backdrop-blur-xl dark:border-gray-800/80 dark:bg-[#0c101c]/70;
+    @apply rounded-xl border border-border bg-surface p-3.5;
   }
-  /* Icon tile used in KPI / stat cards */
   .afab-icon-tile {
-    @apply flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gray-50 text-gray-500 dark:bg-white/[0.03] dark:text-gray-400;
+    @apply flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-surface-subtle text-muted-foreground;
   }
 
   /* ── Form controls ── */
   .afab-label {
-    @apply mb-1.5 block text-xs font-medium text-gray-700 dark:text-gray-300;
+    @apply mb-1.5 block text-xs font-medium text-text-secondary;
   }
   .afab-input {
-    @apply w-full rounded-xl border border-gray-200 bg-gray-50/50 px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 transition-all focus:border-[var(--primary)] focus:ring-1 focus:ring-[var(--primary)] focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-800 dark:bg-[#080c18] dark:text-white dark:placeholder:text-gray-500;
+    @apply h-9 w-full rounded-lg border border-border-strong bg-surface px-3 text-sm text-foreground placeholder:text-muted-foreground transition-colors focus:border-primary focus:outline-none disabled:cursor-not-allowed disabled:opacity-60;
   }
   .afab-select {
-    @apply rounded-xl border border-gray-200 bg-gray-50/50 px-3 py-2 text-xs font-medium text-gray-700 focus:border-[var(--primary)] focus:ring-1 focus:ring-[var(--primary)] focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 dark:border-gray-800 dark:bg-[#080c18] dark:text-gray-300;
+    @apply h-9 rounded-lg border border-border-strong bg-surface px-3 text-xs font-medium text-foreground focus:border-primary focus:outline-none disabled:cursor-not-allowed disabled:opacity-60;
   }
   .afab-select option {
-    @apply bg-white text-gray-900 dark:bg-[#0c101c] dark:text-gray-200;
+    background-color: var(--surface-raised);
+    color: var(--foreground);
   }
 
   /* ── Buttons ── */
   .afab-btn-primary {
-    @apply inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[var(--primary)] px-3.5 py-2 text-xs font-bold text-white shadow-lg shadow-[var(--primary)]/25 transition-all hover:bg-[var(--primary-hover)] disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex h-9 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-primary px-3.5 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50;
   }
   .afab-btn-secondary {
-    @apply inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-700 shadow-sm transition-all hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-800 dark:bg-[#0c101c] dark:text-gray-300 dark:hover:bg-white/[0.05];
+    @apply inline-flex h-9 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-border-strong bg-surface px-3 text-xs font-medium text-foreground transition-colors hover:bg-surface-subtle disabled:cursor-not-allowed disabled:opacity-50;
   }
   .afab-btn-soft {
-    @apply inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-[var(--primary)]/30 bg-[var(--primary)]/10 px-3 py-2 text-xs font-semibold text-[var(--primary)] shadow-sm transition-all hover:bg-[var(--primary)]/20 disabled:cursor-not-allowed disabled:opacity-50 dark:text-[var(--primary)];
+    @apply inline-flex h-9 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-transparent bg-primary-soft px-3 text-xs font-medium text-primary-text transition-colors hover:border-primary/30 disabled:cursor-not-allowed disabled:opacity-50;
   }
   .afab-btn-danger {
-    @apply inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-red-600 px-3.5 py-2 text-xs font-bold text-white shadow-lg shadow-red-600/20 transition-all hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex h-9 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-negative px-3.5 text-xs font-medium text-white transition-colors hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50;
   }
-  /* Premium / upgrade CTA — dynamic primary gradient button */
   .afab-btn-premium {
-    @apply inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-gradient-to-r from-[var(--primary)] to-[var(--primary-hover)] px-3.5 py-2 text-xs font-semibold text-white shadow-md shadow-[var(--glow-color)] transition-all hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-premium/40 bg-premium-soft px-3.5 text-xs font-semibold text-premium transition-colors hover:border-premium disabled:cursor-not-allowed disabled:opacity-50;
   }
   .afab-icon-btn {
-    @apply rounded-lg p-1.5 text-gray-400 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:hover:bg-white/[0.05] dark:hover:text-white;
+    @apply inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-subtle hover:text-foreground;
   }
 
-  /* ── Segmented tabs (PeriodSelector style) ── */
+  /* ── Segmented tabs ── */
   .afab-segmented {
-    @apply flex items-center gap-0.5 overflow-x-auto rounded-xl border border-gray-200 bg-gray-100 p-1 text-xs font-semibold dark:border-gray-800/60 dark:bg-[#080c18];
+    @apply inline-flex items-center gap-0.5 overflow-x-auto rounded-lg border border-border bg-surface-subtle p-0.5 text-xs font-medium;
     scrollbar-width: none;
   }
   .afab-segment {
-    @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold text-gray-500 transition-all hover:text-gray-900 dark:text-gray-400 dark:hover:text-white;
+    @apply inline-flex h-7 items-center gap-1.5 whitespace-nowrap rounded-md px-3 text-xs font-medium text-text-secondary transition-colors hover:text-foreground;
   }
   .afab-segment-active {
-    @apply bg-[var(--primary)] text-white shadow-sm hover:text-white dark:text-white dark:hover:text-white;
+    @apply border border-border bg-surface text-foreground;
+    box-shadow: var(--elevation-1);
   }
 
   /* ── Tables ── */
   .afab-table {
-    @apply w-full text-start text-xs;
+    @apply w-full border-collapse text-start text-xs;
   }
   .afab-thead {
-    @apply border-b border-gray-100 bg-gray-50/50 font-semibold tracking-wider text-gray-400 uppercase dark:border-gray-800/60 dark:bg-[#080c18];
+    @apply border-b border-border bg-surface-subtle text-[11px] font-semibold tracking-wider text-muted-foreground uppercase;
   }
   .afab-th {
-    @apply px-6 py-3.5 text-start;
+    @apply px-4 py-2.5 text-start;
   }
   .afab-tbody {
-    @apply divide-y divide-gray-100 font-medium text-gray-700 dark:divide-gray-800/40 dark:text-gray-300;
+    @apply divide-y divide-border font-normal text-text-secondary;
   }
   .afab-tr {
-    @apply transition-colors hover:bg-gray-50/80 dark:hover:bg-white/[0.02];
+    @apply h-11 transition-colors hover:bg-surface-subtle/70;
   }
   .afab-td {
-    @apply px-6 py-4;
+    @apply px-4 py-2.5;
   }
 
   /* ── Badges ── */
   .afab-badge {
-    @apply inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold;
+    @apply inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-medium;
   }
   .afab-badge-neutral {
-    @apply bg-gray-100 text-gray-600 dark:bg-white/5 dark:text-gray-400;
+    @apply bg-neutral-soft text-neutral;
   }
   .afab-badge-success {
-    @apply bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400;
+    @apply bg-positive-soft text-positive;
   }
   .afab-badge-warning {
-    @apply bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400;
+    @apply bg-warning-soft text-warning;
   }
   .afab-badge-danger {
-    @apply bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-400;
+    @apply bg-negative-soft text-negative;
   }
   .afab-badge-info {
-    @apply bg-sky-50 text-sky-700 dark:bg-sky-500/10 dark:text-sky-400;
+    @apply bg-accent-2-soft text-accent-2;
   }
   .afab-badge-primary {
-    @apply bg-[var(--primary)]/10 text-[var(--primary)] border border-[var(--primary)]/20 dark:bg-[var(--primary)]/15 dark:text-[var(--primary)] dark:border-[var(--primary)]/30;
+    @apply bg-primary-soft text-primary-text;
+  }
+  .afab-badge-premium {
+    @apply bg-premium-soft text-premium;
   }
 
   /* ── Overlays ── */
   .afab-overlay {
-    @apply fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm;
+    @apply fixed inset-0 z-50 flex items-center justify-center p-4;
+    background-color: var(--scrim);
   }
   .afab-modal {
-    @apply relative w-full overflow-hidden rounded-3xl border border-gray-200 bg-white p-6 shadow-2xl sm:p-8 dark:border-gray-800/80 dark:bg-[#0c101c];
+    @apply relative w-full overflow-hidden rounded-2xl border border-border bg-surface-raised p-6;
+    box-shadow: var(--elevation-2);
   }
   .afab-popover {
-    @apply rounded-2xl border border-gray-200 bg-white p-2 shadow-xl dark:border-gray-800 dark:bg-[#0c101c];
+    @apply rounded-2xl border border-border bg-surface-raised p-2;
+    box-shadow: var(--elevation-2);
   }
 
   /* ── Pagination footer ── */
   .afab-pagination {
-    @apply flex items-center justify-between border-t border-gray-100 bg-gray-50/50 px-6 py-3.5 dark:border-gray-800/60 dark:bg-[#080c18];
+    @apply flex items-center justify-between border-t border-border bg-surface-subtle px-4 py-3;
   }
   .afab-page-btn {
-    @apply flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 text-gray-500 transition-colors hover:bg-gray-100 disabled:opacity-40 dark:border-gray-800 dark:hover:bg-white/5;
+    @apply flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-surface text-text-secondary transition-colors hover:bg-surface-subtle hover:text-foreground disabled:opacity-40;
   }
 }
 
 /* ── Dynamic Appearance Modifiers ── */
-html[data-density="compact"] {
-  font-size: 14px;
-}
 html[data-density="compact"] .afab-page {
-  gap: 1rem;
+  gap: 1.25rem;
 }
 html[data-density="compact"] .afab-card {
   padding: 1rem;
 }
+html[data-density="compact"] .afab-tr {
+  height: 2.25rem;
+}
 html[data-density="compact"] .afab-td,
 html[data-density="compact"] .afab-th {
-  padding-top: 0.5rem;
-  padding-bottom: 0.5rem;
+  padding-top: 0.45rem;
+  padding-bottom: 0.45rem;
 }
 
-html[data-glow="true"] .afab-btn-primary,
-html[data-glow="true"] .sidebar-active-glow {
-  box-shadow: 0 0 16px var(--glow-color, rgba(139, 92, 246, 0.45));
-}
-html[data-transitions="false"] *,
-html[data-transitions="false"] *::before,
-html[data-transitions="false"] *::after {
-  transition-duration: 0.001ms !important;
-}
-
-
-/* ── Dynamic Font & Typography Scaling ── */
-html[data-font-size="sm"] {
-  font-size: 14px;
-}
-html[data-font-size="md"] {
+html[data-font-size="default"] {
   font-size: 16px;
 }
-html[data-font-size="lg"] {
+html[data-font-size="large"] {
   font-size: 18px;
-}
-html[data-font-size="xl"] {
-  font-size: 20px;
-}
-
-/* ── Typography Family Overrides ── */
-html[data-font="inter"] body,
-html[data-font="inter"] p,
-html[data-font="inter"] span,
-html[data-font="inter"] a,
-html[data-font="inter"] button,
-html[data-font="inter"] input,
-html[data-font="inter"] select,
-html[data-font="inter"] textarea,
-html[data-font="inter"] label,
-html[data-font="inter"] td,
-html[data-font="inter"] th,
-html[data-font="inter"] li {
-  font-family: var(--font-sans), 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
-}
-html[data-font="inter"] h1,
-html[data-font="inter"] h2,
-html[data-font="inter"] h3,
-html[data-font="inter"] h4,
-html[data-font="inter"] h5,
-html[data-font="inter"] h6,
-html[data-font="inter"] .afab-page-title,
-html[data-font="inter"] .afab-card-title,
-html[data-font="inter"] .text-headline-lg,
-html[data-font="inter"] .text-headline-md,
-html[data-font="inter"] .text-display-lg {
-  font-family: var(--font-heading), 'Poppins', sans-serif !important;
-}
-
-html[data-font="serif"] body,
-html[data-font="serif"] p,
-html[data-font="serif"] span,
-html[data-font="serif"] a,
-html[data-font="serif"] button,
-html[data-font="serif"] input,
-html[data-font="serif"] select,
-html[data-font="serif"] textarea,
-html[data-font="serif"] label,
-html[data-font="serif"] td,
-html[data-font="serif"] th,
-html[data-font="serif"] li {
-  font-family: 'Playfair Display', 'Amiri', Georgia, 'Times New Roman', serif !important;
-}
-html[data-font="serif"] h1,
-html[data-font="serif"] h2,
-html[data-font="serif"] h3,
-html[data-font="serif"] h4,
-html[data-font="serif"] h5,
-html[data-font="serif"] h6,
-html[data-font="serif"] .afab-page-title,
-html[data-font="serif"] .afab-card-title,
-html[data-font="serif"] .text-headline-lg,
-html[data-font="serif"] .text-headline-md,
-html[data-font="serif"] .text-display-lg {
-  font-family: 'Playfair Display', 'Amiri', Georgia, serif !important;
-}
-
-html[data-font="mono"] body,
-html[data-font="mono"] p,
-html[data-font="mono"] span,
-html[data-font="mono"] a,
-html[data-font="mono"] button,
-html[data-font="mono"] input,
-html[data-font="mono"] select,
-html[data-font="mono"] textarea,
-html[data-font="mono"] label,
-html[data-font="mono"] td,
-html[data-font="mono"] th,
-html[data-font="mono"] li {
-  font-family: 'JetBrains Mono', 'Courier New', 'Consolas', monospace !important;
-  letter-spacing: -0.01em;
-}
-html[data-font="mono"] h1,
-html[data-font="mono"] h2,
-html[data-font="mono"] h3,
-html[data-font="mono"] h4,
-html[data-font="mono"] h5,
-html[data-font="mono"] h6,
-html[data-font="mono"] .afab-page-title,
-html[data-font="mono"] .afab-card-title,
-html[data-font="mono"] .text-headline-lg,
-html[data-font="mono"] .text-headline-md,
-html[data-font="mono"] .text-display-lg {
-  font-family: 'JetBrains Mono', 'Courier New', monospace !important;
-}
-
-html[data-font="geometric"] body,
-html[data-font="geometric"] p,
-html[data-font="geometric"] span,
-html[data-font="geometric"] a,
-html[data-font="geometric"] button,
-html[data-font="geometric"] input,
-html[data-font="geometric"] select,
-html[data-font="geometric"] textarea,
-html[data-font="geometric"] label,
-html[data-font="geometric"] td,
-html[data-font="geometric"] th,
-html[data-font="geometric"] li {
-  font-family: 'Cairo', 'Montserrat', sans-serif !important;
-}
-html[data-font="geometric"] h1,
-html[data-font="geometric"] h2,
-html[data-font="geometric"] h3,
-html[data-font="geometric"] h4,
-html[data-font="geometric"] h5,
-html[data-font="geometric"] h6,
-html[data-font="geometric"] .afab-page-title,
-html[data-font="geometric"] .afab-card-title,
-html[data-font="geometric"] .text-headline-lg,
-html[data-font="geometric"] .text-headline-md,
-html[data-font="geometric"] .text-display-lg {
-  font-family: 'Cairo', 'Montserrat', sans-serif !important;
-  font-weight: 700;
-}
-
-html[data-font="kufi"] body,
-html[data-font="kufi"] p,
-html[data-font="kufi"] span,
-html[data-font="kufi"] a,
-html[data-font="kufi"] button,
-html[data-font="kufi"] input,
-html[data-font="kufi"] select,
-html[data-font="kufi"] textarea,
-html[data-font="kufi"] label,
-html[data-font="kufi"] td,
-html[data-font="kufi"] th,
-html[data-font="kufi"] li {
-  font-family: 'Reem Kufi', 'Cinzel', serif !important;
-}
-html[data-font="kufi"] h1,
-html[data-font="kufi"] h2,
-html[data-font="kufi"] h3,
-html[data-font="kufi"] h4,
-html[data-font="kufi"] h5,
-html[data-font="kufi"] h6,
-html[data-font="kufi"] .afab-page-title,
-html[data-font="kufi"] .afab-card-title,
-html[data-font="kufi"] .text-headline-lg,
-html[data-font="kufi"] .text-headline-md,
-html[data-font="kufi"] .text-display-lg {
-  font-family: 'Cinzel', 'Reem Kufi', serif !important;
-  letter-spacing: 0.04em;
-}
-
-html[data-font="system"] body,
-html[data-font="system"] p,
-html[data-font="system"] span,
-html[data-font="system"] a,
-html[data-font="system"] button,
-html[data-font="system"] input,
-html[data-font="system"] select,
-html[data-font="system"] textarea,
-html[data-font="system"] label,
-html[data-font="system"] td,
-html[data-font="system"] th,
-html[data-font="system"] li,
-html[data-font="system"] h1,
-html[data-font="system"] h2,
-html[data-font="system"] h3,
-html[data-font="system"] h4,
-html[data-font="system"] h5,
-html[data-font="system"] h6,
-html[data-font="system"] .afab-page-title,
-html[data-font="system"] .afab-card-title,
-html[data-font="system"] .text-headline-lg,
-html[data-font="system"] .text-headline-md,
-html[data-font="system"] .text-display-lg {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
 }
 
 /* ══════════════════════════════════════════════════════
-   AFAB COPILOT ANIMATIONS
+   AFAB COPILOT STREAMING & REDUCED MOTION
    ══════════════════════════════════════════════════════ */
 
-@keyframes ai-shimmer {
-  0% {
-    background-position: 200% 0;
-  }
-  100% {
-    background-position: -200% 0;
-  }
-}
-
 @keyframes ai-cursor-blink {
-  0%,
-  45% {
-    opacity: 1;
-  }
-  55%,
-  100% {
-    opacity: 0.15;
-  }
-}
-
-@keyframes ai-wave {
-  0%,
-  100% {
-    transform: scaleY(0.35);
-    opacity: 0.55;
-  }
-  50% {
-    transform: scaleY(1);
-    opacity: 1;
-  }
+  0%, 45% { opacity: 1; }
+  55%, 100% { opacity: 0.2; }
 }
 
 @layer utilities {
   .ai-shimmer-text {
-    background: linear-gradient(
-      90deg,
-      color-mix(in srgb, var(--primary, #8b5cf6) 55%, #111827) 0%,
-      var(--primary, #8b5cf6) 45%,
-      color-mix(in srgb, var(--primary, #8b5cf6) 55%, #111827) 90%
-    );
-    background-size: 200% 100%;
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    animation: ai-shimmer 2.1s linear infinite;
-  }
-
-  .dark .ai-shimmer-text {
-    background: linear-gradient(
-      90deg,
-      #9ca3af 0%,
-      color-mix(in srgb, var(--primary, #8b5cf6) 42%, #ffffff) 48%,
-      #9ca3af 90%
-    );
-    background-size: 200% 100%;
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    color: var(--secondary-accent);
   }
 
   .ai-accent-gradient {
-    background: linear-gradient(
-      115deg,
-      var(--primary, #8b5cf6) 0%,
-      color-mix(in srgb, var(--primary, #8b5cf6) 72%, #0f172a) 100%
-    );
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-
-  .dark .ai-accent-gradient {
-    background: linear-gradient(
-      115deg,
-      color-mix(in srgb, var(--primary, #8b5cf6) 60%, #ffffff) 0%,
-      var(--primary, #8b5cf6) 100%
-    );
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    color: var(--secondary-accent);
   }
 
   .ai-streaming-cursor {
@@ -929,46 +755,19 @@ html[data-font="system"] .text-display-lg {
     margin-inline-start: 3px;
     vertical-align: text-bottom;
     border-radius: 9999px;
-    background-color: var(--primary, #8b5cf6);
+    background-color: var(--secondary-accent);
     animation: ai-cursor-blink 0.9s ease-in-out infinite;
-  }
-
-  .dark .ai-streaming-cursor {
-    background-color: color-mix(in srgb, var(--primary, #8b5cf6) 70%, #ffffff);
-  }
-
-  .ai-wave-bar-1 {
-    animation: ai-wave 0.9s ease-in-out infinite;
-  }
-
-  .ai-wave-bar-2 {
-    animation: ai-wave 0.9s ease-in-out 0.18s infinite;
-  }
-
-  .ai-wave-bar-3 {
-    animation: ai-wave 0.9s ease-in-out 0.36s infinite;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ai-shimmer-text,
-  .ai-streaming-cursor,
-  .ai-wave-bar-1,
-  .ai-wave-bar-2,
-  .ai-wave-bar-3 {
-    animation: none !important;
-  }
-
-  .ai-shimmer-text {
-    color: var(--primary, #8b5cf6);
-    background: none;
-    -webkit-background-clip: border-box;
-    background-clip: border-box;
-  }
-
-  .dark .ai-shimmer-text {
-    color: color-mix(in srgb, var(--primary, #8b5cf6) 35%, #ffffff);
-    background: none;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
@@ -977,57 +776,33 @@ html[data-font="system"] .text-display-lg {
    ══════════════════════════════════════════════════════ */
 
 .afab-studio-canvas .react-flow {
-  --xy-minimap-background-color: rgba(255, 255, 255, 0.96);
-  --xy-minimap-mask-background-color: rgba(15, 23, 42, 0.14);
-  --xy-minimap-mask-stroke-color: rgba(217, 151, 31, 0.85);
+  --xy-minimap-background-color: var(--surface);
+  --xy-minimap-mask-background-color: var(--surface-subtle);
+  --xy-minimap-mask-stroke-color: var(--premium);
   --xy-minimap-mask-stroke-width: 1.5;
-  --xy-controls-button-background-color: rgba(255, 255, 255, 0.96);
-  --xy-controls-button-background-color-hover: rgba(241, 245, 249, 1);
-  --xy-controls-button-color: #1e293b;
-  --xy-controls-button-color-hover: #0f172a;
-  --xy-controls-button-border-color: rgba(148, 163, 184, 0.25);
-}
-
-.dark .afab-studio-canvas .react-flow {
-  --xy-minimap-background-color: #141f38;
-  --xy-minimap-mask-background-color: rgba(4, 7, 15, 0.72);
-  --xy-minimap-mask-stroke-color: rgba(229, 169, 61, 0.88);
-  --xy-minimap-mask-stroke-width: 1.5;
-  --xy-controls-button-background-color: rgba(13, 20, 36, 0.96);
-  --xy-controls-button-background-color-hover: rgba(25, 36, 62, 0.98);
-  --xy-controls-button-color: #cbd5e1;
-  --xy-controls-button-color-hover: #f8fafc;
-  --xy-controls-button-border-color: rgba(255, 255, 255, 0.1);
+  --xy-controls-button-background-color: var(--surface);
+  --xy-controls-button-background-color-hover: var(--surface-subtle);
+  --xy-controls-button-color: var(--text-secondary);
+  --xy-controls-button-color-hover: var(--foreground);
+  --xy-controls-button-border-color: var(--border);
 }
 
 .afab-studio-canvas .react-flow__controls {
   overflow: hidden;
-  border-radius: 0.75rem;
-  border: 1px solid rgba(148, 163, 184, 0.28);
-  box-shadow: 0 10px 26px rgba(2, 6, 23, 0.18);
-  backdrop-filter: blur(12px);
-}
-
-.dark .afab-studio-canvas .react-flow__controls {
-  border-color: rgba(255, 255, 255, 0.14);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.48);
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  box-shadow: var(--elevation-1);
 }
 
 .afab-studio-canvas .react-flow__minimap {
   overflow: hidden;
-  border-radius: 0.875rem;
-  border: 1px solid rgba(148, 163, 184, 0.32);
-  box-shadow: 0 12px 30px rgba(2, 6, 23, 0.16);
-  backdrop-filter: blur(12px);
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  box-shadow: var(--elevation-1);
 }
 
-.dark .afab-studio-canvas .react-flow__minimap {
-  border-color: rgba(255, 255, 255, 0.15);
-  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.56);
-}
-
-.dark select option,
-.dark select optgroup {
-  background-color: #0c1322;
-  color: #f1f5f9;
+select option,
+select optgroup {
+  background-color: var(--surface-raised);
+  color: var(--foreground);
 }

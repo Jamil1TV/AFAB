@@ -20,10 +20,10 @@ export function ThemeToggle() {
         variant="outline"
         size="icon"
         data-testid="theme-toggle-btn"
-        className="h-9 w-9 rounded-full border-gray-200 dark:border-gray-800 bg-white dark:bg-[#0c101c] text-gray-600 dark:text-gray-300"
+        className="h-9 w-9 rounded-lg border-border-strong bg-surface text-muted-foreground"
         disabled
       >
-        <Sun className="h-[1.1rem] w-[1.1rem]" />
+        <Sun className="h-[1.05rem] w-[1.05rem]" />
         <span className="sr-only">Toggle theme</span>
       </Button>
     );
@@ -52,12 +52,12 @@ export function ThemeToggle() {
       onClick={handleToggle}
       aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
       title={isDark ? "Switch to light mode" : "Switch to dark mode"}
-      className="h-9 w-9 rounded-full border-gray-200 dark:border-gray-800 bg-white dark:bg-[#0c101c] text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-white/[0.06] hover:text-gray-900 dark:hover:text-white transition-colors"
+      className="h-9 w-9 rounded-lg border-border-strong bg-surface text-text-secondary hover:bg-surface-subtle hover:text-foreground transition-colors"
     >
       {isDark ? (
-        <Sun className="h-[1.1rem] w-[1.1rem] transition-transform" />
+        <Sun className="h-[1.05rem] w-[1.05rem]" />
       ) : (
-        <Moon className="h-[1.1rem] w-[1.1rem] transition-transform" />
+        <Moon className="h-[1.05rem] w-[1.05rem]" />
       )}
       <span className="sr-only">Toggle theme</span>
     </Button>
