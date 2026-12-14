@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl";
 import {
-  Sparkles,
+  Cpu,
   PiggyBank,
   Receipt,
   FileText,
@@ -8,7 +8,7 @@ import {
   BarChart3,
 } from "lucide-react";
 
-const featureIcons = [Sparkles, PiggyBank, Receipt, FileText, TrendingUp, BarChart3];
+const featureIcons = [Cpu, PiggyBank, Receipt, FileText, TrendingUp, BarChart3];
 
 const featureKeys = [
   { title: "aiInsights", desc: "aiInsightsDesc" },
@@ -20,27 +20,30 @@ const featureKeys = [
 ];
 
 const iconColors = [
-  "text-[var(--primary)] bg-[var(--primary)]/10 dark:bg-[var(--primary)]/15", // Primary Accent
-  "text-[#60a5fa] bg-[#60a5fa]/10 dark:bg-[#60a5fa]/15", // Blue
-  "text-[#fb923c] bg-[#fb923c]/10 dark:bg-[#fb923c]/15", // Orange
-  "text-[#60a5fa] bg-[#60a5fa]/10 dark:bg-[#60a5fa]/15", // Blue
-  "text-[#34d399] bg-[#34d399]/10 dark:bg-[#34d399]/15", // Green
-  "text-[var(--primary)] bg-[var(--primary)]/10 dark:bg-[var(--primary)]/15", // Primary Accent
+  "text-accent-2 bg-accent-2-soft border border-accent-2/25",
+  "text-primary-text bg-primary-soft border border-primary/20",
+  "text-foreground bg-surface-subtle border border-border",
+  "text-primary-text bg-primary-soft border border-primary/20",
+  "text-positive bg-positive-soft border border-positive/25",
+  "text-accent-2 bg-accent-2-soft border border-accent-2/25",
 ];
 
 export function FeaturesSection() {
   const t = useTranslations("Home.features");
 
   return (
-    <section id="features" className="py-12 lg:py-16">
+    <section id="features" className="py-20 lg:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between mb-12">
-          <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+          <h2 className="font-display font-normal text-3xl sm:text-4xl tracking-tight text-foreground">
             {t("title")}{" "}
-            <span className="text-[var(--primary)]">{t("titleHighlight")}</span>
+            <span className="italic text-primary-text">{t("titleHighlight")}</span>
           </h2>
-          <button className="rounded-full border border-border px-5 py-2.5 text-sm font-medium transition-colors hover:bg-muted hover:border-[var(--primary)]/40 hover:text-[var(--primary)]">
+          <button
+            type="button"
+            className="afab-btn-secondary rounded-xl px-5 h-10 text-sm"
+          >
             {t("viewAll")}
           </button>
         </div>
@@ -52,17 +55,17 @@ export function FeaturesSection() {
             return (
               <div
                 key={feature.title}
-                className="group rounded-2xl border border-gray-200 dark:border-gray-800/60 bg-white dark:bg-[#0c101c] p-8 shadow-sm transition-all hover:border-[var(--primary)]/40 hover:shadow-xl dark:hover:shadow-[var(--glow-color)]/10 hover:-translate-y-1"
+                className="group rounded-xl border border-border bg-surface p-8 transition-colors hover:border-primary/40"
               >
                 <div
-                  className={`mb-6 inline-flex h-12 w-12 items-center justify-center rounded-xl ${iconColors[i]}`}
+                  className={`mb-6 inline-flex h-11 w-11 items-center justify-center rounded-xl ${iconColors[i]}`}
                 >
-                  <Icon className="h-6 w-6" />
+                  <Icon className="h-5 w-5" />
                 </div>
-                <h3 className="mb-2 text-base font-bold text-gray-900 dark:text-white">
+                <h3 className="mb-2 text-base font-semibold text-foreground">
                   {t(feature.title)}
                 </h3>
-                <p className="text-[14px] leading-relaxed text-gray-500 dark:text-gray-400">
+                <p className="text-[14px] leading-relaxed text-text-secondary">
                   {t(feature.desc)}
                 </p>
               </div>

@@ -265,7 +265,7 @@ export default function SignupPage() {
           <div className="w-full border-t border-gray-200 dark:border-gray-800"></div>
         </div>
         <div className="relative flex justify-center text-xs">
-          <span className="bg-white px-4 text-gray-400 dark:bg-[#0c101c] dark:text-gray-500 rounded-full">
+          <span className="bg-surface px-4 text-muted-foreground rounded-full">
             {t("orContinueWith")}
           </span>
         </div>

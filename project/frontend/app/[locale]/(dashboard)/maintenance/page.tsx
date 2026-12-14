@@ -1,6 +1,6 @@
 'use client';
 
-import { RefreshCw, Activity, ArrowRight, Wallet, Home } from 'lucide-react';
+import { RefreshCw, Activity, ArrowRight, Home } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { Link } from '@/i18n/routing';
 import { ThemeToggle } from '@/components/theme-toggle';
@@ -22,89 +22,84 @@ export default function MaintenancePage() {
     }, []);
 
     return (
-        <div className="flex flex-col min-h-screen items-center justify-center p-6 relative overflow-hidden bg-[#f8f9fb] dark:bg-[#060813]">
+        <div className="flex flex-col min-h-screen items-center justify-center p-6 relative overflow-hidden bg-background">
             {/* Header Actions */}
             <div className="absolute top-6 end-6 flex items-center gap-3 z-50">
                 <ThemeToggle />
                 <LanguageSwitcher />
             </div>
 
-            {/* Ambient Background Effects */}
-            <div className="absolute inset-0 pointer-events-none overflow-hidden z-0 flex items-center justify-center">
-                <div className="absolute top-0 left-0 w-[40vw] h-[40vw] bg-[var(--primary)]/5 dark:bg-[var(--primary)]/10 blur-[120px] rounded-full translate-x-[-20%] translate-y-[-20%]"></div>
-                <div className="absolute bottom-0 right-0 w-[40vw] h-[40vw] bg-[var(--primary)]/10 dark:bg-[var(--primary)]/15 blur-[120px] rounded-full translate-x-[20%] translate-y-[20%]"></div>
-            </div>
-
-            <main className="relative z-10 w-full max-w-[800px] mx-auto flex flex-col items-center text-center">
+            <main className="relative z-10 w-full max-w-[640px] mx-auto flex flex-col items-center text-center">
 
                 {/* Header Branding */}
-                <div className="mb-12 flex flex-col items-center gap-4">
-                    <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-gray-200 dark:border-gray-800/60 bg-white dark:bg-[#0c101c] shadow-sm overflow-hidden">
-                        <img src="/assets/afablogo.png" alt="AFAB Logo" className="h-10 w-10 object-contain dark:hidden" />
-                        <img src="/assets/afablogo_dark.png" alt="AFAB Logo Dark" className="h-10 w-10 object-contain hidden dark:block" />
+                <div className="mb-10 flex flex-col items-center gap-3">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-surface p-1.5 overflow-hidden">
+                        <img src="/assets/afablogo.png" alt="AFAB Logo" className="h-full w-full object-contain dark:hidden" />
+                        <img src="/assets/afablogo_dark.png" alt="AFAB Logo Dark" className="h-full w-full object-contain hidden dark:block" />
                     </div>
-                    <div className="flex flex-col gap-1">
-                        <span className="font-heading text-2xl font-bold text-gray-900 dark:text-white tracking-tight">AFAB</span>
-                        <span className="font-sans text-xs text-gray-500 dark:text-gray-400 uppercase tracking-widest font-semibold">AI Finance Assistant</span>
-                    </div>
+                    <span className="inline-flex items-center rounded-full border border-border bg-surface-subtle px-3 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
+                        503 · SCHEDULED MAINTENANCE
+                    </span>
                 </div>
 
                 {/* Message */}
-                <div className="mb-8 space-y-4">
-                    <h1 className="font-heading text-3xl sm:text-4xl md:text-5xl text-gray-900 dark:text-white font-bold leading-tight tracking-tight">
-                        We're Under Maintenance
+                <div className="mb-8 space-y-3">
+                    <h1 className="font-display font-normal text-4xl sm:text-5xl text-foreground leading-tight tracking-tight">
+                        We&apos;re Under Maintenance
                     </h1>
-                    <p className="font-sans text-gray-500 dark:text-gray-400 text-base sm:text-lg max-w-xl mx-auto leading-relaxed">
-                        We're performing scheduled maintenance to improve your experience and bring you smarter financial insights. We'll be back shortly!
+                    <p className="font-sans text-text-secondary text-base sm:text-lg max-w-xl mx-auto leading-relaxed">
+                        We&apos;re performing scheduled maintenance to improve your experience and bring you smarter financial insights. We&apos;ll be back shortly.
                     </p>
                 </div>
 
                 {/* Status Card */}
                 <div className="max-w-md w-full mx-auto mb-10">
-                    <div className="afab-card p-6 flex flex-col items-center gap-2 relative overflow-hidden">
-                        <span className="font-sans text-xs text-[var(--primary)] uppercase tracking-widest font-bold mb-1">Estimated Time</span>
-                        <div className="flex items-center gap-3">
-                            <Activity className="text-[var(--primary)] h-6 w-6 animate-pulse" />
-                            <span className="font-heading text-2xl sm:text-3xl text-gray-900 dark:text-white font-bold">30 – 60 Minutes</span>
+                    <div className="afab-card p-6 flex flex-col items-center gap-2">
+                        <span className="font-mono text-[11px] text-primary-text uppercase tracking-[0.12em] font-semibold mb-1">Estimated Time</span>
+                        <div className="flex items-center gap-2.5">
+                            <Activity className="text-primary-text h-5 w-5" />
+                            <span className="font-sans text-2xl sm:text-3xl text-foreground font-semibold tabular-nums">30 – 60 Minutes</span>
                         </div>
-                        <div className="w-full h-1.5 bg-gray-100 dark:bg-[#080c18] rounded-full mt-5 overflow-hidden">
+                        <div className="w-full h-1.5 bg-surface-subtle border border-border/60 rounded-full mt-5 overflow-hidden">
                             <div
-                                className="h-full bg-[var(--primary)] rounded-full transition-all duration-1000 ease-linear"
+                                className="h-full bg-primary rounded-full transition-all duration-1000 ease-linear"
                                 style={{ width: `${progress}%` }}
-                            ></div>
+                            />
                         </div>
                     </div>
                 </div>
 
                 {/* Actions Cluster */}
-                <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-12 w-full">
+                <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 mb-10 w-full">
                     <button
+                        type="button"
                         onClick={() => window.location.reload()}
-                        className="afab-btn-primary group relative px-8 py-3.5 text-sm w-full sm:w-auto"
+                        className="afab-btn-primary group px-7 h-11 text-sm w-full sm:w-auto"
                     >
                         <RefreshCw className="h-4 w-4 group-hover:rotate-180 transition-transform duration-500" />
-                        Refresh Page
+                        <span>Refresh Page</span>
                     </button>
                     <Link
                         href="/"
-                        className="afab-btn-secondary group px-8 py-3.5 text-sm w-full sm:w-auto"
+                        className="afab-btn-secondary group px-7 h-11 text-sm w-full sm:w-auto"
                     >
                         <Home className="h-4 w-4" />
-                        Home Page
+                        <span>Home Page</span>
                     </Link>
                 </div>
 
                 {/* Footer Help */}
-                <div className="flex flex-col items-center gap-2">
-                    <div className="flex flex-wrap items-center justify-center gap-2 text-sm text-gray-500 dark:text-gray-400 font-sans">
-                        Need urgent help?
-                        <a href="mailto:support@afab.ai" className="text-[var(--primary)] font-semibold hover:underline flex items-center gap-1 group">
+                <div className="flex flex-col items-center gap-3">
+                    <div className="flex flex-wrap items-center justify-center gap-2 text-sm text-text-secondary font-sans">
+                        <span>Need urgent help?</span>
+                        <a href="mailto:support@afab.ai" className="text-primary-text font-semibold hover:underline flex items-center gap-1 group">
                             Contact Support
                             <ArrowRight className="h-4 w-4 group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1 transition-transform" />
                         </a>
                     </div>
-                    <p className="font-sans text-xs text-gray-500 dark:text-gray-400 uppercase mt-4 font-semibold tracking-widest">
-                        System Status: <span className="text-amber-600 dark:text-amber-400">Partial Outage</span>
+                    <p className="font-mono text-xs text-muted-foreground uppercase font-medium tracking-wider flex items-center gap-2">
+                        <span>System Status:</span>
+                        <span className="afab-badge afab-badge-warning">Partial Outage</span>
                     </p>
                 </div>
             </main>

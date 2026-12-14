@@ -35,6 +35,9 @@
   --color-ring: var(--ring);
 
   /* ── Text Tokens ── */
+  --color-ink: var(--foreground);
+  --color-ink-muted: var(--text-secondary);
+  --color-ink-subtle: var(--muted-foreground);
   --color-text-secondary: var(--text-secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -52,6 +55,8 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-accent-2: var(--secondary-accent);
   --color-accent-2-soft: var(--secondary-accent-soft);
+  --color-petrol: var(--secondary-accent);
+  --color-petrol-soft: var(--secondary-accent-soft);
   --color-premium: var(--premium);
   --color-premium-soft: var(--premium-soft);
 
@@ -409,6 +414,11 @@ html.dark[data-accent="graphite"] {
     letter-spacing: -0.015em;
   }
   [dir="rtl"] .text-display-lg {
+    font-family: var(--font-arabic);
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+  [dir="rtl"] .font-display {
     font-family: var(--font-arabic);
     font-weight: 600;
     letter-spacing: 0;

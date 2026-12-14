@@ -8,9 +8,7 @@ import {
   AlertCircle,
   RotateCw,
   CheckCircle2,
-  XCircle,
-  Sparkles,
-  Zap
+  XCircle
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/routing";
@@ -194,7 +192,7 @@ export default function VerifyEmailPage() {
           {Array.from({ length: 28 }).map((_, i) => {
             const angle = (i / 28) * 360;
             const distance = 90 + (i % 5) * 28;
-            const colors = ["var(--primary)", "#10b981", "#06b6d4", "#f59e0b", "#ec4899", "#3b82f6"];
+            const colors = ["var(--primary)", "var(--secondary-accent)", "var(--premium)", "var(--positive)"];
             return (
               <motion.div
                 key={i}
@@ -290,32 +288,6 @@ export default function VerifyEmailPage() {
         )}
       </p>
 
-      {/* ── Dev OTP Helper Banner ── */}
-      {/* {devOtp && status !== "success" && (
-        <motion.div
-          initial={{ opacity: 0, y: -6, scale: 0.95 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.3 }}
-          className="mt-4 flex flex-col items-center gap-1.5 rounded-xl bg-[var(--primary)]/10 border border-[var(--primary)]/20 p-3 text-xs text-[var(--primary)]"
-        >
-          <div className="flex flex-wrap items-center justify-center gap-1.5 font-medium">
-            <Sparkles className="h-3.5 w-3.5 text-[var(--primary)] animate-pulse" />
-            <span>Development Verification Code:</span>
-            <span className="font-mono text-sm font-bold tracking-wider text-[var(--primary)] bg-[var(--primary)]/20 px-2 py-0.5 rounded shadow-sm">
-              {devOtp}
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={() => handleAutoFill(devOtp)}
-            className="group flex items-center gap-1 text-[11px] font-semibold text-[var(--primary-hover)] dark:text-[var(--primary)] hover:underline cursor-pointer transition-colors"
-          >
-            <Zap className="h-3 w-3 text-amber-500 transition-transform group-hover:scale-125" />
-            <span>Click here to auto-fill code</span>
-          </button>
-        </motion.div>
-      )} */}
-
       {/* ── Error Banner (Smooth slide & shake) ── */}
       <AnimatePresence>
         {error && (
@@ -393,15 +365,15 @@ export default function VerifyEmailPage() {
                   onBlur={() => setFocusedIndex(null)}
                   onChange={(e) => handleChange(index, e.target.value)}
                   onKeyDown={(e) => handleKeyDown(index, e)}
-                  className={`h-11 w-10 sm:h-14 sm:w-12 rounded-xl text-center text-lg sm:text-xl font-bold outline-none transition-all duration-200 ${isSuccess
-                    ? "border-2 border-emerald-500 bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400"
+                  className={`h-12 w-11 rounded-xl text-center text-lg font-mono font-semibold outline-none transition-colors ${isSuccess
+                    ? "border-2 border-positive bg-positive-soft text-positive"
                     : isError
-                      ? "border-2 border-red-500 bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-400"
+                      ? "border-2 border-negative bg-negative-soft text-negative"
                       : isFocused
-                        ? "border-2 border-[var(--primary)] bg-white text-gray-900 ring-2 ring-[var(--primary)]/20 dark:border-[var(--primary)] dark:bg-[#0c101c] dark:text-white"
+                        ? "border-2 border-primary bg-surface text-foreground ring-2 ring-primary/20"
                         : isFilled
-                          ? "border-2 border-gray-300 bg-white text-gray-900 shadow-sm dark:border-gray-700 dark:bg-[#0c101c] dark:text-white"
-                          : "border border-gray-200 bg-gray-50/50 text-gray-900 dark:border-gray-800 dark:bg-[#080c18] dark:text-white"
+                          ? "border-2 border-border-strong bg-surface text-foreground"
+                          : "border border-border bg-surface-subtle text-foreground"
                     }`}
                 />
 
@@ -423,11 +395,11 @@ export default function VerifyEmailPage() {
           whileTap={status !== "loading" && status !== "success" ? { scale: 0.985 } : undefined}
           type="submit"
           disabled={status === "loading" || status === "success" || otp.join("").length < 6}
-          className={`group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-xl py-3 text-sm font-bold text-white shadow-lg transition-all duration-300 disabled:opacity-50 cursor-pointer ${status === "success"
-            ? "bg-emerald-600 shadow-emerald-500/25 hover:bg-emerald-600"
+          className={`group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-xl py-3 text-sm font-semibold transition-colors disabled:opacity-50 cursor-pointer ${status === "success"
+            ? "bg-positive text-white hover:opacity-95"
             : status === "error"
-              ? "bg-red-600 shadow-red-600/20 hover:bg-red-700"
-              : "bg-[var(--primary)] shadow-[var(--primary)]/25 hover:bg-[var(--primary-hover)]"
+              ? "bg-negative text-white hover:opacity-95"
+              : "bg-primary hover:bg-primary-hover text-primary-foreground"
             }`}
         >
           {status === "loading" ? (

@@ -11,13 +11,13 @@ export function AuthTabs({ activeTab }: AuthTabsProps) {
   const t = useTranslations("Auth.login");
 
   return (
-    <div className="flex rounded-xl border border-gray-200 bg-gray-100 dark:border-gray-800/60 dark:bg-[#080c18] p-1 mb-8">
+    <div className="flex rounded-xl border border-border bg-surface-subtle p-1 mb-8">
       <Link
         href="/login"
-        className={`flex-1 py-2.5 text-center text-sm font-semibold rounded-lg transition-all duration-200 ${
+        className={`flex-1 py-2.5 text-center text-sm font-semibold rounded-lg transition-colors duration-150 ${
           activeTab === "login"
-            ? "bg-white dark:bg-[#0c101c] text-gray-900 dark:text-white shadow-sm"
-            : "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300"
+            ? "bg-surface text-foreground border border-border"
+            : "text-text-secondary hover:text-foreground border border-transparent"
         }`}
         aria-current={activeTab === "login" ? "page" : undefined}
       >
@@ -25,10 +25,10 @@ export function AuthTabs({ activeTab }: AuthTabsProps) {
       </Link>
       <Link
         href="/signup"
-        className={`flex-1 py-2.5 text-center text-sm font-semibold rounded-lg transition-all duration-200 ${
+        className={`flex-1 py-2.5 text-center text-sm font-semibold rounded-lg transition-colors duration-150 ${
           activeTab === "signup"
-            ? "bg-white dark:bg-[#0c101c] text-gray-900 dark:text-white shadow-sm"
-            : "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300"
+            ? "bg-surface text-foreground border border-border"
+            : "text-text-secondary hover:text-foreground border border-transparent"
         }`}
         aria-current={activeTab === "signup" ? "page" : undefined}
       >

@@ -8,7 +8,6 @@ import {
   CheckCircle2, 
   ArrowRight, 
   ArrowLeft, 
-  Sparkles, 
   AlertCircle,
   Briefcase,
   Clock,
@@ -176,15 +175,17 @@ export default function OnboardingPage() {
     <div className="afab-card w-full max-w-[540px] p-5 sm:p-8">
       {/* Step Indicator Header */}
       <div className="mb-6 sm:mb-8">
-        <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-[var(--primary-hover)] dark:text-[var(--primary)] mb-3">
-          <span>{t("onboardingStep", { step }) || `Step ${step} of 3`}</span>
+        <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-primary-text mb-3">
+          <span className="font-mono tabular-nums">
+            {String(step).padStart(2, "0")} / 03 · {t("onboardingStep", { step }) || `Step ${step} of 3`}
+          </span>
           <span className="font-bold">{stepTabText}</span>
         </div>
 
         {/* Progress Bar */}
-        <div className="h-1.5 w-full rounded-full bg-gray-100 dark:bg-[#080c18] overflow-hidden">
+        <div className="h-1.5 w-full rounded-full bg-surface-subtle overflow-hidden">
           <motion.div
-            className="h-full bg-[var(--primary)]"
+            className="h-full bg-primary"
             initial={{ width: "33%" }}
             animate={{ width: `${progressPercent}%` }}
             transition={{ duration: 0.3 }}
@@ -395,8 +396,8 @@ export default function OnboardingPage() {
               className="space-y-5 text-center"
             >
               <div>
-                <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[var(--primary)] text-white shadow-lg shadow-[var(--primary)]/25">
-                  <Sparkles className="h-7 w-7" />
+                <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-primary-soft border border-primary/25 text-primary-text">
+                  <CheckCircle2 className="h-7 w-7" />
                 </div>
                 <h2 className="text-xl sm:text-2xl font-bold text-gray-900 tracking-tight dark:text-white">
                   {t("onboardingStep3Title") || "You're all set to launch!"}

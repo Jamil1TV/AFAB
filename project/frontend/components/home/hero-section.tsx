@@ -2,7 +2,6 @@
 
 import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
-import Image from "next/image";
 import { Play } from "lucide-react";
 import { useEffect, useState } from "react";
 import { DashboardMockup } from "./dashboard-mockup";
@@ -20,68 +19,56 @@ export function HeroSection() {
   const isDark = mounted && resolvedTheme === "dark";
 
   return (
-    <section className="relative overflow-hidden pt-28 pb-12 lg:pt-36 lg:pb-16">
-      {/* ── Background Ambient Glows ── */}
-      {/* Light mode: very subtle */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden dark:hidden">
-        <div className="absolute -top-20 left-1/3 h-[500px] w-[500px] rounded-full bg-[var(--primary)]/[0.03] blur-[120px]" />
-      </div>
-      {/* Dark mode: dynamic primary ambient */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden hidden dark:block">
-        <div className="absolute -top-40 left-1/4 h-[600px] w-[600px] rounded-full bg-[var(--primary-hover)]/[0.08] blur-[150px]" />
-        <div className="absolute top-32 -left-20 h-[400px] w-[400px] rounded-full bg-[var(--primary)]/[0.08] blur-[120px]" />
-        <div className="absolute bottom-0 right-0 h-[500px] w-[500px] rounded-full bg-[var(--primary)]/[0.04] blur-[150px]" />
-      </div>
-
+    <section className="relative overflow-hidden bg-background pt-28 pb-16 lg:pt-36 lg:pb-24">
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col lg:flex-row lg:items-center lg:gap-12 xl:gap-16">
 
           {/* ═══════════════════════════════════════════ */}
-          {/* LEFT COLUMN – Text Content                 */}
+          {/* LEFT COLUMN – Editorial Hero Copy          */}
           {/* ═══════════════════════════════════════════ */}
-          <div className="flex flex-col items-center text-center lg:items-start lg:text-start lg:w-[45%] xl:w-[42%] z-10 shrink-0">
+          <div className="flex flex-col items-center text-center lg:items-start lg:text-start lg:w-[44%] xl:w-[42%] z-10 shrink-0">
 
-            {/* Badge */}
-            <div className="mb-8 inline-flex items-center gap-2 rounded-full border border-gray-200 dark:border-gray-700/60 bg-white dark:bg-white/[0.04] px-4 py-2 text-xs sm:text-sm font-medium text-gray-600 dark:text-gray-300 shadow-sm dark:shadow-none hover:border-[var(--primary)]/40 transition-colors">
-              <span className="text-gray-400 dark:text-gray-500">•</span>
-              <span>{t("badge")}</span>
-              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" className="text-[var(--primary)]">
-                <path d="M8 0L9.5 6.5L16 8L9.5 9.5L8 16L6.5 9.5L0 8L6.5 6.5L8 0Z" fill="currentColor" />
-              </svg>
+            {/* Eyebrow */}
+            <div className="mb-8 inline-flex items-center gap-3">
+              <span className="h-px w-6 bg-primary" />
+              <span className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-primary-text">
+                {t("badge")}
+              </span>
             </div>
 
-            {/* Title */}
-            <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-gray-900 dark:text-white leading-[1.08] max-w-[600px]">
+            {/* Display Title */}
+            <h1 className="font-display font-normal text-5xl sm:text-6xl leading-[1.05] tracking-[-0.02em] text-foreground max-w-[600px]">
               {t("title_line1")}
               <br />
-              <span className="text-[var(--primary)] italic">
+              <span className="text-primary-text italic">
                 {t("title_line2")}
               </span>
             </h1>
 
             {/* Subtitle */}
-            <p className="mt-6 max-w-[420px] text-base sm:text-lg leading-[1.6] text-gray-500 dark:text-gray-400">
+            <p className="mt-6 max-w-lg text-base sm:text-lg leading-relaxed text-text-secondary">
               {t("subtitle")}
             </p>
 
             {/* CTA Buttons */}
-            <div className="mt-10 flex flex-wrap items-center justify-center lg:justify-start gap-4">
-              <Link href="/signup">
-                <button className="relative inline-flex items-center justify-center rounded-xl bg-[var(--primary)] hover:bg-[var(--primary-hover)] px-8 py-3.5 text-sm sm:text-base font-bold text-white transition-all duration-200 shadow-[0_4px_14px_var(--glow-color)] dark:shadow-[0_0_25px_var(--glow-color)] hover:scale-[1.02] active:scale-[0.98]">
-                  {t("getStartedFree")}
-                </button>
+            <div className="mt-10 flex flex-wrap items-center justify-center lg:justify-start gap-3.5">
+              <Link href="/signup" className="afab-btn-primary h-11 px-7 text-sm font-semibold rounded-xl">
+                {t("getStartedFree")}
               </Link>
-              <button className="inline-flex items-center justify-center gap-2.5 rounded-xl border border-gray-200 dark:border-gray-700/60 bg-white dark:bg-transparent px-8 py-3.5 text-sm sm:text-base font-bold text-gray-900 dark:text-white transition-all duration-200 hover:bg-gray-50 dark:hover:bg-white/[0.04] hover:border-[var(--primary)]/40 hover:text-[var(--primary)] shadow-sm dark:shadow-none">
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-gray-900 dark:bg-white">
-                  <Play className="h-3 w-3 fill-white text-white dark:fill-gray-900 dark:text-gray-900 ml-[1px]" />
+              <button
+                type="button"
+                className="afab-btn-secondary h-11 px-6 text-sm font-semibold rounded-xl inline-flex items-center gap-2.5"
+              >
+                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-foreground text-background">
+                  <Play className="h-2.5 w-2.5 fill-current ms-px" />
                 </span>
                 {t("watchDemo")}
               </button>
             </div>
 
-            {/* Trust Badges */}
-            <div className="mt-14 flex items-center justify-center lg:justify-start gap-4">
-              <div className="flex -space-x-3 rtl:space-x-reverse">
+            {/* Trust Caption */}
+            <div className="mt-12 flex items-center justify-center lg:justify-start gap-4">
+              <div className="flex -space-x-2.5 rtl:space-x-reverse">
                 {[
                   "https://i.pravatar.cc/80?u=afab1",
                   "https://i.pravatar.cc/80?u=afab2",
@@ -92,12 +79,12 @@ export function HeroSection() {
                     key={i}
                     src={src}
                     alt=""
-                    className="h-10 w-10 rounded-full border-[2.5px] border-white dark:border-[#060813] object-cover"
+                    className="h-9 w-9 rounded-full border-2 border-background object-cover"
                   />
                 ))}
               </div>
-              <div className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 leading-tight font-medium">
-                <span className="font-semibold text-gray-700 dark:text-gray-300">Trusted by 12,000+</span>
+              <div className="text-xs sm:text-sm text-text-secondary leading-tight font-medium">
+                <span className="font-semibold text-foreground">Trusted by 12,000+</span>
                 <br />
                 business owners
               </div>
@@ -105,19 +92,13 @@ export function HeroSection() {
           </div>
 
           {/* ═══════════════════════════════════════════ */}
-          {/* RIGHT COLUMN – Dashboard Preview           */}
+          {/* RIGHT COLUMN – Crisp Ledger Preview        */}
           {/* ═══════════════════════════════════════════ */}
-          <div className="relative flex-1 mt-16 lg:mt-0 min-w-0">
-
-            {/* Primary ambient glow behind dashboard (dark mode) */}
-            <div className="absolute inset-0 hidden dark:flex items-center justify-center pointer-events-none">
-              <div className="h-[80%] w-[80%] rounded-full bg-[var(--primary-hover)]/[0.12] blur-[80px]" />
-            </div>
-
-            {/* ── MOBILE: Show mobile app screenshot ── */}
+          <div className="relative flex-1 mt-14 lg:mt-0 min-w-0">
+            {/* Mobile Preview */}
             <div className="relative z-10 flex justify-center lg:hidden">
-              <div className="relative mx-auto w-full max-w-[280px] sm:max-w-[320px]">
-                <div className="rounded-[36px] overflow-hidden shadow-[0_20px_50px_-10px_rgba(0,0,0,0.15)] dark:shadow-[0_0_60px_-5px_var(--glow-color),0_25px_50px_-12px_rgba(0,0,0,0.5)] border border-gray-200/60 dark:border-[var(--primary)]/20 bg-white dark:bg-[#0a0d16]">
+              <div className="relative mx-auto w-full max-w-[300px]">
+                <div className="rounded-[28px] overflow-hidden border border-border bg-surface shadow-[var(--elevation-2)]">
                   <img
                     src={isDark ? "/images/mobile-dark.png" : "/images/mobile-light.png"}
                     alt="AFAB Mobile App"
@@ -127,56 +108,9 @@ export function HeroSection() {
               </div>
             </div>
 
-            {/* ── DESKTOP: Show full dashboard mockup ── */}
-            <div className="relative hidden lg:block mx-auto lg:ml-auto lg:mr-0 w-full max-w-[720px] xl:max-w-[780px]">
-
-              {/* Main dashboard with isometric tilt */}
-              <div
-                className="relative z-10"
-                style={{
-                  transform: "perspective(1500px) rotateY(-8deg) rotateX(3deg) rotateZ(-1deg)",
-                  transformOrigin: "center center",
-                }}
-              >
-                {/* Glow shadow wrapper */}
-                <div className="rounded-[20px] shadow-[0_20px_50px_-10px_rgba(0,0,0,0.12)] dark:shadow-[0_0_60px_-5px_var(--glow-color),0_0_120px_-15px_var(--glow-color),0_25px_50px_-12px_rgba(0,0,0,0.5)]">
-                  <DashboardMockup />
-                </div>
-              </div>
-
-              {/* ── Floating Element 1: Bar Chart (Top-Left) ── */}
-              <div
-                className="absolute z-20 flex -left-8 xl:-left-10 top-[10%] h-[60px] w-[60px] items-center justify-center rounded-[16px] bg-white dark:bg-[#12162b] border border-gray-100 dark:border-[var(--primary)]/30 shadow-[0_8px_25px_rgba(0,0,0,0.08)] dark:shadow-[0_0_25px_var(--glow-color),0_8px_25px_rgba(0,0,0,0.3)]"
-                style={{ transform: "perspective(800px) rotateY(-8deg) translateZ(40px)" }}
-              >
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" className="text-[var(--primary)]">
-                  <rect x="4" y="13" width="3.5" height="8" rx="1.2" fill="currentColor" opacity="0.35" />
-                  <rect x="10.25" y="8" width="3.5" height="13" rx="1.2" fill="currentColor" opacity="0.6" />
-                  <rect x="16.5" y="3" width="3.5" height="18" rx="1.2" fill="currentColor" />
-                </svg>
-              </div>
-
-              {/* ── Floating Element 2: Settings/Gear (Middle-Left) ── */}
-              <div
-                className="absolute z-20 flex left-6 xl:left-4 top-[44%] -translate-y-1/2 h-[72px] w-[72px] items-center justify-center rounded-[18px] bg-white dark:bg-[#12162b] border border-gray-100 dark:border-[var(--primary)]/30 shadow-[0_12px_35px_rgba(0,0,0,0.1)] dark:shadow-[0_0_30px_var(--glow-color),0_12px_35px_rgba(0,0,0,0.4)]"
-                style={{ transform: "perspective(800px) rotateY(-12deg) translateZ(80px)" }}
-              >
-                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="text-[var(--primary)]">
-                  <circle cx="12" cy="12" r="3" />
-                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
-                </svg>
-              </div>
-
-              {/* ── Floating Element 3: 4-Point Star (Bottom-Left) ── */}
-              <div
-                className="absolute z-20 flex -left-2 xl:-left-4 bottom-[14%] h-[56px] w-[56px] items-center justify-center rounded-[14px] bg-white dark:bg-[#12162b] border border-gray-100 dark:border-[var(--primary)]/30 shadow-[0_8px_25px_rgba(0,0,0,0.08)] dark:shadow-[0_0_25px_var(--glow-color),0_8px_25px_rgba(0,0,0,0.3)]"
-                style={{ transform: "perspective(800px) rotateY(-5deg) translateZ(60px)" }}
-              >
-                <svg width="22" height="22" viewBox="0 0 16 16" fill="none" className="text-[var(--primary)]">
-                  <path d="M8 0L9.5 6.5L16 8L9.5 9.5L8 16L6.5 9.5L0 8L6.5 6.5L8 0Z" fill="currentColor" />
-                </svg>
-              </div>
-
+            {/* Desktop Ledger Preview */}
+            <div className="relative hidden lg:block mx-auto lg:ms-auto lg:me-0 w-full max-w-[740px] xl:max-w-[780px]">
+              <DashboardMockup />
             </div>
           </div>
 

@@ -42,7 +42,7 @@ export function LoginCard() {
   };
 
   return (
-    <div className="w-full max-w-[440px] animate-in fade-in slide-in-from-bottom-4 duration-700">
+    <div className="w-full max-w-[440px]">
       {/* Card */}
       <div className="afab-card p-6 sm:p-8">
         {/* Tabs */}
@@ -118,7 +118,7 @@ export function LoginCard() {
                 type="checkbox"
                 checked={rememberMe}
                 onChange={(e) => setRememberMe(e.target.checked)}
-                className="peer h-4.5 w-4.5 rounded-md border border-gray-300 dark:border-gray-700 bg-gray-50/50 dark:bg-[#080c18] text-[var(--primary)] transition-colors focus:ring-2 focus:ring-[var(--primary)]/20 focus:ring-offset-0 checked:bg-[var(--primary)] checked:border-[var(--primary)] cursor-pointer"
+                className="peer h-4.5 w-4.5 rounded-md border border-border-strong bg-surface-subtle text-primary transition-colors focus:ring-2 focus:ring-primary/20 focus:ring-offset-0 checked:bg-primary checked:border-primary cursor-pointer"
               />
             </div>
             <label

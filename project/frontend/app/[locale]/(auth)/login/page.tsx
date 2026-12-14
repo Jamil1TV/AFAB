@@ -225,12 +225,12 @@ export default function LoginPage() {
                     containerClassName="justify-center"
                   >
                     <InputOTPGroup className="gap-1.5 sm:gap-2">
-                      <InputOTPSlot index={0} className="h-11 w-10 sm:h-12 sm:w-11 rounded-xl text-lg font-bold border-gray-200 bg-gray-50/50 text-gray-900 dark:border-gray-800 dark:bg-[#080c18] dark:text-white focus:border-[var(--primary)]" />
-                      <InputOTPSlot index={1} className="h-11 w-10 sm:h-12 sm:w-11 rounded-xl text-lg font-bold border-gray-200 bg-gray-50/50 text-gray-900 dark:border-gray-800 dark:bg-[#080c18] dark:text-white focus:border-[var(--primary)]" />
-                      <InputOTPSlot index={2} className="h-11 w-10 sm:h-12 sm:w-11 rounded-xl text-lg font-bold border-gray-200 bg-gray-50/50 text-gray-900 dark:border-gray-800 dark:bg-[#080c18] dark:text-white focus:border-[var(--primary)]" />
-                      <InputOTPSlot index={3} className="h-11 w-10 sm:h-12 sm:w-11 rounded-xl text-lg font-bold border-gray-200 bg-gray-50/50 text-gray-900 dark:border-gray-800 dark:bg-[#080c18] dark:text-white focus:border-[var(--primary)]" />
-                      <InputOTPSlot index={4} className="h-11 w-10 sm:h-12 sm:w-11 rounded-xl text-lg font-bold border-gray-200 bg-gray-50/50 text-gray-900 dark:border-gray-800 dark:bg-[#080c18] dark:text-white focus:border-[var(--primary)]" />
-                      <InputOTPSlot index={5} className="h-11 w-10 sm:h-12 sm:w-11 rounded-xl text-lg font-bold border-gray-200 bg-gray-50/50 text-gray-900 dark:border-gray-800 dark:bg-[#080c18] dark:text-white focus:border-[var(--primary)]" />
+                      <InputOTPSlot index={0} className="h-12 w-11 rounded-xl text-lg font-mono font-semibold border-border bg-surface-subtle text-foreground focus:border-primary" />
+                      <InputOTPSlot index={1} className="h-12 w-11 rounded-xl text-lg font-mono font-semibold border-border bg-surface-subtle text-foreground focus:border-primary" />
+                      <InputOTPSlot index={2} className="h-12 w-11 rounded-xl text-lg font-mono font-semibold border-border bg-surface-subtle text-foreground focus:border-primary" />
+                      <InputOTPSlot index={3} className="h-12 w-11 rounded-xl text-lg font-mono font-semibold border-border bg-surface-subtle text-foreground focus:border-primary" />
+                      <InputOTPSlot index={4} className="h-12 w-11 rounded-xl text-lg font-mono font-semibold border-border bg-surface-subtle text-foreground focus:border-primary" />
+                      <InputOTPSlot index={5} className="h-12 w-11 rounded-xl text-lg font-mono font-semibold border-border bg-surface-subtle text-foreground focus:border-primary" />
                     </InputOTPGroup>
                   </InputOTP>
                 </div>
@@ -409,7 +409,7 @@ export default function LoginPage() {
                       checked={rememberMe}
                       onChange={(e) => setRememberMe(e.target.checked)}
                       id="login-remember"
-                      className="peer h-[18px] w-[18px] cursor-pointer appearance-none rounded-[4px] border border-gray-300 bg-gray-50/50 checked:border-[var(--primary)] checked:bg-[var(--primary)] transition-all dark:border-gray-700 dark:bg-[#080c18] dark:checked:border-[var(--primary)] dark:checked:bg-[var(--primary)]"
+                      className="peer h-[18px] w-[18px] cursor-pointer appearance-none rounded-[4px] border border-border-strong bg-surface-subtle checked:border-primary checked:bg-primary transition-colors"
                     />
                     <svg className="absolute h-3 w-3 text-white opacity-0 peer-checked:opacity-100 pointer-events-none transition-opacity duration-200" viewBox="0 0 14 10" fill="none">
                       <path d="M1 5L4.5 8.5L13 1" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
@@ -451,7 +451,7 @@ export default function LoginPage() {
                 <div className="w-full border-t border-gray-200 dark:border-gray-800"></div>
               </div>
               <div className="relative flex justify-center text-xs">
-                <span className="bg-white px-4 text-gray-400 dark:bg-[#0c101c] dark:text-gray-500 rounded-full">
+                <span className="bg-surface px-4 text-muted-foreground rounded-full">
                   {t("orContinueWith")}
                 </span>
               </div>
