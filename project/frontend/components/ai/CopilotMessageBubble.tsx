@@ -11,7 +11,6 @@ import {
   Database,
   Download,
   RotateCcw,
-  Sparkles,
   ThumbsDown,
   ThumbsUp,
   Wrench,
@@ -85,7 +84,7 @@ function getEvidenceBadgeClass(type: string): string {
     case "BUDGET":
       return "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20";
     case "MEMORY":
-      return "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20";
+      return "bg-accent-2-soft text-accent-2 border-accent-2/25";
     case "CUSTOMER":
       return "bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/20";
     default:
@@ -191,7 +190,7 @@ export function CopilotMessageBubble({
             ))}
           </div>
         )}
-        <div className="max-w-[88%] sm:max-w-[74%] rounded-2xl rounded-ee-md bg-gradient-to-br from-[var(--primary)] to-[var(--primary-hover)] text-white px-4 py-3 text-[14.5px] leading-relaxed shadow-md shadow-[var(--glow-color)] whitespace-pre-wrap">
+        <div className="max-w-[88%] sm:max-w-[74%] rounded-xl rounded-ee-sm border border-border bg-surface-subtle text-foreground px-4 py-3 text-[14px] leading-relaxed whitespace-pre-wrap">
           {message.content}
         </div>
         <div className="flex items-center gap-2 px-1 text-[10px] text-gray-400 dark:text-gray-500">
@@ -276,8 +275,8 @@ export function CopilotMessageBubble({
       className="flex items-start gap-3"
     >
       {/* Copilot Avatar Badge */}
-      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[var(--primary)]/15 to-[#10b981]/10 border border-[var(--primary)]/25 text-[var(--primary)] mt-0.5 shadow-2xs">
-        <Sparkles className="h-4 w-4" />
+      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-accent-2/30 bg-accent-2-soft text-accent-2 font-mono text-[11px] font-semibold mt-0.5">
+        AI
       </div>
 
       {/* Assistant Card */}

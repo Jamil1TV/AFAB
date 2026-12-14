@@ -149,7 +149,7 @@ export function AiModelStatusBadge({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 4, scale: 0.98 }}
             transition={{ duration: 0.16 }}
-            className="absolute start-0 top-full mt-2 z-50 w-76 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-3.5 shadow-2xl shadow-black/25 space-y-3 text-xs"
+            className="absolute start-0 top-full mt-2 z-50 w-76 rounded-xl border border-border bg-surface-raised p-3.5 shadow-[var(--elevation-2)] space-y-3 text-xs"
           >
             {/* Header */}
             <div className="flex items-center justify-between gap-2 pb-2 border-b border-gray-100 dark:border-gray-800/80">

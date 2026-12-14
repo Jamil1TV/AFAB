@@ -21,7 +21,6 @@ import {
   Play,
   RefreshCw,
   ShieldAlert,
-  Sparkles,
   Trash2,
   TrendingDown,
   TrendingUp,
@@ -64,7 +63,7 @@ import {
   type StudioSummary,
 } from "@/lib/api/decision-studio";
 import { formatCurrency } from "@/lib/currency";
-import { chartTooltipStyle, CHART_PALETTE } from "@/lib/design-tokens";
+import { chartTooltipStyle, CHART_PALETTE, chartSemantic } from "@/lib/design-tokens";
 import { toast } from "sonner";
 
 const StudioWorkspace = dynamic(
@@ -603,17 +602,17 @@ export default function DecisionLabPage() {
     <div
       className={
         tab === "studio"
-          ? "h-full min-h-[540px] flex flex-col gap-2 px-3 py-2 sm:px-5 sm:py-2.5 overflow-hidden animate-in fade-in duration-300"
-          : "afab-page animate-in fade-in duration-500"
+          ? "h-full min-h-[540px] flex flex-col gap-2 px-3 py-2 sm:px-5 sm:py-2.5 overflow-hidden"
+          : "afab-page"
       }
     >
       {tab === "studio" ? (
         <div className="shrink-0 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
-            <h1 className="text-base sm:text-lg font-bold tracking-tight text-gray-900 dark:text-white truncate">
+            <h1 className="text-base sm:text-lg font-semibold tracking-tight text-foreground truncate">
               {t("title")}
             </h1>
-            <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#E5A93D]/15 text-[#b77c15] dark:text-[#E5A93D]">
+            <span className="hidden sm:inline-flex afab-badge-premium">
               {isArabic ? "استوديو التدفقات" : "Flow Studio"}
             </span>
           </div>
@@ -1423,14 +1422,14 @@ export default function DecisionLabPage() {
                           }
                         />
                         <Legend wrapperStyle={{ fontSize: 11 }} />
-                        <ReferenceLine y={0} stroke="#ef4444" strokeDasharray="4 4" />
+                        <ReferenceLine y={0} stroke={chartSemantic.negative} strokeDasharray="4 4" />
                         <Area
                           type="monotone"
                           dataKey="mcP90Cumulative"
                           name="Monte Carlo P90 (Upside)"
-                          fill="#10b981"
+                          fill={chartSemantic.positive}
                           fillOpacity={0.08}
-                          stroke="#10b981"
+                          stroke={chartSemantic.positive}
                           strokeDasharray="2 3"
                           strokeWidth={1.2}
                         />
@@ -1438,9 +1437,9 @@ export default function DecisionLabPage() {
                           type="monotone"
                           dataKey="mcP10Cumulative"
                           name="Monte Carlo P10 (Downside)"
-                          fill="#ef4444"
+                          fill={chartSemantic.negative}
                           fillOpacity={0.08}
-                          stroke="#ef4444"
+                          stroke={chartSemantic.negative}
                           strokeDasharray="2 3"
                           strokeWidth={1.2}
                         />
@@ -1448,7 +1447,7 @@ export default function DecisionLabPage() {
                           type="monotone"
                           dataKey="cumulativeBaseline"
                           name={isArabic ? "المسار الأساسي" : "Baseline Flow"}
-                          stroke="#0ea5e9"
+                          stroke="var(--chart-2)"
                           strokeDasharray="5 5"
                           strokeWidth={2}
                           dot={false}
@@ -1467,10 +1466,10 @@ export default function DecisionLabPage() {
                 </div>
 
                 {/* Gemma 4 Strategic Brief + Memory & Copilot */}
-                <div className="afab-card p-5 border-[var(--primary)]/25 bg-[var(--primary)]/[0.04] space-y-3">
+                <div className="afab-card p-5 border-border border-s-2 border-s-accent-2 bg-accent-2-soft/25 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <Sparkles className="h-4 w-4 text-[var(--primary)]" />
+                      <Brain className="h-4 w-4 text-accent-2" />
                       <span className="text-xs font-bold text-gray-900 dark:text-white">
                         {t("aiBriefTitle")}
                       </span>
@@ -1569,13 +1568,13 @@ export default function DecisionLabPage() {
                         <Bar
                           dataKey="downsideImpactEndingCash"
                           name={isArabic ? "أثر سلبي" : "Downside Risk"}
-                          fill="#ef4444"
+                          fill={chartSemantic.negative}
                           radius={[4, 0, 0, 4]}
                         />
                         <Bar
                           dataKey="upsideImpactEndingCash"
                           name={isArabic ? "أثر إيجابي" : "Upside Gain"}
-                          fill="#10b981"
+                          fill={chartSemantic.positive}
                           radius={[0, 4, 4, 0]}
                         />
                       </BarChart>
@@ -1896,12 +1895,12 @@ export default function DecisionLabPage() {
                         }
                       />
                       <Legend wrapperStyle={{ fontSize: 11 }} />
-                      <ReferenceLine y={0} stroke="#ef4444" strokeDasharray="4 4" />
+                      <ReferenceLine y={0} stroke={chartSemantic.negative} strokeDasharray="4 4" />
                       <Line
                         type="monotone"
                         dataKey="baseline"
                         name={isArabic ? "الخط الأساسي" : "Baseline"}
-                        stroke="#64748b"
+                        stroke="var(--muted-foreground)"
                         strokeDasharray="5 5"
                         strokeWidth={2}
                       />
@@ -1921,9 +1920,9 @@ export default function DecisionLabPage() {
               </div>
 
               {compareResult.aiComparisonBrief && (
-                <div className="afab-card p-5 border-[var(--primary)]/25 bg-[var(--primary)]/[0.04] space-y-2">
-                  <div className="flex items-center gap-2 text-xs font-bold text-gray-900 dark:text-white">
-                    <Sparkles className="h-4 w-4 text-[var(--primary)]" />
+                <div className="afab-card p-5 border-border border-s-2 border-s-accent-2 bg-accent-2-soft/25 space-y-2">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
+                    <Brain className="h-4 w-4 text-accent-2" />
                     <span>
                       {isArabic ? "تحليل المفاضلة بالذكاء الاصطناعي" : "AI Tradeoff Summary"}
                     </span>

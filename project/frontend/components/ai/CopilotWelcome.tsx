@@ -10,7 +10,6 @@ import {
   Languages,
   LineChart,
   Lock,
-  Sparkles,
   Sunrise,
   TrendingUp,
 } from "lucide-react";
@@ -149,25 +148,17 @@ export function CopilotWelcome({
         className="relative text-center space-y-1.5"
       >
         <div className="flex justify-center">
-          <div className="relative flex h-9 w-9 items-center justify-center">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -inset-1 rounded-xl bg-[var(--primary)]/20 blur-md"
-            />
-            <div className="relative z-10 flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--primary)]/30 bg-[var(--surface-inset)] shadow-md shadow-[var(--primary)]/10">
-              <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-gradient-to-br from-[var(--primary)] to-[var(--primary-hover)] text-white shadow-sm">
-                <Sparkles className="h-3.5 w-3.5" />
-              </div>
-            </div>
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-accent-2/30 bg-accent-2-soft text-accent-2 font-mono text-xs font-semibold">
+            AI
           </div>
         </div>
 
-        <h2 className="font-heading text-xl sm:text-2xl font-bold tracking-tight text-gray-900 dark:text-white leading-tight">
+        <h2 className="font-heading text-xl sm:text-2xl font-bold tracking-tight text-foreground leading-tight">
           <span>{t("heroTitleStart")}</span>
-          <span className="ai-accent-gradient">{t("heroTitleHighlight")}</span>
+          <span className="text-accent-2">{t("heroTitleHighlight")}</span>
         </h2>
 
-        <p className="text-xs text-gray-500 dark:text-gray-400 max-w-xl mx-auto leading-snug">
+        <p className="text-xs text-muted-foreground max-w-xl mx-auto leading-snug">
           {t("welcomeSubtitle")}
         </p>
       </motion.div>
@@ -177,7 +168,7 @@ export function CopilotWelcome({
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.28, delay: 0.04, ease: [0.22, 1, 0.36, 1] as const }}
-        className="relative rounded-xl border border-[var(--border)] bg-[var(--surface-inset)]/90 px-3 py-2 flex flex-wrap items-center justify-between gap-2.5 backdrop-blur-md"
+        className="relative rounded-xl border border-border bg-surface-subtle px-3 py-2 flex flex-wrap items-center justify-between gap-2.5"
       >
         {pulse ? (
           <div className="flex flex-wrap items-center gap-3 text-xs">

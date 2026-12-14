@@ -9,7 +9,6 @@ import {
   Loader2,
   Pencil,
   Plus,
-  Sparkles,
   Trash2,
   X,
 } from "lucide-react";
@@ -181,7 +180,7 @@ export function BusinessMemoryDrawer({
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
           onClick={onClose}
-          className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex justify-end bg-[var(--scrim)]"
         >
           <motion.div
             key="memory-drawer-panel"
@@ -190,11 +189,11 @@ export function BusinessMemoryDrawer({
             exit={{ x: slideOffset }}
             transition={{ type: "spring", stiffness: 360, damping: 34 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative flex h-full w-full max-w-lg flex-col bg-[var(--card)] border-s border-[var(--border)] shadow-2xl"
+            className="relative flex h-full w-full max-w-lg flex-col bg-surface-raised border-s border-border shadow-[var(--elevation-2)]"
           >
-            <div className="flex items-start justify-between gap-3 border-b border-[var(--border)] p-5">
+            <div className="flex items-start justify-between gap-3 border-b border-border p-5">
               <div className="flex items-start gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[var(--primary)]/15 to-[#10b981]/10 text-[var(--primary)] border border-[var(--primary)]/25">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-accent-2-soft text-accent-2 border border-accent-2/25">
                   <Brain className="h-5 w-5" />
                 </div>
                 <div>
@@ -333,7 +332,7 @@ export function BusinessMemoryDrawer({
                     </>
                   ) : (
                     <>
-                      <Sparkles className="h-3.5 w-3.5" />
+                      <Check className="h-3.5 w-3.5" />
                       <span>{t("saveButton")}</span>
                     </>
                   )}

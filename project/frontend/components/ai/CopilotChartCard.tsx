@@ -20,15 +20,15 @@ import {
 } from "recharts";
 import { ChartContainer } from "@/components/ui/chart-container";
 import { AiChartSpec } from "@/lib/api/ai";
-import { chartTooltipStyle, CHART_PALETTE } from "@/lib/design-tokens";
+import { chartTooltipStyle, CHART_PALETTE, chartSemantic } from "@/lib/design-tokens";
 import { formatCurrency } from "@/lib/currency";
 
 const SERIES_COLORS: Record<string, string> = {
   primary: "var(--primary)",
-  emerald: "#10b981",
-  rose: "#ef4444",
-  amber: "#f59e0b",
-  sky: "#0ea5e9",
+  emerald: chartSemantic.positive,
+  rose: chartSemantic.negative,
+  amber: "var(--warning)",
+  sky: "var(--chart-2)",
 };
 
 function resolveSeriesColor(token: string, idx: number): string {
@@ -71,14 +71,14 @@ export function CopilotChartCard({ chart }: { chart: AiChartSpec }) {
   };
 
   return (
-    <div className="rounded-2xl border border-gray-200/80 dark:border-gray-800 bg-[var(--surface-inset)] p-3.5 sm:p-4 space-y-3">
+    <div className="rounded-xl border border-border bg-surface-subtle p-3.5 sm:p-4 space-y-3">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <h4 className="text-xs font-bold text-gray-900 dark:text-white truncate">
+          <h4 className="text-xs font-semibold text-foreground truncate">
             {chart.title}
           </h4>
           {chart.subtitle && (
-            <p className="text-[11px] text-gray-500 dark:text-gray-400 truncate mt-0.5">
+            <p className="text-[11px] text-muted-foreground truncate mt-0.5">
               {chart.subtitle}
             </p>
           )}
@@ -87,7 +87,7 @@ export function CopilotChartCard({ chart }: { chart: AiChartSpec }) {
           type="button"
           onClick={handleDownloadCsv}
           title="Download CSV"
-          className="inline-flex items-center gap-1 rounded-lg border border-gray-200 dark:border-gray-800 bg-[var(--card)] px-2 py-1 text-[10.5px] font-semibold text-gray-600 dark:text-gray-300 hover:border-[var(--primary)]/40 hover:text-[var(--primary)] transition-colors shrink-0"
+          className="inline-flex items-center gap-1 rounded-md border border-border bg-surface px-2 py-1 text-[10.5px] font-semibold text-text-secondary hover:border-primary/40 hover:text-primary-text transition-colors shrink-0"
         >
           <Download className="h-3 w-3" />
           <span>CSV</span>
@@ -122,9 +122,9 @@ export function CopilotChartCard({ chart }: { chart: AiChartSpec }) {
             </PieChart>
           ) : chart.chartType === "area" ? (
             <AreaChart data={chart.data} margin={{ top: 6, right: 8, left: 0, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.16)" />
-              <XAxis dataKey={xKey} tick={{ fontSize: 11, fill: "#9ca3af" }} />
-              <YAxis tick={{ fontSize: 11, fill: "#9ca3af" }} width={56} />
+              <CartesianGrid vertical={false} stroke="var(--border)" />
+              <XAxis dataKey={xKey} tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} />
+              <YAxis tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} width={56} />
               <Tooltip
                 contentStyle={chartTooltipStyle.contentStyle}
                 itemStyle={chartTooltipStyle.itemStyle}
@@ -150,9 +150,9 @@ export function CopilotChartCard({ chart }: { chart: AiChartSpec }) {
             </AreaChart>
           ) : chart.chartType === "line" ? (
             <LineChart data={chart.data} margin={{ top: 6, right: 8, left: 0, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.16)" />
-              <XAxis dataKey={xKey} tick={{ fontSize: 11, fill: "#9ca3af" }} />
-              <YAxis tick={{ fontSize: 11, fill: "#9ca3af" }} width={56} />
+              <CartesianGrid vertical={false} stroke="var(--border)" />
+              <XAxis dataKey={xKey} tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} />
+              <YAxis tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} width={56} />
               <Tooltip
                 contentStyle={chartTooltipStyle.contentStyle}
                 itemStyle={chartTooltipStyle.itemStyle}
@@ -174,9 +174,9 @@ export function CopilotChartCard({ chart }: { chart: AiChartSpec }) {
             </LineChart>
           ) : (
             <BarChart data={chart.data} margin={{ top: 6, right: 8, left: 0, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.16)" />
-              <XAxis dataKey={xKey} tick={{ fontSize: 11, fill: "#9ca3af" }} />
-              <YAxis tick={{ fontSize: 11, fill: "#9ca3af" }} width={56} />
+              <CartesianGrid vertical={false} stroke="var(--border)" />
+              <XAxis dataKey={xKey} tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} />
+              <YAxis tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} width={56} />
               <Tooltip
                 contentStyle={chartTooltipStyle.contentStyle}
                 itemStyle={chartTooltipStyle.itemStyle}

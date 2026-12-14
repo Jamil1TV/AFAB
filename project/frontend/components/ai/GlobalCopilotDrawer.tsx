@@ -8,7 +8,7 @@ import {
   ExternalLink,
   Loader2,
   Paperclip,
-  Sparkles,
+  MessageSquareText,
   Square,
   Upload,
   X,
@@ -254,7 +254,7 @@ export function GlobalCopilotDrawer() {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={closeCopilot}
-          className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex justify-end bg-[var(--scrim)]"
         >
           <motion.div
             key="global-copilot-panel"
@@ -275,25 +275,25 @@ export function GlobalCopilotDrawer() {
                 stageFiles(e.dataTransfer.files);
               }
             }}
-            className="relative flex h-full w-full max-w-xl flex-col bg-[var(--card)] border-s border-[var(--border)] shadow-2xl"
+            className="relative flex h-full w-full max-w-[460px] flex-col bg-surface-raised border-s border-border shadow-[var(--elevation-2)]"
           >
             {dragActive && (
-              <div className="pointer-events-none absolute inset-3 z-30 flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[var(--primary)] bg-[var(--card)]/90 backdrop-blur-md text-center p-6">
-                <Upload className="h-8 w-8 text-[var(--primary)] mb-2" />
-                <p className="text-sm font-bold text-gray-900 dark:text-white">
+              <div className="pointer-events-none absolute inset-3 z-30 flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-primary bg-surface/95 text-center p-6">
+                <Upload className="h-8 w-8 text-primary-text mb-2" />
+                <p className="text-sm font-semibold text-foreground">
                   {t("attachments.dropHere")}
                 </p>
-                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                <p className="text-xs text-muted-foreground mt-1">
                   {t("attachments.supportedHint")}
                 </p>
               </div>
             )}
 
             {/* Header */}
-            <div className="flex items-center justify-between gap-2 border-b border-[var(--border)] px-4 py-3">
+            <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-3">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--primary)]/15 text-[var(--primary)] border border-[var(--primary)]/25">
-                  <Sparkles className="h-4 w-4" />
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent-2-soft text-accent-2 border border-accent-2/30 font-mono text-[11px] font-semibold">
+                  AI
                 </div>
                 <div className="min-w-0">
                   <h2 className="text-sm font-bold text-gray-900 dark:text-white truncate">
@@ -328,8 +328,8 @@ export function GlobalCopilotDrawer() {
             {/* Messages */}
             <div className="flex-1 overflow-y-auto p-4 space-y-4 custom-scrollbar">
               {messages.length === 0 && !sending ? (
-                <div className="rounded-2xl border border-dashed border-gray-200 dark:border-gray-800 bg-[var(--surface-inset)] p-6 text-center space-y-3 my-4">
-                  <Sparkles className="h-7 w-7 text-[var(--primary)] mx-auto" />
+                <div className="rounded-xl border border-dashed border-border bg-surface-subtle p-6 text-center space-y-3 my-4">
+                  <Brain className="h-7 w-7 text-accent-2 mx-auto" />
                   <p className="text-sm font-bold text-gray-900 dark:text-white">
                     {t("drawerEmptyTitle")}
                   </p>
@@ -383,7 +383,7 @@ export function GlobalCopilotDrawer() {
                       onClick={() => handleSend(q)}
                       className="inline-flex items-center gap-1 rounded-full border border-[var(--primary)]/25 bg-[var(--primary)]/[0.06] px-3 py-1 text-[11px] font-medium text-[var(--primary)] hover:bg-[var(--primary)]/15"
                     >
-                      <Sparkles className="h-3 w-3 shrink-0" />
+                      <MessageSquareText className="h-3 w-3 shrink-0" />
                       <span>{q}</span>
                     </button>
                   ))}

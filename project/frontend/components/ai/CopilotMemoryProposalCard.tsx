@@ -25,8 +25,8 @@ export function CopilotMemoryProposalCard({
 
   if (draft.status === "APPROVED") {
     return (
-      <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-700 dark:text-emerald-300 flex items-center gap-2">
-        <Check className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
+      <div className="rounded-lg border border-positive/30 bg-positive-soft px-3 py-2 text-xs text-positive flex items-center gap-2">
+        <Check className="h-3.5 w-3.5 text-positive shrink-0" />
         <span className="font-semibold truncate">{t("saved")}: {title}</span>
       </div>
     );
@@ -69,9 +69,9 @@ export function CopilotMemoryProposalCard({
   };
 
   return (
-    <div className="rounded-2xl border border-indigo-500/30 bg-[var(--surface-inset)] p-3.5 space-y-2 text-xs">
+    <div className="rounded-xl border border-border border-s-2 border-s-accent-2 bg-surface p-3.5 space-y-2 text-xs">
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 font-bold text-indigo-600 dark:text-indigo-400">
+        <div className="flex items-center gap-1.5 font-semibold text-accent-2">
           <Brain className="h-3.5 w-3.5" />
           <span>{t("heading")}</span>
         </div>

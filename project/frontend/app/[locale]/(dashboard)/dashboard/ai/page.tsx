@@ -23,7 +23,7 @@ import {
   Plus,
   RefreshCw,
   Search,
-  Sparkles,
+  MessageSquareText,
   Square,
   Trash2,
   Upload,
@@ -858,7 +858,7 @@ export default function AfabCopilotPage() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setMobileHistoryOpen(false)}
-              className="fixed inset-0 z-40 lg:hidden flex bg-black/50 backdrop-blur-xs"
+              className="fixed inset-0 z-40 lg:hidden flex bg-[var(--scrim)]"
             >
               <motion.div
                 initial={{ x: isAr ? 300 : -300 }}
@@ -866,7 +866,7 @@ export default function AfabCopilotPage() {
                 exit={{ x: isAr ? 300 : -300 }}
                 transition={{ type: "spring", stiffness: 360, damping: 34 }}
                 onClick={(e) => e.stopPropagation()}
-                className="w-76 h-full bg-[var(--card)] border-e border-[var(--border)] p-4 flex flex-col shadow-2xl"
+                className="w-76 h-full bg-surface-raised border-e border-border p-4 flex flex-col shadow-[var(--elevation-2)]"
               >
                 <div className="flex items-center justify-between mb-3">
                   <span className="text-sm font-bold text-gray-900 dark:text-white">
@@ -890,7 +890,7 @@ export default function AfabCopilotPage() {
                     <Plus className="h-3.5 w-3.5" />
                     <span>{t("newChat")}</span>
                   </span>
-                  <Sparkles className="h-3 w-3 opacity-65 group-hover:opacity-100" />
+                  <MessageSquareText className="h-3 w-3 opacity-65 group-hover:opacity-100" />
                 </button>
 
                 <div className="relative mb-3">
@@ -914,18 +914,18 @@ export default function AfabCopilotPage() {
 
         {/* Desktop Collapsible Conversation History Sidebar */}
         {sidebarOpen && (
-          <aside className="hidden lg:flex w-[264px] shrink-0 min-h-0 overflow-hidden flex-col rounded-2xl border border-[var(--border)] bg-[var(--card)]/95 p-3.5 shadow-sm backdrop-blur-xl">
+          <aside className="hidden lg:flex w-[264px] shrink-0 min-h-0 overflow-hidden flex-col rounded-xl border border-border bg-sidebar p-3.5">
             <motion.button
               whileTap={{ scale: 0.985 }}
               type="button"
               onClick={handleNewChat}
-              className="w-full flex items-center justify-between gap-2 rounded-xl border border-[var(--primary)]/30 bg-[var(--primary)]/[0.09] hover:bg-[var(--primary)] hover:text-white px-3 py-2 text-xs font-semibold text-[var(--primary)] transition-all group mb-3"
+              className="w-full flex items-center justify-between gap-2 rounded-lg border border-primary/30 bg-primary-soft hover:bg-primary hover:text-primary-foreground px-3 py-2 text-xs font-semibold text-primary-text transition-colors group mb-3"
             >
               <span className="flex items-center gap-2">
                 <Plus className="h-3.5 w-3.5" />
                 <span>{t("newChat")}</span>
               </span>
-              <Sparkles className="h-3 w-3 opacity-65 group-hover:opacity-100" />
+              <MessageSquareText className="h-3 w-3 opacity-65 group-hover:opacity-100" />
             </motion.button>
 
             <div className="relative mb-3">
@@ -973,8 +973,8 @@ export default function AfabCopilotPage() {
                       tokenPct >= 90
                         ? "bg-red-500"
                         : tokenPct >= 75
-                        ? "bg-amber-500"
-                        : "bg-gradient-to-r from-[var(--primary)] to-[var(--primary-hover)]"
+                        ? "bg-warning"
+                        : "bg-primary"
                     }`}
                   />
                 </div>
@@ -1020,24 +1020,24 @@ export default function AfabCopilotPage() {
           className="relative min-h-0 flex-1 flex flex-col rounded-2xl border border-[var(--border)] bg-[var(--card)] shadow-sm overflow-hidden"
         >
           {dragActive && (
-            <div className="pointer-events-none absolute inset-3 z-30 flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[var(--primary)] bg-[var(--card)]/90 backdrop-blur-md text-center p-6">
-              <Upload className="h-10 w-10 text-[var(--primary)] mb-2" />
-              <p className="text-base font-bold text-gray-900 dark:text-white">
+            <div className="pointer-events-none absolute inset-3 z-30 flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-primary bg-surface/95 text-center p-6">
+              <Upload className="h-10 w-10 text-primary-text mb-2" />
+              <p className="text-base font-semibold text-foreground">
                 {t("attachments.dropHere")}
               </p>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+              <p className="text-xs text-muted-foreground mt-1">
                 {t("attachments.supportedHint")}
               </p>
             </div>
           )}
 
           {/* Clean Single-Row Studio Header */}
-          <header className="h-12 flex items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--card)]/90 backdrop-blur-xl px-4 sm:px-5 shrink-0">
+          <header className="h-12 flex items-center justify-between gap-3 border-b border-border bg-surface px-4 sm:px-5 shrink-0">
             <div className="flex items-center gap-2.5 min-w-0">
               <button
                 type="button"
                 onClick={() => setMobileHistoryOpen(true)}
-                className="lg:hidden rounded-xl p-1.5 text-gray-500 hover:bg-gray-100 dark:hover:bg-white/5"
+                className="lg:hidden rounded-lg p-1.5 text-muted-foreground hover:bg-surface-subtle"
                 aria-label={t("historyTitle")}
               >
                 <Menu className="h-4 w-4" />
@@ -1046,7 +1046,7 @@ export default function AfabCopilotPage() {
               <button
                 type="button"
                 onClick={() => setSidebarOpen((prev) => !prev)}
-                className="hidden lg:inline-flex rounded-xl p-1.5 text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-white transition-colors"
+                className="hidden lg:inline-flex rounded-lg p-1.5 text-muted-foreground hover:bg-surface-subtle hover:text-foreground transition-colors"
                 title={t("toggleSidebar")}
                 aria-label={t("toggleSidebar")}
               >
@@ -1057,8 +1057,8 @@ export default function AfabCopilotPage() {
                 )}
               </button>
 
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--primary)]/12 border border-[var(--primary)]/25 text-[var(--primary)] shadow-2xs">
-                <Sparkles className="h-4 w-4" />
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent-2-soft border border-accent-2/30 text-accent-2 font-mono text-[11px] font-semibold">
+                AI
               </div>
 
               <h1 className="text-sm font-bold text-gray-900 dark:text-white truncate max-w-[200px] sm:max-w-[300px]">
@@ -1289,7 +1289,7 @@ export default function AfabCopilotPage() {
                           onClick={() => handleSend(q)}
                           className="inline-flex items-center gap-1.5 rounded-full border border-[var(--primary)]/25 bg-[var(--primary)]/[0.06] hover:bg-[var(--primary)]/15 hover:border-[var(--primary)]/45 px-3.5 py-1.5 text-xs font-medium text-[var(--primary)] transition-colors cursor-pointer"
                         >
-                          <Sparkles className="h-3 w-3 opacity-80 shrink-0" />
+                          <MessageSquareText className="h-3 w-3 opacity-80 shrink-0" />
                           <span>{q}</span>
                         </motion.button>
                       ))}
@@ -1313,7 +1313,7 @@ export default function AfabCopilotPage() {
                 onClick={scrollToBottom}
                 title={t("scrollToBottom")}
                 aria-label={t("scrollToBottom")}
-                className="absolute bottom-32 end-6 z-20 flex h-9 w-9 items-center justify-center rounded-full border border-gray-200 dark:border-gray-700 bg-[var(--surface-inset)]/95 text-gray-700 dark:text-gray-200 shadow-lg hover:border-[var(--primary)]/50 hover:text-[var(--primary)] backdrop-blur-md transition-colors"
+                className="absolute bottom-32 end-6 z-20 flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface-raised text-foreground shadow-[var(--elevation-2)] hover:border-primary/50 hover:text-primary-text transition-colors"
               >
                 <ArrowDown className="h-4 w-4" />
               </motion.button>
@@ -1321,10 +1321,10 @@ export default function AfabCopilotPage() {
           </AnimatePresence>
 
           {/* Flagship Two-Zone Command Composer */}
-          <div className="relative px-4 sm:px-6 pb-2.5 pt-1 bg-gradient-to-t from-[var(--card)] via-[var(--card)]/95 to-transparent shrink-0">
+          <div className="relative px-4 sm:px-6 pb-2.5 pt-1 bg-surface border-t border-border/60 shrink-0">
             {/* Interactive Slash Command Palette */}
             {slashMatches.length > 0 && !sending && (
-              <div className="max-w-3xl mx-auto mb-2 rounded-2xl border border-[var(--border)] bg-[var(--card)]/95 p-1.5 shadow-2xl backdrop-blur-xl">
+              <div className="max-w-3xl mx-auto mb-2 rounded-xl border border-border bg-surface-raised p-1.5 shadow-[var(--elevation-2)]">
                 <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-gray-400">
                   {t("slashTitle")}
                 </div>
@@ -1363,7 +1363,7 @@ export default function AfabCopilotPage() {
                 e.preventDefault();
                 handleSend();
               }}
-              className="max-w-3xl mx-auto rounded-2xl border border-[var(--border)] bg-[var(--surface-inset)] shadow-lg shadow-black/[0.04] dark:shadow-black/30 focus-within:border-[var(--primary)]/70 focus-within:ring-2 focus-within:ring-[var(--primary)]/15 transition-all"
+              className="max-w-3xl mx-auto rounded-xl border border-border-strong bg-surface shadow-sm focus-within:border-primary/70 focus-within:ring-2 focus-within:ring-primary/15 transition-colors"
             >
               <input
                 id="ai-hidden-file-input"

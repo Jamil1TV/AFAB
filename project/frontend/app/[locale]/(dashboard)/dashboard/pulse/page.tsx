@@ -18,7 +18,7 @@ import {
   RefreshCw,
   RotateCcw,
   ShieldCheck,
-  Sparkles,
+  MessageSquareText,
   ThumbsDown,
   ThumbsUp,
   X,
@@ -92,16 +92,16 @@ function AiSynthesisBanner({
 }) {
   if (status !== "READY" && status !== "GENERATING") return null;
   return (
-    <div className="rounded-xl border border-[var(--primary)]/25 bg-[var(--primary)]/[0.06] px-4 py-3 space-y-1.5">
+    <div className="rounded-lg border border-border border-s-2 border-s-accent-2 bg-accent-2-soft/30 px-4 py-3 space-y-1.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
-          <Sparkles className="h-3.5 w-3.5 shrink-0 text-[var(--primary)]" />
-          <span className="text-xs font-bold text-gray-900 dark:text-white">
+          <Brain className="h-3.5 w-3.5 shrink-0 text-accent-2" />
+          <span className="text-xs font-semibold text-foreground">
             {title}
           </span>
           {model && (
             <span
-              className="rounded-full border border-[var(--primary)]/30 bg-[var(--primary)]/10 px-2 py-0.5 text-[10px] font-semibold text-[var(--primary)]"
+              className="afab-badge-petrol font-mono text-[10px]"
               dir="ltr"
             >
               {model}
@@ -111,7 +111,7 @@ function AiSynthesisBanner({
         <button
           type="button"
           onClick={onRefresh}
-          className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--primary)] hover:underline whitespace-nowrap"
+          className="inline-flex items-center gap-1 text-[11px] font-semibold text-accent-2 hover:underline whitespace-nowrap"
         >
           <RefreshCw
             className={`h-3 w-3 shrink-0 ${status === "GENERATING" ? "animate-spin" : ""}`}
@@ -427,7 +427,7 @@ export default function PulseAndHealthPage() {
               : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
           }`}
         >
-          <Sparkles className="h-3.5 w-3.5 shrink-0" />
+          <Activity className="h-3.5 w-3.5 shrink-0" />
           <span>{tPulse("tabPulse")}</span>
         </button>
         <button
@@ -479,7 +479,7 @@ export default function PulseAndHealthPage() {
                   }
                   className="afab-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs whitespace-nowrap"
                 >
-                  <Sparkles className="h-3.5 w-3.5 shrink-0" />
+                  <MessageSquareText className="h-3.5 w-3.5 shrink-0" />
                   <span>{tPulse("weeklyNarrateBtn")}</span>
                 </button>
               </div>
@@ -736,7 +736,7 @@ export default function PulseAndHealthPage() {
                             }
                             className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--primary)]/10 px-2.5 py-1.5 text-xs font-semibold text-[var(--primary)] hover:bg-[var(--primary)]/20 whitespace-nowrap"
                           >
-                            <Sparkles className="h-3.5 w-3.5 shrink-0" />
+                            <MessageSquareText className="h-3.5 w-3.5 shrink-0" />
                             <span>{tPulse("investigate")}</span>
                           </button>
                         )}
@@ -1057,7 +1057,7 @@ export default function PulseAndHealthPage() {
                       }
                       className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--primary)] hover:underline whitespace-nowrap"
                     >
-                      <Sparkles className="h-3.5 w-3.5 shrink-0" />
+                      <MessageSquareText className="h-3.5 w-3.5 shrink-0" />
                       <span>{tHealth("askCopilot")}</span>
                     </button>
                   </div>

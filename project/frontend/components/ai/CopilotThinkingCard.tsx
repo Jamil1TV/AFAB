@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Brain, CheckCircle2, ChevronDown, ChevronRight, Clock, Sparkles } from "lucide-react";
+import { Brain, CheckCircle2, ChevronDown, ChevronRight, Clock } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { CopilotMarkdown } from "@/components/ai/CopilotMarkdown";
 
@@ -83,24 +83,13 @@ export function CopilotThinkingCard({
       transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] as const }}
       className="flex items-start gap-3"
     >
-      <div className="relative flex h-9 w-9 shrink-0 items-center justify-center mt-0.5">
-        <span
-          aria-hidden="true"
-          className="absolute inset-0 rounded-xl bg-[var(--primary)]/20 blur-sm animate-pulse"
-        />
-        <span className="relative z-10 flex h-8 w-8 items-center justify-center rounded-xl border border-[var(--primary)]/30 bg-gradient-to-br from-[var(--primary)]/20 to-[var(--primary-hover)]/10 text-[var(--primary)] shadow-sm">
-          <Sparkles className="h-4 w-4" />
-        </span>
+      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-accent-2/30 bg-accent-2-soft text-accent-2 font-mono text-[11px] font-semibold mt-0.5">
+        AI
       </div>
 
       <div className="flex-1 min-w-0 space-y-2.5">
         {!streamingText ? (
-          <div className="relative overflow-hidden rounded-2xl rounded-ss-md border border-[var(--primary)]/30 bg-[var(--card)]/95 p-4 shadow-lg shadow-[var(--glow-color)] backdrop-blur-md space-y-3.5">
-            <div
-              aria-hidden="true"
-              className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-[var(--primary)] to-transparent opacity-80"
-            />
-
+          <div className="relative overflow-hidden rounded-xl border border-border bg-surface-subtle p-4 space-y-3">
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0 flex-1">
                 <AnimatePresence mode="wait">
@@ -110,24 +99,24 @@ export function CopilotThinkingCard({
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -4 }}
                     transition={{ duration: 0.22 }}
-                    className="ai-shimmer-text text-xs sm:text-[13px] font-semibold truncate"
+                    className="text-foreground text-xs sm:text-[13px] font-semibold truncate"
                   >
                     {activeHeadline}
                   </motion.p>
                 </AnimatePresence>
               </div>
-              <span className="inline-flex items-center gap-1 rounded-full border border-gray-200 dark:border-gray-800 bg-[var(--surface-inset)] px-2 py-0.5 text-[11px] font-medium tabular-nums text-gray-500 dark:text-gray-400 shrink-0">
-                <Clock className="h-3 w-3 text-[var(--primary)]" />
+              <span className="inline-flex items-center gap-1 rounded-full border border-border bg-surface px-2 py-0.5 text-[11px] font-medium font-mono tabular-nums text-muted-foreground shrink-0">
+                <Clock className="h-3 w-3 text-accent-2" />
                 {t("elapsedSeconds", { seconds: elapsedSeconds })}
               </span>
             </div>
 
             {thinkingText && (
-              <div className="rounded-xl border border-[var(--primary)]/20 bg-[var(--surface-inset)] p-2.5 text-[11.5px] text-gray-600 dark:text-gray-300">
+              <div className="rounded-lg border border-border bg-surface p-2.5 text-[11.5px] text-text-secondary">
                 <button
                   type="button"
                   onClick={() => setShowThoughts((v) => !v)}
-                  className="w-full flex items-center justify-between gap-2 font-semibold text-[var(--primary)] mb-1"
+                  className="w-full flex items-center justify-between gap-2 font-semibold text-accent-2 mb-1"
                 >
                   <span className="inline-flex items-center gap-1.5">
                     <Brain className="h-3.5 w-3.5" />
@@ -150,12 +139,12 @@ export function CopilotThinkingCard({
                     key={`done-${item.tool}-${idx}`}
                     initial={{ opacity: 0, scale: 0.92 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-medium text-emerald-700 dark:text-emerald-300"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-positive/30 bg-positive-soft px-2.5 py-1 text-[11px] font-medium text-positive"
                   >
-                    <CheckCircle2 className="h-3 w-3 shrink-0 text-emerald-500" />
+                    <CheckCircle2 className="h-3 w-3 shrink-0 text-positive" />
                     <span>{getToolLabel(item.tool)}</span>
                     {item.evidenceCount > 0 && (
-                      <span className="rounded-full bg-emerald-500/20 px-1.5 text-[10px] font-bold tabular-nums">
+                      <span className="rounded-full bg-positive/15 px-1.5 text-[10px] font-semibold tabular-nums">
                         {item.evidenceCount}
                       </span>
                     )}
@@ -167,13 +156,9 @@ export function CopilotThinkingCard({
                     key={`active-${tool}`}
                     initial={{ opacity: 0, scale: 0.92 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    className="inline-flex items-center gap-2 rounded-full border border-[var(--primary)]/35 bg-[var(--primary)]/10 px-2.5 py-1 text-[11px] font-semibold text-[var(--primary)]"
+                    className="inline-flex items-center gap-2 rounded-full border border-accent-2/30 bg-accent-2-soft px-2.5 py-1 text-[11px] font-semibold text-accent-2"
                   >
-                    <span className="inline-flex items-end gap-0.5 h-3" aria-hidden="true">
-                      <span className="ai-wave-bar-1 w-0.5 h-full rounded-full bg-[var(--primary)]" />
-                      <span className="ai-wave-bar-2 w-0.5 h-full rounded-full bg-[var(--primary)]" />
-                      <span className="ai-wave-bar-3 w-0.5 h-full rounded-full bg-[var(--primary)]" />
-                    </span>
+                    <span className="h-1.5 w-1.5 rounded-full bg-accent-2 motion-safe:animate-pulse" aria-hidden="true" />
                     <span>{getToolLabel(tool)}</span>
                   </motion.span>
                 ))}
@@ -181,24 +166,21 @@ export function CopilotThinkingCard({
             )}
 
             <div className="space-y-2 pt-0.5" aria-hidden="true">
-              <div className="h-2.5 w-[92%] rounded-full bg-gray-200/80 dark:bg-white/[0.06] animate-pulse" />
-              <div className="h-2.5 w-[76%] rounded-full bg-gray-200/70 dark:bg-white/[0.05] animate-pulse [animation-delay:120ms]" />
-              <div className="h-2.5 w-[52%] rounded-full bg-gray-200/60 dark:bg-white/[0.04] animate-pulse [animation-delay:240ms]" />
+              <div className="h-2.5 w-[92%] rounded-full bg-border/60 motion-safe:animate-pulse" />
+              <div className="h-2.5 w-[76%] rounded-full bg-border/50 motion-safe:animate-pulse [animation-delay:120ms]" />
+              <div className="h-2.5 w-[52%] rounded-full bg-border/40 motion-safe:animate-pulse [animation-delay:240ms]" />
             </div>
           </div>
         ) : (
           <motion.div
             initial={{ opacity: 0.92 }}
             animate={{ opacity: 1 }}
-            className="rounded-2xl rounded-ss-md border border-[var(--primary)]/30 bg-[var(--card)] p-4 sm:p-5 shadow-md shadow-[var(--glow-color)] space-y-3"
+            className="rounded-xl border border-border bg-surface p-4 sm:p-5 space-y-3"
           >
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-gray-100 dark:border-gray-800/80">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-border">
               <div className="flex items-center gap-2">
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--primary)] opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-[var(--primary)]" />
-                </span>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--primary)]">
+                <span className="inline-flex h-2 w-2 rounded-full bg-accent-2 motion-safe:animate-pulse" />
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-accent-2">
                   {t("streamingLabel")}
                 </span>
               </div>
