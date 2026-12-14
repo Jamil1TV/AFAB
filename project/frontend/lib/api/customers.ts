@@ -136,13 +136,12 @@ export interface CreateOrderRequest {
 }
 
 const AVATAR_COLORS = [
-  "bg-purple-500/15 text-[#7c3aed] dark:text-[#a78bfa] border-purple-500/25",
-  "bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/25",
-  "bg-sky-500/15 text-sky-600 dark:text-sky-400 border-sky-500/25",
-  "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/25",
-  "bg-pink-500/15 text-pink-600 dark:text-pink-400 border-pink-500/25",
-  "bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border-indigo-500/25",
-  "bg-teal-500/15 text-teal-600 dark:text-teal-400 border-teal-500/25",
+  "bg-primary-soft text-primary-text border-primary/25",
+  "bg-accent-2-soft text-accent-2 border-accent-2/25",
+  "bg-premium-soft text-premium border-premium/25",
+  "bg-positive-soft text-positive border-positive/25",
+  "bg-warning-soft text-warning border-warning/25",
+  "bg-surface-subtle text-foreground border-border",
 ];
 
 function getAvatarColor(name: string): string {

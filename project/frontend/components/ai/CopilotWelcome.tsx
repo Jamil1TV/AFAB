@@ -134,12 +134,6 @@ export function CopilotWelcome({
 
   return (
     <div className="relative min-h-full flex flex-col justify-center max-w-3xl mx-auto py-1 gap-3 xl:gap-4">
-      {/* Theme-Synced Atmospheric Top Aura */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-4 left-1/2 -translate-x-1/2 h-36 w-72 rounded-full bg-[var(--primary)]/[0.14] blur-3xl"
-      />
-
       {/* Compact Executive Hero */}
       <motion.div
         initial={{ opacity: 0, y: 10 }}

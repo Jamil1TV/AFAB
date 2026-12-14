@@ -145,7 +145,7 @@ function ContextMenuSubContent({
   return (
     <ContextMenuContent
       data-slot="context-menu-sub-content"
-      className="shadow-lg"
+      className="shadow-[var(--elevation-2)]"
       side="right"
       {...props}
     />

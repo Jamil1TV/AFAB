@@ -57,7 +57,7 @@ export function ScrollToTop() {
           fill="none"
           stroke="currentColor"
           strokeWidth="3"
-          className="text-gray-200 dark:text-gray-800"
+          className="text-border"
         />
         {/* Progress indicator */}
         <circle
@@ -65,7 +65,7 @@ export function ScrollToTop() {
           cy="30"
           r={radius}
           fill="none"
-          stroke="url(#gradient)"
+          stroke="var(--primary)"
           strokeWidth="3"
           strokeLinecap="round"
           style={{
@@ -74,16 +74,10 @@ export function ScrollToTop() {
             transition: "stroke-dashoffset 0.1s ease-out",
           }}
         />
-        <defs>
-          <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="var(--primary)" />
-            <stop offset="100%" stopColor="var(--primary-hover)" />
-          </linearGradient>
-        </defs>
       </svg>
 
       {/* Inner Button Core */}
-      <div className="relative flex h-[44px] w-[44px] items-center justify-center rounded-full bg-white dark:bg-[#131825] shadow-[0_8px_30px_rgb(0,0,0,0.12)] transition-transform duration-300 group-hover:scale-110">
+      <div className="relative flex h-[44px] w-[44px] items-center justify-center rounded-full bg-surface border border-border shadow-[var(--elevation-2)] transition-transform duration-300 group-hover:scale-110">
         <ArrowUp className="h-5 w-5 text-primary transition-transform duration-300 group-hover:-translate-y-1" />
       </div>
     </button>

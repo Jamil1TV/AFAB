@@ -215,7 +215,7 @@ export function DashboardHeader() {
   const sectionLabel = resolveSectionLabel(pathname, isAr);
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-4 border-b border-border bg-surface/95 px-4 shadow-[var(--elevation-1)] backdrop-blur-xs sm:px-6">
+    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-4 border-b border-border bg-surface px-4 shadow-[var(--elevation-1)] sm:px-6">
       {/* Start Edge: Mobile menu button + Subtle Desktop Breadcrumb */}
       <div className="flex items-center gap-3">
         <button

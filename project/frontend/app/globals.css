@@ -750,14 +750,6 @@ html[data-font-size="large"] {
 }
 
 @layer utilities {
-  .ai-shimmer-text {
-    color: var(--secondary-accent);
-  }
-
-  .ai-accent-gradient {
-    color: var(--secondary-accent);
-  }
-
   .ai-streaming-cursor {
     display: inline-block;
     width: 2px;
