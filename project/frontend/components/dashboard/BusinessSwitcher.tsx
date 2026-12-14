@@ -13,15 +13,12 @@ import {
   Crown,
   Zap,
   Lock,
-  Sparkles,
   Settings,
   ChevronsUpDown,
   CreditCard,
-  X,
   ArrowRight,
   ShieldCheck,
   Briefcase,
-  AlertCircle
 } from "lucide-react";
 import {
   Dialog,
@@ -72,7 +69,6 @@ export function BusinessSwitcher({ collapsed, profile }: BusinessSwitcherProps) 
     "FREE"
   ).toUpperCase();
   const maxBusinesses = planTier.includes("PRO") ? 5 : planTier.includes("PLUS") ? 3 : 1;
-  const isFreePlan = planTier.includes("FREE");
   const resolvedBadgeSlug =
     currentPlanSlug ||
     (profile?.planTier || profile?.planType || "").toLowerCase() ||
@@ -249,13 +245,13 @@ export function BusinessSwitcher({ collapsed, profile }: BusinessSwitcherProps) 
         tabIndex={0}
         aria-expanded={isOpen}
         aria-label="Workspace & Business Selector"
-        className={`flex w-full items-center ${
-          collapsed ? "justify-center p-1.5" : "justify-between p-2"
-        } rounded-xl hover:bg-gray-100 dark:hover:bg-white/[0.06] transition-all cursor-pointer group select-none border border-transparent hover:border-[var(--primary)]/30`}
+        className={`group flex w-full cursor-pointer select-none items-center rounded-lg border border-transparent transition-colors hover:border-border hover:bg-surface ${
+          collapsed ? "justify-center p-1" : "justify-between p-1.5"
+        }`}
       >
-        <div className={`flex items-center ${collapsed ? "justify-center" : "gap-2.5"} overflow-hidden min-w-0`}>
+        <div className={`flex min-w-0 items-center overflow-hidden ${collapsed ? "justify-center" : "gap-2.5"}`}>
           {/* Official AFAB Logo (Light & Dark variants) */}
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-gray-200 dark:border-gray-800/60 bg-white dark:bg-[#050814] shadow-sm group-hover:scale-105 transition-transform overflow-hidden">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-surface">
             <img
               src="/assets/afab-logo-light.png"
               alt="AFAB Logo"
@@ -264,40 +260,40 @@ export function BusinessSwitcher({ collapsed, profile }: BusinessSwitcherProps) 
             <img
               src="/assets/afab-logo-dark.png"
               alt="AFAB Logo Dark"
-              className="h-full w-full object-cover hidden dark:block"
+              className="hidden h-full w-full object-cover dark:block"
             />
           </div>
 
           {!collapsed && (
-            <div className="flex flex-col overflow-hidden min-w-0 text-start">
-              <div className="flex items-center gap-1.5 min-w-0">
-                <span className="truncate text-sm font-bold text-gray-900 dark:text-white group-hover:text-[var(--primary)] dark:group-hover:text-[var(--primary)] transition-colors">
+            <div className="flex min-w-0 flex-col overflow-hidden text-start">
+              <div className="flex min-w-0 items-center gap-1.5">
+                <span className="truncate text-[13px] font-semibold text-foreground transition-colors group-hover:text-primary-text">
                   {activeBusiness.name}
                 </span>
                 {showPlanBadge && (
                   <span
-                    className={`inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[9px] font-bold tracking-wide shrink-0 ${
+                    className={`inline-flex shrink-0 items-center gap-0.5 rounded-md px-1.5 py-0.5 font-mono text-[9.5px] font-semibold ${
                       isProPlan
-                        ? "bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-sm shadow-amber-500/20"
-                        : "bg-[var(--primary)] text-white shadow-sm shadow-[var(--primary)]/20"
+                        ? "bg-premium-soft text-premium"
+                        : "bg-accent-2-soft text-accent-2"
                     }`}
                   >
                     {isProPlan ? (
-                      <Crown className="h-2.5 w-2.5 fill-current" />
+                      <Crown className="h-2.5 w-2.5" aria-hidden="true" />
                     ) : (
-                      <Zap className="h-2.5 w-2.5 fill-current" />
+                      <Zap className="h-2.5 w-2.5" aria-hidden="true" />
                     )}
                     <span>{isProPlan ? "Pro" : "Plus"}</span>
                   </span>
                 )}
                 {!activeBusiness.editable && (
-                  <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/25 shrink-0">
-                    <Lock className="w-2.5 h-2.5" />
+                  <span className="inline-flex shrink-0 items-center gap-0.5 rounded-md bg-warning-soft px-1.5 py-0.5 text-[9.5px] font-semibold text-warning">
+                    <Lock className="h-2.5 w-2.5" aria-hidden="true" />
                     {isArabic ? "مقفلة" : "Locked"}
                   </span>
                 )}
               </div>
-              <span className="truncate text-[10px] font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+              <span className="truncate font-mono text-[10px] text-muted-foreground uppercase rtl:normal-case">
                 {activeBusiness.plan || planTier}
               </span>
             </div>
@@ -306,8 +302,9 @@ export function BusinessSwitcher({ collapsed, profile }: BusinessSwitcherProps) 
 
         {!collapsed && (
           <ChevronsUpDown
-            className={`h-4 w-4 text-gray-400 group-hover:text-[var(--primary)] shrink-0 ms-1 transition-transform duration-200 ${
-              isOpen ? "rotate-180 text-[var(--primary)] dark:text-[var(--primary)]" : ""
+            aria-hidden="true"
+            className={`ms-1 h-4 w-4 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground ${
+              isOpen ? "text-primary-text" : ""
             }`}
           />
         )}
@@ -316,30 +313,30 @@ export function BusinessSwitcher({ collapsed, profile }: BusinessSwitcherProps) 
       {/* ── Dropdown Switcher Popover ── */}
       {isOpen && (
         <div
-          className={`absolute z-50 top-full mt-2 ${
-            collapsed ? "start-full ms-2 -top-1 w-64" : "start-0 end-0 w-full"
-          } rounded-2xl bg-white dark:bg-[#0c101c] border border-gray-200 dark:border-gray-800 p-2 shadow-2xl shadow-black/40 backdrop-blur-xl animate-in fade-in zoom-in-95 duration-150`}
+          className={`absolute top-full z-50 mt-1.5 ${
+            collapsed ? "start-full -top-1 ms-2 w-64" : "start-0 end-0 w-full"
+          } rounded-2xl border border-border bg-surface-raised p-2 shadow-[var(--elevation-2)]`}
         >
           {/* Header & Plan Limit Status */}
-          <div className="px-2.5 py-1.5 border-b border-gray-100 dark:border-gray-800/80 flex items-center justify-between gap-2">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-400 truncate">
+          <div className="flex items-center justify-between gap-2 border-b border-border px-2 py-1.5">
+            <p className="afab-overline truncate text-[10.5px] font-semibold uppercase tracking-wider text-muted-foreground rtl:text-xs rtl:normal-case rtl:tracking-normal">
               {isArabic ? "مساحات العمل" : "Workspaces"}
             </p>
             <span
-              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
+              className={`inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 font-mono text-[10px] font-medium ${
                 isAtLimit
-                  ? "bg-[var(--primary)]/10 text-[var(--primary)] dark:text-[var(--primary)] border border-[var(--primary)]/20"
-                  : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20"
+                  ? "bg-primary-soft text-primary-text"
+                  : "bg-positive-soft text-positive"
               }`}
             >
               {isAtLimit ? (
                 <>
-                  <Lock className="w-2.5 h-2.5 shrink-0" />
+                  <Lock className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
                   <span>{editableBusinessesCount} / {maxBusinesses} {isArabic ? "الحد الأقصى" : "Max"}</span>
                 </>
               ) : (
                 <>
-                  <Crown className="w-2.5 h-2.5 shrink-0" />
+                  <Crown className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
                   <span>{editableBusinessesCount} / {maxBusinesses} {isArabic ? "نشطة" : "Active"}</span>
                 </>
               )}
@@ -347,7 +344,7 @@ export function BusinessSwitcher({ collapsed, profile }: BusinessSwitcherProps) 
           </div>
 
           {/* Businesses List */}
-          <div className="py-1.5 space-y-1 max-h-56 overflow-y-auto custom-scrollbar">
+          <div className="custom-scrollbar max-h-56 space-y-1 overflow-y-auto py-1.5">
             {businesses.map((biz) => {
               const isSelected = biz.isActive && biz.editable;
               const isLocked = !biz.editable;
@@ -363,50 +360,50 @@ export function BusinessSwitcher({ collapsed, profile }: BusinessSwitcherProps) 
                       handleSelectBusiness(biz);
                     }
                   }}
-                  className={`flex items-center justify-between p-2 rounded-xl text-start cursor-pointer transition-all ${
+                  className={`flex cursor-pointer items-center justify-between rounded-lg border p-2 text-start transition-colors ${
                     isSelected
-                      ? "bg-[var(--primary)]/10 border border-[var(--primary)]/30 shadow-sm"
+                      ? "border-primary/30 bg-primary-soft"
                       : isLocked
-                      ? "bg-amber-50/40 dark:bg-amber-500/[0.04] hover:bg-amber-50/80 dark:hover:bg-amber-500/10 border border-amber-500/15 opacity-85"
-                      : "hover:bg-gray-50 dark:hover:bg-white/[0.04] border border-transparent"
+                      ? "border-warning/25 bg-warning-soft/50 opacity-85 hover:bg-warning-soft"
+                      : "border-transparent hover:bg-surface-subtle"
                   }`}
                 >
-                  <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                  <div className="flex min-w-0 flex-1 items-center gap-2.5">
                     <div
-                      className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 ${
+                      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md ${
                         isSelected
-                          ? "bg-[var(--primary)] text-white shadow-sm shadow-[var(--primary)]/30"
+                          ? "bg-primary text-primary-foreground"
                           : isLocked
-                          ? "bg-amber-500/10 text-amber-600 dark:text-amber-400"
-                          : "bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300"
+                          ? "bg-warning-soft text-warning"
+                          : "bg-surface-subtle text-text-secondary"
                       }`}
                     >
-                      {isLocked ? <Lock className="w-3.5 h-3.5" /> : <Building2 className="w-3.5 h-3.5" />}
+                      {isLocked ? <Lock className="h-3.5 w-3.5" /> : <Building2 className="h-3.5 w-3.5" />}
                     </div>
-                    <div className="truncate min-w-0 flex-1">
+                    <div className="min-w-0 flex-1 truncate">
                       <div className="flex items-center gap-1.5">
-                        <p className="text-xs font-bold text-gray-900 dark:text-white truncate">
+                        <p className="truncate text-xs font-semibold text-foreground">
                           {biz.name}
                         </p>
                         {biz.editable ? (
-                          <span className="px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 shrink-0">
+                          <span className="shrink-0 rounded-md bg-positive-soft px-1.5 py-0.5 text-[9.5px] font-medium text-positive">
                             {isArabic ? "نشطة" : "Active"}
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 shrink-0">
-                            <Lock className="w-2 h-2" />
+                          <span className="inline-flex shrink-0 items-center gap-0.5 rounded-md bg-warning-soft px-1.5 py-0.5 text-[9.5px] font-medium text-warning">
+                            <Lock className="h-2 w-2" aria-hidden="true" />
                             {isArabic ? "مقفلة" : "Locked"}
                           </span>
                         )}
                       </div>
-                      <p className="text-[10px] text-gray-500 dark:text-gray-400 truncate">
-                        {biz.currency} • {isLocked ? (isArabic ? "البيانات محفوظة" : "Data Saved") : (biz.plan || planTier)}
+                      <p className="truncate font-mono text-[10.5px] text-muted-foreground">
+                        <bdi dir="ltr">{biz.currency}</bdi> · {isLocked ? (isArabic ? "البيانات محفوظة" : "Data Saved") : (biz.plan || planTier)}
                       </p>
                     </div>
                   </div>
                   {isSelected && (
-                    <div className="h-4 w-4 rounded-full bg-[var(--primary)] text-white flex items-center justify-center shrink-0 ms-1.5">
-                      <Check className="w-2.5 h-2.5" />
+                    <div className="ms-1.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                      <Check className="h-2.5 w-2.5" aria-hidden="true" />
                     </div>
                   )}
                 </div>
@@ -415,50 +412,50 @@ export function BusinessSwitcher({ collapsed, profile }: BusinessSwitcherProps) 
           </div>
 
           {/* Add Business Action Button */}
-          <div className="pt-1.5 border-t border-gray-100 dark:border-gray-800/80">
+          <div className="border-t border-border pt-1.5">
             <button
               type="button"
               onClick={handleAddBusinessClick}
-              className="flex w-full items-center justify-between p-2 rounded-xl text-xs font-semibold text-gray-700 dark:text-gray-300 hover:bg-[var(--primary)]/10 dark:hover:bg-[var(--primary)]/10 hover:text-[var(--primary)] dark:hover:text-[var(--primary)] transition-colors group cursor-pointer"
+              className="group flex w-full cursor-pointer items-center justify-between rounded-lg p-2 text-xs font-medium text-text-secondary transition-colors hover:bg-primary-soft hover:text-primary-text"
             >
-              <div className="flex items-center gap-2 min-w-0">
-                <div className="h-6 w-6 rounded-lg border border-dashed border-gray-300 dark:border-gray-700 flex items-center justify-center group-hover:border-[var(--primary)] text-gray-400 group-hover:text-[var(--primary)] transition-colors shrink-0">
-                  <Plus className="w-3.5 h-3.5" />
+              <div className="flex min-w-0 items-center gap-2">
+                <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-dashed border-border-strong text-muted-foreground transition-colors group-hover:border-primary group-hover:text-primary-text">
+                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                 </div>
                 <span className="truncate">{isArabic ? "إضافة عمل جديد" : "Add Business"}</span>
               </div>
               {isAtLimit ? (
-                <span className="flex items-center gap-1 text-[10px] font-bold text-[var(--primary)] dark:text-[var(--primary)] bg-[var(--primary)]/10 px-1.5 py-0.5 rounded-full border border-[var(--primary)]/20 shrink-0 ms-1.5">
-                  <Crown className="w-2.5 h-2.5 shrink-0" />
+                <span className="ms-1.5 flex shrink-0 items-center gap-1 rounded-md bg-premium-soft px-1.5 py-0.5 font-mono text-[10px] font-semibold text-premium">
+                  <Crown className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
                   UPGRADE
                 </span>
               ) : (
-                <Plus className="w-3.5 h-3.5 text-gray-400 group-hover:text-[var(--primary)] shrink-0" />
+                <Plus className="h-3.5 w-3.5 shrink-0 text-muted-foreground group-hover:text-primary-text" aria-hidden="true" />
               )}
             </button>
           </div>
 
           {/* Quick Management Shortcuts */}
-          <div className="pt-1 mt-1 border-t border-gray-100 dark:border-gray-800/80 space-y-0.5">
+          <div className="mt-1 space-y-0.5 border-t border-border pt-1">
             <Link
               href="/dashboard/settings"
               onClick={() => setIsOpen(false)}
-              className="flex w-full items-center gap-2 px-2.5 py-1.5 text-xs text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-white/[0.04] rounded-lg transition-colors cursor-pointer"
+              className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-xs text-text-secondary transition-colors hover:bg-surface-subtle hover:text-foreground"
             >
-              <Settings className="w-3.5 h-3.5 shrink-0" />
+              <Settings className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span className="truncate">{isArabic ? "إعدادات الشركة" : "Business Settings"}</span>
             </Link>
 
             <Link
               href="/dashboard/settings/subscription"
               onClick={() => setIsOpen(false)}
-              className="flex w-full items-center justify-between px-2.5 py-1.5 text-xs text-[var(--primary)] dark:text-[var(--primary)] hover:bg-[var(--primary)]/10 dark:hover:bg-[var(--primary)]/10 rounded-lg transition-colors cursor-pointer font-medium"
+              className="flex w-full cursor-pointer items-center justify-between rounded-lg px-2 py-1.5 text-xs font-medium text-primary-text transition-colors hover:bg-primary-soft"
             >
               <span className="flex items-center gap-2 truncate">
-                <CreditCard className="w-3.5 h-3.5 shrink-0" />
+                <CreditCard className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span className="truncate">{isArabic ? "الترقية والاشتراكات" : "Plans & Upgrades"}</span>
               </span>
-              <ArrowRight className="w-3 h-3 rtl:rotate-180 shrink-0 ms-1" />
+              <ArrowRight className="ms-1 h-3 w-3 shrink-0 rtl:rotate-180" aria-hidden="true" />
             </Link>
           </div>
         </div>
@@ -466,16 +463,16 @@ export function BusinessSwitcher({ collapsed, profile }: BusinessSwitcherProps) 
 
       {/* ── Free Plan Limit / Upgrade Dialog ── */}
       <Dialog open={isUpgradeModalOpen} onOpenChange={setIsUpgradeModalOpen}>
-        <DialogContent className="max-w-md p-6 bg-white dark:bg-[#0c101c] border border-gray-200 dark:border-gray-800 shadow-2xl rounded-3xl">
-          <DialogHeader className="text-start space-y-3">
-            <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-[var(--primary)] to-[var(--accent)] flex items-center justify-center text-white shadow-lg shadow-[var(--primary)]/30">
-              <Crown className="w-6 h-6" />
+        <DialogContent className="max-w-md rounded-2xl border border-border bg-surface-raised p-6 shadow-[var(--elevation-2)]">
+          <DialogHeader className="space-y-3 text-start">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-premium/30 bg-premium-soft text-premium">
+              <Crown className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
-              <DialogTitle className="text-xl font-bold text-gray-900 dark:text-white">
+              <DialogTitle className="text-lg font-semibold text-foreground">
                 {isArabic ? "حد الباقة الحالية للأعمال" : "Workspace Plan Limit Reached"}
               </DialogTitle>
-              <DialogDescription className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+              <DialogDescription className="mt-1 text-xs text-muted-foreground">
                 {isArabic
                   ? `باقتك الحالية (${planTier}) تدعم حتى ${maxBusinesses} مساحة عمل (${businesses.length}/${maxBusinesses} مستخدمة). باقة Plus تدعم حتى 3 شركات، وباقة Pro تدعم حتى 5 شركات.`
                   : `Your current ${planTier} plan allows up to ${maxBusinesses} workspace(s) (${businesses.length}/${maxBusinesses} used). Upgrade to Plus for up to 3 businesses or Pro for up to 5 businesses.`}
@@ -484,63 +481,62 @@ export function BusinessSwitcher({ collapsed, profile }: BusinessSwitcherProps) 
           </DialogHeader>
 
           {/* Features Highlights */}
-          <div className="my-4 p-4 rounded-xl bg-[var(--primary)]/5 dark:bg-[var(--primary)]/10 border border-[var(--primary)]/20 space-y-2.5">
-            <p className="text-xs font-bold text-[var(--primary)] dark:text-[var(--primary)] uppercase tracking-wider">
+          <div className="my-4 space-y-2.5 rounded-xl border border-border bg-surface-subtle p-4">
+            <p className="afab-overline text-[11px] font-semibold uppercase tracking-wider text-primary-text rtl:text-xs rtl:normal-case rtl:tracking-normal">
               {isArabic ? "ميزات الخطة المدفوعة:" : "What you get with Pro:"}
             </p>
-            <div className="space-y-2 text-xs text-gray-700 dark:text-gray-300">
+            <div className="space-y-2 text-xs text-text-secondary">
               <div className="flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-[var(--primary)] dark:text-[var(--primary)] shrink-0" />
+                <ShieldCheck className="h-4 w-4 shrink-0 text-primary-text" aria-hidden="true" />
                 <span>{isArabic ? "شركات ومساحات عمل متعددة وغير محدودة" : "Multiple independent businesses & workspaces"}</span>
               </div>
               <div className="flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-[var(--primary)] dark:text-[var(--primary)] shrink-0" />
+                <ShieldCheck className="h-4 w-4 shrink-0 text-primary-text" aria-hidden="true" />
                 <span>{isArabic ? "محفظة مالية موحدة وتحويل مباشر للعملات" : "Consolidated multi-currency portfolio analytics"}</span>
               </div>
               <div className="flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-[var(--primary)] dark:text-[var(--primary)] shrink-0" />
+                <ShieldCheck className="h-4 w-4 shrink-0 text-primary-text" aria-hidden="true" />
                 <span>{isArabic ? "مساعد الذكاء الاصطناعي بلا حدود للتقارير والفواتير" : "Unlimited AI Assistant queries & automated insights"}</span>
               </div>
             </div>
           </div>
 
           {/* Action Buttons */}
-          <div className="flex items-center justify-end gap-3 pt-2">
+          <div className="flex items-center justify-end gap-2.5 pt-2">
             <Button
               type="button"
               variant="outline"
               onClick={() => setIsUpgradeModalOpen(false)}
-              className="border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300"
             >
               {isArabic ? "لاحقاً" : "Maybe Later"}
             </Button>
             <Button
               type="button"
+              variant="premium"
               onClick={() => {
                 setIsUpgradeModalOpen(false);
                 router.push("/dashboard/settings/subscription");
               }}
-              className="afab-btn-primary font-bold shadow-md shadow-[var(--primary)]/25"
             >
-              <Crown className="w-4 h-4 ltr:mr-1.5 rtl:ml-1.5" />
+              <Crown className="h-4 w-4" aria-hidden="true" />
               {isArabic ? "ترقية إلى برو الآن" : "Upgrade to Pro"}
             </Button>
           </div>
         </DialogContent>
       </Dialog>
 
-      {/* ── Create New Business Modal (For Pro Plan / Upgraded Users) ── */}
+      {/* ── Create New Business Modal ── */}
       <Dialog open={isCreateModalOpen} onOpenChange={setIsCreateModalOpen}>
-        <DialogContent className="max-w-md p-6 bg-white dark:bg-[#0c101c] border border-gray-200 dark:border-gray-800 shadow-2xl rounded-3xl">
-          <DialogHeader className="text-start space-y-2">
-            <div className="h-10 w-10 rounded-xl bg-[var(--primary)]/10 text-[var(--primary)] flex items-center justify-center">
-              <Building2 className="w-5 h-5" />
+        <DialogContent className="max-w-md rounded-2xl border border-border bg-surface-raised p-6 shadow-[var(--elevation-2)]">
+          <DialogHeader className="space-y-2 text-start">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary-soft text-primary-text">
+              <Building2 className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
-              <DialogTitle className="text-lg font-bold text-gray-900 dark:text-white">
+              <DialogTitle className="text-lg font-semibold text-foreground">
                 {isArabic ? "إنشاء شركة / مساحة عمل جديدة" : "Create New Business Workspace"}
               </DialogTitle>
-              <DialogDescription className="text-xs text-gray-500 dark:text-gray-400">
+              <DialogDescription className="text-xs text-muted-foreground">
                 {isArabic
                   ? "أدخل اسم الشركة وعملتها الأساسية لإعداد مساحة العمل الجديدة."
                   : "Enter business details to launch an independent workspace."}
@@ -548,9 +544,9 @@ export function BusinessSwitcher({ collapsed, profile }: BusinessSwitcherProps) 
             </div>
           </DialogHeader>
 
-          <form onSubmit={handleCreateBusiness} className="space-y-4 my-2">
+          <form onSubmit={handleCreateBusiness} className="my-2 space-y-4">
             <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-gray-700 dark:text-gray-300">
+              <Label className="text-xs font-medium text-text-secondary">
                 {isArabic ? "اسم الشركة" : "Business Name"}
               </Label>
               <Input
@@ -558,18 +554,17 @@ export function BusinessSwitcher({ collapsed, profile }: BusinessSwitcherProps) 
                 value={newBusinessName}
                 onChange={(e) => setNewBusinessName(e.target.value)}
                 placeholder="e.g. Acme Global Ltd."
-                className="rounded-xl border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-[#080c18]"
               />
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-gray-700 dark:text-gray-300">
+              <Label className="text-xs font-medium text-text-secondary">
                 {isArabic ? "العملة الأساسية" : "Base Currency"}
               </Label>
               <select
                 value={newBusinessCurrency}
                 onChange={(e) => setNewBusinessCurrency(e.target.value)}
-                className="afab-select w-full py-2.5 text-sm"
+                className="afab-select w-full text-sm"
               >
                 <option value="USD">USD ($) — US Dollar</option>
                 <option value="EUR">EUR (€) — Euro</option>
@@ -581,19 +576,15 @@ export function BusinessSwitcher({ collapsed, profile }: BusinessSwitcherProps) 
               </select>
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-3">
+            <div className="flex items-center justify-end gap-2.5 pt-3">
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => setIsCreateModalOpen(false)}
-                className="rounded-xl border-gray-200 dark:border-gray-800 text-gray-700 dark:text-gray-300"
               >
                 {isArabic ? "إلغاء" : "Cancel"}
               </Button>
-              <Button
-                type="submit"
-                className="rounded-xl bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white font-bold shadow-lg shadow-[var(--primary)]/25"
-              >
+              <Button type="submit">
                 {isArabic ? "إنشاء الشركة" : "Create Business"}
               </Button>
             </div>
@@ -601,25 +592,25 @@ export function BusinessSwitcher({ collapsed, profile }: BusinessSwitcherProps) 
         </DialogContent>
       </Dialog>
 
-      {/* ── Locked Business Modal (When clicking a locked workspace in navbar) ── */}
+      {/* ── Locked Business Modal ── */}
       <Dialog
         open={Boolean(lockedBusinessTarget)}
         onOpenChange={(open) => {
           if (!open) setLockedBusinessTarget(null);
         }}
       >
-        <DialogContent className="max-w-md p-6 bg-white dark:bg-[#0c101c] border border-gray-200 dark:border-gray-800 shadow-2xl rounded-3xl">
-          <DialogHeader className="text-start space-y-3">
-            <div className="h-12 w-12 rounded-2xl bg-amber-500/10 border border-amber-500/25 flex items-center justify-center text-amber-600 dark:text-amber-400">
-              <Lock className="w-6 h-6" />
+        <DialogContent className="max-w-md rounded-2xl border border-border bg-surface-raised p-6 shadow-[var(--elevation-2)]">
+          <DialogHeader className="space-y-3 text-start">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-warning/30 bg-warning-soft text-warning">
+              <Lock className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
-              <DialogTitle className="text-xl font-bold text-gray-900 dark:text-white">
+              <DialogTitle className="text-lg font-semibold text-foreground">
                 {isArabic
                   ? `شركة "${lockedBusinessTarget?.name || ""}" مقفلة`
                   : `"${lockedBusinessTarget?.name || "Business"}" is Locked`}
               </DialogTitle>
-              <DialogDescription className="text-xs text-gray-500 dark:text-gray-400 mt-1 leading-relaxed">
+              <DialogDescription className="mt-1 text-xs leading-relaxed text-muted-foreground">
                 {isArabic
                   ? `تتيح باقتك الحالية (${planTier}) فتح ${maxBusinesses} شركة نشطة فقط في نفس الوقت. تم قفل هذه الشركة ولا يمكن فتحها أو قراءة بياناتها حالياً، ولكن جميع بياناتها المالية (المعاملات والفواتير والعملاء والتقارير) محفوظة بالكامل بأمان.`
                   : `Your current ${planTier} plan allows ${maxBusinesses} active unlocked business(es). This business is locked and cannot be opened or viewed right now, while all of its transactions, invoices, customers, and reports remain safely stored inside it.`}
@@ -627,9 +618,9 @@ export function BusinessSwitcher({ collapsed, profile }: BusinessSwitcherProps) 
             </div>
           </DialogHeader>
 
-          <div className="my-3 p-4 rounded-xl bg-[var(--primary)]/5 dark:bg-[var(--primary)]/10 border border-[var(--primary)]/20 space-y-2 text-xs text-gray-700 dark:text-gray-300">
+          <div className="my-3 space-y-2 rounded-xl border border-border bg-surface-subtle p-4 text-xs text-text-secondary">
             <div className="flex items-start gap-2">
-              <ShieldCheck className="w-4 h-4 text-[var(--primary)] dark:text-[var(--primary)] shrink-0 mt-0.5" />
+              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary-text" aria-hidden="true" />
               <span>
                 {isArabic
                   ? "ترقية الباقة إلى Plus (3 شركات) أو Pro (5 شركات) تعيد فتح الوصول فوراً إلى شركاتك وبياناتها."
@@ -637,7 +628,7 @@ export function BusinessSwitcher({ collapsed, profile }: BusinessSwitcherProps) 
               </span>
             </div>
             <div className="flex items-start gap-2">
-              <Briefcase className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+              <Briefcase className="mt-0.5 h-4 w-4 shrink-0 text-positive" aria-hidden="true" />
               <span>
                 {isArabic
                   ? "أو يمكنك تبديل الشركة النشطة في إعدادات الاشتراك لقفل شركة أخرى وفتح هذه الشركة بدلاً منها."
@@ -650,23 +641,24 @@ export function BusinessSwitcher({ collapsed, profile }: BusinessSwitcherProps) 
             <Button
               type="button"
               variant="outline"
+              size="sm"
               onClick={() => {
                 setLockedBusinessTarget(null);
                 router.push("/dashboard/settings/subscription");
               }}
-              className="border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 text-xs"
             >
               {isArabic ? "تبديل الشركة النشطة" : "Swap Active Business"}
             </Button>
             <Button
               type="button"
+              variant="premium"
+              size="sm"
               onClick={() => {
                 setLockedBusinessTarget(null);
                 router.push("/dashboard/settings/subscription");
               }}
-              className="afab-btn-primary font-bold shadow-md shadow-[var(--primary)]/25 text-xs"
             >
-              <Crown className="w-4 h-4 ltr:mr-1.5 rtl:ml-1.5" />
+              <Crown className="h-3.5 w-3.5" aria-hidden="true" />
               {isArabic ? "ترقية الباقة لفتح الشركة" : "Upgrade to Unlock"}
             </Button>
           </div>

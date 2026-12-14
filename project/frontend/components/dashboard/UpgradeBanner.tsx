@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { Sparkles, ArrowRight, CheckCircle2 } from "lucide-react";
+import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/routing";
 import { SubscriptionService } from "@/lib/api/subscription";
@@ -31,7 +31,9 @@ export function UpgradeBanner() {
     loadPlan(false);
     const handleSubUpdated = () => loadPlan(true);
     const handleProfileUpdated = (event: Event) => {
-      const tier = (event as CustomEvent)?.detail?.planTier || AuthStore.getUser()?.planTier;
+      const tier =
+        (event as CustomEvent)?.detail?.planTier ||
+        AuthStore.getUser()?.planTier;
       if (tier) {
         setPlanSlug(String(tier).toLowerCase());
       }
@@ -49,50 +51,57 @@ export function UpgradeBanner() {
   }
 
   return (
-    <div className="pt-4">
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[var(--primary-hover)] to-[#6d28d9] text-white shadow-lg shadow-[var(--primary-hover)]/20 sm:col-span-2 lg:col-span-4">
-      {/* Background decoration */}
-      <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-white/10 blur-[80px]" />
-      <div className="absolute -bottom-20 -left-20 h-64 w-64 rounded-full bg-white/10 blur-[80px]" />
-      
-      <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6 p-6 sm:p-8">
-        <div className="flex-1 space-y-4">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-bold backdrop-blur-sm">
-            <Sparkles className="h-3.5 w-3.5 text-[var(--primary)]" />
-            {tBanner("pro")}
-          </div>
-          
-          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
-            {tBanner("title")}
-          </h2>
-          
-          <p className="max-w-2xl text-white/80 text-sm sm:text-base leading-relaxed">
-            {tBanner("desc")}
-          </p>
+    <div className="pt-2">
+      <div className="rounded-xl border border-border border-s-[3px] border-s-premium bg-surface p-5 sm:p-6">
+        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
+          <div className="flex-1 space-y-2.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="afab-badge afab-badge-premium font-mono text-[10.5px] font-semibold">
+                {tBanner("pro")}
+              </span>
+              <h2 className="text-base font-semibold tracking-tight text-foreground sm:text-lg">
+                {tBanner("title")}
+              </h2>
+            </div>
 
-          <div className="flex flex-wrap items-center gap-4 pt-2">
-            {[tBanner("unlimitedAI"), tBanner("customReports"), tBanner("apiAccess")].map((feature) => (
-              <div key={feature} className="flex items-center gap-1.5 text-sm font-medium text-white/90">
-                <CheckCircle2 className="h-4 w-4 text-[var(--primary)]" />
-                {feature}
-              </div>
-            ))}
+            <p className="max-w-2xl text-sm leading-relaxed text-text-secondary">
+              {tBanner("desc")}
+            </p>
+
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1">
+              {[
+                tBanner("unlimitedAI"),
+                tBanner("customReports"),
+                tBanner("apiAccess"),
+              ].map((feature) => (
+                <div
+                  key={feature}
+                  className="flex items-center gap-1.5 text-xs font-medium text-text-secondary"
+                >
+                  <CheckCircle2
+                    className="h-3.5 w-3.5 shrink-0 text-primary-text"
+                    aria-hidden="true"
+                  />
+                  <span>{feature}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex w-full shrink-0 flex-col items-start gap-2 md:w-auto md:items-end">
+            <Link
+              href="/dashboard/settings/subscription"
+              className="afab-btn-premium h-10 w-full px-4 text-xs font-semibold md:w-auto"
+            >
+              <span>{tBanner("upgradeBtn")}</span>
+              <ArrowRight
+                className="h-3.5 w-3.5 rtl:rotate-180"
+                aria-hidden="true"
+              />
+            </Link>
+            <p className="text-xs text-muted-foreground">{tBanner("price")}</p>
           </div>
         </div>
-
-        <div className="flex w-full md:w-auto shrink-0 flex-col items-center gap-3">
-          <Link
-            href="/dashboard/settings/subscription"
-            className="group flex w-full md:w-auto items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 font-bold text-[var(--primary-hover)] transition-all hover:bg-gray-50 hover:scale-[1.02] active:scale-[0.98] shadow-md shadow-white/10"
-          >
-            {tBanner("upgradeBtn")}
-            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-          </Link>
-          <p className="text-xs font-medium text-white/60">
-            {tBanner("price")}
-          </p>
-        </div>
-      </div>
       </div>
     </div>
   );

@@ -12,7 +12,7 @@ import {
   Bell,
   Menu,
   Globe,
-  Sparkles,
+  MessageSquareText,
   CheckCheck,
   AlertTriangle,
   CheckCircle2,
@@ -29,6 +29,29 @@ import { useCopilot } from "@/components/ai/CopilotContextProvider";
 import { NotificationService, NotificationItem } from "@/lib/api/notifications";
 import { SubscriptionService } from "@/lib/api/subscription";
 import { AuthStore } from "@/lib/auth-store";
+
+function resolveSectionLabel(pathname: string, isAr: boolean): string {
+  if (!pathname || pathname === "/dashboard") {
+    return isAr ? "نظرة عامة" : "Overview";
+  }
+  const map: Array<[string, string, string]> = [
+    ["/dashboard/transactions", "Transactions", "المعاملات"],
+    ["/dashboard/revenue", "Revenue", "الإيرادات"],
+    ["/dashboard/expenses", "Expenses", "المصروفات"],
+    ["/dashboard/invoices", "Invoices", "الفواتير"],
+    ["/dashboard/customers", "Customers", "العملاء"],
+    ["/dashboard/reports", "Reports", "التقارير"],
+    ["/dashboard/currencies", "Currencies", "العملات"],
+    ["/dashboard/pulse", "Pulse Health", "نبض الصحة المالية"],
+    ["/dashboard/ai", "AI Assistant", "المساعد الذكي"],
+    ["/dashboard/decision-lab", "Decision Lab", "مختبر القرارات"],
+    ["/dashboard/calendar", "Calendar", "التقويم"],
+    ["/dashboard/settings", "Settings", "الإعدادات"],
+  ];
+  const found = map.find(([prefix]) => pathname.startsWith(prefix));
+  if (found) return isAr ? found[2] : found[1];
+  return isAr ? "لوحة التحكم" : "Dashboard";
+}
 
 export function DashboardHeader() {
   const locale = useLocale();
@@ -63,17 +86,20 @@ export function DashboardHeader() {
     }
   }, []);
 
-  const loadNotifications = useCallback(async (force: boolean = false) => {
-    try {
-      const res = await NotificationService.list(force, locale);
-      if (res) {
-        setUnreadCount(res.unreadCount ?? 0);
-        setNotifications(res.notifications ?? []);
+  const loadNotifications = useCallback(
+    async (force: boolean = false) => {
+      try {
+        const res = await NotificationService.list(force, locale);
+        if (res) {
+          setUnreadCount(res.unreadCount ?? 0);
+          setNotifications(res.notifications ?? []);
+        }
+      } catch {
+        // Non-blocking notification fetch
       }
-    } catch {
-      // Non-blocking notification fetch
-    }
-  }, [locale]);
+    },
+    [locale]
+  );
 
   useEffect(() => {
     loadNotifications(false);
@@ -174,59 +200,72 @@ export function DashboardHeader() {
     switch (severity?.toUpperCase()) {
       case "ERROR":
       case "HIGH":
-        return <AlertCircle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />;
+        return <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-negative" aria-hidden="true" />;
       case "WARNING":
       case "MEDIUM":
-        return <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />;
+        return <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" aria-hidden="true" />;
       case "SUCCESS":
-        return <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />;
+        return <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-positive" aria-hidden="true" />;
       default:
-        return <Info className="w-4 h-4 text-[var(--primary)] shrink-0 mt-0.5" />;
+        return <Info className="mt-0.5 h-4 w-4 shrink-0 text-accent-2" aria-hidden="true" />;
     }
   };
 
   const showUpgradeToPro = currentPlanSlug === "free" || currentPlanSlug === "plus";
+  const sectionLabel = resolveSectionLabel(pathname, isAr);
 
   return (
-    <header className="z-30 flex h-16 shrink-0 items-center justify-between gap-4 border-b border-gray-200 dark:border-gray-800/60 bg-white/80 dark:bg-[#080c18]/80 px-4 backdrop-blur-md sm:gap-6 sm:px-6">
-      {/* Mobile menu trigger */}
-      <button
-        onClick={() => setMobileOpen(true)}
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-white/[0.05] lg:hidden"
-      >
-        <Menu className="h-5 w-5" />
-      </button>
+    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between gap-4 border-b border-border bg-surface/95 px-4 shadow-[var(--elevation-1)] backdrop-blur-xs sm:px-6">
+      {/* Start Edge: Mobile menu button + Subtle Desktop Breadcrumb */}
+      <div className="flex items-center gap-3">
+        <button
+          type="button"
+          onClick={() => setMobileOpen(true)}
+          aria-label={isAr ? "فتح القائمة" : "Open navigation"}
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border-strong bg-surface text-text-secondary transition-colors hover:bg-surface-subtle hover:text-foreground lg:hidden"
+        >
+          <Menu className="h-4 w-4" aria-hidden="true" />
+        </button>
 
-      {/* Right side actions */}
-      <div className="ms-auto flex items-center gap-2 sm:gap-3 shrink-0">
+        <nav
+          aria-label="Breadcrumb"
+          className="hidden items-center gap-2 text-xs text-muted-foreground lg:flex"
+        >
+          <span className="font-mono font-medium text-muted-foreground">AFAB</span>
+          <span aria-hidden="true">/</span>
+          <span className="font-medium text-foreground">{sectionLabel}</span>
+        </nav>
+      </div>
+
+      {/* End Edge Utility Cluster */}
+      <div className="ms-auto flex shrink-0 items-center gap-2">
         {!pathname?.startsWith("/dashboard/ai") && (
           <button
             type="button"
             onClick={() => openCopilot()}
-            className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-[var(--primary)]/30 bg-[var(--primary)]/10 px-3 py-1.5 text-xs font-semibold text-[var(--primary)] hover:bg-[var(--primary)]/20 transition-colors"
-            title="Ask AFAB Copilot (Ctrl+K)"
+            className="hidden h-9 items-center gap-2 rounded-lg border border-border-strong bg-surface-subtle px-2.5 text-xs font-medium text-foreground transition-colors hover:border-primary hover:bg-surface sm:inline-flex"
+            title={isAr ? "اسأل المساعد الذكي (Ctrl+K)" : "Ask AFAB Copilot (Ctrl+K)"}
           >
-            <Sparkles className="h-3.5 w-3.5" />
+            <MessageSquareText className="h-3.5 w-3.5 text-accent-2" aria-hidden="true" />
             <span>{isAr ? "اسأل المساعد" : "Ask Copilot"}</span>
-            <kbd className="rounded bg-[var(--card)] px-1.5 py-0.5 font-mono text-[10px] text-gray-500 border border-gray-200 dark:border-gray-700">
-              Ctrl+K
+            <kbd className="rounded border border-border bg-surface px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+              <bdi dir="ltr">Ctrl+K</bdi>
             </kbd>
           </button>
         )}
 
-        {/* Theme Toggle */}
         <ThemeToggle />
 
-        {/* Language Switcher */}
         <button
+          type="button"
           onClick={toggleLanguage}
-          className="inline-flex items-center gap-1.5 rounded-full border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#0c101c] px-3.5 py-1.5 text-xs sm:text-sm font-medium text-gray-600 dark:text-gray-300 transition-all duration-200 hover:bg-gray-50 dark:hover:bg-white/[0.06]"
+          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border-strong bg-surface px-2.5 text-xs font-medium text-text-secondary transition-colors hover:bg-surface-subtle hover:text-foreground"
         >
-          <Globe className="h-4 w-4" />
+          <Globe className="h-3.5 w-3.5" aria-hidden="true" />
           <span className="hidden sm:inline-block">{tLang("switchTo")}</span>
         </button>
 
-        {/* Real Persisted Notifications Dropdown */}
+        {/* Notifications Dropdown */}
         <div className="relative" ref={notifRef}>
           <button
             type="button"
@@ -236,20 +275,20 @@ export function DashboardHeader() {
               setNotifOpen(next);
               if (next) loadNotifications(true);
             }}
-            className="relative flex h-9 w-9 items-center justify-center rounded-full text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-white/[0.05] transition-colors"
+            className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-border-strong bg-surface text-text-secondary transition-colors hover:bg-surface-subtle hover:text-foreground"
           >
-            <Bell className="h-5 w-5" />
+            <Bell className="h-4 w-4" aria-hidden="true" />
             {unreadCount > 0 && (
-              <span className="absolute -top-0.5 -end-0.5 flex h-4 min-w-4 px-1 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white shadow-sm">
+              <span className="absolute -top-1 -end-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 font-mono text-[10px] font-medium text-primary-foreground">
                 {unreadCount > 9 ? "9+" : unreadCount}
               </span>
             )}
           </button>
 
           {notifOpen && (
-            <div className="absolute end-0 mt-2 w-80 sm:w-96 rounded-2xl bg-white dark:bg-[#0c101c] border border-gray-200 dark:border-gray-800 shadow-2xl p-3 z-50">
-              <div className="flex items-center justify-between gap-2 px-1 pb-2.5 border-b border-gray-100 dark:border-gray-800">
-                <span className="text-xs font-bold text-gray-900 dark:text-white">
+            <div className="absolute end-0 z-50 mt-2 w-80 rounded-2xl border border-border bg-surface-raised p-3 shadow-[var(--elevation-2)] sm:w-96">
+              <div className="flex items-center justify-between gap-2 border-b border-border px-1 pb-2.5">
+                <span className="text-xs font-semibold text-foreground">
                   {tHeader("notifications.title")}
                 </span>
                 <div className="flex items-center gap-3">
@@ -257,9 +296,9 @@ export function DashboardHeader() {
                     <button
                       type="button"
                       onClick={handleMarkAllRead}
-                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--primary-hover)] dark:text-[var(--primary)] hover:underline whitespace-nowrap"
+                      className="inline-flex items-center gap-1 whitespace-nowrap text-[11px] font-medium text-primary-text hover:underline"
                     >
-                      <CheckCheck className="w-3.5 h-3.5 shrink-0" />
+                      <CheckCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       <span>{tHeader("notifications.markAllRead")}</span>
                     </button>
                   )}
@@ -267,18 +306,18 @@ export function DashboardHeader() {
                     <button
                       type="button"
                       onClick={handleClearRead}
-                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-gray-500 dark:text-gray-400 hover:text-rose-500 dark:hover:text-rose-400 whitespace-nowrap"
+                      className="inline-flex items-center gap-1 whitespace-nowrap text-[11px] font-medium text-muted-foreground hover:text-negative"
                     >
-                      <Trash2 className="w-3.5 h-3.5 shrink-0" />
+                      <Trash2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       <span>{tHeader("notifications.clearRead")}</span>
                     </button>
                   )}
                 </div>
               </div>
 
-              <div className="divide-y divide-gray-100 dark:divide-gray-800/60 max-h-80 overflow-y-auto overflow-x-hidden custom-scrollbar">
+              <div className="custom-scrollbar max-h-80 divide-y divide-border overflow-x-hidden overflow-y-auto">
                 {notifications.length === 0 ? (
-                  <div className="py-8 text-center text-xs text-gray-400 dark:text-gray-500">
+                  <div className="py-8 text-center text-xs text-muted-foreground">
                     {tHeader("notifications.empty")}
                   </div>
                 ) : (
@@ -296,7 +335,7 @@ export function DashboardHeader() {
                 )}
               </div>
               {notifications.length > 0 && (
-                <p className="pt-2 px-1 text-[10px] text-center text-gray-400 dark:text-gray-500">
+                <p className="px-1 pt-2 text-center text-[10px] text-muted-foreground">
                   {tHeader("notifications.swipeHint")}
                 </p>
               )}
@@ -304,7 +343,7 @@ export function DashboardHeader() {
           )}
         </div>
 
-        {/* Upgrade to Pro Button (shown for Free and Plus plans; hidden for Pro) */}
+        {/* Upgrade to Pro CTA (gold outline, non-Pro only) */}
         {showUpgradeToPro && (
           <Link
             href={
@@ -312,9 +351,8 @@ export function DashboardHeader() {
                 ? "/dashboard/settings/subscription?changePlan=true"
                 : "/dashboard/settings/subscription"
             }
-            className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[var(--primary)] to-[var(--primary-hover)] hover:opacity-95 px-3.5 py-2 text-xs sm:text-sm font-semibold text-white shadow-md shadow-[var(--glow-color)] transition-all hover:scale-[1.02] active:scale-[0.98]"
+            className="afab-btn-premium"
           >
-            <Sparkles className="h-3.5 w-3.5" />
             <span>
               {isAr
                 ? "الترقية إلى برو"
@@ -394,15 +432,15 @@ function SwipeableNotificationItem({
   const opacity = Math.max(0.25, 1 - Math.abs(dragX) / 160);
 
   return (
-    <div className="relative overflow-hidden rounded-xl my-0.5 select-none touch-pan-y">
+    <div className="relative my-0.5 touch-pan-y select-none overflow-hidden rounded-lg">
       <div
         aria-hidden="true"
-        className={`absolute inset-0 flex items-center justify-between px-4 rounded-xl transition-opacity ${
+        className={`absolute inset-0 flex items-center justify-between rounded-lg bg-negative-soft px-4 text-negative transition-opacity ${
           Math.abs(dragX) > 12 ? "opacity-100" : "opacity-0"
-        } bg-rose-500/15 text-rose-500`}
+        }`}
       >
-        <Trash2 className="w-4 h-4" />
-        <Trash2 className="w-4 h-4" />
+        <Trash2 className="h-4 w-4" />
+        <Trash2 className="h-4 w-4" />
       </div>
       <div
         onPointerDown={handlePointerDown}
@@ -431,21 +469,21 @@ function SwipeableNotificationItem({
             ? "none"
             : "transform 180ms ease-out, opacity 180ms ease-out",
         }}
-        className={`group relative p-2.5 rounded-xl cursor-pointer flex items-start gap-2.5 ${
+        className={`group relative flex cursor-pointer items-start gap-2.5 rounded-lg p-2.5 transition-colors ${
           item.read
-            ? "bg-white/95 dark:bg-[#0c101c] opacity-80 hover:bg-gray-50 dark:hover:bg-white/[0.03]"
-            : "bg-[var(--card)] border border-[var(--primary)]/20 hover:bg-[var(--primary)]/10"
+            ? "bg-surface-raised opacity-80 hover:bg-surface-subtle"
+            : "bg-primary-soft/45 hover:bg-primary-soft/75"
         }`}
       >
         {severityIcon}
         <div className="min-w-0 flex-1 text-start">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-xs font-bold text-gray-900 dark:text-white truncate">
+            <p className="truncate text-xs font-semibold text-foreground">
               {item.title}
             </p>
-            <div className="flex items-center gap-1.5 shrink-0">
+            <div className="flex shrink-0 items-center gap-1.5">
               {!item.read && (
-                <span className="h-2 w-2 rounded-full bg-[var(--primary)] shrink-0" />
+                <span className="h-2 w-2 shrink-0 rounded-full bg-primary" />
               )}
               <button
                 type="button"
@@ -455,16 +493,16 @@ function SwipeableNotificationItem({
                   e.stopPropagation();
                   onDismiss(item.id);
                 }}
-                className="rounded p-0.5 text-gray-400 hover:text-rose-500 hover:bg-rose-500/10 opacity-70 group-hover:opacity-100 transition-colors"
+                className="rounded p-0.5 text-muted-foreground opacity-75 transition-colors hover:bg-negative-soft hover:text-negative group-hover:opacity-100"
               >
-                <X className="w-3.5 h-3.5" />
+                <X className="h-3.5 w-3.5" />
               </button>
             </div>
           </div>
-          <p className="text-[11px] text-gray-600 dark:text-gray-400 leading-snug mt-0.5">
+          <p className="mt-0.5 text-[11px] leading-snug text-text-secondary">
             {item.message}
           </p>
-          <p className="text-[10px] text-gray-400 dark:text-gray-500 mt-1">
+          <p className="mt-1 text-[10px] text-muted-foreground">
             {new Date(item.createdAt).toLocaleDateString(isAr ? "ar" : "en-US", {
               month: "short",
               day: "numeric",

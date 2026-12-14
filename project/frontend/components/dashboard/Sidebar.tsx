@@ -1,31 +1,39 @@
 "use client";
 
-import { useState, useEffect, createContext, useContext, useMemo, useSyncExternalStore } from "react";
+import {
+  useState,
+  useEffect,
+  useCallback,
+  createContext,
+  useContext,
+  useMemo,
+  useSyncExternalStore,
+} from "react";
 import { UserService } from "@/lib/api/dashboard";
 import { AuthStore, UserDto } from "@/lib/auth-store";
 import { AuthService } from "@/lib/api/auth";
-import { Link, usePathname, useRouter } from "@/i18n/routing";
-import { 
-  LayoutDashboard, 
-  ArrowRightLeft, 
-  TrendingDown, 
-  TrendingUp, 
-  FileText, 
-  Users, 
-  BarChart3, 
-  Sparkles, 
+import { Link, usePathname } from "@/i18n/routing";
+import {
+  LayoutDashboard,
+  ArrowRightLeft,
+  TrendingDown,
+  TrendingUp,
+  FileText,
+  Users,
+  BarChart3,
+  MessageSquareText,
   Activity,
   FlaskConical,
-  CalendarDays, 
+  CalendarDays,
   Settings,
   Coins,
-  ChevronsUpDown,
   PanelLeftClose,
   PanelLeftOpen,
   LogOut,
   X,
   ArrowRight,
-  ChevronDown
+  ChevronDown,
+  Building2,
 } from "lucide-react";
 
 import { useTranslations, useLocale } from "next-intl";
@@ -49,26 +57,67 @@ type NavItem = {
   href: string;
   icon: React.ElementType;
   badge?: string;
+  badgeTone?: "neutral" | "ai";
 };
 
-// Context for sidebar state (shared with layout)
+const SIDEBAR_COLLAPSE_KEY = "afab_sidebar_collapsed";
+
 export const SidebarContext = createContext<{
   collapsed: boolean;
   setCollapsed: (v: boolean) => void;
   mobileOpen: boolean;
   setMobileOpen: (v: boolean) => void;
-}>({ collapsed: false, setCollapsed: () => {}, mobileOpen: false, setMobileOpen: () => {} });
+}>({
+  collapsed: false,
+  setCollapsed: () => {},
+  mobileOpen: false,
+  setMobileOpen: () => {},
+});
 
 export function useSidebar() {
   return useContext(SidebarContext);
 }
 
+const subscribeSidebarStorage = (callback: () => void) => {
+  if (typeof window === "undefined") return () => {};
+  window.addEventListener("storage", callback);
+  window.addEventListener("afab_sidebar_changed", callback);
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener("afab_sidebar_changed", callback);
+  };
+};
+
+const getStoredCollapsed = (): boolean => {
+  if (typeof window === "undefined") return false;
+  try {
+    return localStorage.getItem(SIDEBAR_COLLAPSE_KEY) === "true";
+  } catch {
+    return false;
+  }
+};
+
 export function SidebarProvider({ children }: { children: React.ReactNode }) {
-  const [collapsed, setCollapsed] = useState(false);
+  const collapsed = useSyncExternalStore(
+    subscribeSidebarStorage,
+    getStoredCollapsed,
+    () => false
+  );
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  const setCollapsed = useCallback((value: boolean) => {
+    try {
+      localStorage.setItem(SIDEBAR_COLLAPSE_KEY, String(value));
+      window.dispatchEvent(new Event("afab_sidebar_changed"));
+    } catch {
+      // Ignore storage write errors
+    }
+  }, []);
+
   return (
-    <SidebarContext.Provider value={{ collapsed, setCollapsed, mobileOpen, setMobileOpen }}>
+    <SidebarContext.Provider
+      value={{ collapsed, setCollapsed, mobileOpen, setMobileOpen }}
+    >
       {children}
     </SidebarContext.Provider>
   );
@@ -97,10 +146,9 @@ const getServerUserRaw = (): null => null;
 
 export function Sidebar() {
   const tSidebar = useTranslations("Dashboard.sidebar");
-  const t = useTranslations("Dashboard.sidebar");
   const locale = useLocale();
+  const isArabic = locale === "ar";
   const pathname = usePathname();
-  const router = useRouter();
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const storedUserRaw = useSyncExternalStore(
     subscribeToStorage,
@@ -119,11 +167,6 @@ export function Sidebar() {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const [planSlug, setPlanSlug] = useState<string | null>(null);
-
-  const handleNavigate = (path: string) => {
-    setUserMenuOpen(false);
-    router.push(path);
-  };
 
   const handleLogout = async () => {
     if (loggingOut) return;
@@ -201,52 +244,116 @@ export function Sidebar() {
     };
   }, []);
 
-  const mainNavItems: NavItem[] = [
-    { name: tSidebar("overview"), href: "/dashboard", icon: LayoutDashboard },
-    { name: tSidebar("transactions"), href: "/dashboard/transactions", icon: ArrowRightLeft },
-    { name: tSidebar("expenses"), href: "/dashboard/expenses", icon: TrendingDown },
-    { name: tSidebar("revenue"), href: "/dashboard/revenue", icon: TrendingUp },
-    { name: tSidebar("invoices"), href: "/dashboard/invoices", icon: FileText },
-    { name: tSidebar("customers"), href: "/dashboard/customers", icon: Users },
-    { name: tSidebar("reports"), href: "/dashboard/reports", icon: BarChart3 },
-    { name: tSidebar("currencies") || "Currencies", href: "/dashboard/currencies", icon: Coins, badge: "FX" },
-  ];
-
-  const workspaceItems: NavItem[] = [
-    { name: tSidebar("aiAssistant"), href: "/dashboard/ai", icon: Sparkles, badge: tSidebar("new") },
-    { name: tSidebar("pulseHealth"), href: "/dashboard/pulse", icon: Activity },
-    { name: tSidebar("decisionLab"), href: "/dashboard/decision-lab", icon: FlaskConical, badge: "AI" },
-    { name: tSidebar("calendar"), href: "/dashboard/calendar", icon: CalendarDays },
-    { name: tSidebar("settings"), href: "/dashboard/settings", icon: Settings },
+  const navGroups: Array<{ label?: string; items: NavItem[] }> = [
+    {
+      items: [
+        { name: tSidebar("overview"), href: "/dashboard", icon: LayoutDashboard },
+      ],
+    },
+    {
+      label: isArabic ? "المالية" : "Money",
+      items: [
+        { name: tSidebar("transactions"), href: "/dashboard/transactions", icon: ArrowRightLeft },
+        { name: tSidebar("revenue"), href: "/dashboard/revenue", icon: TrendingUp },
+        { name: tSidebar("expenses"), href: "/dashboard/expenses", icon: TrendingDown },
+        { name: tSidebar("invoices"), href: "/dashboard/invoices", icon: FileText },
+        { name: tSidebar("customers"), href: "/dashboard/customers", icon: Users },
+      ],
+    },
+    {
+      label: isArabic ? "التحليلات" : "Insights",
+      items: [
+        { name: tSidebar("reports"), href: "/dashboard/reports", icon: BarChart3 },
+        { name: tSidebar("pulseHealth"), href: "/dashboard/pulse", icon: Activity },
+        {
+          name: tSidebar("currencies") || "Currencies",
+          href: "/dashboard/currencies",
+          icon: Coins,
+          badge: "FX",
+          badgeTone: "neutral",
+        },
+      ],
+    },
+    {
+      label: isArabic ? "الذكاء المالي" : "Intelligence",
+      items: [
+        {
+          name: tSidebar("aiAssistant"),
+          href: "/dashboard/ai",
+          icon: MessageSquareText,
+          badge: "AI",
+          badgeTone: "ai",
+        },
+        {
+          name: tSidebar("decisionLab"),
+          href: "/dashboard/decision-lab",
+          icon: FlaskConical,
+          badge: "AI",
+          badgeTone: "ai",
+        },
+      ],
+    },
+    {
+      label: tSidebar("workspace"),
+      items: [
+        { name: tSidebar("calendar"), href: "/dashboard/calendar", icon: CalendarDays },
+        { name: tSidebar("settings"), href: "/dashboard/settings", icon: Settings },
+      ],
+    },
   ];
 
   const devSafePrefetch = process.env.NODE_ENV === "production" ? undefined : false;
 
   const renderNavItems = (items: NavItem[]) => {
     return items.map((item) => {
-      const isActive = 
-        pathname === item.href || 
+      const isActive =
+        pathname === item.href ||
         (item.href !== "/dashboard" && pathname.startsWith(item.href));
-      
+
       return (
         <Link
-          key={item.name}
+          key={item.href}
           href={item.href}
           prefetch={devSafePrefetch}
           onClick={() => setMobileOpen(false)}
           title={collapsed ? item.name : undefined}
-          className={`group flex items-center ${collapsed ? "justify-center" : "justify-between"} rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-200 ${
-            isActive 
-              ? "bg-[var(--primary)]/10 text-[var(--primary)] dark:bg-[var(--primary)]/20 dark:text-[var(--primary)] shadow-sm font-semibold" 
-              : "text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-white/[0.05] dark:hover:text-gray-200"
+          className={`group relative flex items-center ${
+            collapsed ? "justify-center px-2" : "justify-between px-2.5"
+          } rounded-lg py-2 text-[13.5px] font-medium transition-colors ${
+            isActive
+              ? "bg-primary-soft text-primary-text"
+              : "text-sidebar-foreground hover:bg-surface-subtle hover:text-foreground"
           }`}
         >
-          <div className={`flex items-center ${collapsed ? "justify-center w-full" : "gap-3 min-w-0"}`}>
-            <item.icon className={`h-5 w-5 shrink-0 ${isActive ? "text-[var(--primary)]" : "text-gray-400 group-hover:text-gray-500 dark:group-hover:text-gray-300"}`} />
+          {isActive && (
+            <span
+              aria-hidden="true"
+              className="absolute start-0 inset-y-1.5 w-[2.5px] rounded-full bg-primary"
+            />
+          )}
+          <div
+            className={`flex items-center ${
+              collapsed ? "w-full justify-center" : "min-w-0 gap-2.5"
+            }`}
+          >
+            <item.icon
+              aria-hidden="true"
+              className={`h-[18px] w-[18px] shrink-0 ${
+                isActive
+                  ? "text-primary-text"
+                  : "text-muted-foreground group-hover:text-foreground"
+              }`}
+            />
             {!collapsed && <span className="truncate">{item.name}</span>}
           </div>
           {item.badge && !collapsed && (
-            <span className="rounded-full bg-[var(--primary)]/10 dark:bg-[var(--primary)]/20 border border-[var(--primary)]/25 dark:border-[var(--primary)]/30 px-2 py-0.5 text-[10px] font-bold text-[var(--primary)] shadow-sm shrink-0 ms-2">
+            <span
+              className={`ms-2 shrink-0 rounded-md px-1.5 py-0.5 font-mono text-[10.5px] font-medium ${
+                item.badgeTone === "ai"
+                  ? "bg-accent-2-soft text-accent-2"
+                  : "border border-border bg-surface text-muted-foreground"
+              }`}
+            >
               {item.badge}
             </span>
           )}
@@ -255,163 +362,184 @@ export function Sidebar() {
     });
   };
 
+  const displayName = profile?.firstName
+    ? `${profile.firstName} ${profile.lastName}`
+    : cachedUser?.firstName
+      ? `${cachedUser.firstName} ${cachedUser.lastName}`
+      : isArabic
+        ? "حسابي"
+        : "My Account";
+
+  const initials = profile?.firstName
+    ? `${profile.firstName[0]}${profile?.lastName?.[0] || ""}`
+    : cachedUser?.firstName?.[0] || "U";
+
   const sidebarContent = (
     <>
       {/* ── Brand / Workspace Selector ── */}
-      <div className="flex h-16 shrink-0 items-center px-3 border-b border-gray-200 dark:border-gray-800/60 relative z-30">
+      <div className="relative z-30 flex h-14 shrink-0 items-center border-b border-border px-2.5">
         <BusinessSwitcher collapsed={collapsed} profile={profile} />
       </div>
 
-      {/* ── Navigation ── */}
-      <div className="flex-1 overflow-y-auto px-3 py-4 custom-scrollbar">
-        <nav className="space-y-1">
-          {renderNavItems(mainNavItems)}
-        </nav>
-
-        {!collapsed && (
-          <div className="mt-8 mb-2 px-3">
-            <h4 className="text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 truncate">
-              {tSidebar("workspace")}
-            </h4>
+      {/* ── Grouped Navigation ── */}
+      <div className="custom-scrollbar flex-1 space-y-4 overflow-y-auto px-2.5 py-3">
+        {navGroups.map((group, idx) => (
+          <div
+            key={group.label || `group-${idx}`}
+            className={
+              collapsed && idx > 0 ? "border-t border-border pt-3" : ""
+            }
+          >
+            {group.label && !collapsed && (
+              <div className="mb-1 px-2.5">
+                <h4 className="afab-overline truncate text-[11px] font-semibold tracking-wider text-muted-foreground uppercase rtl:text-xs rtl:normal-case rtl:tracking-normal">
+                  {group.label}
+                </h4>
+              </div>
+            )}
+            <nav className="space-y-0.5">{renderNavItems(group.items)}</nav>
           </div>
-        )}
-        {collapsed && <div className="my-4 border-t border-gray-200 dark:border-gray-800/60 mx-1" />}
-        
-        <nav className="space-y-1">
-          {renderNavItems(workspaceItems)}
-        </nav>
+        ))}
       </div>
 
-      {/* ── Upgrade Card (shown ONLY for Free plan when sidebar is expanded) ── */}
+      {/* ── Restrained Gold-Edge Upgrade Card (Free plan, expanded only) ── */}
       {!collapsed && planSlug === "free" && (
-        <div className="px-3 py-3 shrink-0">
-          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-[var(--primary)]/10 via-[var(--primary)]/5 to-white dark:from-[var(--card)] dark:via-[var(--surface-inset)] dark:to-[var(--background)] border border-[var(--primary)]/25 p-4 shadow-md shadow-[var(--glow-color)]/10 dark:shadow-2xl dark:shadow-black/60 transition-all">
-            {/* Ambient decorative lighting */}
-            <div className="absolute -end-4 -top-4 h-24 w-24 rounded-full bg-[var(--primary)]/15 dark:bg-[var(--primary)]/25 blur-2xl pointer-events-none" />
-            <div className="absolute -start-4 -bottom-4 h-20 w-20 rounded-full bg-[var(--primary-hover)]/10 dark:bg-[var(--primary-hover)]/20 blur-xl pointer-events-none" />
-
-            <h4 className="relative z-10 text-sm font-bold text-gray-900 dark:text-white">
-              {locale === "ar" ? "افتح المزيد مع برو" : (tSidebar("upgradeCardTitle") || "Unlock more with Pro")}
+        <div className="shrink-0 px-2.5 pb-2.5">
+          <div className="rounded-xl border border-border border-s-[2.5px] border-s-premium bg-surface p-3">
+            <span className="afab-badge afab-badge-premium font-mono text-[10px]">
+              PRO
+            </span>
+            <h4 className="mt-2 text-xs font-semibold text-foreground">
+              {isArabic
+                ? "افتح المزيد مع برو"
+                : tSidebar("upgradeCardTitle") || "Unlock more with Pro"}
             </h4>
-            <p className="relative z-10 mt-1 text-xs text-gray-600 dark:text-gray-300 leading-snug">
-              {locale === "ar" ? "احصل على ميزات الذكاء الاصطناعي المتقدمة وإدارة شركات متعددة." : (tSidebar("upgradeCardDesc") || "Get advanced AI features and manage multiple businesses.")}
+            <p className="mt-1 text-xs leading-snug text-text-secondary">
+              {isArabic
+                ? "أدر حتى 5 منشآت مع التقارير المتقدمة ومختبر القرارات."
+                : tSidebar("upgradeCardDesc") ||
+                  "Manage multiple businesses, PDF statements, and Decision Lab."}
             </p>
-
-            <div className="relative my-2.5 h-20 w-full flex items-center justify-center">
-              {/* Radial glow halo */}
-              <div className="absolute h-16 w-16 rounded-full bg-[var(--primary)]/25 dark:bg-[var(--primary)]/35 blur-xl pointer-events-none" />
-              <div className="relative rounded-2xl p-1 bg-[var(--surface-inset)] border border-[var(--primary)]/40 shadow-md shadow-[var(--glow-color)] dark:shadow-[0_0_25px_var(--glow-color)] overflow-hidden">
-                <img 
-                  src="/images/plans/crystal-cube.jpg" 
-                  alt="Pro Crystal"
-                  className="h-16 w-16 object-cover rounded-xl transition-transform hover:scale-105 duration-300" 
-                />
-              </div>
-            </div>
-
-            <Link 
+            <Link
               href="/dashboard/settings/subscription"
               prefetch={devSafePrefetch}
-              className="relative z-10 flex items-center justify-center gap-1.5 w-full rounded-xl bg-gradient-to-r from-[var(--primary)] to-[var(--primary-hover)] hover:opacity-95 px-3 py-2.5 text-xs font-bold text-white shadow-md shadow-[var(--glow-color)] transition-all hover:scale-[1.02] active:scale-[0.98]"
+              className="mt-2.5 inline-flex items-center gap-1.5 text-xs font-semibold text-premium hover:underline"
             >
-              <span>{locale === "ar" ? "الترقية الآن" : (tSidebar("upgradeBtn") || "Upgrade Now")}</span>
-              <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
+              <span>
+                {isArabic
+                  ? "الترقية الآن"
+                  : tSidebar("upgradeBtn") || "Upgrade to Pro"}
+              </span>
+              <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
             </Link>
           </div>
         </div>
       )}
 
-      {/* ── User Profile & Dropdown (with Logout inside) ── */}
-      <div 
+      {/* ── User Profile & Dropdown ── */}
+      <div
         data-user-menu="true"
-        className={`border-t border-gray-200 dark:border-gray-800/60 ${collapsed ? "p-2" : "p-3"} shrink-0 relative z-30`}
+        className={`relative z-30 shrink-0 border-t border-border ${
+          collapsed ? "p-2" : "p-2.5"
+        }`}
       >
-        <div 
+        <div
           onClick={() => setUserMenuOpen(!userMenuOpen)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              setUserMenuOpen(!userMenuOpen);
+            }
+          }}
           role="button"
           tabIndex={0}
-          className={`flex items-center ${collapsed ? "justify-center p-1" : "gap-3 w-full bg-white dark:bg-[#0c101c] p-2.5 rounded-xl border border-gray-200 dark:border-gray-800/60 shadow-sm"} cursor-pointer hover:bg-gray-50 dark:hover:bg-white/[0.04] transition-all`}
+          aria-expanded={userMenuOpen}
+          className={`flex cursor-pointer items-center transition-colors ${
+            collapsed
+              ? "justify-center rounded-lg p-1 hover:bg-surface-subtle"
+              : "w-full gap-2.5 rounded-lg border border-border bg-surface p-2 hover:border-border-strong"
+          }`}
         >
-          <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-[var(--primary)] to-[var(--accent)] p-[1.5px] shrink-0">
-            <div className="w-full h-full rounded-full bg-gray-100 dark:bg-gray-800 overflow-hidden flex items-center justify-center text-xs font-bold text-gray-900 dark:text-white">
-              {profile?.avatarUrl ? (
-                <img 
-                  src={profile.avatarUrl} 
-                  alt="Profile" 
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <span>
-                  {profile?.firstName
-                    ? `${profile.firstName[0]}${profile?.lastName?.[0] || ""}`
-                    : (cachedUser?.firstName?.[0] || "U")}
-                </span>
-              )}
-            </div>
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border-strong bg-surface-subtle text-xs font-semibold text-foreground">
+            {profile?.avatarUrl ? (
+              <img
+                src={profile.avatarUrl}
+                alt={displayName}
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <span>{initials}</span>
+            )}
           </div>
           {!collapsed && (
-            <div className="flex-1 min-w-0 text-start flex items-center justify-between">
-              <div className="overflow-hidden min-w-0">
-                <p className="text-xs sm:text-sm font-bold text-gray-900 dark:text-white truncate">
-                  {profile?.firstName
-                    ? `${profile.firstName} ${profile.lastName}`
-                    : cachedUser?.firstName
-                      ? `${cachedUser.firstName} ${cachedUser.lastName}`
-                      : (locale === "ar" ? "حسابي" : "My Account")}
+            <div className="flex min-w-0 flex-1 items-center justify-between text-start">
+              <div className="min-w-0 overflow-hidden">
+                <p className="truncate text-xs font-semibold text-foreground">
+                  {displayName}
                 </p>
-                <p className="text-[11px] text-gray-500 dark:text-gray-400 truncate">
-                  {profile?.businessName || tSidebar("businessOwner") || (locale === "ar" ? "مالك العمل" : "Business Owner")}
+                <p className="truncate text-[11px] text-muted-foreground">
+                  {profile?.businessName ||
+                    tSidebar("businessOwner") ||
+                    (isArabic ? "مالك العمل" : "Business Owner")}
                 </p>
               </div>
-              <ChevronDown className={`h-4 w-4 text-gray-400 shrink-0 ms-1 transition-transform duration-200 ${userMenuOpen ? "rotate-180 text-primary" : ""}`} />
+              <ChevronDown
+                aria-hidden="true"
+                className={`ms-1 h-4 w-4 shrink-0 text-muted-foreground transition-transform ${
+                  userMenuOpen ? "rotate-180 text-primary-text" : ""
+                }`}
+              />
             </div>
           )}
         </div>
 
-        {/* Dropdown Menu Popup (positioned above profile) */}
+        {/* Dropdown Menu Popup */}
         {userMenuOpen && (
-          <div 
+          <div
             onMouseDown={(e) => e.stopPropagation()}
-            className={`absolute z-50 bottom-full ${collapsed ? "start-full ms-2 mb-0" : "start-3 end-3 mb-2"} rounded-2xl bg-white dark:bg-[#0c101c] border border-gray-200 dark:border-gray-800 p-2 shadow-2xl shadow-black/50 backdrop-blur-md`}
+            className={`absolute bottom-full z-50 ${
+              collapsed ? "start-full ms-2 mb-0 w-56" : "start-2.5 end-2.5 mb-2"
+            } rounded-2xl border border-border bg-surface-raised p-2 shadow-[var(--elevation-2)]`}
           >
-            {/* User Info Header */}
-            <div className="px-3 py-2 border-b border-gray-100 dark:border-gray-800/80">
-              <p className="text-xs font-bold text-gray-900 dark:text-white truncate">
-                {profile?.firstName
-                  ? `${profile.firstName} ${profile.lastName}`
-                  : cachedUser?.firstName
-                    ? `${cachedUser.firstName} ${cachedUser.lastName}`
-                    : (locale === "ar" ? "حسابي" : "My Account")}
+            <div className="border-b border-border px-2.5 py-2">
+              <p className="truncate text-xs font-semibold text-foreground">
+                {displayName}
               </p>
-              <p className="text-[10px] text-gray-500 dark:text-gray-400 truncate">
+              <p className="truncate text-[11px] text-muted-foreground">
                 {profile?.email || cachedUser?.email || ""}
               </p>
             </div>
 
-            {/* Menu Links */}
-            <div className="py-1 space-y-0.5">
+            <div className="space-y-0.5 py-1">
               <Link
                 href="/dashboard/settings/general"
                 prefetch={devSafePrefetch}
                 onClick={() => setUserMenuOpen(false)}
-                className="flex w-full items-center gap-2.5 px-3 py-2 text-xs font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/[0.06] rounded-xl transition-colors text-start cursor-pointer"
+                className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-start text-xs font-medium text-text-secondary transition-colors hover:bg-surface-subtle hover:text-foreground"
               >
-                <Settings className="h-4 w-4 text-gray-400 shrink-0" />
-                <span>{locale === "ar" ? "إعدادات الحساب" : (tSidebar("accountSettings") || "Account Settings")}</span>
+                <Settings className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                <span>
+                  {isArabic
+                    ? "إعدادات الحساب"
+                    : tSidebar("accountSettings") || "Account Settings"}
+                </span>
               </Link>
               <Link
                 href="/dashboard/settings/business-profile"
                 prefetch={devSafePrefetch}
                 onClick={() => setUserMenuOpen(false)}
-                className="flex w-full items-center gap-2.5 px-3 py-2 text-xs font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/[0.06] rounded-xl transition-colors text-start cursor-pointer"
+                className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-start text-xs font-medium text-text-secondary transition-colors hover:bg-surface-subtle hover:text-foreground"
               >
-                <Sparkles className="h-4 w-4 text-[var(--primary)] shrink-0" />
-                <span>{locale === "ar" ? "الملف التجاري" : (tSidebar("businessProfile") || "Business Profile")}</span>
+                <Building2 className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                <span>
+                  {isArabic
+                    ? "الملف التجاري"
+                    : tSidebar("businessProfile") || "Business Profile"}
+                </span>
               </Link>
             </div>
 
-            {/* Logout Action Inside Dropdown */}
-            <div className="pt-1 border-t border-gray-100 dark:border-gray-800/80">
+            <div className="border-t border-border pt-1">
               <button
                 type="button"
                 disabled={loggingOut}
@@ -419,17 +547,21 @@ export function Sidebar() {
                   e.stopPropagation();
                   await handleLogout();
                 }}
-                className="flex w-full items-center gap-2.5 px-3 py-2 text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-xl transition-colors text-start cursor-pointer disabled:opacity-50"
+                className="flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-start text-xs font-medium text-negative transition-colors hover:bg-negative-soft disabled:opacity-50"
               >
                 {loggingOut ? (
-                  <div className="h-4 w-4 border-2 border-red-500 border-t-transparent rounded-full animate-spin shrink-0" />
+                  <div className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-negative border-t-transparent" />
                 ) : (
-                  <LogOut className="h-4 w-4 rtl:rotate-180 shrink-0" />
+                  <LogOut className="h-4 w-4 shrink-0 rtl:rotate-180" aria-hidden="true" />
                 )}
                 <span>
-                  {loggingOut 
-                    ? (locale === "ar" ? "جاري تسجيل الخروج..." : "Logging out...") 
-                    : (locale === "ar" ? "تسجيل الخروج" : (tSidebar("logout") || "Logout"))}
+                  {loggingOut
+                    ? isArabic
+                      ? "جاري تسجيل الخروج..."
+                      : "Logging out..."
+                    : isArabic
+                      ? "تسجيل الخروج"
+                      : tSidebar("logout") || "Logout"}
                 </span>
               </button>
             </div>
@@ -438,16 +570,26 @@ export function Sidebar() {
       </div>
 
       {/* ── Collapse Toggle (desktop only) ── */}
-      <div className="hidden lg:flex border-t border-gray-200 dark:border-gray-800/60 p-2 shrink-0">
+      <div className="hidden shrink-0 border-t border-border p-2 lg:flex">
         <button
+          type="button"
           onClick={() => setCollapsed(!collapsed)}
-          title={collapsed ? (tSidebar("expand") || "Expand") : (tSidebar("collapse") || "Collapse")}
-          className="flex w-full items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-white/[0.05] transition-colors"
+          title={
+            collapsed
+              ? tSidebar("expand") || "Expand"
+              : tSidebar("collapse") || "Collapse"
+          }
+          aria-label={
+            collapsed
+              ? tSidebar("expand") || "Expand"
+              : tSidebar("collapse") || "Collapse"
+          }
+          className="flex w-full items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-surface-subtle hover:text-foreground"
         >
           {collapsed ? (
-            <PanelLeftOpen className="h-4 w-4 rtl:rotate-180" />
+            <PanelLeftOpen className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
           ) : (
-            <PanelLeftClose className="h-4 w-4 rtl:rotate-180" />
+            <PanelLeftClose className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
           )}
           {!collapsed && <span>{tSidebar("collapse") || "Collapse"}</span>}
         </button>
@@ -459,8 +601,8 @@ export function Sidebar() {
     <>
       {/* Desktop Sidebar */}
       <aside
-        className={`hidden lg:flex flex-col border-r rtl:border-r-0 rtl:border-l border-gray-200 dark:border-gray-800/60 bg-gray-50/50 dark:bg-[#080c18] sticky top-0 h-screen transition-all duration-300 ease-in-out shrink-0 ${
-          collapsed ? "w-[68px]" : "w-64"
+        className={`sticky top-0 hidden h-screen shrink-0 flex-col border-e border-border bg-sidebar transition-[width] duration-200 lg:flex ${
+          collapsed ? "w-16" : "w-[248px]"
         }`}
       >
         {sidebarContent}
@@ -468,24 +610,23 @@ export function Sidebar() {
 
       {/* Mobile Overlay */}
       {mobileOpen && (
-        <div 
-          className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm lg:hidden"
+        <div
+          className="fixed inset-0 z-40 bg-[var(--scrim)] lg:hidden"
           onClick={() => setMobileOpen(false)}
+          aria-hidden="true"
         />
       )}
 
-      {/* Mobile Sidebar Drawer — only mount children when open to avoid duplicate BusinessSwitcher/Link prefetches */}
+      {/* Mobile Sidebar Drawer */}
       {mobileOpen && (
-        <aside
-          className="fixed inset-y-0 start-0 z-50 flex w-72 flex-col border-r rtl:border-r-0 rtl:border-l border-gray-200 dark:border-gray-800/60 bg-gray-50 dark:bg-[#080c18] transition-transform duration-300 ease-in-out lg:hidden translate-x-0"
-        >
-          {/* Close button */}
+        <aside className="fixed inset-y-0 start-0 z-50 flex w-72 flex-col border-e border-border bg-sidebar lg:hidden">
           <button
+            type="button"
             onClick={() => setMobileOpen(false)}
             aria-label="Close sidebar"
-            className="absolute top-4 end-4 z-20 flex h-8 w-8 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 dark:hover:bg-white/[0.05] transition-colors"
+            className="absolute top-3 end-3 z-40 flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-subtle hover:text-foreground"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
           {sidebarContent}
         </aside>

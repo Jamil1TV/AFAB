@@ -110,28 +110,28 @@ export function LifecycleBanners() {
     : null;
 
   return (
-    <div className="px-4 sm:px-6 pt-3 space-y-2.5 shrink-0">
+    <div className="shrink-0 space-y-2 px-4 pt-3 sm:px-6">
       {/* 1. Payment Failure & 3-Day Grace Period Warning Banner */}
       {isPastDue && (
-        <div className="rounded-2xl border border-red-500/30 bg-gradient-to-r from-red-500/10 via-amber-500/5 to-red-500/10 p-3.5 sm:px-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-sm">
+        <div className="flex flex-col gap-3 rounded-xl border border-negative/30 bg-negative-soft p-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-4">
           <div className="flex items-start gap-3">
-            <div className="h-9 w-9 rounded-xl bg-red-500/15 border border-red-500/25 text-red-600 dark:text-red-400 flex items-center justify-center shrink-0 mt-0.5">
-              <AlertTriangle className="w-5 h-5" />
+            <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-negative/25 bg-surface text-negative">
+              <AlertTriangle className="h-4 w-4" aria-hidden="true" />
             </div>
-            <div className="text-xs space-y-0.5">
+            <div className="space-y-0.5 text-xs">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-bold text-red-700 dark:text-red-300">
+                <span className="font-semibold text-negative">
                   {isAr
                     ? "تعذر تحصيل دفعة الاشتراك — فترة سماح لمدة 3 أيام نشطة"
                     : "Subscription Payment Failed — 3-Day Grace Period Active"}
                 </span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-500/20 text-red-700 dark:text-red-300">
+                <span className="rounded-md bg-surface px-2 py-0.5 font-mono text-[10.5px] font-medium text-negative">
                   {isAr
                     ? `متبقي حوالي ${graceDays} أيام (${graceHours} ساعة)`
-                    : `~${graceDays} day(s) / ${graceHours}h remaining`}
+                    : `~${graceDays}d / ${graceHours}h remaining`}
                 </span>
               </div>
-              <p className="text-gray-700 dark:text-gray-300">
+              <p className="text-text-secondary">
                 {isAr
                   ? `تستمر مزايا باقة ${subscription?.planName} الحالية خلال فترة السماح${
                       graceEndFormatted ? ` حتى ${graceEndFormatted}` : ""
@@ -143,17 +143,17 @@ export function LifecycleBanners() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
               disabled={openingPortal}
               onClick={handleUpdatePaymentMethod}
-              className="px-3.5 py-2 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-500 text-white shadow-sm inline-flex items-center gap-1.5 transition-all disabled:opacity-60"
+              className="afab-btn-danger"
             >
               {openingPortal ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
               ) : (
-                <CreditCard className="w-3.5 h-3.5" />
+                <CreditCard className="h-3.5 w-3.5" aria-hidden="true" />
               )}
               <span>{isAr ? "تحديث وسيلة الدفع" : "Update Payment Method"}</span>
             </button>
@@ -163,18 +163,18 @@ export function LifecycleBanners() {
 
       {/* 2. Read-Only Active Business Banner */}
       {isReadOnlyBusiness && (
-        <div className="rounded-2xl border border-amber-500/30 bg-amber-50/90 dark:bg-amber-500/10 p-3 sm:px-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div className="flex items-start sm:items-center gap-3">
-            <div className="h-8 w-8 rounded-xl bg-amber-500/15 border border-amber-500/25 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
-              <Lock className="w-4 h-4" />
+        <div className="flex flex-col gap-3 rounded-xl border border-warning/30 bg-warning-soft p-3 sm:flex-row sm:items-center sm:justify-between sm:px-4">
+          <div className="flex items-start gap-3 sm:items-center">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-warning/25 bg-surface text-warning">
+              <Lock className="h-4 w-4" aria-hidden="true" />
             </div>
             <div className="text-xs">
-              <p className="font-bold text-gray-900 dark:text-white">
+              <p className="font-semibold text-foreground">
                 {isAr
                   ? `شركة "${activeBusiness.name}" مقفلة (Locked)`
                   : `"${activeBusiness.name}" is Locked`}
               </p>
-              <p className="text-gray-600 dark:text-gray-300">
+              <p className="text-text-secondary">
                 {isAr
                   ? "جميع بيانات هذه الشركة محفوظة بأمان، ولا يمكن فتحها أو عرضها في الباقة الحالية. يمكنك تبديل الشركة النشطة أو ترقية باقتك لإعادة فتحها."
                   : "All data in this business is safely saved, and access is locked under your current plan limits. Swap your active business allocation or upgrade your plan to unlock it."}
@@ -182,19 +182,19 @@ export function LifecycleBanners() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
             <Link
               href="/dashboard/settings/subscription"
-              className="afab-btn-secondary px-3 py-1.5 text-xs inline-flex items-center gap-1.5"
+              className="afab-btn-secondary"
             >
-              <Building2 className="w-3.5 h-3.5" />
+              <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{isAr ? "تغيير تخصيص الشركات" : "Manage Allocation"}</span>
             </Link>
             <Link
               href="/dashboard/settings/subscription"
-              className="afab-btn-primary px-3.5 py-1.5 text-xs inline-flex items-center gap-1.5"
+              className="afab-btn-premium"
             >
-              <Crown className="w-3.5 h-3.5" />
+              <Crown className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{isAr ? "ترقية الباقة" : "Upgrade Plan"}</span>
             </Link>
           </div>
@@ -203,18 +203,18 @@ export function LifecycleBanners() {
 
       {/* 3. Business Allocation Attention Required Banner */}
       {needsAllocationAttention && !isReadOnlyBusiness && (
-        <div className="rounded-2xl border border-[var(--primary)]/30 bg-[var(--primary)]/5 dark:bg-[var(--primary)]/10 p-3 sm:px-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div className="flex flex-col gap-3 rounded-xl border border-primary/30 bg-primary-soft p-3 sm:flex-row sm:items-center sm:justify-between sm:px-4">
           <div className="flex items-center gap-3 text-xs">
-            <div className="h-8 w-8 rounded-xl bg-[var(--primary)]/15 text-[var(--primary)] flex items-center justify-center shrink-0">
-              <Building2 className="w-4 h-4" />
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-primary/25 bg-surface text-primary-text">
+              <Building2 className="h-4 w-4" aria-hidden="true" />
             </div>
             <div>
-              <p className="font-bold text-gray-900 dark:text-white">
+              <p className="font-semibold text-foreground">
                 {isAr
                   ? "يرجى مراجعة تخصيص الشركات القابلة للتعديل"
                   : "Business Allocation Needs Your Attention"}
               </p>
-              <p className="text-gray-600 dark:text-gray-300">
+              <p className="text-text-secondary">
                 {isAr
                   ? "تم الإبقاء على شركتك الرئيسية قابلة للتعديل تلقائياً. يمكنك اختيار الشركات التي تفضل إدارتها من إعدادات الاشتراك."
                   : "We kept your designated primary business editable by default. Choose which businesses you prefer to actively manage in Subscription Settings."}
@@ -224,10 +224,10 @@ export function LifecycleBanners() {
 
           <Link
             href="/dashboard/settings/subscription"
-            className="afab-btn-primary px-3.5 py-1.5 text-xs inline-flex items-center gap-1.5 shrink-0"
+            className="afab-btn-primary shrink-0"
           >
             <span>{isAr ? "اختيار الشركات" : "Choose Businesses"}</span>
-            <ArrowRight className="w-3.5 h-3.5 rtl:rotate-180" />
+            <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
           </Link>
         </div>
       )}
