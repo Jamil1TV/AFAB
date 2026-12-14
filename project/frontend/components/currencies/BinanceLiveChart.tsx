@@ -8,6 +8,7 @@ import {
   ArrowUp,
   ArrowDown
 } from "lucide-react";
+import { chartSemantic } from "@/lib/design-tokens";
 
 export interface Candle {
   time: string;
@@ -388,12 +389,6 @@ export function BinanceLiveChart({
           } afab-inset p-2 relative h-[320px] overflow-hidden select-none`}
         >
           <svg viewBox={`0 0 ${svgWidth} ${svgHeight}`} className="w-full h-full overflow-visible">
-            <defs>
-              <linearGradient id="liveWaveGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="var(--primary)" stopOpacity="0.3" />
-                <stop offset="100%" stopColor="var(--primary)" stopOpacity="0" />
-              </linearGradient>
-            </defs>
 
             {/* Horizontal Gridlines & Price Labels */}
             {[0, 0.25, 0.5, 0.75, 1].map((ratio, idx) => {
@@ -441,7 +436,8 @@ export function BinanceLiveChart({
                     d += ` L ${lastX} ${svgHeight - paddingBottom} L ${paddingLeft} ${svgHeight - paddingBottom} Z`;
                     return d;
                   })()}
-                  fill="url(#liveWaveGrad)"
+                  fill="var(--chart-2)"
+                  fillOpacity={0.1}
                 />
                 {/* Line */}
                 <path
@@ -455,8 +451,8 @@ export function BinanceLiveChart({
                     return d;
                   })()}
                   fill="none"
-                  stroke="var(--primary)"
-                  strokeWidth="2.5"
+                  stroke="var(--chart-2)"
+                  strokeWidth="2"
                 />
               </g>
             )}
@@ -467,7 +463,7 @@ export function BinanceLiveChart({
                 {candles.map((c, idx) => {
                   const x = paddingLeft + (idx / Math.max(candles.length - 1, 1)) * chartW;
                   const isUp = c.close >= c.open;
-                  const color = isUp ? "#0ECB81" : "#F6465D";
+                  const color = isUp ? chartSemantic.positive : chartSemantic.negative;
 
                   const yOpen = getY(c.open);
                   const yClose = getY(c.close);
@@ -510,24 +506,24 @@ export function BinanceLiveChart({
               y1={currentPriceY}
               x2={svgWidth - paddingRight}
               y2={currentPriceY}
-              stroke={netChange >= 0 ? "#0ECB81" : "#F6465D"}
+              stroke={netChange >= 0 ? chartSemantic.positive : chartSemantic.negative}
               strokeDasharray="4 2"
               strokeWidth="1.5"
             />
 
-            {/* Live Pulsing Price Radar Dot */}
+            {/* Live Price Dot */}
             <circle
               cx={svgWidth - paddingRight}
               cy={currentPriceY}
-              r="4.5"
-              fill={netChange >= 0 ? "#0ECB81" : "#F6465D"}
-              className="animate-ping"
+              r="5.5"
+              fill={netChange >= 0 ? chartSemantic.positive : chartSemantic.negative}
+              opacity="0.25"
             />
             <circle
               cx={svgWidth - paddingRight}
               cy={currentPriceY}
               r="3.5"
-              fill="#FFFFFF"
+              fill="var(--surface)"
             />
 
             {/* Live Price Tag on Right Axis */}
@@ -538,7 +534,7 @@ export function BinanceLiveChart({
                 width="64"
                 height="18"
                 rx="4"
-                fill={netChange >= 0 ? "#0ECB81" : "#F6465D"}
+                fill={netChange >= 0 ? chartSemantic.positive : chartSemantic.negative}
               />
               <text
                 x="32"
@@ -547,7 +543,7 @@ export function BinanceLiveChart({
                 fontSize="10"
                 fontFamily="monospace"
                 fontWeight="bold"
-                fill="#FFFFFF"
+                fill="var(--primary-foreground)"
               >
                 {currentPrice.toFixed(4)}
               </text>

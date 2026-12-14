@@ -13,7 +13,7 @@ import {
   PieChart as PieChartIcon, 
   BarChart3, 
   Calendar, 
-  Sparkles, 
+  MessageSquareText, 
   Lock, 
   Loader2, 
   ChevronRight,
@@ -156,11 +156,11 @@ export default function ReportsPage() {
         }
         actions={
           <>
-            <div className="hidden lg:flex items-center gap-1.5 px-3 py-2 rounded-xl bg-gray-50/50 dark:bg-[#080c18] border border-gray-200 dark:border-gray-800/60 text-xs text-gray-600 dark:text-gray-300">
-              <Sparkles className="w-3.5 h-3.5 text-[var(--primary)]" />
+            <div className="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-surface-subtle border border-border text-xs text-text-secondary font-mono tabular-nums">
+              <FileText className="w-3.5 h-3.5 text-primary-text" />
               <span>
                 {isAr ? "عمليات التصدير الشهرية:" : "Monthly Exports:"}{" "}
-                <strong className="text-[var(--primary-hover)] dark:text-[var(--primary)]">
+                <strong className="text-primary-text font-semibold">
                   {exportUsed} / {exportLimit === -1 ? (isAr ? "غير محدود" : "Unlimited") : exportLimit}
                 </strong>
               </span>
@@ -177,7 +177,7 @@ export default function ReportsPage() {
               }
               className="afab-btn-secondary"
             >
-              <Sparkles className="w-3.5 h-3.5 text-[var(--primary)]" />
+              <MessageSquareText className="w-3.5 h-3.5 text-accent-2" />
               <span>{isAr ? "اشرح التقرير" : "Explain Report"}</span>
             </button>
 
@@ -270,14 +270,17 @@ export default function ReportsPage() {
       {/* ── Plan Gated Notice (If Level Restricted) ── */}
       {planGatedMessage && (
         <div className="afab-card p-6 text-center space-y-4">
-          <div className="w-12 h-12 rounded-2xl bg-[var(--primary)]/10 text-[var(--primary-hover)] dark:text-[var(--primary)] flex items-center justify-center mx-auto">
-            <Lock className="w-6 h-6" />
+          <div className="w-11 h-11 rounded-lg bg-premium-soft text-premium flex items-center justify-center mx-auto">
+            <Lock className="w-5 h-5" />
           </div>
-          <div>
-            <h3 className="afab-card-title">
-              {isAr ? "ميزة متقدمة تتطلب ترقية الخطة" : "Advanced Report Requires Upgrade"}
-            </h3>
-            <p className="text-xs text-gray-500 dark:text-gray-400 max-w-md mx-auto mt-1">
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-center gap-2">
+              <span className="afab-badge-premium">PRO</span>
+              <h3 className="afab-card-title">
+                {isAr ? "ميزة متقدمة تتطلب ترقية الخطة" : "Advanced Report Requires Upgrade"}
+              </h3>
+            </div>
+            <p className="text-xs text-muted-foreground max-w-md mx-auto">
               {planGatedMessage}
             </p>
           </div>
@@ -302,11 +305,12 @@ export default function ReportsPage() {
               TAB 1: PROFIT & LOSS (P&L)
           ══════════════════════════════════════════════════════════════ */}
           {activeTab === "pnl" && pnlReport && (
-            <div className="space-y-8">
-              {/* Top 4 Financial KPI Cards */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="space-y-6">
+              {/* Top 4 Financial KPI Band */}
+              <div className="rounded-lg border border-border bg-surface overflow-hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x rtl:sm:divide-x-reverse divide-border">
                 {/* Total Revenue */}
                 <KpiCard
+                  embedded
                   title={isAr ? "إجمالي الإيرادات" : "Total Revenue"}
                   value={formatCurrency(pnlReport.totalRevenue, currency)}
                   change={(pnlReport.totalRevenue || 0) === 0 ? "0.0%" : (isAr ? "الإيرادات المكتسبة" : "Cash received")}
@@ -323,6 +327,7 @@ export default function ReportsPage() {
 
                 {/* Total Expenses */}
                 <KpiCard
+                  embedded
                   title={isAr ? "إجمالي المصروفات" : "Total Expenses"}
                   value={formatCurrency(pnlReport.totalExpenses, currency)}
                   change={(pnlReport.totalExpenses || 0) === 0 ? "0.0%" : (isAr ? "المصروفات التشغيلية" : "Cash spent")}
@@ -339,6 +344,7 @@ export default function ReportsPage() {
 
                 {/* Net Operating Income */}
                 <KpiCard
+                  embedded
                   title={isAr ? "صافي الدخل التشغيلي" : "Net Operating Income"}
                   value={formatCurrency(pnlReport.netOperatingIncome, currency)}
                   change={`${pnlReport.profitMarginPct >= 0 ? "+" : ""}${(pnlReport.profitMarginPct ?? 0).toFixed(1)}%`}
@@ -353,6 +359,7 @@ export default function ReportsPage() {
 
                 {/* Profit Margin */}
                 <KpiCard
+                  embedded
                   title={isAr ? "هامش الربح الصافي" : "Net Profit Margin"}
                   value={`${(pnlReport.profitMarginPct ?? 0).toFixed(1)}%`}
                   change={pnlReport.profitMarginPct >= 0 ? (isAr ? "هامش إيجابي" : "Positive margin") : (isAr ? "عجز تشغيلي" : "Operating deficit")}
@@ -367,17 +374,17 @@ export default function ReportsPage() {
               </div>
 
               {/* Category Breakdowns: Revenue vs Expenses */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
                 {/* Revenue Breakdown */}
                 <div className="afab-card p-6 space-y-4">
                   <div className="flex items-center justify-between">
                     <h3 className="afab-card-title flex items-center gap-2.5">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gray-50 dark:bg-white/[0.03] text-gray-500 dark:text-gray-400">
-                        <TrendingUp className="h-4 w-4 text-[#10b981]" />
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-surface-subtle text-positive">
+                        <TrendingUp className="h-4 w-4 text-positive" />
                       </span>
                       <span>{isAr ? "تفصيل الإيرادات حسب التصنيف" : "Revenue by Category"}</span>
                     </h3>
-                    <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                    <span className="text-xs font-semibold text-positive tabular-nums">
                       {formatCurrency(pnlReport.totalRevenue, currency)}
                     </span>
                   </div>
@@ -387,19 +394,23 @@ export default function ReportsPage() {
                       {pnlReport.revenueBreakdown.map((cat, idx) => (
                         <div key={idx} className="space-y-1.5">
                           <div className="flex items-center justify-between text-xs">
-                            <span className="font-semibold text-gray-700 dark:text-gray-300">{cat.categoryName}</span>
-                            <span className="font-bold text-gray-900 dark:text-white">
+                            <span className="font-medium text-text-secondary">{cat.categoryName}</span>
+                            <span className="font-semibold text-foreground tabular-nums">
                               {formatCurrency(cat.amount, currency)} ({cat.percentage.toFixed(1)}%)
                             </span>
                           </div>
-                          <div className="w-full h-2 rounded-full bg-gray-100 dark:bg-gray-800 overflow-hidden">
+                          <div className="w-full h-1.5 rounded-full bg-surface-subtle overflow-hidden">
                             <div 
-                              className="h-full bg-[#10b981] rounded-full transition-all duration-500"
+                              className="h-full bg-positive rounded-full transition-all duration-300"
                               style={{ width: `${Math.min(100, Math.max(2, cat.percentage))}%` }}
                             />
                           </div>
                         </div>
                       ))}
+                      <div className="border-t-2 border-foreground/15 pt-3 mt-2 flex items-center justify-between text-xs font-semibold text-foreground bg-surface-subtle px-2.5 py-2 rounded-sm tabular-nums">
+                        <span>{isAr ? "إجمالي الإيرادات" : "Total Revenue"}</span>
+                        <span className="text-positive">{formatCurrency(pnlReport.totalRevenue, currency)}</span>
+                      </div>
                     </div>
                   ) : (
                     <EmptyState
@@ -414,12 +425,12 @@ export default function ReportsPage() {
                 <div className="afab-card p-6 space-y-4">
                   <div className="flex items-center justify-between">
                     <h3 className="afab-card-title flex items-center gap-2.5">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gray-50 dark:bg-white/[0.03] text-gray-500 dark:text-gray-400">
-                        <CreditCard className="h-4 w-4 text-[var(--primary)]" />
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-surface-subtle text-accent-2">
+                        <CreditCard className="h-4 w-4 text-accent-2" />
                       </span>
                       <span>{isAr ? "تفصيل المصروفات حسب التصنيف" : "Expenses by Category"}</span>
                     </h3>
-                    <span className="text-xs font-bold text-[var(--primary)]">
+                    <span className="text-xs font-semibold text-accent-2 tabular-nums">
                       {formatCurrency(pnlReport.totalExpenses, currency)}
                     </span>
                   </div>
@@ -429,19 +440,23 @@ export default function ReportsPage() {
                       {pnlReport.expenseBreakdown.map((cat, idx) => (
                         <div key={idx} className="space-y-1.5">
                           <div className="flex items-center justify-between text-xs">
-                            <span className="font-semibold text-gray-700 dark:text-gray-300">{cat.categoryName}</span>
-                            <span className="font-bold text-gray-900 dark:text-white">
+                            <span className="font-medium text-text-secondary">{cat.categoryName}</span>
+                            <span className="font-semibold text-foreground tabular-nums">
                               {formatCurrency(cat.amount, currency)} ({cat.percentage.toFixed(1)}%)
                             </span>
                           </div>
-                          <div className="w-full h-2 rounded-full bg-gray-100 dark:bg-gray-800 overflow-hidden">
+                          <div className="w-full h-1.5 rounded-full bg-surface-subtle overflow-hidden">
                             <div 
-                              className="h-full bg-[var(--primary)] rounded-full transition-all duration-500"
+                              className="h-full bg-accent-2 rounded-full transition-all duration-300"
                               style={{ width: `${Math.min(100, Math.max(2, cat.percentage))}%` }}
                             />
                           </div>
                         </div>
                       ))}
+                      <div className="border-t-2 border-foreground/15 pt-3 mt-2 flex items-center justify-between text-xs font-semibold text-foreground bg-surface-subtle px-2.5 py-2 rounded-sm tabular-nums">
+                        <span>{isAr ? "إجمالي المصروفات" : "Total Expenses"}</span>
+                        <span className="text-accent-2">{formatCurrency(pnlReport.totalExpenses, currency)}</span>
+                      </div>
                     </div>
                   ) : (
                     <EmptyState
@@ -459,10 +474,11 @@ export default function ReportsPage() {
               TAB 2: CASH FLOW STATEMENT
           ══════════════════════════════════════════════════════════════ */}
           {activeTab === "cashflow" && cashFlowReport && (
-            <div className="space-y-8">
-              {/* Summary Cards */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="space-y-6">
+              {/* Summary Strip */}
+              <div className="rounded-lg border border-border bg-surface overflow-hidden grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x rtl:sm:divide-x-reverse divide-border">
                 <KpiCard
+                  embedded
                   title={isAr ? "التدفق النقدي الداخل (Inflow)" : "Total Cash Inflow"}
                   value={formatCurrency(cashFlowReport.cashInflow, currency)}
                   change={(cashFlowReport.cashInflow || 0) === 0 ? "0.0%" : (isAr ? "الداخل" : "Inflow")}
@@ -476,6 +492,7 @@ export default function ReportsPage() {
                 />
 
                 <KpiCard
+                  embedded
                   title={isAr ? "التدفق النقدي الخارج (Outflow)" : "Total Cash Outflow"}
                   value={formatCurrency(cashFlowReport.cashOutflow, currency)}
                   change={(cashFlowReport.cashOutflow || 0) === 0 ? "0.0%" : (isAr ? "الخارج" : "Outflow")}
@@ -489,6 +506,7 @@ export default function ReportsPage() {
                 />
 
                 <KpiCard
+                  embedded
                   title={isAr ? "صافي التغير النقدي" : "Net Cash Change"}
                   value={formatCurrency(cashFlowReport.netCashChange, currency)}
                   change={(cashFlowReport.netCashChange || 0) >= 0 ? (isAr ? "صافي إيجابي" : "Net positive") : (isAr ? "صافي سلبي" : "Net negative")}
@@ -510,12 +528,12 @@ export default function ReportsPage() {
                   </h3>
                   <div className="flex items-center gap-4">
                     <div className="flex items-center gap-2">
-                      <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: chartSemantic.positive }} />
-                      <span className="text-xs font-medium text-gray-600 dark:text-gray-300">{isAr ? "الداخل" : "Inflow"}</span>
+                      <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: chartSemantic.revenue }} />
+                      <span className="text-xs font-medium text-text-secondary">{isAr ? "الداخل" : "Inflow"}</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: chartSemantic.negative }} />
-                      <span className="text-xs font-medium text-gray-600 dark:text-gray-300">{isAr ? "الخارج" : "Outflow"}</span>
+                      <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: chartSemantic.expenses }} />
+                      <span className="text-xs font-medium text-text-secondary">{isAr ? "الخارج" : "Outflow"}</span>
                     </div>
                   </div>
                 </div>
@@ -524,25 +542,23 @@ export default function ReportsPage() {
                   <ChartContainer className="h-full w-full">
                     <ResponsiveContainer width="100%" height="100%" minWidth={1} minHeight={1} initialDimension={{ width: 600, height: 272 }}>
                       <BarChart data={cashFlowReport.monthlyTrend || []}>
-                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="currentColor" className="text-gray-200 dark:text-gray-800/50" />
+                        <CartesianGrid vertical={false} stroke="var(--border)" />
                         <XAxis
                           dataKey="month"
                           axisLine={false}
                           tickLine={false}
                           tick={{ fontSize: 12 }}
-                          stroke="currentColor"
-                          className="text-gray-400 dark:text-gray-500"
+                          stroke="var(--muted-foreground)"
                         />
                         <YAxis
                           axisLine={false}
                           tickLine={false}
                           tick={{ fontSize: 12 }}
-                          stroke="currentColor"
-                          className="text-gray-400 dark:text-gray-500"
+                          stroke="var(--muted-foreground)"
                         />
                         <Tooltip {...chartTooltipStyle} />
-                        <Bar dataKey="inflow" name={isAr ? "الداخل" : "Inflow"} fill={chartSemantic.positive} radius={[6, 6, 0, 0]} />
-                        <Bar dataKey="outflow" name={isAr ? "الخارج" : "Outflow"} fill={chartSemantic.negative} radius={[6, 6, 0, 0]} />
+                        <Bar dataKey="inflow" name={isAr ? "الداخل" : "Inflow"} fill={chartSemantic.revenue} radius={[4, 4, 0, 0]} />
+                        <Bar dataKey="outflow" name={isAr ? "الخارج" : "Outflow"} fill={chartSemantic.expenses} radius={[4, 4, 0, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
                   </ChartContainer>
@@ -564,63 +580,69 @@ export default function ReportsPage() {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   {/* Revenue Growth */}
                   <div className="afab-inset p-5 space-y-2">
-                    <span className="text-xs font-semibold text-gray-500 dark:text-gray-400">{isAr ? "نمو الإيرادات" : "Revenue Growth"}</span>
+                    <span className="text-xs font-semibold text-muted-foreground">{isAr ? "نمو الإيرادات" : "Revenue Growth"}</span>
                     <div className="flex flex-wrap items-baseline gap-2">
-                      <span className="text-xl sm:text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
+                      <span className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground tabular-nums">
                         {formatCurrency(comparisonReport.primaryRevenue, currency)}
                       </span>
-                      <span className={`afab-badge ${
+                      <span className={
                         comparisonReport.revenueDifferencePct >= 0 
-                          ? "afab-badge-success" 
-                          : "afab-badge-danger"
-                      }`}>
-                        {comparisonReport.revenueDifferencePct >= 0 ? "+" : ""}
-                        {comparisonReport.revenueDifferencePct?.toFixed(1)}%
+                          ? "afab-badge-positive tabular-nums" 
+                          : "afab-badge-negative tabular-nums"
+                      }>
+                        <bdi dir="ltr">
+                          {comparisonReport.revenueDifferencePct >= 0 ? "+" : ""}
+                          {comparisonReport.revenueDifferencePct?.toFixed(1)}%
+                        </bdi>
                       </span>
                     </div>
-                    <p className="text-xs text-gray-400 dark:text-gray-500">
+                    <p className="text-xs text-muted-foreground tabular-nums">
                       {isAr ? "مقارنة بالفترة السابقة:" : "vs previous:"} {formatCurrency(comparisonReport.comparisonRevenue, currency)}
                     </p>
                   </div>
 
                   {/* Expenses Change */}
                   <div className="afab-inset p-5 space-y-2">
-                    <span className="text-xs font-semibold text-gray-500 dark:text-gray-400">{isAr ? "تغير المصروفات" : "Expense Change"}</span>
+                    <span className="text-xs font-semibold text-muted-foreground">{isAr ? "تغير المصروفات" : "Expense Change"}</span>
                     <div className="flex flex-wrap items-baseline gap-2">
-                      <span className="text-xl sm:text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
+                      <span className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground tabular-nums">
                         {formatCurrency(comparisonReport.primaryExpenses, currency)}
                       </span>
-                      <span className={`afab-badge ${
+                      <span className={
                         comparisonReport.expensesDifferencePct <= 0 
-                          ? "afab-badge-success" 
-                          : "afab-badge-danger"
-                      }`}>
-                        {comparisonReport.expensesDifferencePct >= 0 ? "+" : ""}
-                        {comparisonReport.expensesDifferencePct?.toFixed(1)}%
+                          ? "afab-badge-positive tabular-nums" 
+                          : "afab-badge-negative tabular-nums"
+                      }>
+                        <bdi dir="ltr">
+                          {comparisonReport.expensesDifferencePct >= 0 ? "+" : ""}
+                          {comparisonReport.expensesDifferencePct?.toFixed(1)}%
+                        </bdi>
                       </span>
                     </div>
-                    <p className="text-xs text-gray-400 dark:text-gray-500">
+                    <p className="text-xs text-muted-foreground tabular-nums">
                       {isAr ? "مقارنة بالفترة السابقة:" : "vs previous:"} {formatCurrency(comparisonReport.comparisonExpenses, currency)}
                     </p>
                   </div>
 
                   {/* Net Income Growth */}
                   <div className="afab-inset p-5 space-y-2">
-                    <span className="text-xs font-semibold text-gray-500 dark:text-gray-400">{isAr ? "تغير صافي الدخل" : "Net Income Change"}</span>
+                    <span className="text-xs font-semibold text-muted-foreground">{isAr ? "تغير صافي الدخل" : "Net Income Change"}</span>
                     <div className="flex flex-wrap items-baseline gap-2">
-                      <span className="text-xl sm:text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
+                      <span className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground tabular-nums">
                         {formatCurrency(comparisonReport.primaryNetIncome, currency)}
                       </span>
-                      <span className={`afab-badge ${
+                      <span className={
                         comparisonReport.netIncomeDifferencePct >= 0 
-                          ? "afab-badge-success" 
-                          : "afab-badge-danger"
-                      }`}>
-                        {comparisonReport.netIncomeDifferencePct >= 0 ? "+" : ""}
-                        {comparisonReport.netIncomeDifferencePct?.toFixed(1)}%
+                          ? "afab-badge-positive tabular-nums" 
+                          : "afab-badge-negative tabular-nums"
+                      }>
+                        <bdi dir="ltr">
+                          {comparisonReport.netIncomeDifferencePct >= 0 ? "+" : ""}
+                          {comparisonReport.netIncomeDifferencePct?.toFixed(1)}%
+                        </bdi>
                       </span>
                     </div>
-                    <p className="text-xs text-gray-400 dark:text-gray-500">
+                    <p className="text-xs text-muted-foreground tabular-nums">
                       {isAr ? "مقارنة بالفترة السابقة:" : "vs previous:"} {formatCurrency(comparisonReport.comparisonNetIncome, currency)}
                     </p>
                   </div>

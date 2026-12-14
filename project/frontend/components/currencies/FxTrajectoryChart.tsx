@@ -8,6 +8,7 @@ import {
   LineChart as LineChartIcon, 
   BarChart2
 } from "lucide-react";
+import { chartSemantic } from "@/lib/design-tokens";
 
 interface FxTrajectoryChartProps {
   fromCurrency: string;
@@ -179,8 +180,7 @@ export function FxTrajectoryChart({
 
   const activePoint = hoveredIndex !== null && points[hoveredIndex] ? points[hoveredIndex] : points[points.length - 1];
 
-  const strokeColor = isPositive ? "#10b981" : "#ef4444";
-  const gradientId = isPositive ? "fxTrajectoryGreen" : "fxTrajectoryRed";
+  const strokeColor = isPositive ? chartSemantic.positive : chartSemantic.negative;
 
   const timeframes = [
     { key: "1W", labelEn: "1W", labelAr: "أسبوع" },
@@ -268,10 +268,10 @@ export function FxTrajectoryChart({
             type="button"
             onClick={() => setShowMovingAverage(!showMovingAverage)}
             title="Toggle Moving Average"
-            className={`px-2.5 py-1.5 text-[11px] font-bold rounded-xl border transition-all ${
+            className={`px-2.5 py-1.5 text-[11px] font-semibold rounded-md border transition-colors ${
               showMovingAverage
-                ? "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/10 dark:text-amber-400 dark:border-amber-500/30"
-                : "bg-gray-100 dark:bg-[#080c18] text-gray-500 dark:text-gray-400 border-gray-200 dark:border-gray-800/60"
+                ? "bg-warning-soft text-warning border-warning/30"
+                : "bg-surface-subtle text-muted-foreground border-border"
             }`}
           >
             MA-5
@@ -304,8 +304,8 @@ export function FxTrajectoryChart({
         className="relative w-full h-[290px] mt-4 select-none"
       >
         {isLoading && (
-          <div className="absolute inset-0 z-10 flex items-center justify-center bg-white/60 dark:bg-[#0c101c]/60 backdrop-blur-xs">
-            <span className="inline-block h-6 w-6 rounded-full border-2 border-[var(--primary)] border-t-transparent animate-spin" />
+          <div className="absolute inset-0 z-10 flex items-center justify-center bg-surface/80">
+            <span className="inline-block h-6 w-6 rounded-full border-2 border-primary border-t-transparent animate-spin" />
           </div>
         )}
 
@@ -315,16 +315,6 @@ export function FxTrajectoryChart({
           onMouseMove={handleMouseMove}
           onMouseLeave={handleMouseLeave}
         >
-          <defs>
-            <linearGradient id="fxTrajectoryGreen" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#10b981" stopOpacity="0.30" />
-              <stop offset="100%" stopColor="#10b981" stopOpacity="0.00" />
-            </linearGradient>
-            <linearGradient id="fxTrajectoryRed" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#ef4444" stopOpacity="0.30" />
-              <stop offset="100%" stopColor="#ef4444" stopOpacity="0.00" />
-            </linearGradient>
-          </defs>
 
           {/* Horizontal Reference Grid Lines & Rates (Aligned cleanly in paddingRight) */}
           {[0, 0.33, 0.66, 1].map((ratio, i) => {
@@ -360,7 +350,7 @@ export function FxTrajectoryChart({
           {chartMode === "bars" && points.map((p, idx) => {
             const barW = Math.max(3, chartWidth / (points.length * 2));
             const isUp = idx === 0 || p.rate >= points[idx - 1].rate;
-            const barColor = isUp ? "#10b981" : "#ef4444";
+            const barColor = isUp ? chartSemantic.positive : chartSemantic.negative;
             const barH = height - paddingBottom - p.y;
             return (
               <rect
@@ -380,7 +370,8 @@ export function FxTrajectoryChart({
           {chartMode === "line" && areaPath && (
             <path
               d={areaPath}
-              fill={`url(#${gradientId})`}
+              fill={strokeColor}
+              fillOpacity={0.08}
               className="transition-all duration-300"
             />
           )}
@@ -403,7 +394,7 @@ export function FxTrajectoryChart({
             <path
               d={maPath}
               fill="none"
-              stroke="#f59e0b"
+              stroke="var(--warning)"
               strokeWidth="1.5"
               strokeDasharray="3 3"
               opacity="0.85"
@@ -420,19 +411,18 @@ export function FxTrajectoryChart({
                 x2={activePoint.x}
                 y2={height - paddingBottom}
                 stroke="currentColor"
-                className="text-gray-300 dark:text-gray-600"
+                className="text-border"
                 strokeDasharray="2 2"
                 strokeWidth="1"
               />
 
-              {/* Glowing Outer Ring */}
+              {/* Subtle Outer Ring */}
               <circle
                 cx={activePoint.x}
                 cy={activePoint.y}
                 r="6"
                 fill={strokeColor}
-                opacity="0.3"
-                className="animate-ping"
+                opacity="0.2"
               />
 
               {/* Center Dot */}
@@ -441,7 +431,7 @@ export function FxTrajectoryChart({
                 cy={activePoint.y}
                 r="4.5"
                 fill={strokeColor}
-                stroke="#FFFFFF"
+                stroke="var(--surface)"
                 strokeWidth="2"
               />
             </g>
@@ -458,12 +448,12 @@ export function FxTrajectoryChart({
               transform: "translate(-50%, -100%)",
               pointerEvents: "none",
             }}
-            className="z-20 flex flex-col items-center bg-[#0c101c]/95 backdrop-blur-md text-white text-[11px] font-mono px-3 py-1.5 rounded-xl shadow-xl border border-[var(--primary)]/20 whitespace-nowrap"
+            className="z-20 flex flex-col items-center bg-surface-raised text-foreground text-[11px] font-mono tabular-nums px-3 py-1.5 rounded-lg border border-border shadow-[var(--elevation-2)] whitespace-nowrap"
           >
-            <span className="font-bold text-emerald-400">
-              1 {fromCurrency} = {activePoint.rate.toFixed(4)} {toCurrency}
+            <span className="font-semibold text-foreground">
+              <bdi dir="ltr">1 {fromCurrency} = {activePoint.rate.toFixed(4)} {toCurrency}</bdi>
             </span>
-            <span className="text-[10px] text-gray-400">
+            <span className="text-[10px] text-muted-foreground">
               {activePoint.date}
             </span>
           </div>

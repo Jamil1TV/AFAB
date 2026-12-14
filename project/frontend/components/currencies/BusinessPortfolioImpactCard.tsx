@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo } from "react";
-import { Wallet, Globe, ShieldCheck, Sparkles } from "lucide-react";
+import { Wallet, Globe, ShieldCheck, Activity } from "lucide-react";
 import { CurrencyPair } from "@/lib/api/currencies";
 
 interface BusinessPortfolioImpactCardProps {
@@ -129,9 +129,9 @@ export function BusinessPortfolioImpactCard({
       </div>
 
       {/* Card Footer Insights */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-gray-100 dark:border-gray-800/60 text-xs text-gray-500 dark:text-gray-400">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-border text-xs text-muted-foreground">
         <div className="flex items-center gap-2">
-          <ShieldCheck className="h-4 w-4 text-emerald-500 shrink-0" />
+          <ShieldCheck className="h-4 w-4 text-positive shrink-0" />
           <span>
             {isArabic
               ? "مفيد لإدارة مخاطر العملات الأجنبية وتحديد أسعار الفواتير للعملاء الدوليين في تونس والخليج وأوروبا."
@@ -139,8 +139,8 @@ export function BusinessPortfolioImpactCard({
           </span>
         </div>
 
-        <div className="flex items-center gap-1.5 text-[var(--primary)] font-semibold shrink-0">
-          <Sparkles className="h-3.5 w-3.5" />
+        <div className="flex items-center gap-1.5 text-primary-text font-semibold shrink-0">
+          <Activity className="h-3.5 w-3.5" />
           <span>Real-time Interbank Rates</span>
         </div>
       </div>

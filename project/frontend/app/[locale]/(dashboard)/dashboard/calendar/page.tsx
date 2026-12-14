@@ -131,8 +131,17 @@ export default function CalendarPage() {
     ? ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"]
     : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
+  const selectedDayNet = useMemo(
+    () =>
+      selectedDayTransactions.reduce(
+        (sum, tx) => sum + (tx.type === "INCOME" ? Number(tx.amount) || 0 : -(Number(tx.amount) || 0)),
+        0
+      ),
+    [selectedDayTransactions]
+  );
+
   return (
-    <div className="afab-page animate-in fade-in duration-700">
+    <div className="afab-page">
       <PageHeader
         title={isAr ? "التقويم المالي" : "Financial Calendar"}
         subtitle={
@@ -141,7 +150,7 @@ export default function CalendarPage() {
             : "Track recorded transactions, daily cash flows, and pending obligations by date."
         }
         actions={
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <div className="afab-card flex items-center gap-1 p-1">
               <button
                 type="button"
@@ -151,8 +160,8 @@ export default function CalendarPage() {
               >
                 <ChevronLeft className="h-4 w-4 rtl:rotate-180" />
               </button>
-              <span className="px-3 text-xs font-bold text-gray-900 dark:text-white min-w-[130px] text-center capitalize">
-                {monthLabel}
+              <span className="px-3 text-xs font-semibold text-foreground min-w-[130px] text-center capitalize">
+                <bdi>{monthLabel}</bdi>
               </span>
               <button
                 type="button"
@@ -163,6 +172,17 @@ export default function CalendarPage() {
                 <ChevronRight className="h-4 w-4 rtl:rotate-180" />
               </button>
             </div>
+            <button
+              type="button"
+              onClick={() => {
+                const now = new Date();
+                setCurrentMonth(new Date(now.getFullYear(), now.getMonth(), 1));
+                setSelectedDate(now.toISOString().split("T")[0]);
+              }}
+              className="afab-btn-secondary px-2.5 py-1.5 text-xs"
+            >
+              {isAr ? "اليوم" : "Today"}
+            </button>
             <Link href="/dashboard/transactions" className="afab-btn-primary">
               <Plus className="h-4 w-4" />
               <span>{isAr ? "إضافة معاملة" : "Add Transaction"}</span>
@@ -208,24 +228,24 @@ export default function CalendarPage() {
           <AfabLoader text={isAr ? "جاري تحميل التقويم المالي..." : "Loading financial calendar..."} />
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           {/* Calendar Grid (8 cols) */}
-          <div className="lg:col-span-8 afab-card p-6">
-            <div className="grid grid-cols-7 gap-2 mb-3 text-center">
+          <div className="lg:col-span-8 afab-card overflow-hidden">
+            <div className="grid grid-cols-7 bg-surface-subtle border-b border-border divide-x rtl:divide-x-reverse divide-border text-center">
               {weekDays.map((wd) => (
                 <div
                   key={wd}
-                  className="text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 py-1"
+                  className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground py-2.5"
                 >
                   {wd}
                 </div>
               ))}
             </div>
 
-            <div className="grid grid-cols-7 gap-2">
+            <div className="grid grid-cols-7 gap-px bg-border">
               {calendarDays.map((cell, idx) => {
                 if (!cell.dateStr || !cell.dayNum) {
-                  return <div key={`empty-${idx}`} className="h-20 sm:h-24 rounded-xl bg-transparent" />;
+                  return <div key={`empty-${idx}`} className="h-20 sm:h-24 bg-surface-subtle/60" />;
                 }
 
                 const dayTxs = byDate[cell.dateStr] || [];
@@ -243,26 +263,26 @@ export default function CalendarPage() {
                     key={cell.dateStr}
                     type="button"
                     onClick={() => setSelectedDate(cell.dateStr!)}
-                    className={`h-20 sm:h-24 rounded-xl p-2 text-start flex flex-col justify-between border transition-all ${
+                    className={`h-20 sm:h-24 p-2 text-start flex flex-col justify-between transition-colors ${
                       isSelected
-                        ? "border-[var(--primary)] bg-[var(--primary)]/10 dark:bg-[var(--primary)]/15 shadow-sm"
-                        : "border-gray-100 dark:border-gray-800/60 bg-gray-50/40 dark:bg-[#080c18]/60 hover:border-gray-300 dark:hover:border-gray-700"
+                        ? "bg-primary-soft ring-1 ring-inset ring-primary/50"
+                        : "bg-surface hover:bg-surface-subtle"
                     }`}
                   >
                     <div className="flex items-center justify-between w-full">
                       <span
-                        className={`text-xs font-bold ${
-                          isSelected
-                            ? "text-[var(--primary-hover)] dark:text-[var(--primary)]"
-                            : isToday
-                            ? "text-[var(--primary)]"
-                            : "text-gray-700 dark:text-gray-300"
-                        }`}
+                        className={
+                          isToday
+                            ? "inline-flex h-6 w-6 items-center justify-center rounded-full bg-primary text-primary-foreground text-xs font-semibold tabular-nums"
+                            : `text-xs font-semibold tabular-nums ${
+                                isSelected ? "text-primary-text" : "text-foreground"
+                              }`
+                        }
                       >
                         {cell.dayNum}
                       </span>
                       {dayTxs.length > 0 && (
-                        <span className="afab-badge afab-badge-primary px-1.5 py-0 text-[9px]">
+                        <span className="afab-badge afab-badge-primary px-1.5 py-0 text-[9px] tabular-nums">
                           {dayTxs.length}
                         </span>
                       )}
@@ -270,13 +290,13 @@ export default function CalendarPage() {
 
                     <div className="space-y-0.5 w-full overflow-hidden">
                       {dayIn > 0 && (
-                        <div className="text-[10px] font-mono font-semibold text-emerald-600 dark:text-emerald-400 truncate">
-                          +{formatCurrency(dayIn, currency)}
+                        <div className="text-[10px] font-mono font-semibold text-positive tabular-nums truncate">
+                          <bdi dir="ltr">+{formatCurrency(dayIn, currency)}</bdi>
                         </div>
                       )}
                       {dayOut > 0 && (
-                        <div className="text-[10px] font-mono font-semibold text-red-600 dark:text-red-400 truncate">
-                          -{formatCurrency(dayOut, currency)}
+                        <div className="text-[10px] font-mono font-semibold text-negative tabular-nums truncate">
+                          <bdi dir="ltr">-{formatCurrency(dayOut, currency)}</bdi>
                         </div>
                       )}
                     </div>
@@ -287,19 +307,33 @@ export default function CalendarPage() {
           </div>
 
           {/* Selected Date Ledger Panel (4 cols) */}
-          <div className="lg:col-span-4 afab-card p-6 space-y-4">
-            <div className="flex items-center justify-between border-b border-gray-100 dark:border-gray-800/60 pb-4">
+          <div className="lg:col-span-4 lg:sticky lg:top-20 afab-card p-6 space-y-4">
+            <div className="flex items-center justify-between border-b border-border pb-4">
               <div>
-                <h3 className="text-sm font-bold text-gray-900 dark:text-white">
+                <h3 className="text-sm font-semibold text-foreground">
                   {isAr ? "سجل اليوم المحدد" : "Selected Date Activity"}
                 </h3>
-                <p className="text-xs text-gray-500 dark:text-gray-400 font-mono mt-0.5">
-                  {selectedDate}
+                <p className="text-xs text-muted-foreground font-mono mt-0.5">
+                  <bdi dir="ltr">{selectedDate}</bdi>
                 </p>
               </div>
-              <span className="afab-badge afab-badge-neutral">
-                {selectedDayTransactions.length} {isAr ? "حركات" : "entries"}
-              </span>
+              <div className="text-end space-y-1">
+                <span className="afab-badge afab-badge-neutral tabular-nums">
+                  {selectedDayTransactions.length} {isAr ? "حركات" : "entries"}
+                </span>
+                {selectedDayTransactions.length > 0 && (
+                  <p
+                    className={`text-xs font-mono font-semibold tabular-nums ${
+                      selectedDayNet >= 0 ? "text-positive" : "text-negative"
+                    }`}
+                  >
+                    <bdi dir="ltr">
+                      {selectedDayNet >= 0 ? "+" : "-"}
+                      {formatCurrency(Math.abs(selectedDayNet), currency)}
+                    </bdi>
+                  </p>
+                )}
+              </div>
             </div>
 
             {selectedDayTransactions.length === 0 ? (
@@ -324,8 +358,8 @@ export default function CalendarPage() {
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         <div
-                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white ${
-                            isIncome ? "bg-emerald-500" : "bg-[var(--primary)]"
+                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-md ${
+                            isIncome ? "bg-positive-soft text-positive" : "bg-negative-soft text-negative"
                           }`}
                         >
                           {isIncome ? (
@@ -335,23 +369,23 @@ export default function CalendarPage() {
                           )}
                         </div>
                         <div className="min-w-0">
-                          <p className="text-xs font-semibold text-gray-900 dark:text-white truncate">
+                          <p className="text-xs font-semibold text-foreground truncate">
                             {tx.description}
                           </p>
-                          <p className="text-[11px] text-gray-500 dark:text-gray-400 truncate mt-0.5">
+                          <p className="text-[11px] text-muted-foreground truncate mt-0.5">
                             {tx.categoryName || "Uncategorized"} • {tx.status}
                           </p>
                         </div>
                       </div>
                       <span
-                        className={`text-xs font-bold font-mono shrink-0 ${
-                          isIncome
-                            ? "text-emerald-600 dark:text-emerald-400"
-                            : "text-gray-900 dark:text-white"
+                        className={`text-xs font-semibold font-mono tabular-nums shrink-0 ${
+                          isIncome ? "text-positive" : "text-negative"
                         }`}
                       >
-                        {isIncome ? "+" : "-"}
-                        {formatCurrency(tx.amount, tx.currency || currency)}
+                        <bdi dir="ltr">
+                          {isIncome ? "+" : "-"}
+                          {formatCurrency(tx.amount, tx.currency || currency)}
+                        </bdi>
                       </span>
                     </div>
                   );

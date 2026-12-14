@@ -232,7 +232,7 @@ export function FxRateAlerts({
       {showAddForm && (
         <form
           onSubmit={handleCreate}
-          className="afab-inset p-4 space-y-3 animate-in fade-in"
+          className="afab-inset p-4 space-y-3"
         >
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
             <div>

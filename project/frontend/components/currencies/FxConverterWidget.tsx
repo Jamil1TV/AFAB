@@ -210,7 +210,7 @@ export function FxConverterWidget({
             type="button"
             onClick={handleSwap}
             title={isArabic ? "تبديل العملتين" : "Swap currencies"}
-            className="flex h-10 w-10 mx-3 items-center justify-center rounded-full bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white shadow-lg shadow-[var(--primary)]/25 hover:scale-105 active:scale-95 transition-all duration-200 shrink-0"
+            className="flex h-9 w-9 mx-3 items-center justify-center rounded-full bg-primary hover:bg-primary-hover text-primary-foreground border border-border transition-colors duration-150 shrink-0"
           >
             <ArrowUpDown
               className={`h-4 w-4 transition-transform duration-300 ${
@@ -281,10 +281,10 @@ export function FxConverterWidget({
                 key={val}
                 type="button"
                 onClick={() => handleSendChange(val.toString())}
-                className={`px-2.5 py-1 text-[11px] font-bold rounded-lg transition-colors ${
+                className={`px-2.5 py-1 text-[11px] font-semibold font-mono tabular-nums rounded-md transition-colors ${
                   parseFloat(sendAmount) === val
-                    ? "bg-[var(--primary)] text-white shadow-sm"
-                    : "bg-gray-100 dark:bg-[#080c18] border border-gray-200/60 dark:border-gray-800/60 text-gray-600 dark:text-gray-300 hover:bg-gray-200/70 dark:hover:bg-white/[0.05]"
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-surface-subtle border border-border text-text-secondary hover:bg-surface"
                 }`}
               >
                 +{val.toLocaleString()}
@@ -322,17 +322,17 @@ export function FxConverterWidget({
           <span className="text-gray-500 dark:text-gray-400">
             {isArabic ? "سعر الصرف المباشر:" : "Mid-Market Rate:"}
           </span>
-          <span className="font-bold text-gray-900 dark:text-white font-mono">
-            1 {from} = {rate.toFixed(4)} {to}
+          <span className="font-semibold text-foreground font-mono tabular-nums">
+            <bdi dir="ltr">1 {from} = {rate.toFixed(4)} {to}</bdi>
           </span>
         </div>
 
-        <div className="flex items-center justify-between text-[11px] text-gray-400 dark:text-gray-500">
-          <span className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-medium">
+        <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+          <span className="flex items-center gap-1 text-positive font-medium">
             <ShieldCheck className="h-3.5 w-3.5" />
             0.00% Markup • Zero Hidden Fees
           </span>
-          <span>1 {to} = {(rate > 0 ? 1 / rate : 1).toFixed(4)} {from}</span>
+          <span className="font-mono tabular-nums"><bdi dir="ltr">1 {to} = {(rate > 0 ? 1 / rate : 1).toFixed(4)} {from}</bdi></span>
         </div>
       </div>
     </div>

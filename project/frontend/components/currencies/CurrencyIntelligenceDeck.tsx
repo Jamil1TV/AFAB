@@ -3,7 +3,6 @@
 import React, { useState } from "react";
 import {
   ShieldAlert,
-  Sparkles,
   RefreshCw,
   ArrowUpRight,
   Brain,
@@ -115,7 +114,7 @@ export function CurrencyIntelligenceDeck({
   };
 
   return (
-    <div className="space-y-6 animate-in fade-in">
+    <div className="space-y-6">
       {/* 1. Executive Exposure & Provenance KPI Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="afab-card p-5 space-y-1.5">
@@ -197,11 +196,11 @@ export function CurrencyIntelligenceDeck({
       </div>
 
       {/* 2. Gemma 4 FX Strategy Brief & Business Memory */}
-      <div className="afab-card p-5 border-[var(--primary)]/25 bg-[var(--primary)]/[0.04] space-y-3">
+      <div className="afab-card p-5 border-accent-2/30 bg-accent-2-soft/30 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--primary)]/15 text-[var(--primary)]">
-              <Sparkles className="h-4 w-4" />
+            <div className="flex h-8 w-8 items-center justify-center rounded-md bg-accent-2-soft text-accent-2">
+              <Brain className="h-4 w-4" />
             </div>
             <div>
               <h3 className="text-sm font-bold text-gray-900 dark:text-white">
@@ -681,11 +680,11 @@ export function CurrencyIntelligenceDeck({
       {/* Single-Transaction FX Breakdown Modal */}
       {txExplanation && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
+          className="afab-overlay p-4"
           onClick={() => setTxExplanation(null)}
         >
           <div
-            className="afab-card max-w-lg w-full p-6 space-y-4 shadow-2xl"
+            className="afab-modal max-w-lg p-6 space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3">

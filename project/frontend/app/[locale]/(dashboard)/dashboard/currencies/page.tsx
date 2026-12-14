@@ -8,7 +8,7 @@ import {
   TrendingUp, 
   TrendingDown, 
   Globe, 
-  Sparkles,
+  ArrowLeftRight,
   Wallet,
   Calculator,
   Bell,
@@ -326,7 +326,7 @@ export default function CurrenciesPage() {
   }, [marketPairs, viewBaseCurrency]);
 
   return (
-    <div className="afab-page animate-in fade-in duration-500">
+    <div className="afab-page">
       {/* 1. Header Bar with Controls */}
       <PageHeader
         title={t("title")}
@@ -335,31 +335,31 @@ export default function CurrenciesPage() {
           <div className="flex items-center gap-2 flex-wrap">
             {/* Live Status Pill with Source & Timestamp */}
             <div
-              className={`afab-badge px-3 py-2 rounded-xl text-xs font-semibold border shrink-0 whitespace-nowrap ${
+              className={`px-3 py-1.5 rounded-md text-xs font-semibold shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 ${
                 ratesError
-                  ? "afab-badge-warning border-amber-500/20"
-                  : "afab-badge-success border-emerald-500/20"
+                  ? "afab-badge-warning"
+                  : "afab-badge-positive"
               }`}
               title="Source: Open Exchange Rates API (open.er-api.com)"
             >
-              <span className={`h-2 w-2 rounded-full ${ratesError ? "bg-amber-500" : "bg-emerald-500 animate-pulse"}`} />
+              <span className={`h-2 w-2 rounded-full ${ratesError ? "bg-warning" : "bg-positive motion-safe:animate-pulse"}`} />
               <span>{ratesError ? (isArabic ? "تعذر تحديث الأسعار" : "Feed Unavailable") : t("liveStatus")}</span>
               {lastUpdated && !ratesError && (
-                <span className="text-[10px] opacity-75 font-mono ms-1">• {lastUpdated}</span>
+                <span className="text-[10px] opacity-80 font-mono tabular-nums ms-1"><bdi dir="ltr">• {lastUpdated}</bdi></span>
               )}
             </div>
 
             {/* View Base Currency Switcher Dropdown */}
-            <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-[#0c101c] shadow-sm shrink-0 whitespace-nowrap">
-              <Globe className="h-3.5 w-3.5 text-gray-400 shrink-0" />
-              <span className="text-xs font-medium text-gray-500 dark:text-gray-400">View:</span>
+            <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-border bg-surface shrink-0 whitespace-nowrap">
+              <Globe className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+              <span className="text-xs font-medium text-muted-foreground">View:</span>
               <select
                 value={viewBaseCurrency}
                 onChange={(e) => setViewBaseCurrency(e.target.value)}
-                className="bg-transparent text-xs font-bold text-gray-900 dark:text-white outline-none cursor-pointer"
+                className="bg-transparent text-xs font-mono font-semibold text-foreground outline-none cursor-pointer"
               >
                 {ALL_CURRENCIES.map((c) => (
-                  <option key={c.code} value={c.code} className="bg-white text-gray-900 dark:bg-[#0c101c] dark:text-gray-200">
+                  <option key={c.code} value={c.code} className="bg-surface text-foreground">
                     {c.code}
                   </option>
                 ))}
@@ -373,10 +373,10 @@ export default function CurrenciesPage() {
                 setPendingCurrency(baseCurrency === "USD" ? "EUR" : "USD");
                 setMigrationModalOpen(true);
               }}
-              className="afab-btn-soft"
+              className="afab-btn-soft font-mono"
             >
               <Wallet className="h-3.5 w-3.5 shrink-0" />
-              <span>Base: {baseCurrency}</span>
+              <span>Base: <bdi dir="ltr">{baseCurrency}</bdi></span>
             </button>
 
             {/* Manual Refresh Button */}
@@ -395,12 +395,12 @@ export default function CurrenciesPage() {
 
       {/* Honest Error Banner if Exchange Rate API is Unavailable */}
       {ratesError && (
-        <div className="afab-card border-amber-500/30 bg-amber-50/60 dark:bg-amber-500/5 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-          <div className="text-amber-800 dark:text-amber-300">
-            <span className="font-bold block">
+        <div className="afab-card border-warning/30 bg-warning-soft/40 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+          <div className="text-warning">
+            <span className="font-semibold block">
               {isArabic ? "تعذر الوصول إلى خدمة أسعار الصرف الحية حالياً" : "Live exchange rates cannot currently be retrieved"}
             </span>
-            <span className="text-amber-700/80 dark:text-amber-400/80">
+            <span className="text-text-secondary">
               {ratesError} (Source: open.er-api.com / backend `/api/v1/currencies/rates`)
             </span>
           </div>
@@ -425,26 +425,34 @@ export default function CurrenciesPage() {
         />
       )}
 
-      {/* 3. Section Navigation Tabs (All-in-One vs Segmented) */}
-      <div className="afab-segmented w-fit max-w-full">
+      {/* 3. Section Navigation Tabs */}
+      <div className="border-b border-border flex items-center gap-1 overflow-x-auto scrollbar-none">
         <button
           type="button"
           onClick={() => setActiveTab("markets")}
-          className={`afab-segment ${activeTab === "markets" ? "afab-segment-active" : ""}`}
+          className={`inline-flex items-center gap-2 px-3.5 py-2.5 text-xs whitespace-nowrap border-b-2 transition-colors ${
+            activeTab === "markets"
+              ? "border-primary text-foreground font-semibold"
+              : "border-transparent text-muted-foreground hover:text-foreground"
+          }`}
         >
-          <Sparkles className="h-4 w-4" />
+          <ArrowLeftRight className="h-4 w-4" />
           <span>{isArabic ? "الأسواق والمحول المباشر" : "Markets & Converter"}</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveTab("intelligence")}
-          className={`afab-segment ${activeTab === "intelligence" ? "afab-segment-active" : ""}`}
+          className={`inline-flex items-center gap-2 px-3.5 py-2.5 text-xs whitespace-nowrap border-b-2 transition-colors ${
+            activeTab === "intelligence"
+              ? "border-primary text-foreground font-semibold"
+              : "border-transparent text-muted-foreground hover:text-foreground"
+          }`}
         >
-          <ShieldAlert className="h-4 w-4 text-[var(--primary)]" />
+          <ShieldAlert className="h-4 w-4 text-primary-text" />
           <span>{isArabic ? "ذكاء العملات والمخاطر" : "Exposure & Stress Lab"}</span>
           {intelligence && intelligence.exposures.length > 0 && (
-            <span className="rounded-full bg-[var(--primary)]/15 px-1.5 py-0.5 text-[10px] font-bold">
+            <span className="rounded-full bg-primary-soft text-primary-text px-1.5 py-0.5 text-[10px] font-mono font-semibold tabular-nums">
               {intelligence.exposures.length}
             </span>
           )}
@@ -453,16 +461,24 @@ export default function CurrenciesPage() {
         <button
           type="button"
           onClick={() => setActiveTab("binance")}
-          className={`afab-segment ${activeTab === "binance" ? "afab-segment-active" : ""}`}
+          className={`inline-flex items-center gap-2 px-3.5 py-2.5 text-xs whitespace-nowrap border-b-2 transition-colors ${
+            activeTab === "binance"
+              ? "border-primary text-foreground font-semibold"
+              : "border-transparent text-muted-foreground hover:text-foreground"
+          }`}
         >
-          <Zap className="h-4 w-4 text-amber-400" />
+          <Zap className="h-4 w-4 text-warning" />
           <span>{isArabic ? "محاكاة النبض الفوري (1ث)" : "1s Tick Replay (Sim)"}</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveTab("risk")}
-          className={`afab-segment ${activeTab === "risk" ? "afab-segment-active" : ""}`}
+          className={`inline-flex items-center gap-2 px-3.5 py-2.5 text-xs whitespace-nowrap border-b-2 transition-colors ${
+            activeTab === "risk"
+              ? "border-primary text-foreground font-semibold"
+              : "border-transparent text-muted-foreground hover:text-foreground"
+          }`}
         >
           <Calculator className="h-4 w-4" />
           <span>{isArabic ? "حاسبة مخاطر الفواتير" : "Invoice Risk Simulator"}</span>
@@ -471,7 +487,11 @@ export default function CurrenciesPage() {
         <button
           type="button"
           onClick={() => setActiveTab("alerts")}
-          className={`afab-segment ${activeTab === "alerts" ? "afab-segment-active" : ""}`}
+          className={`inline-flex items-center gap-2 px-3.5 py-2.5 text-xs whitespace-nowrap border-b-2 transition-colors ${
+            activeTab === "alerts"
+              ? "border-primary text-foreground font-semibold"
+              : "border-transparent text-muted-foreground hover:text-foreground"
+          }`}
         >
           <Bell className="h-4 w-4" />
           <span>{isArabic ? "تنبيهات الأسعار المستهدفة" : "Price Alerts"}</span>
@@ -480,7 +500,11 @@ export default function CurrenciesPage() {
         <button
           type="button"
           onClick={() => setActiveTab("directory")}
-          className={`afab-segment ${activeTab === "directory" ? "afab-segment-active" : ""}`}
+          className={`inline-flex items-center gap-2 px-3.5 py-2.5 text-xs whitespace-nowrap border-b-2 transition-colors ${
+            activeTab === "directory"
+              ? "border-primary text-foreground font-semibold"
+              : "border-transparent text-muted-foreground hover:text-foreground"
+          }`}
         >
           <Layers className="h-4 w-4" />
           <span>{isArabic ? "دليل جميع العملات" : "Rates Directory"}</span>
@@ -489,15 +513,15 @@ export default function CurrenciesPage() {
 
       {/* Tab 1: Markets & Live Interactive Converter */}
       {activeTab === "markets" && (
-        <div className="space-y-6 animate-in fade-in">
+        <div className="space-y-6">
           {/* Featured 4 Spotlight Currency Pairs */}
           <div>
             <div className="flex items-center justify-between mb-3">
-              <h2 className="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-[var(--primary)]" />
-                <span>{t("featuredPairs")} ({viewBaseCurrency})</span>
+              <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
+                <TrendingUp className="h-4 w-4 text-primary-text" />
+                <span>{t("featuredPairs")} (<bdi dir="ltr">{viewBaseCurrency}</bdi>)</span>
               </h2>
-              <span className="text-xs text-gray-400 dark:text-gray-500">
+              <span className="text-xs text-muted-foreground">
                 {isArabic ? "انقر على أي بطاقة لعرض تفاصيلها" : "Click any card to analyze & trade"}
               </span>
             </div>
@@ -610,16 +634,16 @@ export default function CurrenciesPage() {
 
       {/* Tab: Full-Width Binance Live Candlestick & Ticker Station */}
       {activeTab === "binance" && selectedPair && (
-        <div className="space-y-6 animate-in fade-in">
+        <div className="space-y-6">
           {/* Pair quick selector pills */}
           <div className="afab-card p-5 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider flex items-center gap-1.5">
-                <Zap className="h-3.5 w-3.5 text-amber-400" />
+              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
+                <Zap className="h-3.5 w-3.5 text-warning" />
                 <span>{isArabic ? "اختر زوج التداول المباشر:" : "Select Live Ticker Pair:"}</span>
               </span>
-              <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="text-[11px] text-positive font-semibold flex items-center gap-1.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-positive motion-safe:animate-pulse" />
                 {isArabic ? "محرك الأسعار الحية نشط" : "Live WebStream Active"}
               </span>
             </div>
@@ -631,23 +655,23 @@ export default function CurrenciesPage() {
                     key={pair.symbol}
                     type="button"
                     onClick={() => setSelectedPair(pair)}
-                    className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-mono font-bold transition-all shrink-0 border ${
+                    className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-mono font-semibold tabular-nums transition-colors shrink-0 border ${
                       isSelected
-                        ? "bg-[var(--primary)] border-[var(--primary)] text-white shadow-sm shadow-[var(--primary)]/25"
-                        : "bg-gray-50/50 dark:bg-[#080c18] border-gray-200 dark:border-gray-800/60 text-gray-700 dark:text-gray-300 hover:border-[var(--primary)]/50"
+                        ? "bg-primary border-primary text-primary-foreground"
+                        : "bg-surface-subtle border-border text-text-secondary hover:border-primary/40"
                     }`}
                   >
-                    <span>{pair.symbol}</span>
+                    <bdi dir="ltr">{pair.symbol}</bdi>
                     <span
                       className={
                         isSelected
-                          ? "text-white/90 font-bold"
+                          ? "text-primary-foreground/90 font-semibold"
                           : pair.change24h >= 0
-                          ? "text-emerald-600 dark:text-emerald-400 font-bold"
-                          : "text-red-600 dark:text-red-400 font-bold"
+                          ? "text-positive font-semibold"
+                          : "text-negative font-semibold"
                       }
                     >
-                      {pair.rate.toFixed(4)}
+                      <bdi dir="ltr">{pair.rate.toFixed(4)}</bdi>
                     </span>
                   </button>
                 );
@@ -665,7 +689,7 @@ export default function CurrenciesPage() {
 
       {/* Tab 2: Invoice FX Risk & Sensitivity Simulator */}
       {activeTab === "risk" && (
-        <div className="animate-in fade-in space-y-6">
+        <div className="space-y-6">
           <FxInvoiceRiskSimulator
             baseCurrency={baseCurrency}
             marketPairs={marketPairs}
@@ -676,7 +700,7 @@ export default function CurrenciesPage() {
 
       {/* Tab 3: Target Rate Alerts */}
       {activeTab === "alerts" && (
-        <div className="animate-in fade-in space-y-6">
+        <div className="space-y-6">
           <FxRateAlerts
             pairs={marketPairs}
             baseCurrency={baseCurrency}
@@ -687,7 +711,7 @@ export default function CurrenciesPage() {
 
       {/* Tab 4: All Rates Reference Directory Table */}
       {activeTab === "directory" && (
-        <div className="afab-card overflow-hidden animate-in fade-in">
+        <div className="afab-card overflow-hidden">
           <div className="p-6 border-b border-gray-100 dark:border-gray-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h3 className="afab-card-title">

@@ -85,9 +85,9 @@ export function CurrencyMigrationModal({
   const count = preview?.transactionsCount ?? 0;
 
   return (
-    <div className="afab-overlay animate-in fade-in duration-200">
+    <div className="afab-overlay">
       <div 
-        className="afab-modal max-w-xl !p-0 transition-all duration-300"
+        className="afab-modal max-w-xl !p-0 transition-colors duration-200"
         role="dialog"
         aria-modal="true"
       >
@@ -136,41 +136,41 @@ export function CurrencyMigrationModal({
               {/* Currency Migration Flow Indicator */}
               <div className="afab-inset flex flex-wrap items-center justify-between gap-3 p-4">
                 <div className="flex flex-col">
-                  <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">From</span>
-                  <span className="text-xl font-bold text-gray-900 dark:text-white tracking-tight">{oldCurrency}</span>
+                  <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">From</span>
+                  <span className="text-xl font-mono font-semibold text-foreground tracking-tight tabular-nums"><bdi dir="ltr">{oldCurrency}</bdi></span>
                 </div>
                 <div className="flex flex-col items-center px-2">
-                  <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--primary)] text-white text-xs font-bold shadow-sm">
-                    <span>1 {oldCurrency} = {rate.toFixed(4)} {newCurrency}</span>
+                  <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary text-primary-foreground text-xs font-mono font-semibold tabular-nums">
+                    <bdi dir="ltr">1 {oldCurrency} = {rate.toFixed(4)} {newCurrency}</bdi>
                   </div>
-                  <span className="text-[10px] text-[var(--primary-hover)] dark:text-[var(--primary)] font-medium mt-1 flex items-center gap-1">
-                    <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  <span className="text-[10px] text-primary-text font-medium mt-1 flex items-center gap-1">
+                    <span className="inline-block h-1.5 w-1.5 rounded-full bg-positive motion-safe:animate-pulse" />
                     Live Market Rate
                   </span>
                 </div>
                 <div className="flex flex-col items-end">
-                  <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">To</span>
-                  <span className="text-xl font-bold text-[var(--primary-hover)] dark:text-[var(--primary)] tracking-tight">{newCurrency}</span>
+                  <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">To</span>
+                  <span className="text-xl font-mono font-semibold text-primary-text tracking-tight tabular-nums"><bdi dir="ltr">{newCurrency}</bdi></span>
                 </div>
               </div>
 
               {/* Balance Conversion Card */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="afab-inset p-3.5">
-                  <span className="text-xs text-gray-500 dark:text-gray-400 block mb-1">
+                  <span className="text-xs text-muted-foreground block mb-1">
                     {t("currentBalance")}
                   </span>
-                  <span className="text-lg font-bold text-gray-900 dark:text-white">
-                    {oldBalance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} {oldCurrency}
+                  <span className="text-lg font-mono font-semibold text-foreground tabular-nums">
+                    <bdi dir="ltr">{oldBalance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} {oldCurrency}</bdi>
                   </span>
                 </div>
 
-                <div className="p-3.5 rounded-2xl border border-[var(--primary)]/30 bg-[var(--primary)]/5 dark:bg-[var(--primary)]/10">
-                  <span className="text-xs text-[var(--primary-hover)] dark:text-[var(--primary)] font-medium block mb-1">
+                <div className="p-3.5 rounded-lg border border-primary/30 bg-primary-soft/50">
+                  <span className="text-xs text-primary-text font-medium block mb-1">
                     {t("projectedBalance")}
                   </span>
-                  <span className="text-lg font-bold text-[var(--primary-hover)] dark:text-[var(--primary)]">
-                    {projectedBalance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} {newCurrency}
+                  <span className="text-lg font-mono font-semibold text-primary-text tabular-nums">
+                    <bdi dir="ltr">{projectedBalance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} {newCurrency}</bdi>
                   </span>
                 </div>
               </div>
@@ -204,7 +204,7 @@ export function CurrencyMigrationModal({
         </div>
 
         {/* Modal Actions */}
-        <div className="flex flex-wrap items-center justify-end gap-3 border-t border-gray-100 dark:border-gray-800/60 px-6 py-4 bg-gray-50/50 dark:bg-[#080c18]">
+        <div className="flex flex-wrap items-center justify-end gap-3 border-t border-border px-6 py-4 bg-surface-subtle">
           <button
             type="button"
             onClick={onClose}

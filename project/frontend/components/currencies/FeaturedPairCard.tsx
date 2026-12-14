@@ -3,6 +3,7 @@
 import React, { useMemo } from "react";
 import { TrendingUp, TrendingDown } from "lucide-react";
 import { CurrencyPair } from "@/lib/api/currencies";
+import { chartSemantic } from "@/lib/design-tokens";
 
 interface FeaturedPairCardProps {
   pair: CurrencyPair;
@@ -60,67 +61,60 @@ export function FeaturedPairCard({
     return Math.min(Math.max(pos, 5), 95);
   }, [pair.rate, pair.high24h, pair.low24h]);
 
-  const strokeColor = isPositive ? "#10b981" : "#ef4444";
-  const gradientId = `spark_${pair.symbol.replace("/", "_")}_${isPositive ? "up" : "down"}`;
+  const strokeColor = isPositive ? chartSemantic.positive : chartSemantic.negative;
 
   return (
     <div
       onClick={() => onSelect && onSelect(pair)}
       className={`afab-card afab-card-hover group cursor-pointer p-5 relative overflow-hidden ${
         isSelected
-          ? "border-[var(--primary)] dark:border-[var(--primary)] ring-2 ring-[var(--primary)]/20"
+          ? "border-primary bg-primary-soft/30"
           : ""
       }`}
     >
       {/* Top Header: Pair symbol & 24h change badge */}
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
-          <span className="font-bold text-base text-gray-900 dark:text-white group-hover:text-[var(--primary)] transition-colors">
-            {pair.symbol}
+          <span className="font-mono font-semibold text-base text-foreground group-hover:text-primary-text transition-colors">
+            <bdi dir="ltr">{pair.symbol}</bdi>
           </span>
-          <span className="text-[10px] font-semibold text-gray-400 dark:text-gray-500 uppercase">
+          <span className="text-[10px] font-semibold text-muted-foreground uppercase">
             FX
           </span>
         </div>
 
         <div
-          className={`afab-badge ${
+          className={
             isPositive
-              ? "afab-badge-success"
-              : "afab-badge-danger"
-          }`}
+              ? "afab-badge-positive tabular-nums"
+              : "afab-badge-negative tabular-nums"
+          }
         >
           {isPositive ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
-          <span>{pair.change24h >= 0 ? "+" : ""}{pair.change24h.toFixed(2)}%</span>
+          <bdi dir="ltr">{pair.change24h >= 0 ? "+" : ""}{pair.change24h.toFixed(2)}%</bdi>
         </div>
       </div>
 
       {/* Middle: Spot Rate & Mini Sparkline */}
       <div className="flex items-baseline justify-between gap-3 my-2">
         <div>
-          <span className="text-xl sm:text-2xl font-bold text-gray-900 dark:text-white tracking-tight font-mono">
-            {pair.rate.toFixed(4)}
+          <span className="text-xl sm:text-2xl font-semibold text-foreground tracking-tight font-mono tabular-nums">
+            <bdi dir="ltr">{pair.rate.toFixed(4)}</bdi>
           </span>
-          <span className="text-[10px] text-gray-400 dark:text-gray-500 block font-medium">
-            1 {pair.base} = {pair.rate.toFixed(4)} {pair.target}
+          <span className="text-[10px] text-muted-foreground block font-mono tabular-nums">
+            <bdi dir="ltr">1 {pair.base} = {pair.rate.toFixed(4)} {pair.target}</bdi>
           </span>
         </div>
 
         {/* Mini SVG Sparkline */}
         <div className="w-[110px] h-[40px] shrink-0">
           <svg viewBox="0 0 120 45" className="w-full h-full overflow-visible">
-            <defs>
-              <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor={strokeColor} stopOpacity="0.28" />
-                <stop offset="100%" stopColor={strokeColor} stopOpacity="0.00" />
-              </linearGradient>
-            </defs>
-            <path d={areaData} fill={`url(#${gradientId})`} />
+            <path d={areaData} fill={strokeColor} fillOpacity={0.1} />
             <path
               d={pathData}
               fill="none"
               stroke={strokeColor}
-              strokeWidth="2"
+              strokeWidth="1.5"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
@@ -129,26 +123,26 @@ export function FeaturedPairCard({
       </div>
 
       {/* 24h Low / High Range Bar */}
-      <div className="pt-3 border-t border-gray-100 dark:border-gray-800/60 mt-2 space-y-1">
-        <div className="flex items-center justify-between text-[10px] text-gray-400 dark:text-gray-500 font-mono">
-          <span>L: {pair.low24h.toFixed(4)}</span>
-          <span>H: {pair.high24h.toFixed(4)}</span>
+      <div className="pt-3 border-t border-border mt-2 space-y-1">
+        <div className="flex items-center justify-between text-[10px] text-muted-foreground font-mono tabular-nums">
+          <span><bdi dir="ltr">L: {pair.low24h.toFixed(4)}</bdi></span>
+          <span><bdi dir="ltr">H: {pair.high24h.toFixed(4)}</bdi></span>
         </div>
-        <div className="h-1.5 w-full bg-gray-100 dark:bg-white/[0.06] rounded-full relative overflow-hidden">
+        <div className="h-1.5 w-full bg-surface-subtle rounded-full relative overflow-hidden">
           <div
             style={{ width: `${rangePercent}%` }}
             className={`h-full rounded-full transition-all duration-300 ${
-              isPositive ? "bg-emerald-500" : "bg-red-500"
+              isPositive ? "bg-positive" : "bg-negative"
             }`}
           />
         </div>
 
         {/* Quick action footer */}
         <div className="flex items-center justify-between pt-2">
-          <span className="text-[11px] font-semibold text-[var(--primary)] group-hover:underline">
+          <span className="text-[11px] font-semibold text-primary-text group-hover:underline">
             {isArabic ? "تحليل الرسم البياني ←" : "Analyze Chart →"}
           </span>
-          <span className="text-[10px] text-gray-400 dark:text-gray-500 font-medium">
+          <span className="text-[10px] text-muted-foreground font-medium">
             Spot FX
           </span>
         </div>
