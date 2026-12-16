@@ -98,10 +98,12 @@ class InvoiceLifecycleTest {
     @Test
     @DisplayName("Creating and issuing an unpaid invoice NEVER creates an Income Transaction")
     void creatingAndIssuingUnpaidInvoiceDoesNotAffectIncome() {
+        LocalDate issueDate = LocalDate.now().minusDays(5);
+        LocalDate dueDate = LocalDate.now().plusDays(25);
         when(currentBusinessService.getCurrentUser("lina@biz.tn")).thenReturn(ownerA);
         when(currentBusinessService.getCurrentBusiness("lina@biz.tn")).thenReturn(bizTnd);
         when(customerRepository.findActiveById(customerA.getId())).thenReturn(Optional.of(customerA));
-        when(invoiceNumberGenerator.nextInvoiceNumber(bizTnd.getId(), 2026)).thenReturn("INV-2026-0001");
+        when(invoiceNumberGenerator.nextInvoiceNumber(bizTnd.getId(), issueDate.getYear())).thenReturn("INV-2026-0001");
         when(invoiceRepository.save(any(Invoice.class))).thenAnswer(inv -> {
             Invoice i = inv.getArgument(0);
             if (i.getId() == null) i.setId(UUID.randomUUID());
@@ -116,8 +118,8 @@ class InvoiceLifecycleTest {
 
         CreateInvoiceRequest req = new CreateInvoiceRequest();
         req.setCustomerId(customerA.getId());
-        req.setIssueDate(LocalDate.of(2026, 11, 1));
-        req.setDueDate(LocalDate.of(2026, 11, 30));
+        req.setIssueDate(issueDate);
+        req.setDueDate(dueDate);
         req.setCurrency("EUR");
         req.setDiscountAmount(new BigDecimal("50.00"));
         req.setItems(List.of(line));
