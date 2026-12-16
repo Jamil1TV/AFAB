@@ -49,8 +49,9 @@ export default function AuthLayout({
 
           {/* Top Logo */}
           <Link href="/" className="flex items-center gap-3.5 relative z-20 shrink-0 w-fit">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-[#FAF9F6] p-1 overflow-hidden">
-              <img src="/assets/afab-logo-light.png" alt="AFAB Logo" className="h-full w-full object-contain" />
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-[#F7F9F8] dark:bg-[#111514] overflow-hidden">
+              <img src="/assets/afab-mark-light.png" alt="AFAB Logo" className="h-full w-full object-cover dark:hidden" />
+              <img src="/assets/afab-mark-dark.png" alt="AFAB Logo Dark" className="hidden h-full w-full object-cover dark:block" />
             </div>
             <div>
               <h2 className="text-xl font-bold text-[#FAF9F6] tracking-tight leading-none">AFAB</h2>
@@ -89,9 +90,9 @@ export default function AuthLayout({
           <div className="my-auto w-full flex flex-col items-center justify-center gap-6">
             {/* Mobile Logo */}
             <Link href="/" className="flex lg:hidden items-center gap-3 shrink-0">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-surface p-1 overflow-hidden">
-                <img src="/assets/afab-logo-light.png" alt="AFAB Logo" className="h-full w-full object-contain dark:hidden" />
-                <img src="/assets/afab-logo-dark.png" alt="AFAB Logo Dark" className="h-full w-full object-contain hidden dark:block" />
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-[#F7F9F8] dark:bg-[#111514] overflow-hidden">
+                <img src="/assets/afab-mark-light.png" alt="AFAB Logo" className="h-full w-full object-cover dark:hidden" />
+                <img src="/assets/afab-mark-dark.png" alt="AFAB Logo Dark" className="h-full w-full object-cover hidden dark:block" />
               </div>
               <h2 className="text-2xl font-bold text-foreground tracking-tight leading-none">AFAB</h2>
             </Link>

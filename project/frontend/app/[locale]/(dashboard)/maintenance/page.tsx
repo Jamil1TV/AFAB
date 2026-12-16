@@ -33,9 +33,9 @@ export default function MaintenancePage() {
 
                 {/* Header Branding */}
                 <div className="mb-10 flex flex-col items-center gap-3">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-surface p-1.5 overflow-hidden">
-                        <img src="/assets/afablogo.png" alt="AFAB Logo" className="h-full w-full object-contain dark:hidden" />
-                        <img src="/assets/afablogo_dark.png" alt="AFAB Logo Dark" className="h-full w-full object-contain hidden dark:block" />
+                    <div className="flex h-20 w-20 items-center justify-center rounded-2xl border border-border bg-[#F7F9F8] dark:bg-[#111514] overflow-hidden shadow-xs">
+                        <img src="/assets/afab-logo-light.png" alt="AFAB Logo" className="h-full w-full object-cover dark:hidden" />
+                        <img src="/assets/afab-logo-dark.png" alt="AFAB Logo Dark" className="h-full w-full object-cover hidden dark:block" />
                     </div>
                     <span className="inline-flex items-center rounded-full border border-border bg-surface-subtle px-3 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
                         503 · SCHEDULED MAINTENANCE

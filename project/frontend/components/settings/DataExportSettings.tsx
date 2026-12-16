@@ -539,16 +539,16 @@ export function DataExportSettings({
       {/* ── Top Header with Brand Logo Badge ── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
         <div className="flex items-center gap-3.5">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-surface p-1.5">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-[#F7F9F8] dark:bg-[#111514]">
             <img 
-              src="/assets/afab-logo-light.png" 
+              src="/assets/afab-mark-light.png" 
               alt="AFAB Logo" 
-              className="h-full w-full object-contain dark:hidden"
+              className="h-full w-full object-cover dark:hidden"
             />
             <img 
-              src="/assets/afab-logo-dark.png" 
+              src="/assets/afab-mark-dark.png" 
               alt="AFAB Logo Dark" 
-              className="h-full w-full object-contain hidden dark:block"
+              className="h-full w-full object-cover hidden dark:block"
             />
           </div>
           <div>

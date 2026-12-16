@@ -25,14 +25,14 @@ export function HeroSection() {
          ═══════════════════════════════════════════════════ */}
       <div className="relative z-20 flex items-center justify-between px-8 pt-6 pb-2 xl:px-10">
         <Link href="/" className="inline-flex items-center gap-3 group">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-surface">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-[#F7F9F8] dark:bg-[#111514]">
             <img
-              src="/assets/afab-logo-light.png"
+              src="/assets/afab-mark-light.png"
               alt="AFAB Logo"
               className="h-full w-full object-cover dark:hidden"
             />
             <img
-              src="/assets/afab-logo-dark.png"
+              src="/assets/afab-mark-dark.png"
               alt="AFAB Logo Dark"
               className="h-full w-full object-cover hidden dark:block"
             />

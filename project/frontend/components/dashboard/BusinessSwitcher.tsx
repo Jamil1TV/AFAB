@@ -251,14 +251,14 @@ export function BusinessSwitcher({ collapsed, profile }: BusinessSwitcherProps) 
       >
         <div className={`flex min-w-0 items-center overflow-hidden ${collapsed ? "justify-center" : "gap-2.5"}`}>
           {/* Official AFAB Logo (Light & Dark variants) */}
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-surface">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-[#F7F9F8] dark:bg-[#111514]">
             <img
-              src="/assets/afab-logo-light.png"
+              src="/assets/afab-mark-light.png"
               alt="AFAB Logo"
               className="h-full w-full object-cover dark:hidden"
             />
             <img
-              src="/assets/afab-logo-dark.png"
+              src="/assets/afab-mark-dark.png"
               alt="AFAB Logo Dark"
               className="hidden h-full w-full object-cover dark:block"
             />

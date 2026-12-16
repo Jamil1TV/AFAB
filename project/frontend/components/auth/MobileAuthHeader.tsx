@@ -20,14 +20,14 @@ export function MobileAuthHeader() {
     <div className="mb-8 flex w-full max-w-[440px] items-center justify-between lg:hidden">
       {/* Logo */}
       <Link href="/" className="flex items-center gap-3">
-        <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl border border-border bg-surface">
+        <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl border border-border bg-[#F7F9F8] dark:bg-[#111514]">
           <img
-            src="/assets/afab-logo-light.png"
+            src="/assets/afab-mark-light.png"
             alt="AFAB Logo"
             className="h-full w-full object-cover dark:hidden"
           />
           <img
-            src="/assets/afab-logo-dark.png"
+            src="/assets/afab-mark-dark.png"
             alt="AFAB Logo Dark"
             className="h-full w-full object-cover hidden dark:block"
           />

@@ -12,9 +12,9 @@ export function DashboardMockup() {
           {/* Brand */}
           <div className="flex items-center justify-between mb-6 bg-surface border border-border p-1.5 rounded-lg">
             <div className="flex items-center gap-1.5 overflow-hidden">
-              <div className="h-5 w-5 shrink-0 rounded-md overflow-hidden border border-border bg-surface flex items-center justify-center">
-                <img src="/assets/afab-logo-light.png" alt="AFAB Logo" className="h-full w-full object-cover dark:hidden" />
-                <img src="/assets/afab-logo-dark.png" alt="AFAB Logo Dark" className="h-full w-full object-cover hidden dark:block" />
+              <div className="h-5 w-5 shrink-0 rounded-md overflow-hidden border border-border bg-[#F7F9F8] dark:bg-[#111514] flex items-center justify-center">
+                <img src="/assets/afab-mark-light.png" alt="AFAB Logo" className="h-full w-full object-cover dark:hidden" />
+                <img src="/assets/afab-mark-dark.png" alt="AFAB Logo Dark" className="h-full w-full object-cover hidden dark:block" />
               </div>
               <div className="flex flex-col overflow-hidden">
                 <span className="truncate text-[9px] font-bold text-foreground">Acme Corp</span>

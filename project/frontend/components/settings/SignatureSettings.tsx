@@ -829,8 +829,8 @@ export function SignatureSettings({
             {/* Watermark badge */}
             <div className="flex items-center justify-between border-b border-[var(--paper-border)] pb-4">
               <div className="flex items-center gap-2.5">
-                <div className="h-8 w-8 rounded-lg border border-[var(--paper-border)] p-1 flex items-center justify-center bg-[var(--paper)]">
-                  <img src="/assets/afab-logo-light.png" alt="AFAB Logo" className="h-full w-full object-contain" />
+                <div className="h-8 w-8 rounded-lg border border-[var(--paper-border)] overflow-hidden flex items-center justify-center bg-[#F7F9F8]">
+                  <img src="/assets/afab-mark-light.png" alt="AFAB Logo" className="h-full w-full object-cover" />
                 </div>
                 <div>
                   <h4 className="text-xs font-bold text-[var(--paper-ink)]">

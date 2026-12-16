@@ -14,8 +14,9 @@ export function CTASection() {
 
             {/* Left — Icon + Text */}
             <div className="flex items-center gap-5 flex-1">
-              <div className="shrink-0 flex h-14 w-14 items-center justify-center rounded-xl border border-white/15 bg-[#FAF9F6] p-1.5 overflow-hidden">
-                <img src="/assets/afab-logo-light.png" alt="AFAB Logo" className="h-full w-full object-contain" />
+              <div className="shrink-0 flex h-14 w-14 items-center justify-center rounded-xl border border-white/15 bg-[#F7F9F8] dark:bg-[#111514] overflow-hidden">
+                <img src="/assets/afab-mark-light.png" alt="AFAB Logo" className="h-full w-full object-cover dark:hidden" />
+                <img src="/assets/afab-mark-dark.png" alt="AFAB Logo Dark" className="hidden h-full w-full object-cover dark:block" />
               </div>
 
               <div>
