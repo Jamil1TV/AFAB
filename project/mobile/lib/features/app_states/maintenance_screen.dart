@@ -5,7 +5,7 @@ import 'package:afab_mobile/shared/widgets/afab_button.dart';
 import 'package:afab_mobile/shared/widgets/afab_card.dart';
 import 'package:afab_mobile/shared/widgets/afab_status_badge.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -50,14 +50,17 @@ class _MaintenanceScreenState extends ConsumerState<MaintenanceScreen>
   Future<void> _checkHealth() async {
     setState(() => _checking = true);
     try {
-      final response = await ref.read(dioProvider).get<dynamic>(
+      final response = await ref
+          .read(dioProvider)
+          .get<dynamic>(
             '/health',
             options: Options(extra: const {'requireAuth': false}),
           );
       final data = response.data;
       final healthy = data is Map && data['status'] == 'UP';
-      final mailStatus =
-          data is Map && data['mail'] is Map ? data['mail']['status']?.toString() : null;
+      final mailStatus = data is Map && data['mail'] is Map
+          ? data['mail']['status']?.toString()
+          : null;
       if (!mounted) return;
       setState(() {
         _isHealthy = healthy;
@@ -157,9 +160,9 @@ class _MaintenanceScreenState extends ConsumerState<MaintenanceScreen>
                     Text(
                       l10n.maintenanceDesc,
                       textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: colors.textMuted,
-                          ),
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodyMedium?.copyWith(color: colors.textMuted),
                     ),
                     const SizedBox(height: 24),
                     AfabButton(

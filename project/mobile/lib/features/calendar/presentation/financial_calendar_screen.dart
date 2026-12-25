@@ -16,7 +16,7 @@ import 'package:afab_mobile/shared/widgets/afab_loader.dart';
 import 'package:afab_mobile/shared/widgets/analytics_charts.dart';
 import 'package:afab_mobile/shared/widgets/money_text.dart';
 import 'package:decimal/decimal.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat;
@@ -40,8 +40,9 @@ class FinancialCalendarScreen extends ConsumerWidget {
     final visibleMonth = ref.watch(visibleCalendarMonthProvider);
     final selectedIso = ref.watch(selectedCalendarDateProvider);
     final overlays = ref.watch(calendarOverlaysProvider);
-    final summaryAsync =
-        ref.watch(calendarMonthTransactionsProvider(visibleMonth));
+    final summaryAsync = ref.watch(
+      calendarMonthTransactionsProvider(visibleMonth),
+    );
     final dueInvoicesAsync = ref.watch(calendarDueInvoicesProvider);
     final recurringRunsAsync = ref.watch(calendarRecurringRunsProvider);
 
@@ -61,7 +62,8 @@ class FinancialCalendarScreen extends ConsumerWidget {
       }
     }
     final recByDate = <String, List<RecurringTransactionDto>>{};
-    for (final r in recurringRunsAsync.value ?? const <RecurringTransactionDto>[]) {
+    for (final r
+        in recurringRunsAsync.value ?? const <RecurringTransactionDto>[]) {
       final key = r.nextExecutionDate.length >= 10
           ? r.nextExecutionDate.substring(0, 10)
           : r.nextExecutionDate;
@@ -70,9 +72,9 @@ class FinancialCalendarScreen extends ConsumerWidget {
       }
     }
 
-    final monthLabel = DateFormat.yMMMM(locale == 'ar' ? 'ar' : 'en_US').format(
-      DateTime(visibleMonth.year, visibleMonth.month, 1),
-    );
+    final monthLabel = DateFormat.yMMMM(
+      locale == 'ar' ? 'ar' : 'en_US',
+    ).format(DateTime(visibleMonth.year, visibleMonth.month, 1));
 
     return Scaffold(
       body: LayoutBuilder(
@@ -99,7 +101,8 @@ class FinancialCalendarScreen extends ConsumerWidget {
                 dateFormat: dateFmt,
                 baseCurrency: baseCurrency,
                 isEditable: isEditable,
-                transactions: summaryAsync.value?.byDate[isoDate]?.transactions ??
+                transactions:
+                    summaryAsync.value?.byDate[isoDate]?.transactions ??
                     const [],
                 dueInvoices: dueByDate[isoDate] ?? const [],
                 recurringRuns: recByDate[isoDate] ?? const [],
@@ -115,12 +118,7 @@ class FinancialCalendarScreen extends ConsumerWidget {
               );
             },
             child: ListView(
-              padding: EdgeInsets.fromLTRB(
-                isExpanded ? 24 : 16,
-                16,
-                16,
-                32,
-              ),
+              padding: EdgeInsets.fromLTRB(isExpanded ? 24 : 16, 16, 16, 32),
               children: [
                 // Header
                 Wrap(
@@ -226,8 +224,9 @@ class FinancialCalendarScreen extends ConsumerWidget {
                                 textDirection: TextDirection.ltr,
                                 child: Text(
                                   monthLabel,
-                                  style:
-                                      Theme.of(context).textTheme.titleMedium,
+                                  style: Theme.of(
+                                    context,
+                                  ).textTheme.titleMedium,
                                 ),
                               ),
                               IconButton(
@@ -306,7 +305,11 @@ class FinancialCalendarScreen extends ConsumerWidget {
                           ),
                           child: Row(
                             children: [
-                              Icon(LucideIcons.info, size: 15, color: colors.info),
+                              Icon(
+                                LucideIcons.info,
+                                size: 15,
+                                color: colors.info,
+                              ),
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
@@ -348,9 +351,7 @@ class FinancialCalendarScreen extends ConsumerWidget {
                             padding: const EdgeInsets.only(bottom: 10),
                             child: Text(
                               l10n.calendarTruncatedNotice,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .bodySmall
+                              style: Theme.of(context).textTheme.bodySmall
                                   ?.copyWith(color: colors.warning),
                             ),
                           ),
@@ -435,21 +436,24 @@ class FinancialCalendarScreen extends ConsumerWidget {
                               GridView.builder(
                                 shrinkWrap: true,
                                 physics: const NeverScrollableScrollPhysics(),
-                                itemCount: visibleMonth.firstWeekdayOffset +
+                                itemCount:
+                                    visibleMonth.firstWeekdayOffset +
                                     visibleMonth.daysInMonth,
                                 gridDelegate:
                                     SliverGridDelegateWithFixedCrossAxisCount(
-                                  crossAxisCount: 7,
-                                  mainAxisSpacing: 4,
-                                  crossAxisSpacing: 4,
-                                  mainAxisExtent:
-                                      showInlineCellAmounts ? 74 : 56,
-                                ),
+                                      crossAxisCount: 7,
+                                      mainAxisSpacing: 4,
+                                      crossAxisSpacing: 4,
+                                      mainAxisExtent: showInlineCellAmounts
+                                          ? 74
+                                          : 56,
+                                    ),
                                 itemBuilder: (ctx, index) {
                                   if (index < visibleMonth.firstWeekdayOffset) {
                                     return const SizedBox.shrink();
                                   }
-                                  final day = index -
+                                  final day =
+                                      index -
                                       visibleMonth.firstWeekdayOffset +
                                       1;
                                   final iso = visibleMonth.dayIso(day);
@@ -458,7 +462,8 @@ class FinancialCalendarScreen extends ConsumerWidget {
                                   final dayRec = recByDate[iso] ?? const [];
                                   final isSelected = iso == selectedIso;
                                   final isToday = iso == todayIso;
-                                  final count = (metrics?.transactions.length ?? 0) +
+                                  final count =
+                                      (metrics?.transactions.length ?? 0) +
                                       dayDue.length +
                                       dayRec.length;
 
@@ -573,18 +578,18 @@ class _CalendarCountKpi extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: colors.textMuted,
-                  fontWeight: FontWeight.w600,
-                ),
+              color: colors.textMuted,
+              fontWeight: FontWeight.w600,
+            ),
           ),
           const SizedBox(height: 6),
           Directionality(
             textDirection: TextDirection.ltr,
             child: Text(
               '$count',
-              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w700),
             ),
           ),
           const SizedBox(height: 8),
@@ -649,8 +654,8 @@ class _CalendarDayCell extends StatelessWidget {
               color: isSelected
                   ? colors.primary
                   : (isToday
-                      ? colors.primary.withValues(alpha: 0.5)
-                      : colors.border),
+                        ? colors.primary.withValues(alpha: 0.5)
+                        : colors.border),
               width: isSelected ? 1.5 : 1.0,
             ),
           ),
@@ -670,15 +675,15 @@ class _CalendarDayCell extends StatelessWidget {
                           '$day',
                           maxLines: 1,
                           softWrap: false,
-                          style:
-                              Theme.of(context).textTheme.labelMedium?.copyWith(
-                                    fontWeight: isToday || isSelected
-                                        ? FontWeight.w800
-                                        : FontWeight.w600,
-                                    color: isToday || isSelected
-                                        ? colors.primary
-                                        : colors.textPrimary,
-                                  ),
+                          style: Theme.of(context).textTheme.labelMedium
+                              ?.copyWith(
+                                fontWeight: isToday || isSelected
+                                    ? FontWeight.w800
+                                    : FontWeight.w600,
+                                color: isToday || isSelected
+                                    ? colors.primary
+                                    : colors.textPrimary,
+                              ),
                         ),
                       ),
                     ),
@@ -698,7 +703,8 @@ class _CalendarDayCell extends StatelessWidget {
                         textDirection: TextDirection.ltr,
                         child: Text(
                           '$count',
-                          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          style: Theme.of(context).textTheme.labelSmall
+                              ?.copyWith(
                                 fontSize: 10,
                                 color: colors.primary,
                                 fontWeight: FontWeight.w700,
@@ -721,9 +727,7 @@ class _CalendarDayCell extends StatelessWidget {
                           amount: metrics!.completedIncome,
                           currency: currency,
                           showSign: true,
-                          style: Theme.of(context)
-                              .textTheme
-                              .labelSmall
+                          style: Theme.of(context).textTheme.labelSmall
                               ?.copyWith(fontSize: 10, color: colors.success),
                         ),
                       ),
@@ -735,9 +739,7 @@ class _CalendarDayCell extends StatelessWidget {
                           amount: -metrics!.completedExpense,
                           currency: currency,
                           showSign: true,
-                          style: Theme.of(context)
-                              .textTheme
-                              .labelSmall
+                          style: Theme.of(context).textTheme.labelSmall
                               ?.copyWith(fontSize: 10, color: colors.danger),
                         ),
                       ),

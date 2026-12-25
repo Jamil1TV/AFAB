@@ -25,8 +25,9 @@ class DashboardRepository {
     try {
       final res = await _dio.get<Map<String, dynamic>>(
         '/ai/pulse',
-        queryParameters:
-            (lang != null && lang.isNotEmpty) ? {'lang': lang} : null,
+        queryParameters: (lang != null && lang.isNotEmpty)
+            ? {'lang': lang}
+            : null,
       );
       return AiPulseDto.fromJson(res.data ?? const {});
     } on DioException catch (e) {

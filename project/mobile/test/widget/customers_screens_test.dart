@@ -13,31 +13,33 @@ import 'package:afab_mobile/features/customers/domain/customers_providers.dart';
 import 'package:afab_mobile/features/customers/presentation/customer_details_screen.dart';
 import 'package:afab_mobile/features/customers/presentation/customers_screen.dart';
 import 'package:afab_mobile/features/customers/presentation/widgets/add_edit_customer_sheet.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:decimal/decimal.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../helpers/widget_test_fonts.dart';
 
 class _AuthStub extends AuthNotifier {
   @override
   SessionState build() => const SessionState(
-        status: SessionStatus.authenticated,
-        user: UserProfile(
-          id: 'u-1',
-          firstName: 'Youssef',
-          lastName: 'Trabelsi',
-          email: 'youssef@carthage.tn',
-          emailVerified: true,
-          onboardingComplete: true,
-          businessId: 'biz-1',
-          businessName: 'Carthage Labs',
-          currency: 'TND',
-        ),
-      );
+    status: SessionStatus.authenticated,
+    user: UserProfile(
+      id: 'u-1',
+      firstName: 'Youssef',
+      lastName: 'Trabelsi',
+      email: 'youssef@carthage.tn',
+      emailVerified: true,
+      onboardingComplete: true,
+      businessId: 'biz-1',
+      businessName: 'Carthage Labs',
+      currency: 'TND',
+    ),
+  );
 }
 
 class _FakeCustomersRepo extends CustomersRepository {
@@ -182,8 +184,8 @@ Widget _wrap({
 }
 
 void main() {
-  setUpAll(() {
-    GoogleFonts.config.allowRuntimeFetching = false;
+  setUpAll(() async {
+    await configureWidgetTestFonts();
   });
 
   group('Customers screens widget tests', () {
@@ -195,94 +197,98 @@ void main() {
     });
 
     testWidgets(
-        'CustomersScreen renders cleanly on phone Light EN and tablet Dark AR RTL without bulk checkboxes',
-        (tester) async {
-      final repo = _FakeCustomersRepo();
-      _setViewport(tester, const Size(390, 844));
+      'CustomersScreen renders cleanly on phone Light EN and tablet Dark AR RTL without bulk checkboxes',
+      (tester) async {
+        final repo = _FakeCustomersRepo();
+        _setViewport(tester, const Size(390, 844));
 
-      await tester.pumpWidget(
-        _wrap(prefs: prefs, repo: repo, child: const CustomersScreen()),
-      );
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          _wrap(prefs: prefs, repo: repo, child: const CustomersScreen()),
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.text('Amine Ben Salem'), findsAtLeastNWidgets(1));
-      expect(find.byType(Checkbox), findsNothing);
-      expect(tester.takeException(), isNull);
+        expect(find.text('Amine Ben Salem'), findsAtLeastNWidgets(1));
+        expect(find.byType(Checkbox), findsNothing);
+        expect(tester.takeException(), isNull);
 
-      _setViewport(tester, const Size(1024, 768));
-      await tester.pumpWidget(
-        _wrap(
-          prefs: prefs,
-          repo: repo,
-          locale: const Locale('ar'),
-          brightness: Brightness.dark,
-          child: const CustomersScreen(),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull);
-    });
+        _setViewport(tester, const Size(1024, 768));
+        await tester.pumpWidget(
+          _wrap(
+            prefs: prefs,
+            repo: repo,
+            locale: const Locale('ar'),
+            brightness: Brightness.dark,
+            child: const CustomersScreen(),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      },
+    );
 
     testWidgets(
-        'CustomerDetailsScreen fetches GET /{id}, shows Sent status, and omits null paymentMethod',
-        (tester) async {
-      final repo = _FakeCustomersRepo();
-      _setViewport(tester, const Size(390, 844));
+      'CustomerDetailsScreen fetches GET /{id}, shows Sent status, and omits null paymentMethod',
+      (tester) async {
+        final repo = _FakeCustomersRepo();
+        _setViewport(tester, const Size(390, 844));
 
-      await tester.pumpWidget(
-        _wrap(
-          prefs: prefs,
-          repo: repo,
-          child: const CustomerDetailsScreen(customerId: 'cust-1'),
-        ),
-      );
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          _wrap(
+            prefs: prefs,
+            repo: repo,
+            child: const CustomerDetailsScreen(customerId: 'cust-1'),
+          ),
+        );
+        await tester.pumpAndSettle();
 
-      expect(repo.getByIdCalls, 1);
-      expect(find.text('Carthage Tech'), findsOneWidget);
-      expect(find.text('Sent'), findsOneWidget);
-      // Must NOT fake 'Bank Transfer' when paymentMethod is null.
-      expect(find.textContaining('Bank Transfer'), findsNothing);
-      expect(tester.takeException(), isNull);
-    });
+        expect(repo.getByIdCalls, 1);
+        expect(find.text('Carthage Tech'), findsOneWidget);
+        expect(find.text('Sent'), findsOneWidget);
+        // Must NOT fake 'Bank Transfer' when paymentMethod is null.
+        expect(find.textContaining('Bank Transfer'), findsNothing);
+        expect(tester.takeException(), isNull);
+      },
+    );
 
-    testWidgets('AddEditCustomerSheet exposes companyName and submits payload',
-        (tester) async {
-      final repo = _FakeCustomersRepo();
-      _setViewport(tester, const Size(390, 844));
+    testWidgets(
+      'AddEditCustomerSheet exposes companyName and submits payload',
+      (tester) async {
+        final repo = _FakeCustomersRepo();
+        _setViewport(tester, const Size(390, 844));
 
-      await tester.pumpWidget(
-        _wrap(
-          prefs: prefs,
-          repo: repo,
-          child: Builder(
-            builder: (ctx) => Scaffold(
-              body: ElevatedButton(
-                onPressed: () => showAddEditCustomerSheet(ctx),
-                child: const Text('Open Customer Sheet'),
+        await tester.pumpWidget(
+          _wrap(
+            prefs: prefs,
+            repo: repo,
+            child: Builder(
+              builder: (ctx) => Scaffold(
+                body: ElevatedButton(
+                  onPressed: () => showAddEditCustomerSheet(ctx),
+                  child: const Text('Open Customer Sheet'),
+                ),
               ),
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Open Customer Sheet'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.text('Open Customer Sheet'));
+        await tester.pumpAndSettle();
 
-      expect(find.text('Company Name'), findsOneWidget);
-      final inputs = find.byType(TextFormField);
-      await tester.enterText(inputs.at(0), 'Leila Mansour');
-      await tester.enterText(inputs.at(1), 'Tunis Digital');
+        expect(find.text('Company Name'), findsOneWidget);
+        final inputs = find.byType(TextFormField);
+        await tester.enterText(inputs.at(0), 'Leila Mansour');
+        await tester.enterText(inputs.at(1), 'Tunis Digital');
 
-      final saveBtn = find.text('Save');
-      await tester.ensureVisible(saveBtn);
-      await tester.tap(saveBtn);
-      await tester.pumpAndSettle();
+        final saveBtn = find.text('Save');
+        await tester.ensureVisible(saveBtn);
+        await tester.tap(saveBtn);
+        await tester.pumpAndSettle();
 
-      expect(repo.lastCreated?.name, 'Leila Mansour');
-      expect(repo.lastCreated?.companyName, 'Tunis Digital');
-      expect(tester.takeException(), isNull);
-    });
+        expect(repo.lastCreated?.name, 'Leila Mansour');
+        expect(repo.lastCreated?.companyName, 'Tunis Digital');
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 }

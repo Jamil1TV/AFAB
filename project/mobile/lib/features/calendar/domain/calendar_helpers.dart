@@ -1,6 +1,6 @@
 import 'package:afab_mobile/features/transactions/data/transaction_dtos.dart';
 import 'package:decimal/decimal.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 @immutable
 class CalendarMonth {
@@ -21,7 +21,8 @@ class CalendarMonth {
 
   String get firstDayIso => '$monthKey-01';
 
-  String get lastDayIso => '$monthKey-${daysInMonth.toString().padLeft(2, '0')}';
+  String get lastDayIso =>
+      '$monthKey-${daysInMonth.toString().padLeft(2, '0')}';
 
   String dayIso(int day) => '$monthKey-${day.toString().padLeft(2, '0')}';
 
@@ -49,8 +50,8 @@ class CalendarDayMetrics {
     Decimal? completedIncome,
     Decimal? completedExpense,
     this.pendingCount = 0,
-  })  : completedIncome = completedIncome ?? Decimal.zero,
-        completedExpense = completedExpense ?? Decimal.zero;
+  }) : completedIncome = completedIncome ?? Decimal.zero,
+       completedExpense = completedExpense ?? Decimal.zero;
 
   final String isoDate;
   final List<TransactionDto> transactions;

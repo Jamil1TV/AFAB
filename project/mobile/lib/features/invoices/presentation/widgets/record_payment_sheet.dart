@@ -17,7 +17,7 @@ import 'package:afab_mobile/shared/widgets/afab_text_field.dart';
 import 'package:afab_mobile/shared/widgets/afab_toast.dart';
 import 'package:afab_mobile/shared/widgets/money_text.dart';
 import 'package:decimal/decimal.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -41,10 +41,7 @@ Future<PaymentDto?> showRecordPaymentSheet(
           constraints: const BoxConstraints(maxWidth: 480, maxHeight: 720),
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),
-            child: _RecordPaymentForm(
-              invoice: invoice,
-              showDialogHeader: true,
-            ),
+            child: _RecordPaymentForm(invoice: invoice, showDialogHeader: true),
           ),
         ),
       ),
@@ -61,10 +58,8 @@ Future<PaymentDto?> showRecordPaymentSheet(
         currency: invoice.currency,
       ),
     ),
-    builder: (ctx) => _RecordPaymentForm(
-      invoice: invoice,
-      showDialogHeader: false,
-    ),
+    builder: (ctx) =>
+        _RecordPaymentForm(invoice: invoice, showDialogHeader: false),
   );
 }
 
@@ -121,8 +116,8 @@ class _RecordPaymentFormState extends ConsumerState<_RecordPaymentForm> {
     final full = widget.invoice.outstandingBalance;
     final target = half
         ? (full / Decimal.fromInt(2))
-            .toDecimal(scaleOnInfinitePrecision: decimals + 4)
-            .round(scale: decimals)
+              .toDecimal(scaleOnInfinitePrecision: decimals + 4)
+              .round(scale: decimals)
         : full.round(scale: decimals);
     final clamped = target > full ? full : target;
     _amountCtrl.text = clamped.toStringAsFixed(decimals);
@@ -212,7 +207,8 @@ class _RecordPaymentFormState extends ConsumerState<_RecordPaymentForm> {
     final l10n = context.l10n;
     final colors = context.afabColors;
     final biz = ref.watch(activeBusinessProvider);
-    final baseCurrency = (biz?.currency ?? widget.invoice.currency).toUpperCase();
+    final baseCurrency = (biz?.currency ?? widget.invoice.currency)
+        .toUpperCase();
     final isCrossCurrency =
         widget.invoice.currency.toUpperCase() != baseCurrency;
     final dateFmt = biz?.dateFormat ?? 'YYYY-MM-DD';
@@ -220,7 +216,8 @@ class _RecordPaymentFormState extends ConsumerState<_RecordPaymentForm> {
 
     final parsedAmount = InvoiceCalculator.parseNormalized(_amountCtrl.text);
     final parsedRate = InvoiceCalculator.parseNormalized(_rateCtrl.text);
-    final convertedPreview = (isCrossCurrency &&
+    final convertedPreview =
+        (isCrossCurrency &&
             parsedAmount != null &&
             parsedRate != null &&
             parsedRate > Decimal.zero)
@@ -285,9 +282,9 @@ class _RecordPaymentFormState extends ConsumerState<_RecordPaymentForm> {
                 Expanded(
                   child: Text(
                     l10n.paymentLedgerNotice,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: colors.textPrimary,
-                        ),
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodySmall?.copyWith(color: colors.textPrimary),
                   ),
                 ),
               ],
@@ -308,10 +305,9 @@ class _RecordPaymentFormState extends ConsumerState<_RecordPaymentForm> {
                 children: [
                   Text(
                     _errorMessage!,
-                    style: Theme.of(context)
-                        .textTheme
-                        .bodySmall
-                        ?.copyWith(color: colors.danger),
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodySmall?.copyWith(color: colors.danger),
                   ),
                   if (_statusConflict) ...[
                     const SizedBox(height: 8),
@@ -415,13 +411,22 @@ class _RecordPaymentFormState extends ConsumerState<_RecordPaymentForm> {
                       value: 'BANK_TRANSFER',
                       child: Text(l10n.txMethodBankTransfer),
                     ),
-                    DropdownMenuItem(value: 'CARD', child: Text(l10n.txMethodCard)),
+                    DropdownMenuItem(
+                      value: 'CARD',
+                      child: Text(l10n.txMethodCard),
+                    ),
                     DropdownMenuItem(
                       value: 'CREDIT_CARD',
                       child: Text(l10n.txMethodCreditCard),
                     ),
-                    DropdownMenuItem(value: 'CASH', child: Text(l10n.txMethodCash)),
-                    DropdownMenuItem(value: 'OTHER', child: Text(l10n.txMethodOther)),
+                    DropdownMenuItem(
+                      value: 'CASH',
+                      child: Text(l10n.txMethodCash),
+                    ),
+                    DropdownMenuItem(
+                      value: 'OTHER',
+                      child: Text(l10n.txMethodOther),
+                    ),
                   ],
                   onChanged: (v) {
                     if (v != null) setState(() => _paymentMethod = v);
@@ -437,8 +442,9 @@ class _RecordPaymentFormState extends ConsumerState<_RecordPaymentForm> {
               label: l10n.paymentFxLabel(widget.invoice.currency, baseCurrency),
               controller: _rateCtrl,
               forceLtr: true,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               onChanged: (_) => setState(() {}),
               validator: (v) {
                 final t = v?.trim() ?? '';
@@ -465,14 +471,17 @@ class _RecordPaymentFormState extends ConsumerState<_RecordPaymentForm> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(baseCurrency, style: Theme.of(context).textTheme.labelSmall),
+                    Text(
+                      baseCurrency,
+                      style: Theme.of(context).textTheme.labelSmall,
+                    ),
                     MoneyText(
                       amount: convertedPreview,
                       currency: baseCurrency,
                       style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                            color: colors.success,
-                            fontWeight: FontWeight.w700,
-                          ),
+                        color: colors.success,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ],
                 ),

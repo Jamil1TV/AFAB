@@ -6,7 +6,7 @@ import 'package:afab_mobile/shared/widgets/afab_bottom_sheet.dart';
 import 'package:afab_mobile/shared/widgets/afab_button.dart';
 import 'package:afab_mobile/shared/widgets/afab_card.dart';
 import 'package:afab_mobile/shared/widgets/afab_status_badge.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -90,9 +90,9 @@ class AiModelStatusBadge extends ConsumerWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: fg,
-                          fontWeight: FontWeight.w700,
-                        ),
+                      color: fg,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ),
@@ -183,8 +183,8 @@ class _AiModelHealthBody extends ConsumerWidget {
                 statusText: h == null
                     ? l10n.aiLiveChecking
                     : (h.ollamaReachable
-                        ? '${l10n.aiLiveOnline} (${h.latencyMs}ms)'
-                        : l10n.aiLiveOffline),
+                          ? '${l10n.aiLiveOnline} (${h.latencyMs}ms)'
+                          : l10n.aiLiveOffline),
                 ok: h?.ollamaReachable ?? false,
               ),
               Divider(height: 18, color: colors.border),
@@ -194,10 +194,10 @@ class _AiModelHealthBody extends ConsumerWidget {
                 statusText: h == null
                     ? l10n.aiLiveChecking
                     : (!h.chatModelReady
-                        ? l10n.aiLiveMissing
-                        : (h.chatModelLoaded
-                            ? l10n.aiLiveHotInGpu
-                            : l10n.aiLiveColdShort)),
+                          ? l10n.aiLiveMissing
+                          : (h.chatModelLoaded
+                                ? l10n.aiLiveHotInGpu
+                                : l10n.aiLiveColdShort)),
                 ok: h?.chatModelReady ?? false,
               ),
               Divider(height: 18, color: colors.border),
@@ -207,8 +207,8 @@ class _AiModelHealthBody extends ConsumerWidget {
                 statusText: h == null
                     ? l10n.aiLiveChecking
                     : (h.embedModelReady
-                        ? l10n.aiLiveReadyShort
-                        : l10n.aiLiveMissing),
+                          ? l10n.aiLiveReadyShort
+                          : l10n.aiLiveMissing),
                 ok: h?.embedModelReady ?? false,
               ),
             ],
@@ -226,14 +226,15 @@ class _AiModelHealthBody extends ConsumerWidget {
               ),
             ),
             AfabButton(
-              label:
-                  state.checking ? l10n.aiLiveChecking : l10n.aiLiveCheckNow,
+              label: state.checking ? l10n.aiLiveChecking : l10n.aiLiveCheckNow,
               icon: LucideIcons.refreshCw,
               compact: true,
               isLoading: state.checking,
               onPressed: state.checking
                   ? null
-                  : () => ref.read(aiHealthProvider.notifier).checkNow(fresh: true),
+                  : () => ref
+                        .read(aiHealthProvider.notifier)
+                        .checkNow(fresh: true),
             ),
           ],
         ),

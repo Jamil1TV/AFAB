@@ -14,7 +14,7 @@ import 'package:afab_mobile/shared/widgets/afab_card.dart';
 import 'package:afab_mobile/shared/widgets/afab_status_badge.dart';
 import 'package:afab_mobile/shared/widgets/afab_toast.dart';
 import 'package:afab_mobile/shared/widgets/money_text.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat;
@@ -39,7 +39,8 @@ class CopilotMessageBubble extends StatefulWidget {
   final bool isLatestAssistant;
   final bool canRegenerate;
   final VoidCallback? onRegenerate;
-  final void Function(String messageId, AiActionDraftDto updated)? onDraftUpdated;
+  final void Function(String messageId, AiActionDraftDto updated)?
+  onDraftUpdated;
   final ValueChanged<String>? onEvidenceNavigate;
   final Future<void> Function(String rating, String? reason)? onFeedback;
 
@@ -73,14 +74,13 @@ class _CopilotMessageBubbleState extends State<CopilotMessageBubble> {
         ..writeln()
         ..writeln('## ${l10n.aiEvidenceTitle}');
       for (final ev in msg.evidence) {
-        buf.writeln('- **${ev.title}** (${ev.type})${ev.subtitle != null ? ': ${ev.subtitle}' : ''}');
+        buf.writeln(
+          '- **${ev.title}** (${ev.type})${ev.subtitle != null ? ': ${ev.subtitle}' : ''}',
+        );
       }
     }
     await SharePlus.instance.share(
-      ShareParams(
-        text: buf.toString(),
-        subject: l10n.aiCopilotName,
-      ),
+      ShareParams(text: buf.toString(), subject: l10n.aiCopilotName),
     );
   }
 
@@ -173,14 +173,14 @@ class _CopilotMessageBubbleState extends State<CopilotMessageBubble> {
                           textDirection: msgDir,
                           child: SelectableText(
                             msg.content,
-                            style:
-                                Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                      color: colors.isDark
-                                          ? Colors.white.withValues(alpha: 0.94)
-                                          : colors.textPrimary,
-                                      fontSize: 15.5,
-                                      height: 1.45,
-                                    ),
+                            style: Theme.of(context).textTheme.bodyMedium
+                                ?.copyWith(
+                                  color: colors.isDark
+                                      ? Colors.white.withValues(alpha: 0.94)
+                                      : colors.textPrimary,
+                                  fontSize: 15.5,
+                                  height: 1.45,
+                                ),
                           ),
                         ),
                       ),
@@ -197,8 +197,8 @@ class _CopilotMessageBubbleState extends State<CopilotMessageBubble> {
     final latencyStr = (msg.latencyMs != null && msg.latencyMs! > 0)
         ? '${(msg.latencyMs! / 1000).toStringAsFixed(1)}s'
         : null;
-    final hasDetails = (msg.modelId != null && msg.modelId!.isNotEmpty) ||
-        msg.totalTokens > 0;
+    final hasDetails =
+        (msg.modelId != null && msg.modelId!.isNotEmpty) || msg.totalTokens > 0;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(2, 0, 2, 20),
@@ -216,10 +216,10 @@ class _CopilotMessageBubbleState extends State<CopilotMessageBubble> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w600,
-                        color: colors.textMuted,
-                      ),
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w600,
+                    color: colors.textMuted,
+                  ),
                 ),
               ),
               if (msg.reasoningMode.toLowerCase() == 'deep') ...[
@@ -236,9 +236,9 @@ class _CopilotMessageBubbleState extends State<CopilotMessageBubble> {
                   child: Text(
                     timeStr,
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          fontSize: 11.5,
-                          color: colors.textMuted,
-                        ),
+                      fontSize: 11.5,
+                      color: colors.textMuted,
+                    ),
                   ),
                 ),
             ],
@@ -249,24 +249,19 @@ class _CopilotMessageBubbleState extends State<CopilotMessageBubble> {
               msg.thinkingContent!.trim().isNotEmpty) ...[
             const SizedBox(height: 8),
             InkWell(
-              onTap: () =>
-                  setState(() => _thoughtExpanded = !_thoughtExpanded),
+              onTap: () => setState(() => _thoughtExpanded = !_thoughtExpanded),
               borderRadius: BorderRadius.circular(8),
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4),
                 child: Row(
                   children: [
-                    Icon(
-                      LucideIcons.brain,
-                      size: 14,
-                      color: colors.primary,
-                    ),
+                    Icon(LucideIcons.brain, size: 14, color: colors.primary),
                     const SizedBox(width: 6),
                     Text(
                       l10n.aiReasoningTrace,
-                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                            color: colors.primary,
-                          ),
+                      style: Theme.of(
+                        context,
+                      ).textTheme.labelMedium?.copyWith(color: colors.primary),
                     ),
                     const Spacer(),
                     Icon(
@@ -324,9 +319,7 @@ class _CopilotMessageBubbleState extends State<CopilotMessageBubble> {
                             localizedToolLabel(l10n, tool),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context)
-                                .textTheme
-                                .labelSmall
+                            style: Theme.of(context).textTheme.labelSmall
                                 ?.copyWith(
                                   color: colors.success,
                                   fontWeight: FontWeight.w600,
@@ -409,8 +402,10 @@ class _CopilotMessageBubbleState extends State<CopilotMessageBubble> {
             children: [
               IconButton(
                 tooltip: _copied ? l10n.aiCopied : l10n.aiCopy,
-                constraints:
-                    const BoxConstraints.tightFor(width: 32, height: 32),
+                constraints: const BoxConstraints.tightFor(
+                  width: 32,
+                  height: 32,
+                ),
                 padding: EdgeInsets.zero,
                 onPressed: _copyMessage,
                 icon: Icon(
@@ -424,8 +419,10 @@ class _CopilotMessageBubbleState extends State<CopilotMessageBubble> {
                   widget.onRegenerate != null)
                 IconButton(
                   tooltip: l10n.aiRegenerate,
-                  constraints:
-                      const BoxConstraints.tightFor(width: 32, height: 32),
+                  constraints: const BoxConstraints.tightFor(
+                    width: 32,
+                    height: 32,
+                  ),
                   padding: EdgeInsets.zero,
                   onPressed: widget.onRegenerate,
                   icon: Icon(
@@ -437,8 +434,10 @@ class _CopilotMessageBubbleState extends State<CopilotMessageBubble> {
               if (widget.onFeedback != null && !widget.isReadOnly) ...[
                 IconButton(
                   tooltip: l10n.aiFeedbackHelpful,
-                  constraints:
-                      const BoxConstraints.tightFor(width: 32, height: 32),
+                  constraints: const BoxConstraints.tightFor(
+                    width: 32,
+                    height: 32,
+                  ),
                   padding: EdgeInsets.zero,
                   onPressed: _submittingFeedback
                       ? null
@@ -453,8 +452,10 @@ class _CopilotMessageBubbleState extends State<CopilotMessageBubble> {
                 ),
                 IconButton(
                   tooltip: l10n.aiFeedbackNotHelpful,
-                  constraints:
-                      const BoxConstraints.tightFor(width: 32, height: 32),
+                  constraints: const BoxConstraints.tightFor(
+                    width: 32,
+                    height: 32,
+                  ),
                   padding: EdgeInsets.zero,
                   onPressed: _submittingFeedback
                       ? null
@@ -477,8 +478,10 @@ class _CopilotMessageBubbleState extends State<CopilotMessageBubble> {
               ],
               IconButton(
                 tooltip: l10n.aiShareBrief,
-                constraints:
-                    const BoxConstraints.tightFor(width: 32, height: 32),
+                constraints: const BoxConstraints.tightFor(
+                  width: 32,
+                  height: 32,
+                ),
                 padding: EdgeInsets.zero,
                 onPressed: _shareBrief,
                 icon: Icon(
@@ -494,8 +497,10 @@ class _CopilotMessageBubbleState extends State<CopilotMessageBubble> {
                   onTap: () =>
                       setState(() => _detailsExpanded = !_detailsExpanded),
                   child: Padding(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 4,
+                    ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -512,9 +517,7 @@ class _CopilotMessageBubbleState extends State<CopilotMessageBubble> {
                             textDirection: TextDirection.ltr,
                             child: Text(
                               latencyStr,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .labelSmall
+                              style: Theme.of(context).textTheme.labelSmall
                                   ?.copyWith(
                                     fontSize: 11.5,
                                     color: _detailsExpanded
@@ -590,9 +593,9 @@ class _CopilotMessageBubbleState extends State<CopilotMessageBubble> {
                     msg.dataCoverage == 'RAG_GROUNDED'
                         ? l10n.aiCoverageRag
                         : l10n.aiCoveragePartial,
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: colors.textMuted,
-                        ),
+                    style: Theme.of(
+                      context,
+                    ).textTheme.labelSmall?.copyWith(color: colors.textMuted),
                   ),
                 ],
               ),
@@ -611,17 +614,17 @@ class _CopilotMessageBubbleState extends State<CopilotMessageBubble> {
     return switch (draft.actionType) {
       'PAYMENT_REMINDER' => CopilotReminderCard(draft: draft),
       'SAVE_MEMORY' => CopilotMemoryProposalCard(
-          messageId: widget.message.id,
-          draft: draft,
-          isReadOnly: widget.isReadOnly,
-          onUpdated: handleUpdated,
-        ),
+        messageId: widget.message.id,
+        draft: draft,
+        isReadOnly: widget.isReadOnly,
+        onUpdated: handleUpdated,
+      ),
       _ => CopilotActionDraftCard(
-          messageId: widget.message.id,
-          draft: draft,
-          isReadOnly: widget.isReadOnly,
-          onUpdated: handleUpdated,
-        ),
+        messageId: widget.message.id,
+        draft: draft,
+        isReadOnly: widget.isReadOnly,
+        onUpdated: handleUpdated,
+      ),
     };
   }
 
@@ -669,10 +672,10 @@ class _CopilotMessageBubbleState extends State<CopilotMessageBubble> {
                     child: Text(
                       ev.type,
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            fontSize: 10,
-                            color: tint,
-                            fontWeight: FontWeight.w700,
-                          ),
+                        fontSize: 10,
+                        color: tint,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                   const Spacer(),
@@ -681,8 +684,8 @@ class _CopilotMessageBubbleState extends State<CopilotMessageBubble> {
                       amount: ev.amount!,
                       currency: ev.currency ?? 'USD',
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                 ],
               ),

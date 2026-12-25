@@ -20,7 +20,7 @@ import 'package:afab_mobile/shared/widgets/afab_card.dart';
 import 'package:afab_mobile/shared/widgets/afab_loader.dart';
 import 'package:afab_mobile/shared/widgets/afab_status_badge.dart';
 import 'package:afab_mobile/shared/widgets/afab_toast.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -70,8 +70,9 @@ class _AccountDeletionFlowScreenState
       _preflightError = null;
     });
     try {
-      final res =
-          await ref.read(settingsRepositoryProvider).getDeletionPreflight();
+      final res = await ref
+          .read(settingsRepositoryProvider)
+          .getDeletionPreflight();
       if (!mounted) return;
       setState(() {
         _preflight = res;
@@ -94,11 +95,11 @@ class _AccountDeletionFlowScreenState
       final dir = await getTemporaryDirectory();
       final today = AfabDateFormatter.formatDateTime(DateTime.now());
       final file = File('${dir.path}/afab-account-export-$today.json');
-      await file.writeAsString(const JsonEncoder.withIndent('  ').convert(data));
+      await file.writeAsString(
+        const JsonEncoder.withIndent('  ').convert(data),
+      );
       await SharePlus.instance.share(
-        ShareParams(
-          files: [XFile(file.path, mimeType: 'application/json')],
-        ),
+        ShareParams(files: [XFile(file.path, mimeType: 'application/json')]),
       );
       final summary =
           (data['summary'] as Map?)?.cast<String, dynamic>() ?? const {};
@@ -241,8 +242,8 @@ class _AccountDeletionFlowScreenState
     final email = user?.email ?? '';
     final fullName = user?.fullName ?? 'Account';
     final expectedPhrase = 'delete $email';
-    final isPhraseMatch = _confirmCtrl.text.trim().toLowerCase() ==
-        expectedPhrase.toLowerCase();
+    final isPhraseMatch =
+        _confirmCtrl.text.trim().toLowerCase() == expectedPhrase.toLowerCase();
 
     final body = SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
@@ -268,8 +269,9 @@ class _AccountDeletionFlowScreenState
                         children: [
                           CircleAvatar(
                             radius: 26,
-                            backgroundColor:
-                                colors.primary.withValues(alpha: 0.14),
+                            backgroundColor: colors.primary.withValues(
+                              alpha: 0.14,
+                            ),
                             child: Text(
                               user.initials,
                               style: TextStyle(
@@ -311,9 +313,7 @@ class _AccountDeletionFlowScreenState
                                 user.email,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .bodySmall
+                                style: Theme.of(context).textTheme.bodySmall
                                     ?.copyWith(fontFamily: 'monospace'),
                               ),
                             ),
@@ -367,9 +367,7 @@ class _AccountDeletionFlowScreenState
                                   _exportDone!.transactions,
                                   _exportDone!.businesses,
                                 ),
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .bodySmall
+                                style: Theme.of(context).textTheme.bodySmall
                                     ?.copyWith(color: colors.success),
                               ),
                               const SizedBox(height: 6),
@@ -429,9 +427,7 @@ class _AccountDeletionFlowScreenState
                             Expanded(
                               child: Text(
                                 l10n.deleteAccountWarningBanner,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .labelLarge
+                                style: Theme.of(context).textTheme.labelLarge
                                     ?.copyWith(color: colors.warning),
                               ),
                             ),
@@ -449,9 +445,9 @@ class _AccountDeletionFlowScreenState
                       const SizedBox(height: 14),
                       Text(
                         l10n.deleteAccountIrreversible,
-                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                              color: colors.danger,
-                            ),
+                        style: Theme.of(
+                          context,
+                        ).textTheme.labelLarge?.copyWith(color: colors.danger),
                       ),
                       const SizedBox(height: 18),
                       AfabButton(
@@ -513,10 +509,8 @@ class _AccountDeletionFlowScreenState
                             isEditable: editabilityMap[b.businessId] ?? true,
                             busy: _resolvingBizId == b.businessId,
                             onArchive: () => _archiveBlockingBusiness(b),
-                            onTransfer: () => _openTransferOwnership(
-                              b,
-                              user?.id ?? '',
-                            ),
+                            onTransfer: () =>
+                                _openTransferOwnership(b, user?.id ?? ''),
                             onManageAlloc: _openManageAllocations,
                           ),
                           const SizedBox(height: 10),
@@ -552,8 +546,8 @@ class _AccountDeletionFlowScreenState
                                 color: _confirmCtrl.text.isEmpty
                                     ? colors.inputBorder
                                     : (isPhraseMatch
-                                        ? colors.success
-                                        : colors.danger),
+                                          ? colors.success
+                                          : colors.danger),
                               ),
                             ),
                           ),
@@ -567,7 +561,8 @@ class _AccountDeletionFlowScreenState
                           variant: AfabButtonVariant.danger,
                           expand: true,
                           isLoading: _deleting,
-                          onPressed: (!_deleting &&
+                          onPressed:
+                              (!_deleting &&
                                   isPhraseMatch &&
                                   (_preflight?.canDelete ?? false))
                               ? _submitFinalDeletion
@@ -611,18 +606,12 @@ class _AccountDeletionFlowScreenState
 
     final isTablet = !AfabBreakpoints.isPhone(MediaQuery.sizeOf(context).width);
     if (isTablet) {
-      return Scaffold(
-        appBar: bar,
-        body: body,
-      );
+      return Scaffold(appBar: bar, body: body);
     }
 
     return PopScope(
       canPop: !_deleting,
-      child: Scaffold(
-        appBar: bar,
-        body: body,
-      ),
+      child: Scaffold(appBar: bar, body: body),
     );
   }
 }
@@ -680,8 +669,9 @@ class _BlockingBusinessTile extends StatelessWidget {
 
     return AfabInsetPanel(
       padding: const EdgeInsets.all(12),
-      borderColor:
-          isEditable ? colors.border : colors.warning.withValues(alpha: 0.45),
+      borderColor: isEditable
+          ? colors.border
+          : colors.warning.withValues(alpha: 0.45),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -711,10 +701,9 @@ class _BlockingBusinessTile extends StatelessWidget {
           if (!isEditable) ...[
             Text(
               l10n.deleteAccountReadOnlyDeadlock,
-              style: Theme.of(context)
-                  .textTheme
-                  .bodySmall
-                  ?.copyWith(color: colors.warning),
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: colors.warning),
             ),
             const SizedBox(height: 8),
             AfabButton(
@@ -788,8 +777,9 @@ class _OwnershipTransferSheetState
       final list = await ref
           .read(businessRepositoryProvider)
           .listMembers(widget.businessId);
-      final eligible =
-          list.where((m) => m.userId != widget.currentUserId).toList();
+      final eligible = list
+          .where((m) => m.userId != widget.currentUserId)
+          .toList();
       if (!mounted) return;
       setState(() {
         _members = eligible;

@@ -6,7 +6,7 @@ import 'package:afab_mobile/features/notifications/domain/notifications_provider
 import 'package:afab_mobile/shared/widgets/afab_card.dart';
 import 'package:afab_mobile/shared/widgets/afab_empty_state.dart';
 import 'package:afab_mobile/shared/widgets/afab_loader.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -87,8 +87,7 @@ class NotificationsScreen extends ConsumerWidget {
             );
           }
           return RefreshIndicator(
-            onRefresh: () =>
-                ref.read(notificationsProvider.notifier).refresh(),
+            onRefresh: () => ref.read(notificationsProvider.notifier).refresh(),
             child: ListView.separated(
               padding: const EdgeInsets.all(16),
               itemCount: data.notifications.length + 1,
@@ -100,10 +99,9 @@ class NotificationsScreen extends ConsumerWidget {
                     child: Center(
                       child: Text(
                         l10n.notificationsSwipeHint,
-                        style: Theme.of(context)
-                            .textTheme
-                            .labelSmall
-                            ?.copyWith(color: colors.textMuted),
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          color: colors.textMuted,
+                        ),
                       ),
                     ),
                   );
@@ -123,7 +121,8 @@ class NotificationsScreen extends ConsumerWidget {
                       const SizedBox(width: 6),
                       Text(
                         l10n.notificationsDismiss,
-                        style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                        style: Theme.of(context).textTheme.labelMedium
+                            ?.copyWith(
                               color: colors.danger,
                               fontWeight: FontWeight.w700,
                             ),
@@ -187,8 +186,9 @@ class _NotificationCard extends StatelessWidget {
 
     return AfabCard(
       padding: const EdgeInsets.all(14),
-      borderColor:
-          item.read ? colors.border : colors.primary.withValues(alpha: 0.45),
+      borderColor: item.read
+          ? colors.border
+          : colors.primary.withValues(alpha: 0.45),
       onTap: onTap,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -229,10 +229,9 @@ class _NotificationCard extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   item.message,
-                  style: Theme.of(context)
-                      .textTheme
-                      .bodySmall
-                      ?.copyWith(color: colors.textMuted),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodySmall?.copyWith(color: colors.textMuted),
                 ),
                 if (item.createdAt != null) ...[
                   const SizedBox(height: 6),

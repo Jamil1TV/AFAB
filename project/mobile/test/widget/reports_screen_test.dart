@@ -13,31 +13,33 @@ import 'package:afab_mobile/features/dashboard/domain/dashboard_providers.dart';
 import 'package:afab_mobile/features/reports/data/report_dtos.dart';
 import 'package:afab_mobile/features/reports/data/reports_repository.dart';
 import 'package:afab_mobile/features/reports/presentation/reports_screen.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:decimal/decimal.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../helpers/widget_test_fonts.dart';
 
 class _AuthStub extends AuthNotifier {
   @override
   SessionState build() => const SessionState(
-        status: SessionStatus.authenticated,
-        user: UserProfile(
-          id: 'u-1',
-          firstName: 'Youssef',
-          lastName: 'Trabelsi',
-          email: 'youssef@carthage.tn',
-          emailVerified: true,
-          onboardingComplete: true,
-          businessId: 'biz-1',
-          businessName: 'Carthage Labs',
-          currency: 'TND',
-        ),
-      );
+    status: SessionStatus.authenticated,
+    user: UserProfile(
+      id: 'u-1',
+      firstName: 'Youssef',
+      lastName: 'Trabelsi',
+      email: 'youssef@carthage.tn',
+      emailVerified: true,
+      onboardingComplete: true,
+      businessId: 'biz-1',
+      businessName: 'Carthage Labs',
+      currency: 'TND',
+    ),
+  );
 }
 
 class _FakeReportsRepo extends ReportsRepository {
@@ -215,8 +217,8 @@ Widget _wrap({
 }
 
 void main() {
-  setUpAll(() {
-    GoogleFonts.config.allowRuntimeFetching = false;
+  setUpAll(() async {
+    await configureWidgetTestFonts();
   });
 
   group('ReportsScreen widget tests', () {
@@ -228,56 +230,58 @@ void main() {
     });
 
     testWidgets(
-        'renders P&L, Cash Flow, and dynamic Comparison period selector + Arabic PDF warning',
-        (tester) async {
-      final repo = _FakeReportsRepo();
-      _setViewport(tester, const Size(390, 844));
+      'renders P&L, Cash Flow, and dynamic Comparison period selector + Arabic PDF warning',
+      (tester) async {
+        final repo = _FakeReportsRepo();
+        _setViewport(tester, const Size(390, 844));
 
-      await tester.pumpWidget(_wrap(prefs: prefs, repo: repo));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(_wrap(prefs: prefs, repo: repo));
+        await tester.pumpAndSettle();
 
-      expect(find.text('Monthly Exports: 2 / 15'), findsOneWidget);
-      expect(find.text('SaaS Sales'), findsOneWidget);
+        expect(find.text('Monthly Exports: 2 / 15'), findsOneWidget);
+        expect(find.text('SaaS Sales'), findsOneWidget);
 
-      // Switch to Cash Flow
-      await tester.tap(find.text('Cash Flow'));
-      await tester.pumpAndSettle();
-      expect(
-        find.text('6-Month Cash Flow Trend (Trailing 6 Months)'),
-        findsOneWidget,
-      );
+        // Switch to Cash Flow
+        await tester.tap(find.text('Cash Flow'));
+        await tester.pumpAndSettle();
+        expect(
+          find.text('6-Month Cash Flow Trend (Trailing 6 Months)'),
+          findsOneWidget,
+        );
 
-      // Switch to Comparison and change Compare Against period
-      final compTab = find.text('Comparison');
-      await tester.ensureVisible(compTab);
-      await tester.pumpAndSettle();
-      await tester.tap(compTab);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Last Month').last);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('This Quarter').last);
-      await tester.pumpAndSettle();
+        // Switch to Comparison and change Compare Against period
+        final compTab = find.text('Comparison');
+        await tester.ensureVisible(compTab);
+        await tester.pumpAndSettle();
+        await tester.tap(compTab);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Last Month').last);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('This Quarter').last);
+        await tester.pumpAndSettle();
 
-      expect(repo.comparisonCalls.last, ('this_month', 'this_quarter'));
-      expect(tester.takeException(), isNull);
+        expect(repo.comparisonCalls.last, ('this_month', 'this_quarter'));
+        expect(tester.takeException(), isNull);
 
-      // Arabic RTL Dark tablet renders PDF warning cleanly without overflow
-      _setViewport(tester, const Size(1024, 768));
-      await tester.pumpWidget(
-        _wrap(
-          prefs: prefs,
-          repo: repo,
-          locale: const Locale('ar'),
-          brightness: Brightness.dark,
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(find.textContaining('UTF-8 BOM'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    });
+        // Arabic RTL Dark tablet renders PDF warning cleanly without overflow
+        _setViewport(tester, const Size(1024, 768));
+        await tester.pumpWidget(
+          _wrap(
+            prefs: prefs,
+            repo: repo,
+            locale: const Locale('ar'),
+            brightness: Brightness.dark,
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.textContaining('UTF-8 BOM'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
 
-    testWidgets('shows inline Upgrade Card on PlanLimitReachedFailure',
-        (tester) async {
+    testWidgets('shows inline Upgrade Card on PlanLimitReachedFailure', (
+      tester,
+    ) async {
       final repo = _FakeReportsRepo()..gateComparison = true;
       _setViewport(tester, const Size(390, 844));
 

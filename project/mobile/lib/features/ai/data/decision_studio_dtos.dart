@@ -612,8 +612,7 @@ class NodeCatalogResponseDto {
       nodes: (json['nodes'] as List<dynamic>? ?? const [])
           .whereType<Map<dynamic, dynamic>>()
           .map(
-            (e) =>
-                NodeTypeDescriptorDto.fromJson(Map<String, dynamic>.from(e)),
+            (e) => NodeTypeDescriptorDto.fromJson(Map<String, dynamic>.from(e)),
           )
           .toList(),
       templates: (json['templates'] as List<dynamic>? ?? const [])
@@ -1216,9 +1215,7 @@ class StudioAiProposalDto {
               .toList(),
       patches: (json['patches'] as List<dynamic>? ?? const [])
           .whereType<Map<dynamic, dynamic>>()
-          .map(
-            (e) => StudioAiPatchOpDto.fromJson(Map<String, dynamic>.from(e)),
-          )
+          .map((e) => StudioAiPatchOpDto.fromJson(Map<String, dynamic>.from(e)))
           .toList(),
       questions: (json['questions'] as List<dynamic>? ?? const [])
           .map((e) => e.toString())
@@ -1456,9 +1453,8 @@ class StudioGoalSeekResponseDto {
           (json['combinedMinimumPatches'] as List<dynamic>? ?? const [])
               .whereType<Map<dynamic, dynamic>>()
               .map(
-                (e) => StudioAiPatchOpDto.fromJson(
-                  Map<String, dynamic>.from(e),
-                ),
+                (e) =>
+                    StudioAiPatchOpDto.fromJson(Map<String, dynamic>.from(e)),
               )
               .toList(),
       combinedTargetMet: json['combinedTargetMet'] == true,

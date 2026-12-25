@@ -6,16 +6,13 @@ import 'package:afab_mobile/features/business/presentation/business_switcher_she
 import 'package:afab_mobile/features/dashboard/domain/dashboard_providers.dart';
 import 'package:afab_mobile/features/notifications/domain/notifications_provider.dart';
 import 'package:afab_mobile/shared/widgets/afab_status_badge.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class ShellAppBar extends ConsumerWidget implements PreferredSizeWidget {
-  const ShellAppBar({
-    super.key,
-    required this.currentPath,
-  });
+  const ShellAppBar({super.key, required this.currentPath});
 
   final String currentPath;
 
@@ -82,7 +79,11 @@ class ShellAppBar extends ConsumerWidget implements PreferredSizeWidget {
                 ),
               ],
               const SizedBox(width: 4),
-              Icon(LucideIcons.chevronsUpDown, size: 14, color: colors.textMuted),
+              Icon(
+                LucideIcons.chevronsUpDown,
+                size: 14,
+                color: colors.textMuted,
+              ),
             ],
           ),
         ),

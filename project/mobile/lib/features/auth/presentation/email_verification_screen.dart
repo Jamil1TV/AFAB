@@ -9,7 +9,7 @@ import 'package:afab_mobile/shared/widgets/afab_button.dart';
 import 'package:afab_mobile/shared/widgets/afab_card.dart';
 import 'package:afab_mobile/shared/widgets/afab_toast.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -176,10 +176,9 @@ class _EmailVerificationScreenState
           const SizedBox(height: 10),
           Text(
             l10n.authVerifyEmailSubtitle(email),
-            style: Theme.of(context)
-                .textTheme
-                .bodyMedium
-                ?.copyWith(color: colors.textMuted),
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: colors.textMuted),
           ),
           if (kDebugMode && session.devOtp != null) ...[
             const SizedBox(height: 14),
@@ -190,9 +189,9 @@ class _EmailVerificationScreenState
                 child: Text(
                   l10n.authDevOtpNotice(session.devOtp!),
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: colors.info,
-                        fontWeight: FontWeight.w600,
-                      ),
+                    color: colors.info,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ),
@@ -203,10 +202,10 @@ class _EmailVerificationScreenState
               borderColor: colors.danger.withValues(alpha: 0.45),
               child: Text(
                 _errorBanner!,
-                style: Theme.of(context)
-                    .textTheme
-                    .bodySmall
-                    ?.copyWith(color: colors.danger, fontWeight: FontWeight.w600),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: colors.danger,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ],
@@ -226,8 +225,11 @@ class _EmailVerificationScreenState
                           focusNode: _focusNodes[i],
                           keyboardType: TextInputType.number,
                           textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                                fontFeatures: const [FontFeature.tabularFigures()],
+                          style: Theme.of(context).textTheme.titleLarge
+                              ?.copyWith(
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
                               ),
                           inputFormatters: [
                             FilteringTextInputFormatter.digitsOnly,

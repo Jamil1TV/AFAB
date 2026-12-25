@@ -23,7 +23,7 @@ import 'package:afab_mobile/shared/widgets/afab_status_badge.dart';
 import 'package:afab_mobile/shared/widgets/afab_toast.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:decimal/decimal.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -97,10 +97,12 @@ class _GeneralSettingsScreenState extends ConsumerState<GeneralSettingsScreen> {
     _baseCurrency = (biz?.currency ?? 'USD').toUpperCase();
     _timezone = (biz?.timezone?.isNotEmpty == true) ? biz!.timezone! : 'UTC';
     _fiscalMonth = (biz?.fiscalYearStartMonth ?? 1).clamp(1, 12);
-    _dateFormat =
-        (biz?.dateFormat?.isNotEmpty == true) ? biz!.dateFormat! : 'YYYY-MM-DD';
-    _numberFormat =
-        (biz?.numberFormat?.isNotEmpty == true) ? biz!.numberFormat! : 'US';
+    _dateFormat = (biz?.dateFormat?.isNotEmpty == true)
+        ? biz!.dateFormat!
+        : 'YYYY-MM-DD';
+    _numberFormat = (biz?.numberFormat?.isNotEmpty == true)
+        ? biz!.numberFormat!
+        : 'US';
 
     _enableAiInsights = user?.enableAiInsights ?? true;
     _compactMode = user?.compactMode ?? false;
@@ -111,18 +113,23 @@ class _GeneralSettingsScreenState extends ConsumerState<GeneralSettingsScreen> {
   bool get _isDirty {
     final b = _baselineBiz;
     final u = _baselineUser;
-    final bizDirty = b != null &&
+    final bizDirty =
+        b != null &&
         (_bizNameCtrl.text.trim() != b.name.trim() ||
             _bizEmailCtrl.text.trim() != (b.businessEmail ?? '').trim() ||
-            _timezone != ((b.timezone?.isNotEmpty == true) ? b.timezone! : 'UTC') ||
+            _timezone !=
+                ((b.timezone?.isNotEmpty == true) ? b.timezone! : 'UTC') ||
             _fiscalMonth != (b.fiscalYearStartMonth ?? 1) ||
             _dateFormat !=
                 ((b.dateFormat?.isNotEmpty == true)
                     ? b.dateFormat!
                     : 'YYYY-MM-DD') ||
             _numberFormat !=
-                ((b.numberFormat?.isNotEmpty == true) ? b.numberFormat! : 'US'));
-    final userDirty = u != null &&
+                ((b.numberFormat?.isNotEmpty == true)
+                    ? b.numberFormat!
+                    : 'US'));
+    final userDirty =
+        u != null &&
         (_enableAiInsights != u.enableAiInsights ||
             _compactMode != u.compactMode ||
             _autoCategorize != u.autoCategorizeTransactions ||
@@ -148,17 +155,16 @@ class _GeneralSettingsScreenState extends ConsumerState<GeneralSettingsScreen> {
 
     if (canEditBiz && biz != null) {
       try {
-        nextBiz = await ref.read(businessRepositoryProvider).updateBusiness(
-          biz.id,
-          {
-            'name': _bizNameCtrl.text.trim(),
-            'businessEmail': _bizEmailCtrl.text.trim(),
-            'timezone': _timezone,
-            'fiscalYearStartMonth': _fiscalMonth,
-            'dateFormat': _dateFormat,
-            'numberFormat': _numberFormat,
-          },
-        );
+        nextBiz = await ref
+            .read(businessRepositoryProvider)
+            .updateBusiness(biz.id, {
+              'name': _bizNameCtrl.text.trim(),
+              'businessEmail': _bizEmailCtrl.text.trim(),
+              'timezone': _timezone,
+              'fiscalYearStartMonth': _fiscalMonth,
+              'dateFormat': _dateFormat,
+              'numberFormat': _numberFormat,
+            });
         final prefs = ref.read(prefsStoreProvider);
         await prefs.setNumberFormat(_numberFormat);
         await prefs.setDateFormat(_dateFormat);
@@ -178,7 +184,9 @@ class _GeneralSettingsScreenState extends ConsumerState<GeneralSettingsScreen> {
       });
       await ref.read(authNotifierProvider.notifier).updateCachedUser(nextUser);
     } on AppFailure catch (e) {
-      partialErr = partialErr == null ? e.message : '$partialErr · ${e.message}';
+      partialErr = partialErr == null
+          ? e.message
+          : '$partialErr · ${e.message}';
     }
 
     if (!mounted) return;
@@ -206,11 +214,11 @@ class _GeneralSettingsScreenState extends ConsumerState<GeneralSettingsScreen> {
       final dir = await getTemporaryDirectory();
       final today = AfabDateFormatter.formatDateTime(DateTime.now());
       final file = File('${dir.path}/afab-account-export-$today.json');
-      await file.writeAsString(const JsonEncoder.withIndent('  ').convert(data));
+      await file.writeAsString(
+        const JsonEncoder.withIndent('  ').convert(data),
+      );
       await SharePlus.instance.share(
-        ShareParams(
-          files: [XFile(file.path, mimeType: 'application/json')],
-        ),
+        ShareParams(files: [XFile(file.path, mimeType: 'application/json')]),
       );
 
       final summary =
@@ -386,9 +394,10 @@ class _GeneralSettingsScreenState extends ConsumerState<GeneralSettingsScreen> {
                           InkWell(
                             onTap: canEditBiz
                                 ? () async {
-                                    final res = await showCurrencyMigrationSheet(
-                                      context,
-                                    );
+                                    final res =
+                                        await showCurrencyMigrationSheet(
+                                          context,
+                                        );
                                     if (res != null && mounted) {
                                       setState(() {
                                         _baseCurrency = res.newCurrency;
@@ -412,9 +421,9 @@ class _GeneralSettingsScreenState extends ConsumerState<GeneralSettingsScreen> {
                                 children: [
                                   Text(
                                     _baseCurrency,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .titleSmall,
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.titleSmall,
                                   ),
                                   AfabStatusBadge(
                                     label: l10n.generalSettingsLiveFx,
@@ -426,8 +435,10 @@ class _GeneralSettingsScreenState extends ConsumerState<GeneralSettingsScreen> {
                           ),
                           const SizedBox(height: 12),
                           DropdownButtonFormField<String>(
-                            initialValue: BusinessConstants.timezones
-                                    .any((t) => t.id == _timezone)
+                            initialValue:
+                                BusinessConstants.timezones.any(
+                                  (t) => t.id == _timezone,
+                                )
                                 ? _timezone
                                 : 'UTC',
                             isExpanded: true,
@@ -484,8 +495,9 @@ class _GeneralSettingsScreenState extends ConsumerState<GeneralSettingsScreen> {
                               children: [
                                 Text(
                                   l10n.generalSettingsAccountingCycle,
-                                  style:
-                                      Theme.of(context).textTheme.labelMedium,
+                                  style: Theme.of(
+                                    context,
+                                  ).textTheme.labelMedium,
                                 ),
                                 const SizedBox(height: 8),
                                 LayoutBuilder(
@@ -530,9 +542,9 @@ class _GeneralSettingsScreenState extends ConsumerState<GeneralSettingsScreen> {
                                                     maxLines: 1,
                                                     overflow:
                                                         TextOverflow.ellipsis,
-                                                    style: Theme.of(context)
-                                                        .textTheme
-                                                        .bodySmall,
+                                                    style: Theme.of(
+                                                      context,
+                                                    ).textTheme.bodySmall,
                                                   ),
                                                 ],
                                               ),
@@ -571,10 +583,7 @@ class _GeneralSettingsScreenState extends ConsumerState<GeneralSettingsScreen> {
                             ),
                             items: [
                               for (final fmt in _dateFormats)
-                                DropdownMenuItem(
-                                  value: fmt,
-                                  child: Text(fmt),
-                                ),
+                                DropdownMenuItem(value: fmt, child: Text(fmt)),
                             ],
                             onChanged: canEditBiz
                                 ? (v) {
@@ -593,9 +602,7 @@ class _GeneralSettingsScreenState extends ConsumerState<GeneralSettingsScreen> {
                                 dateFormat: _dateFormat,
                                 locale: locale,
                               ),
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .labelMedium
+                              style: Theme.of(context).textTheme.labelMedium
                                   ?.copyWith(
                                     color: colors.primary,
                                     fontFamily: 'monospace',
@@ -613,10 +620,7 @@ class _GeneralSettingsScreenState extends ConsumerState<GeneralSettingsScreen> {
                             ),
                             items: [
                               for (final fmt in _numberFormats)
-                                DropdownMenuItem(
-                                  value: fmt,
-                                  child: Text(fmt),
-                                ),
+                                DropdownMenuItem(value: fmt, child: Text(fmt)),
                             ],
                             onChanged: canEditBiz
                                 ? (v) {
@@ -635,9 +639,7 @@ class _GeneralSettingsScreenState extends ConsumerState<GeneralSettingsScreen> {
                                 currency: _baseCurrency,
                                 numberFormat: _numberFormat,
                               ),
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .labelMedium
+                              style: Theme.of(context).textTheme.labelMedium
                                   ?.copyWith(
                                     color: colors.primary,
                                     fontFeatures: const [
@@ -743,13 +745,12 @@ class _GeneralSettingsScreenState extends ConsumerState<GeneralSettingsScreen> {
                           if (_exportSummary != null) ...[
                             AfabInsetPanel(
                               padding: const EdgeInsets.all(10),
-                              borderColor:
-                                  colors.success.withValues(alpha: 0.35),
+                              borderColor: colors.success.withValues(
+                                alpha: 0.35,
+                              ),
                               child: Text(
                                 _exportSummary!,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .bodySmall
+                                style: Theme.of(context).textTheme.bodySmall
                                     ?.copyWith(color: colors.success),
                               ),
                             ),
@@ -814,8 +815,8 @@ class _GeneralSettingsScreenState extends ConsumerState<GeneralSettingsScreen> {
                       onPressed: _saving
                           ? null
                           : () => setState(
-                                () => _applyBaseline(_baselineBiz, _baselineUser),
-                              ),
+                              () => _applyBaseline(_baselineBiz, _baselineUser),
+                            ),
                     ),
                     AfabButton(
                       label: l10n.generalSettingsSaveChanges,
@@ -868,10 +869,7 @@ class _GeneralSettingsScreenState extends ConsumerState<GeneralSettingsScreen> {
 }
 
 class _AccountSummaryCard extends StatelessWidget {
-  const _AccountSummaryCard({
-    required this.user,
-    required this.onEdit,
-  });
+  const _AccountSummaryCard({required this.user, required this.onEdit});
 
   final UserProfile user;
   final VoidCallback onEdit;

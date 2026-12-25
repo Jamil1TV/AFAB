@@ -19,7 +19,7 @@ import 'package:afab_mobile/shared/widgets/afab_segmented_bar.dart';
 import 'package:afab_mobile/shared/widgets/afab_toast.dart';
 import 'package:afab_mobile/shared/widgets/money_text.dart';
 import 'package:decimal/decimal.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' as intl;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -30,8 +30,8 @@ class _SplitLineDraft {
     this.categoryId,
     String initialAmount = '',
     String initialMemo = '',
-  })  : amountCtrl = TextEditingController(text: initialAmount),
-        memoCtrl = TextEditingController(text: initialMemo);
+  }) : amountCtrl = TextEditingController(text: initialAmount),
+       memoCtrl = TextEditingController(text: initialMemo);
 
   final int localId;
   String? categoryId;
@@ -80,13 +80,18 @@ class _SplitTransactionScreenState
   @override
   void initState() {
     super.initState();
-    _transactionDate = intl.DateFormat('yyyy-MM-dd', 'en_US').format(DateTime.now());
+    _transactionDate = intl.DateFormat(
+      'yyyy-MM-dd',
+      'en_US',
+    ).format(DateTime.now());
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      final bizCurr =
-          (ref.read(activeBusinessProvider)?.currency ?? 'USD').toUpperCase();
+      final bizCurr = (ref.read(activeBusinessProvider)?.currency ?? 'USD')
+          .toUpperCase();
       setState(() => _currency = bizCurr);
-      _hydrateDefaultCategories(ref.read(categoryListProvider).value ?? const []);
+      _hydrateDefaultCategories(
+        ref.read(categoryListProvider).value ?? const [],
+      );
     });
   }
 
@@ -101,8 +106,9 @@ class _SplitTransactionScreenState
   }
 
   void _hydrateDefaultCategories(List<CategoryDto> all) {
-    final matching =
-        all.where((c) => c.type.toUpperCase() == _type.apiValue).toList();
+    final matching = all
+        .where((c) => c.type.toUpperCase() == _type.apiValue)
+        .toList();
     if (matching.isEmpty) return;
 
     var changed = false;
@@ -144,8 +150,9 @@ class _SplitTransactionScreenState
       _lines.add(
         _SplitLineDraft(
           localId: _nextId++,
-          categoryId:
-              cats.isNotEmpty ? cats[_lines.length % cats.length].id : null,
+          categoryId: cats.isNotEmpty
+              ? cats[_lines.length % cats.length].id
+              : null,
         ),
       );
       _dirty = true;
@@ -167,7 +174,8 @@ class _SplitTransactionScreenState
 
   void _fillLine(int index) {
     final line = _lines[index];
-    final current = Decimal.tryParse(line.amountCtrl.text.trim()) ?? Decimal.zero;
+    final current =
+        Decimal.tryParse(line.amountCtrl.text.trim()) ?? Decimal.zero;
     final target = current + _remainingDecimal;
     if (target <= Decimal.zero) return;
     final scale = CurrencyMinorUnits.decimalsFor(_currency);
@@ -229,7 +237,9 @@ class _SplitTransactionScreenState
 
     setState(() => _submitting = true);
     try {
-      await ref.read(transactionRepositoryProvider).createTransaction(
+      await ref
+          .read(transactionRepositoryProvider)
+          .createTransaction(
             CreateTransactionPayload(
               type: _type,
               amount: _totalDecimal,
@@ -263,14 +273,11 @@ class _SplitTransactionScreenState
     final baseCurr = (biz?.currency ?? 'USD').toUpperCase();
     final dateFmt = biz?.dateFormat ?? 'YYYY-MM-DD';
 
-    ref.listen<AsyncValue<List<CategoryDto>>>(
-      categoryListProvider,
-      (_, next) {
-        if (next.hasValue) {
-          _hydrateDefaultCategories(next.value!);
-        }
-      },
-    );
+    ref.listen<AsyncValue<List<CategoryDto>>>(categoryListProvider, (_, next) {
+      if (next.hasValue) {
+        _hydrateDefaultCategories(next.value!);
+      }
+    });
 
     final allCats = ref.watch(categoryListProvider).value ?? const [];
     final matchingCats = allCats
@@ -314,441 +321,456 @@ class _SplitTransactionScreenState
         }
       },
       child: Scaffold(
-      appBar: AppBar(title: Text(l10n.txSplitTitle)),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 680),
-          child: Column(
-            children: [
-              Expanded(
-                child: Form(
-                  key: _formKey,
-                  child: ListView(
-                    padding: const EdgeInsets.all(16),
-                    children: [
-                      Text(
-                        l10n.txSplitSubtitle,
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                      const SizedBox(height: 12),
-                      if (_errorBanner != null) ...[
-                        AfabInsetPanel(
-                          borderColor: colors.danger.withValues(alpha: 0.45),
-                          child: Text(
-                            _errorBanner!,
-                            style:
-                                Theme.of(context).textTheme.bodySmall?.copyWith(
-                                      color: colors.danger,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                          ),
+        appBar: AppBar(title: Text(l10n.txSplitTitle)),
+        body: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 680),
+            child: Column(
+              children: [
+                Expanded(
+                  child: Form(
+                    key: _formKey,
+                    child: ListView(
+                      padding: const EdgeInsets.all(16),
+                      children: [
+                        Text(
+                          l10n.txSplitSubtitle,
+                          style: Theme.of(context).textTheme.bodySmall,
                         ),
                         const SizedBox(height: 12),
-                      ],
-                      Center(
-                        child: AfabSegmentedBar<TransactionType>(
-                          items: [
-                            AfabSegmentItem(
-                              value: TransactionType.income,
-                              label: l10n.txTypeIncome,
-                            ),
-                            AfabSegmentItem(
-                              value: TransactionType.expense,
-                              label: l10n.txTypeExpense,
-                            ),
-                          ],
-                          selectedValue: _type,
-                          onSelected: (next) {
-                            if (next == _type) return;
-                            setState(() {
-                              _type = next;
-                              for (final l in _lines) {
-                                l.categoryId = null;
-                              }
-                              _dirty = true;
-                            });
-                            _hydrateDefaultCategories(allCats);
-                          },
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                      AfabInsetPanel(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Expanded(
-                                  flex: 3,
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        l10n.txSplitTotalAmount,
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .labelLarge,
-                                      ),
-                                      const SizedBox(height: 6),
-                                      Directionality(
-                                        textDirection: TextDirection.ltr,
-                                        child: TextFormField(
-                                          controller: _totalCtrl,
-                                          keyboardType: const TextInputType
-                                              .numberWithOptions(decimal: true),
-                                          decoration:
-                                              const InputDecoration(hintText: '0.00'),
-                                          onChanged: (_) => setState(() {
-                                            _dirty = true;
-                                          }),
-                                          validator: (v) {
-                                            final dec = Decimal.tryParse(
-                                              (v ?? '').trim(),
-                                            );
-                                            if (dec == null ||
-                                                dec < Decimal.parse('0.0001')) {
-                                              return l10n.txFormAmountInvalid;
-                                            }
-                                            return null;
-                                          },
-                                        ),
-                                      ),
-                                    ],
+                        if (_errorBanner != null) ...[
+                          AfabInsetPanel(
+                            borderColor: colors.danger.withValues(alpha: 0.45),
+                            child: Text(
+                              _errorBanner!,
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(
+                                    color: colors.danger,
+                                    fontWeight: FontWeight.w600,
                                   ),
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  flex: 2,
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        l10n.txFormCurrencyLabel,
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .labelLarge,
-                                      ),
-                                      const SizedBox(height: 6),
-                                      DropdownButtonFormField<String>(
-                                        initialValue: _currency.toUpperCase(),
-                                        isExpanded: true,
-                                        items: [
-                                          for (final code in currencyCodes)
-                                            DropdownMenuItem(
-                                              value: code,
-                                              child: Text(code),
-                                            ),
-                                        ],
-                                        onChanged: (val) {
-                                          if (val == null) return;
-                                          setState(() {
-                                            _currency = val;
-                                            _dirty = true;
-                                          });
-                                        },
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
                             ),
-                            const SizedBox(height: 12),
-                            Text(
-                              l10n.txSplitVendorLabel,
-                              style: Theme.of(context).textTheme.labelLarge,
-                            ),
-                            const SizedBox(height: 6),
-                            TextFormField(
-                              controller: _descCtrl,
-                              maxLength: 255,
-                              decoration: InputDecoration(
-                                hintText: l10n.txFormDescriptionHint,
+                          ),
+                          const SizedBox(height: 12),
+                        ],
+                        Center(
+                          child: AfabSegmentedBar<TransactionType>(
+                            items: [
+                              AfabSegmentItem(
+                                value: TransactionType.income,
+                                label: l10n.txTypeIncome,
                               ),
-                              onChanged: (_) => _dirty = true,
-                              validator: (v) => (v == null || v.trim().isEmpty)
-                                  ? l10n.authFieldRequired
-                                  : null,
-                            ),
-                            const SizedBox(height: 10),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: InkWell(
-                                    onTap: _pickDate,
-                                    borderRadius: BorderRadius.circular(12),
-                                    child: InputDecorator(
-                                      decoration: InputDecoration(
-                                        labelText: l10n.txFormDateLabel,
-                                        suffixIcon: const Icon(
-                                          LucideIcons.calendarDays,
-                                          size: 16,
-                                        ),
-                                      ),
-                                      child: Text(
-                                        AfabDateFormatter.formatIsoDate(
-                                          _transactionDate,
-                                          dateFormat: dateFmt,
-                                          locale: locale,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: DropdownButtonFormField<PaymentMethod>(
-                                    initialValue: _paymentMethod,
-                                    isExpanded: true,
-                                    decoration: InputDecoration(
-                                      labelText: l10n.txFilterPaymentMethod,
-                                    ),
-                                    items: [
-                                      for (final pm in PaymentMethod.values)
-                                        DropdownMenuItem(
-                                          value: pm,
-                                          child: Text(
-                                            localizedPaymentMethodLabel(
-                                              context,
-                                              pm,
-                                            ),
-                                          ),
-                                        ),
-                                    ],
-                                    onChanged: (val) {
-                                      if (val != null) {
-                                        setState(() {
-                                          _paymentMethod = val;
-                                          _dirty = true;
-                                        });
-                                      }
-                                    },
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 10),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child:
-                                      DropdownButtonFormField<TransactionStatus>(
-                                    initialValue: _status,
-                                    isExpanded: true,
-                                    decoration: InputDecoration(
-                                      labelText: l10n.txFilterStatus,
-                                    ),
-                                    items: [
-                                      for (final st in TransactionStatus.values)
-                                        DropdownMenuItem(
-                                          value: st,
-                                          child: Text(
-                                            localizedStatusLabel(context, st),
-                                          ),
-                                        ),
-                                    ],
-                                    onChanged: (val) {
-                                      if (val != null) {
-                                        setState(() {
-                                          _status = val;
-                                          _dirty = true;
-                                        });
-                                      }
-                                    },
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: InkWell(
-                                    borderRadius: BorderRadius.circular(10),
-                                    onTap: () => setState(() {
-                                      _taxDeductible = !_taxDeductible;
-                                      _dirty = true;
-                                    }),
-                                    child: Row(
+                              AfabSegmentItem(
+                                value: TransactionType.expense,
+                                label: l10n.txTypeExpense,
+                              ),
+                            ],
+                            selectedValue: _type,
+                            onSelected: (next) {
+                              if (next == _type) return;
+                              setState(() {
+                                _type = next;
+                                for (final l in _lines) {
+                                  l.categoryId = null;
+                                }
+                                _dirty = true;
+                              });
+                              _hydrateDefaultCategories(allCats);
+                            },
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        AfabInsetPanel(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Expanded(
+                                    flex: 3,
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
-                                        Expanded(
-                                          child: Text(
-                                            l10n.txBadgeTax,
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .labelLarge,
-                                          ),
+                                        Text(
+                                          l10n.txSplitTotalAmount,
+                                          style: Theme.of(
+                                            context,
+                                          ).textTheme.labelLarge,
                                         ),
-                                        const SizedBox(width: 6),
-                                        Switch.adaptive(
-                                          value: _taxDeductible,
-                                          onChanged: (v) => setState(() {
-                                            _taxDeductible = v;
-                                            _dirty = true;
-                                          }),
+                                        const SizedBox(height: 6),
+                                        Directionality(
+                                          textDirection: TextDirection.ltr,
+                                          child: TextFormField(
+                                            controller: _totalCtrl,
+                                            keyboardType:
+                                                const TextInputType.numberWithOptions(
+                                                  decimal: true,
+                                                ),
+                                            decoration: const InputDecoration(
+                                              hintText: '0.00',
+                                            ),
+                                            onChanged: (_) => setState(() {
+                                              _dirty = true;
+                                            }),
+                                            validator: (v) {
+                                              final dec = Decimal.tryParse(
+                                                (v ?? '').trim(),
+                                              );
+                                              if (dec == null ||
+                                                  dec <
+                                                      Decimal.parse('0.0001')) {
+                                                return l10n.txFormAmountInvalid;
+                                              }
+                                              return null;
+                                            },
+                                          ),
                                         ),
                                       ],
                                     ),
                                   ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-
-                      const SizedBox(height: 18),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              l10n.txSplitLinesHeader(_lines.length),
-                              style: Theme.of(context).textTheme.titleMedium,
-                            ),
-                          ),
-                          AfabButton(
-                            label: l10n.txSplitAddLine,
-                            icon: LucideIcons.plus,
-                            variant: AfabButtonVariant.soft,
-                            compact: true,
-                            onPressed: _addLine,
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-
-                      for (var i = 0; i < _lines.length; i++) ...[
-                        _SplitLineCard(
-                          key: ValueKey(_lines[i].localId),
-                          index: i,
-                          draft: _lines[i],
-                          categories: matchingCats,
-                          canRemove: _lines.length > 2,
-                          showFill: _remainingDecimal > Decimal.zero,
-                          onCategoryChanged: (catId) => setState(() {
-                            _lines[i].categoryId = catId;
-                            _dirty = true;
-                          }),
-                          onAmountChanged: () => setState(() {
-                            _dirty = true;
-                          }),
-                          onFill: () => _fillLine(i),
-                          onRemove: () => _removeLine(i),
-                        ),
-                        const SizedBox(height: 10),
-                      ],
-                    ],
-                  ),
-                ),
-              ),
-              SafeArea(
-                top: false,
-                child: Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: colors.surface,
-                    border: Border(top: BorderSide(color: colors.border)),
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Wrap(
-                        alignment: WrapAlignment.spaceBetween,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        spacing: 10,
-                        runSpacing: 6,
-                        children: [
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                '${l10n.txSplitAllocated}: ',
-                                style: Theme.of(context).textTheme.bodySmall,
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    flex: 2,
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          l10n.txFormCurrencyLabel,
+                                          style: Theme.of(
+                                            context,
+                                          ).textTheme.labelLarge,
+                                        ),
+                                        const SizedBox(height: 6),
+                                        DropdownButtonFormField<String>(
+                                          initialValue: _currency.toUpperCase(),
+                                          isExpanded: true,
+                                          items: [
+                                            for (final code in currencyCodes)
+                                              DropdownMenuItem(
+                                                value: code,
+                                                child: Text(code),
+                                              ),
+                                          ],
+                                          onChanged: (val) {
+                                            if (val == null) return;
+                                            setState(() {
+                                              _currency = val;
+                                              _dirty = true;
+                                            });
+                                          },
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
                               ),
-                              MoneyText(
-                                amount: _allocatedDecimal,
-                                currency: _currency,
-                                style: Theme.of(context).textTheme.titleSmall,
+                              const SizedBox(height: 12),
+                              Text(
+                                l10n.txSplitVendorLabel,
+                                style: Theme.of(context).textTheme.labelLarge,
+                              ),
+                              const SizedBox(height: 6),
+                              TextFormField(
+                                controller: _descCtrl,
+                                maxLength: 255,
+                                decoration: InputDecoration(
+                                  hintText: l10n.txFormDescriptionHint,
+                                ),
+                                onChanged: (_) => _dirty = true,
+                                validator: (v) =>
+                                    (v == null || v.trim().isEmpty)
+                                    ? l10n.authFieldRequired
+                                    : null,
+                              ),
+                              const SizedBox(height: 10),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: InkWell(
+                                      onTap: _pickDate,
+                                      borderRadius: BorderRadius.circular(12),
+                                      child: InputDecorator(
+                                        decoration: InputDecoration(
+                                          labelText: l10n.txFormDateLabel,
+                                          suffixIcon: const Icon(
+                                            LucideIcons.calendarDays,
+                                            size: 16,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          AfabDateFormatter.formatIsoDate(
+                                            _transactionDate,
+                                            dateFormat: dateFmt,
+                                            locale: locale,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child:
+                                        DropdownButtonFormField<PaymentMethod>(
+                                          initialValue: _paymentMethod,
+                                          isExpanded: true,
+                                          decoration: InputDecoration(
+                                            labelText:
+                                                l10n.txFilterPaymentMethod,
+                                          ),
+                                          items: [
+                                            for (final pm
+                                                in PaymentMethod.values)
+                                              DropdownMenuItem(
+                                                value: pm,
+                                                child: Text(
+                                                  localizedPaymentMethodLabel(
+                                                    context,
+                                                    pm,
+                                                  ),
+                                                ),
+                                              ),
+                                          ],
+                                          onChanged: (val) {
+                                            if (val != null) {
+                                              setState(() {
+                                                _paymentMethod = val;
+                                                _dirty = true;
+                                              });
+                                            }
+                                          },
+                                        ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 10),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child:
+                                        DropdownButtonFormField<
+                                          TransactionStatus
+                                        >(
+                                          initialValue: _status,
+                                          isExpanded: true,
+                                          decoration: InputDecoration(
+                                            labelText: l10n.txFilterStatus,
+                                          ),
+                                          items: [
+                                            for (final st
+                                                in TransactionStatus.values)
+                                              DropdownMenuItem(
+                                                value: st,
+                                                child: Text(
+                                                  localizedStatusLabel(
+                                                    context,
+                                                    st,
+                                                  ),
+                                                ),
+                                              ),
+                                          ],
+                                          onChanged: (val) {
+                                            if (val != null) {
+                                              setState(() {
+                                                _status = val;
+                                                _dirty = true;
+                                              });
+                                            }
+                                          },
+                                        ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: InkWell(
+                                      borderRadius: BorderRadius.circular(10),
+                                      onTap: () => setState(() {
+                                        _taxDeductible = !_taxDeductible;
+                                        _dirty = true;
+                                      }),
+                                      child: Row(
+                                        children: [
+                                          Expanded(
+                                            child: Text(
+                                              l10n.txBadgeTax,
+                                              style: Theme.of(
+                                                context,
+                                              ).textTheme.labelLarge,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 6),
+                                          Switch.adaptive(
+                                            value: _taxDeductible,
+                                            onChanged: (v) => setState(() {
+                                              _taxDeductible = v;
+                                              _dirty = true;
+                                            }),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ],
                           ),
-                          _isBalanced
-                              ? Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      LucideIcons.circleCheck,
-                                      size: 16,
-                                      color: colors.success,
-                                    ),
-                                    const SizedBox(width: 6),
-                                    Directionality(
-                                      textDirection: TextDirection.ltr,
-                                      child: Text(
-                                        l10n.txSplitBalanced(
-                                          zeroBalancedFormatted,
+                        ),
+
+                        const SizedBox(height: 18),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                l10n.txSplitLinesHeader(_lines.length),
+                                style: Theme.of(context).textTheme.titleMedium,
+                              ),
+                            ),
+                            AfabButton(
+                              label: l10n.txSplitAddLine,
+                              icon: LucideIcons.plus,
+                              variant: AfabButtonVariant.soft,
+                              compact: true,
+                              onPressed: _addLine,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+
+                        for (var i = 0; i < _lines.length; i++) ...[
+                          _SplitLineCard(
+                            key: ValueKey(_lines[i].localId),
+                            index: i,
+                            draft: _lines[i],
+                            categories: matchingCats,
+                            canRemove: _lines.length > 2,
+                            showFill: _remainingDecimal > Decimal.zero,
+                            onCategoryChanged: (catId) => setState(() {
+                              _lines[i].categoryId = catId;
+                              _dirty = true;
+                            }),
+                            onAmountChanged: () => setState(() {
+                              _dirty = true;
+                            }),
+                            onFill: () => _fillLine(i),
+                            onRemove: () => _removeLine(i),
+                          ),
+                          const SizedBox(height: 10),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+                SafeArea(
+                  top: false,
+                  child: Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: colors.surface,
+                      border: Border(top: BorderSide(color: colors.border)),
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Wrap(
+                          alignment: WrapAlignment.spaceBetween,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: 10,
+                          runSpacing: 6,
+                          children: [
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  '${l10n.txSplitAllocated}: ',
+                                  style: Theme.of(context).textTheme.bodySmall,
+                                ),
+                                MoneyText(
+                                  amount: _allocatedDecimal,
+                                  currency: _currency,
+                                  style: Theme.of(context).textTheme.titleSmall,
+                                ),
+                              ],
+                            ),
+                            _isBalanced
+                                ? Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        LucideIcons.circleCheck,
+                                        size: 16,
+                                        color: colors.success,
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Directionality(
+                                        textDirection: TextDirection.ltr,
+                                        child: Text(
+                                          l10n.txSplitBalanced(
+                                            zeroBalancedFormatted,
+                                          ),
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .labelLarge
+                                              ?.copyWith(color: colors.success),
                                         ),
+                                      ),
+                                    ],
+                                  )
+                                : Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        '${l10n.txSplitRemaining}: ',
+                                        style: Theme.of(
+                                          context,
+                                        ).textTheme.bodySmall,
+                                      ),
+                                      MoneyText(
+                                        amount: _remainingDecimal,
+                                        currency: _currency,
                                         style: Theme.of(context)
                                             .textTheme
                                             .labelLarge
-                                            ?.copyWith(color: colors.success),
+                                            ?.copyWith(color: colors.danger),
                                       ),
-                                    ),
-                                  ],
-                                )
-                              : Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      '${l10n.txSplitRemaining}: ',
-                                      style:
-                                          Theme.of(context).textTheme.bodySmall,
-                                    ),
-                                    MoneyText(
-                                      amount: _remainingDecimal,
-                                      currency: _currency,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .labelLarge
-                                          ?.copyWith(color: colors.danger),
-                                    ),
-                                  ],
-                                ),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: AfabButton(
-                              label: l10n.commonCancel,
-                              variant: AfabButtonVariant.secondary,
-                              onPressed: _submitting
-                                  ? null
-                                  : () => Navigator.of(context).pop(),
+                                    ],
+                                  ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: AfabButton(
+                                label: l10n.commonCancel,
+                                variant: AfabButtonVariant.secondary,
+                                onPressed: _submitting
+                                    ? null
+                                    : () => Navigator.of(context).pop(),
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            flex: 2,
-                            child: AfabButton(
-                              label: l10n.txSplitConfirmBtn,
-                              isLoading: _submitting,
-                              onPressed: _isBalanced && !_submitting
-                                  ? _submit
-                                  : null,
+                            const SizedBox(width: 12),
+                            Expanded(
+                              flex: 2,
+                              child: AfabButton(
+                                label: l10n.txSplitConfirmBtn,
+                                isLoading: _submitting,
+                                onPressed: _isBalanced && !_submitting
+                                    ? _submit
+                                    : null,
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
-                    ],
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
-    ),
     );
   }
 }
@@ -797,9 +819,9 @@ class _SplitLineCard extends StatelessWidget {
                 child: Text(
                   '${index + 1}',
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: colors.primary,
-                        fontWeight: FontWeight.w700,
-                      ),
+                    color: colors.primary,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
               const SizedBox(width: 10),

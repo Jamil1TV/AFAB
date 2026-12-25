@@ -51,8 +51,8 @@ class VisibleCalendarMonthNotifier extends Notifier<CalendarMonth> {
 
 final visibleCalendarMonthProvider =
     NotifierProvider<VisibleCalendarMonthNotifier, CalendarMonth>(
-  VisibleCalendarMonthNotifier.new,
-);
+      VisibleCalendarMonthNotifier.new,
+    );
 
 class SelectedCalendarDateNotifier extends Notifier<String> {
   @override
@@ -67,8 +67,8 @@ class SelectedCalendarDateNotifier extends Notifier<String> {
 
 final selectedCalendarDateProvider =
     NotifierProvider<SelectedCalendarDateNotifier, String>(
-  SelectedCalendarDateNotifier.new,
-);
+      SelectedCalendarDateNotifier.new,
+    );
 
 class CalendarOverlaysNotifier extends Notifier<CalendarOverlaySettings> {
   @override
@@ -86,100 +86,98 @@ class CalendarOverlaysNotifier extends Notifier<CalendarOverlaySettings> {
 
 final calendarOverlaysProvider =
     NotifierProvider<CalendarOverlaysNotifier, CalendarOverlaySettings>(
-  CalendarOverlaysNotifier.new,
-);
+      CalendarOverlaysNotifier.new,
+    );
 
 /// Fetches all transactions for the exact `startDate`..`endDate` window of
 /// `month`, automatically looping pages (up to 10 pages / 1,000 rows).
 final calendarMonthTransactionsProvider = FutureProvider.autoDispose
     .family<CalendarMonthSummary, CalendarMonth>((ref, month) async {
-  final session = ref.watch(authNotifierProvider);
-  if (!session.isAuthenticated ||
-      session.needsEmailVerification ||
-      session.needsOnboarding) {
-    throw StateError('Unauthenticated');
-  }
-  ref.watch(activeBusinessIdProvider);
+      final session = ref.watch(authNotifierProvider);
+      if (!session.isAuthenticated ||
+          session.needsEmailVerification ||
+          session.needsOnboarding) {
+        throw StateError('Unauthenticated');
+      }
+      ref.watch(activeBusinessIdProvider);
 
-  final cancelToken = CancelToken();
-  ref.onDispose(cancelToken.cancel);
+      final cancelToken = CancelToken();
+      ref.onDispose(cancelToken.cancel);
 
-  final repo = ref.read(transactionRepositoryProvider);
-  final firstPage = await repo.getTransactions(
-    startDate: month.firstDayIso,
-    endDate: month.lastDayIso,
-    page: 0,
-    size: 100,
-    cancelToken: cancelToken,
-  );
-
-  final all = <TransactionDto>[...firstPage.content];
-  final truncated = firstPage.totalElements > 1000;
-  final extraPages = min(firstPage.totalPages - 1, 9);
-  if (extraPages > 0) {
-    final rest = await Future.wait([
-      for (var p = 1; p <= extraPages; p++)
-        repo.getTransactions(
-          startDate: month.firstDayIso,
-          endDate: month.lastDayIso,
-          page: p,
-          size: 100,
-          cancelToken: cancelToken,
-        ),
-    ]);
-    for (final page in rest) {
-      all.addAll(page.content);
-    }
-  }
-
-  return buildCalendarMonthSummary(
-    month: month,
-    transactions: all,
-    truncated: truncated,
-  );
-});
-
-/// Lazily loads open invoices for the optional calendar due-date overlay.
-final calendarDueInvoicesProvider =
-    FutureProvider.autoDispose<List<InvoiceDto>>((ref) async {
-  final show = ref.watch(
-    calendarOverlaysProvider.select((s) => s.showInvoicesDue),
-  );
-  if (!show) return const [];
-  ref.watch(activeBusinessIdProvider);
-
-  final cancelToken = CancelToken();
-  ref.onDispose(cancelToken.cancel);
-
-  final page = await ref.read(invoicesRepositoryProvider).listInvoices(
+      final repo = ref.read(transactionRepositoryProvider);
+      final firstPage = await repo.getTransactions(
+        startDate: month.firstDayIso,
+        endDate: month.lastDayIso,
         page: 0,
         size: 100,
         cancelToken: cancelToken,
       );
-  return page.content
-      .where(
-        (i) =>
-            i.status != InvoiceStatus.paid &&
-            i.status != InvoiceStatus.cancelled &&
-            i.status != InvoiceStatus.draft,
-      )
-      .toList();
-});
+
+      final all = <TransactionDto>[...firstPage.content];
+      final truncated = firstPage.totalElements > 1000;
+      final extraPages = min(firstPage.totalPages - 1, 9);
+      if (extraPages > 0) {
+        final rest = await Future.wait([
+          for (var p = 1; p <= extraPages; p++)
+            repo.getTransactions(
+              startDate: month.firstDayIso,
+              endDate: month.lastDayIso,
+              page: p,
+              size: 100,
+              cancelToken: cancelToken,
+            ),
+        ]);
+        for (final page in rest) {
+          all.addAll(page.content);
+        }
+      }
+
+      return buildCalendarMonthSummary(
+        month: month,
+        transactions: all,
+        truncated: truncated,
+      );
+    });
+
+/// Lazily loads open invoices for the optional calendar due-date overlay.
+final calendarDueInvoicesProvider =
+    FutureProvider.autoDispose<List<InvoiceDto>>((ref) async {
+      final show = ref.watch(
+        calendarOverlaysProvider.select((s) => s.showInvoicesDue),
+      );
+      if (!show) return const [];
+      ref.watch(activeBusinessIdProvider);
+
+      final cancelToken = CancelToken();
+      ref.onDispose(cancelToken.cancel);
+
+      final page = await ref
+          .read(invoicesRepositoryProvider)
+          .listInvoices(page: 0, size: 100, cancelToken: cancelToken);
+      return page.content
+          .where(
+            (i) =>
+                i.status != InvoiceStatus.paid &&
+                i.status != InvoiceStatus.cancelled &&
+                i.status != InvoiceStatus.draft,
+          )
+          .toList();
+    });
 
 /// Lazily loads active recurring rules for the optional calendar schedule overlay.
 final calendarRecurringRunsProvider =
     FutureProvider.autoDispose<List<RecurringTransactionDto>>((ref) async {
-  final show = ref.watch(
-    calendarOverlaysProvider.select((s) => s.showRecurringRuns),
-  );
-  if (!show) return const [];
-  ref.watch(activeBusinessIdProvider);
+      final show = ref.watch(
+        calendarOverlaysProvider.select((s) => s.showRecurringRuns),
+      );
+      if (!show) return const [];
+      ref.watch(activeBusinessIdProvider);
 
-  final cancelToken = CancelToken();
-  ref.onDispose(cancelToken.cancel);
+      final cancelToken = CancelToken();
+      ref.onDispose(cancelToken.cancel);
 
-  final rules = await ref
-      .read(recurringRepositoryProvider)
-      .listRules(cancelToken: cancelToken);
-  return rules.where((r) => r.active).toList();
-});
+      final rules = await ref
+          .read(recurringRepositoryProvider)
+          .listRules(cancelToken: cancelToken);
+      return rules.where((r) => r.active).toList();
+    });

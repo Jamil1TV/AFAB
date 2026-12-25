@@ -39,8 +39,9 @@ class BusinessMemberDto {
       email: (json['email'] ?? '').toString(),
       role: (json['role'] ?? 'MEMBER').toString().toUpperCase(),
       status: (json['status'] ?? 'ACTIVE').toString().toUpperCase(),
-      joinedAt:
-          rawDt != null && rawDt.isNotEmpty ? DateTime.tryParse(rawDt) : null,
+      joinedAt: rawDt != null && rawDt.isNotEmpty
+          ? DateTime.tryParse(rawDt)
+          : null,
     );
   }
 }
@@ -143,8 +144,7 @@ class AccountDeletionPreflightDto {
       blockingBusinesses: rawBlocking
           .whereType<Map<dynamic, dynamic>>()
           .map(
-            (e) =>
-                BlockingBusinessDto.fromJson(Map<String, dynamic>.from(e)),
+            (e) => BlockingBusinessDto.fromJson(Map<String, dynamic>.from(e)),
           )
           .toList(),
       guidance: (json['guidance'] ?? '').toString(),
@@ -169,12 +169,12 @@ class ExportBrandingOverrides {
   final bool includeSignature;
 
   Map<String, dynamic> toJson() => {
-        'fiscalMatricule': fiscalMatricule,
-        'businessPurpose': businessPurpose,
-        'officialAddress': officialAddress,
-        'includeLogo': includeLogo,
-        'includeSignature': includeSignature,
-      };
+    'fiscalMatricule': fiscalMatricule,
+    'businessPurpose': businessPurpose,
+    'officialAddress': officialAddress,
+    'includeLogo': includeLogo,
+    'includeSignature': includeSignature,
+  };
 
   String encode() => jsonEncode(toJson());
 
@@ -232,15 +232,15 @@ class SignatureItem {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'label': label,
-        'filePath': filePath,
-        'signatoryName': signatoryName,
-        'signatoryTitle': signatoryTitle,
-        'isDefault': isDefault,
-        'createdAt': createdAt.toIso8601String(),
-        'updatedAt': updatedAt.toIso8601String(),
-      };
+    'id': id,
+    'label': label,
+    'filePath': filePath,
+    'signatoryName': signatoryName,
+    'signatoryTitle': signatoryTitle,
+    'isDefault': isDefault,
+    'createdAt': createdAt.toIso8601String(),
+    'updatedAt': updatedAt.toIso8601String(),
+  };
 
   factory SignatureItem.fromJson(Map<String, dynamic> json) {
     return SignatureItem(
@@ -248,12 +248,14 @@ class SignatureItem {
       label: (json['label'] ?? 'Signature').toString(),
       filePath: (json['filePath'] ?? '').toString(),
       signatoryName: (json['signatoryName'] ?? '').toString(),
-      signatoryTitle:
-          (json['signatoryTitle'] ?? 'Authorized Signatory').toString(),
+      signatoryTitle: (json['signatoryTitle'] ?? 'Authorized Signatory')
+          .toString(),
       isDefault: json['isDefault'] as bool? ?? false,
-      createdAt: DateTime.tryParse((json['createdAt'] ?? '').toString()) ??
+      createdAt:
+          DateTime.tryParse((json['createdAt'] ?? '').toString()) ??
           DateTime.now(),
-      updatedAt: DateTime.tryParse((json['updatedAt'] ?? '').toString()) ??
+      updatedAt:
+          DateTime.tryParse((json['updatedAt'] ?? '').toString()) ??
           DateTime.now(),
     );
   }
@@ -294,10 +296,10 @@ class SignatureRegistry {
   }
 
   Map<String, dynamic> toJson() => {
-        'activeId': activeId,
-        'autoApply': autoApply,
-        'signatures': signatures.map((e) => e.toJson()).toList(),
-      };
+    'activeId': activeId,
+    'autoApply': autoApply,
+    'signatures': signatures.map((e) => e.toJson()).toList(),
+  };
 
   String encode() => jsonEncode(toJson());
 
@@ -308,9 +310,7 @@ class SignatureRegistry {
       autoApply: json['autoApply'] as bool? ?? true,
       signatures: rawList
           .whereType<Map<dynamic, dynamic>>()
-          .map(
-            (e) => SignatureItem.fromJson(Map<String, dynamic>.from(e)),
-          )
+          .map((e) => SignatureItem.fromJson(Map<String, dynamic>.from(e)))
           .toList(),
     );
   }

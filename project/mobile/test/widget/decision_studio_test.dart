@@ -15,36 +15,38 @@ import 'package:afab_mobile/features/auth/domain/auth_notifier.dart';
 import 'package:afab_mobile/features/auth/domain/session_state.dart';
 import 'package:afab_mobile/features/business/data/business_dto.dart';
 import 'package:afab_mobile/features/business/domain/business_providers.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:decimal/decimal.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../helpers/widget_test_fonts.dart';
 
 class _AuthStub extends AuthNotifier {
   @override
   SessionState build() => const SessionState(
-        status: SessionStatus.authenticated,
-        user: UserProfile(
-          id: 'u-1',
-          firstName: 'Youssef',
-          lastName: 'Trabelsi',
-          email: 'youssef@carthage.tn',
-          emailVerified: true,
-          onboardingComplete: true,
-          businessId: 'biz-1',
-          businessName: 'Carthage Labs',
-          currency: 'TND',
-        ),
-      );
+    status: SessionStatus.authenticated,
+    user: UserProfile(
+      id: 'u-1',
+      firstName: 'Youssef',
+      lastName: 'Trabelsi',
+      email: 'youssef@carthage.tn',
+      emailVerified: true,
+      onboardingComplete: true,
+      businessId: 'biz-1',
+      businessName: 'Carthage Labs',
+      currency: 'TND',
+    ),
+  );
 }
 
 class _FakeStudioAiRepo extends AiRepository {
   _FakeStudioAiRepo()
-      : super(dio: Dio(), sseDio: Dio(), eventBus: GlobalEventBus());
+    : super(dio: Dio(), sseDio: Dio(), eventBus: GlobalEventBus());
 
   bool runCalled = false;
   bool applyCalled = false;
@@ -52,7 +54,9 @@ class _FakeStudioAiRepo extends AiRepository {
   bool createdFromLegacy = false;
 
   @override
-  Future<DecisionLabContextDto> getDecisionLabContext({String lang = 'en'}) async {
+  Future<DecisionLabContextDto> getDecisionLabContext({
+    String lang = 'en',
+  }) async {
     return DecisionLabContextDto(
       baseCurrency: 'TND',
       baselineMonthlyRevenueAvg: Decimal.parse('18000'),
@@ -65,23 +69,24 @@ class _FakeStudioAiRepo extends AiRepository {
   }
 
   @override
-  Future<List<ScenarioSummaryDto>> listScenarios({bool archived = false}) async =>
-      [
-        ScenarioSummaryDto(
-          id: 'sc-1',
-          name: 'Q3 Hire Plan',
-          presetType: 'HIRE_EMPLOYEE',
-          baseCurrency: 'TND',
-          horizonMonths: 6,
-          baselineStartYm: '2026-12',
-          verdict: 'AFFORDABLE',
-          endingScenario: Decimal.parse('28000'),
-          netImpact: Decimal.parse('-9000'),
-          deficitProbabilityPct: 8.5,
-          pinned: false,
-          archived: false,
-        ),
-      ];
+  Future<List<ScenarioSummaryDto>> listScenarios({
+    bool archived = false,
+  }) async => [
+    ScenarioSummaryDto(
+      id: 'sc-1',
+      name: 'Q3 Hire Plan',
+      presetType: 'HIRE_EMPLOYEE',
+      baseCurrency: 'TND',
+      horizonMonths: 6,
+      baselineStartYm: '2026-12',
+      verdict: 'AFFORDABLE',
+      endingScenario: Decimal.parse('28000'),
+      netImpact: Decimal.parse('-9000'),
+      deficitProbabilityPct: 8.5,
+      pinned: false,
+      archived: false,
+    ),
+  ];
 
   @override
   Future<DecisionLabSimulationResultDto> simulateScenario(
@@ -196,17 +201,17 @@ class _FakeStudioAiRepo extends AiRepository {
 
   @override
   Future<List<StudioSummaryDto>> listStudios({bool archived = false}) async => [
-        const StudioSummaryDto(
-          id: 'st-1',
-          name: 'Q3 Expansion Flow',
-          baseCurrency: 'TND',
-          nodeCount: 3,
-          edgeCount: 2,
-          draftVersion: 1,
-          lastVerdict: 'AFFORDABLE',
-          updatedAt: '2026-12-01T12:00:00Z',
-        ),
-      ];
+    const StudioSummaryDto(
+      id: 'st-1',
+      name: 'Q3 Expansion Flow',
+      baseCurrency: 'TND',
+      nodeCount: 3,
+      edgeCount: 2,
+      draftVersion: 1,
+      lastVerdict: 'AFFORDABLE',
+      updatedAt: '2026-12-01T12:00:00Z',
+    ),
+  ];
 
   @override
   Future<StudioDetailDto> getStudio(String studioId) async {
@@ -307,7 +312,8 @@ class _FakeStudioAiRepo extends AiRepository {
             mcP90Cumulative: 4700,
           ),
         ],
-        aiExecutiveBrief: 'Cash buffer stays positive across 95.5% of Monte Carlo paths.',
+        aiExecutiveBrief:
+            'Cash buffer stays positive across 95.5% of Monte Carlo paths.',
       ),
     );
   }
@@ -316,18 +322,17 @@ class _FakeStudioAiRepo extends AiRepository {
   Future<List<StudioNodeTraceDto>> getStudioRunTrace(
     String studioId,
     String runId,
-  ) async =>
-      const [
-        StudioNodeTraceDto(
-          id: 'tr-1',
-          nodeId: 'n1',
-          nodeType: 'DATA_LEDGER_SNAPSHOT',
-          nodeLabel: 'Ledger Snapshot',
-          executionOrder: 1,
-          status: 'SUCCEEDED',
-          durationMs: 4,
-        ),
-      ];
+  ) async => const [
+    StudioNodeTraceDto(
+      id: 'tr-1',
+      nodeId: 'n1',
+      nodeType: 'DATA_LEDGER_SNAPSHOT',
+      nodeLabel: 'Ledger Snapshot',
+      executionOrder: 1,
+      status: 'SUCCEEDED',
+      durationMs: 4,
+    ),
+  ];
 
   @override
   Future<StudioAiProposalDto> aiSuggestStudio(
@@ -340,7 +345,8 @@ class _FakeStudioAiRepo extends AiRepository {
     return const StudioAiProposalDto(
       proposalId: 'prop-1',
       intent: 'SUGGEST_PATCH',
-      summary: 'Reduce monthly salary assumption from 3000 to 2600 TND to raise runway safety.',
+      summary:
+          'Reduce monthly salary assumption from 3000 to 2600 TND to raise runway safety.',
       patches: [
         StudioAiPatchOpDto(
           op: 'UPDATE_PARAM',
@@ -428,7 +434,8 @@ class _FakeStudioAiRepo extends AiRepository {
       combinedEndingScenario: 26000,
       combinedLowestCashPoint: 1200,
       combinedDeficitProbabilityPct: 5.0,
-      summaryEn: 'Solved deterministically: reduce headcount to 1 to achieve 1,200 TND trough.',
+      summaryEn:
+          'Solved deterministically: reduce headcount to 1 to achieve 1,200 TND trough.',
       summaryAr: 'تم الحل: تقليص التوظيف إلى 1 يحقق أدنى سيولة 1200.',
       durationMs: 42,
     );
@@ -501,89 +508,98 @@ Widget _wrapStudio({
 }
 
 void main() {
-  setUpAll(() {
-    GoogleFonts.config.allowRuntimeFetching = false;
+  setUpAll(() async {
+    await configureWidgetTestFonts();
   });
 
   group('Decision Flow Studio Schema & Client Logic', () {
-    test('Canonical schemaVersion 1 graph JSON round-trip preserves structure and variants', () {
-      const original = StudioGraphDocumentDto(
-        schemaVersion: 1,
-        studioId: 'st-xyz',
-        name: 'Hiring Roundtrip',
-        baseCurrency: 'EUR',
-        timeHorizon: StudioTimeHorizonDto(count: 12),
-        nodes: [
-          StudioNodeDto(
-            id: 'a',
-            type: 'ASSUMP_HIRE',
-            label: 'Hire 1',
-            position: StudioPositionDto(x: 120, y: 220),
-            parameters: {'monthlySalary': 4000},
-          ),
-        ],
-        edges: [
+    test(
+      'Canonical schemaVersion 1 graph JSON round-trip preserves structure and variants',
+      () {
+        const original = StudioGraphDocumentDto(
+          schemaVersion: 1,
+          studioId: 'st-xyz',
+          name: 'Hiring Roundtrip',
+          baseCurrency: 'EUR',
+          timeHorizon: StudioTimeHorizonDto(count: 12),
+          nodes: [
+            StudioNodeDto(
+              id: 'a',
+              type: 'ASSUMP_HIRE',
+              label: 'Hire 1',
+              position: StudioPositionDto(x: 120, y: 220),
+              parameters: {'monthlySalary': 4000},
+            ),
+          ],
+          edges: [
+            StudioEdgeDto(
+              id: 'e1',
+              sourceNodeId: 'a',
+              sourcePortId: 'expenseSeries',
+              targetNodeId: 'b',
+              targetPortId: 'series',
+            ),
+          ],
+          variants: [
+            StudioVariantDto(
+              id: 'v_opt',
+              name: 'Lower Salary',
+              nodeParameterOverrides: {
+                'a': {'monthlySalary': 3200},
+              },
+            ),
+          ],
+        );
+
+        final encoded = jsonEncode(original.toJson());
+        final decoded = StudioGraphDocumentDto.fromJson(
+          jsonDecode(encoded) as Map<String, dynamic>,
+        );
+
+        expect(decoded.schemaVersion, 1);
+        expect(decoded.baseCurrency, 'EUR');
+        expect(decoded.timeHorizon.count, 12);
+        expect(decoded.nodes.first.parameters['monthlySalary'], 4000);
+        expect(decoded.edges.first.targetPortId, 'series');
+
+        final applied = decoded.applyVariant('v_opt');
+        expect(applied.nodes.first.parameters['monthlySalary'], 3200);
+        expect(decoded.nodes.first.parameters['monthlySalary'], 4000);
+      },
+    );
+
+    test(
+      'Port compatibility widening and DAG cycle detection work deterministically',
+      () {
+        expect(
+          areStudioPortsCompatible('MONEY_SERIES', 'MONEY_SERIES'),
+          isTrue,
+        );
+        expect(areStudioPortsCompatible('PERCENTAGE', 'NUMBER'), isTrue);
+        expect(areStudioPortsCompatible('INTEGER', 'DURATION'), isTrue);
+        expect(areStudioPortsCompatible('TEXT', 'MONEY'), isFalse);
+
+        const edges = [
           StudioEdgeDto(
             id: 'e1',
-            sourceNodeId: 'a',
-            sourcePortId: 'expenseSeries',
-            targetNodeId: 'b',
-            targetPortId: 'series',
+            sourceNodeId: 'A',
+            sourcePortId: 'out',
+            targetNodeId: 'B',
+            targetPortId: 'in',
           ),
-        ],
-        variants: [
-          StudioVariantDto(
-            id: 'v_opt',
-            name: 'Lower Salary',
-            nodeParameterOverrides: {
-              'a': {'monthlySalary': 3200},
-            },
+          StudioEdgeDto(
+            id: 'e2',
+            sourceNodeId: 'B',
+            sourcePortId: 'out',
+            targetNodeId: 'C',
+            targetPortId: 'in',
           ),
-        ],
-      );
-
-      final encoded = jsonEncode(original.toJson());
-      final decoded = StudioGraphDocumentDto.fromJson(
-        jsonDecode(encoded) as Map<String, dynamic>,
-      );
-
-      expect(decoded.schemaVersion, 1);
-      expect(decoded.baseCurrency, 'EUR');
-      expect(decoded.timeHorizon.count, 12);
-      expect(decoded.nodes.first.parameters['monthlySalary'], 4000);
-      expect(decoded.edges.first.targetPortId, 'series');
-
-      final applied = decoded.applyVariant('v_opt');
-      expect(applied.nodes.first.parameters['monthlySalary'], 3200);
-      expect(decoded.nodes.first.parameters['monthlySalary'], 4000);
-    });
-
-    test('Port compatibility widening and DAG cycle detection work deterministically', () {
-      expect(areStudioPortsCompatible('MONEY_SERIES', 'MONEY_SERIES'), isTrue);
-      expect(areStudioPortsCompatible('PERCENTAGE', 'NUMBER'), isTrue);
-      expect(areStudioPortsCompatible('INTEGER', 'DURATION'), isTrue);
-      expect(areStudioPortsCompatible('TEXT', 'MONEY'), isFalse);
-
-      const edges = [
-        StudioEdgeDto(
-          id: 'e1',
-          sourceNodeId: 'A',
-          sourcePortId: 'out',
-          targetNodeId: 'B',
-          targetPortId: 'in',
-        ),
-        StudioEdgeDto(
-          id: 'e2',
-          sourceNodeId: 'B',
-          sourcePortId: 'out',
-          targetNodeId: 'C',
-          targetPortId: 'in',
-        ),
-      ];
-      expect(wouldStudioEdgeCreateCycle(edges, 'A', 'A'), isTrue);
-      expect(wouldStudioEdgeCreateCycle(edges, 'C', 'A'), isTrue);
-      expect(wouldStudioEdgeCreateCycle(edges, 'A', 'C'), isFalse);
-    });
+        ];
+        expect(wouldStudioEdgeCreateCycle(edges, 'A', 'A'), isTrue);
+        expect(wouldStudioEdgeCreateCycle(edges, 'C', 'A'), isTrue);
+        expect(wouldStudioEdgeCreateCycle(edges, 'A', 'C'), isFalse);
+      },
+    );
   });
 
   group('DecisionLabScreen & Mobile Visual Flow Studio Widget Tests', () {
@@ -620,7 +636,9 @@ void main() {
         expect(find.textContaining('95.5%'), findsOneWidget);
 
         // Close Results sheet by popping
-        Navigator.of(tester.element(find.text('Per-Node Execution Trace'))).pop();
+        Navigator.of(
+          tester.element(find.text('Per-Node Execution Trace')),
+        ).pop();
         await tester.pumpAndSettle();
 
         // Trigger Gemma AI sheet -> Suggest Patches -> Approve & Apply
@@ -676,7 +694,9 @@ void main() {
         await tester.tap(find.text('Next'));
         await tester.pumpAndSettle();
         expect(find.text('Studio Interactive Guide (2/5)'), findsOneWidget);
-        Navigator.of(tester.element(find.text('Studio Interactive Guide (2/5)'))).pop();
+        Navigator.of(
+          tester.element(find.text('Studio Interactive Guide (2/5)')),
+        ).pop();
         await tester.pumpAndSettle();
 
         // Open Goal Seek sheet, solve, and apply solution
@@ -713,7 +733,10 @@ void main() {
 
         // 2. Drag selected node header cleanly by +60px (must move without ListView/InteractiveViewer stealing!)
         final beforePos = tester.getTopLeft(find.text('Ledger Snapshot').first);
-        await tester.drag(find.text('Ledger Snapshot').first, const Offset(60, 40));
+        await tester.drag(
+          find.text('Ledger Snapshot').first,
+          const Offset(60, 40),
+        );
         await tester.pumpAndSettle();
         final afterPos = tester.getTopLeft(find.text('Ledger Snapshot').first);
         expect(afterPos.dx, greaterThan(beforePos.dx + 15));
@@ -724,7 +747,9 @@ void main() {
         await tester.tap(find.text('Connect'));
         await tester.pumpAndSettle();
         expect(find.textContaining('Connect Ports'), findsOneWidget);
-        Navigator.of(tester.element(find.textContaining('Connect Ports'))).pop();
+        Navigator.of(
+          tester.element(find.textContaining('Connect Ports')),
+        ).pop();
         await tester.pumpAndSettle();
 
         // 4. Tap Tidy Auto-Arrange

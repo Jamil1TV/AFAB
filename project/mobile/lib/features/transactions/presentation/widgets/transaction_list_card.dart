@@ -6,7 +6,7 @@ import 'package:afab_mobile/shared/widgets/afab_card.dart';
 import 'package:afab_mobile/shared/widgets/afab_status_badge.dart';
 import 'package:afab_mobile/shared/widgets/money_text.dart';
 import 'package:decimal/decimal.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 String localizedStatusLabel(BuildContext context, TransactionStatus status) {
@@ -84,8 +84,9 @@ class TransactionListCard extends StatelessWidget {
       onTap: onTap,
       padding: const EdgeInsets.all(14),
       borderColor: selected ? colors.primary : null,
-      backgroundColor:
-          selected ? colors.secondaryBg.withValues(alpha: 0.45) : null,
+      backgroundColor: selected
+          ? colors.secondaryBg.withValues(alpha: 0.45)
+          : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -137,9 +138,9 @@ class TransactionListCard extends StatelessWidget {
                     currency: baseCurr,
                     showSign: isIncome,
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          color: isIncome ? colors.success : colors.textPrimary,
-                          fontWeight: FontWeight.w700,
-                        ),
+                      color: isIncome ? colors.success : colors.textPrimary,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                   const SizedBox(height: 4),
                   AfabStatusBadge(

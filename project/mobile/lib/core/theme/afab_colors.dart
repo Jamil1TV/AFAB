@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Semantic AFAB design tokens matching `Web/project/frontend/DESIGN_SYSTEM.md`,
 /// `app/globals.css`, and `lib/appearance.ts`.

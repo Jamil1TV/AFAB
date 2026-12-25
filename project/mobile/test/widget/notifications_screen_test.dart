@@ -8,30 +8,33 @@ import 'package:afab_mobile/features/auth/domain/session_state.dart';
 import 'package:afab_mobile/features/notifications/data/notification_dto.dart';
 import 'package:afab_mobile/features/notifications/data/notifications_repository.dart';
 import 'package:afab_mobile/features/notifications/presentation/notifications_screen.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../helpers/widget_test_fonts.dart';
 
 class _AuthStub extends AuthNotifier {
   @override
   SessionState build() => const SessionState(
-        status: SessionStatus.authenticated,
-        user: UserProfile(
-          id: 'u-1',
-          firstName: 'Youssef',
-          lastName: 'Trabelsi',
-          email: 'youssef@carthage.tn',
-          emailVerified: true,
-          onboardingComplete: true,
-          businessId: 'biz-1',
-          businessName: 'Carthage Labs',
-          currency: 'TND',
-        ),
-      );
+    status: SessionStatus.authenticated,
+    user: UserProfile(
+      id: 'u-1',
+      firstName: 'Youssef',
+      lastName: 'Trabelsi',
+      email: 'youssef@carthage.tn',
+      emailVerified: true,
+      onboardingComplete: true,
+      businessId: 'biz-1',
+      businessName: 'Carthage Labs',
+      currency: 'TND',
+    ),
+  );
 }
 
 class _FakeNotificationsRepo extends NotificationsRepository {
@@ -111,83 +114,88 @@ class _FakeNotificationsRepo extends NotificationsRepository {
 }
 
 void main() {
+  setUpAll(() async {
+    await configureWidgetTestFonts();
+  });
+
   testWidgets(
-      'NotificationsScreen supports swipe-to-dismiss, clear read, and /pulse navigation',
-      (tester) async {
-    SharedPreferences.setMockInitialValues({});
-    final prefs = await SharedPreferences.getInstance();
-    final repo = _FakeNotificationsRepo();
+    'NotificationsScreen supports swipe-to-dismiss, clear read, and /pulse navigation',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final repo = _FakeNotificationsRepo();
 
-    final router = GoRouter(
-      initialLocation: '/notifications',
-      routes: [
-        GoRoute(
-          path: '/notifications',
-          builder: (_, _) => const NotificationsScreen(),
-        ),
-        GoRoute(
-          path: '/pulse',
-          builder: (_, _) => const Scaffold(body: Text('PulseTarget')),
-        ),
-        GoRoute(
-          path: '/plans',
-          builder: (_, _) => const Scaffold(body: Text('PlansTarget')),
-        ),
-      ],
-    );
-
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          sharedPreferencesProvider.overrideWithValue(prefs),
-          authNotifierProvider.overrideWith(_AuthStub.new),
-          notificationsRepositoryProvider.overrideWithValue(repo),
+      final router = GoRouter(
+        initialLocation: '/notifications',
+        routes: [
+          GoRoute(
+            path: '/notifications',
+            builder: (_, _) => const NotificationsScreen(),
+          ),
+          GoRoute(
+            path: '/pulse',
+            builder: (_, _) => const Scaffold(body: Text('PulseTarget')),
+          ),
+          GoRoute(
+            path: '/plans',
+            builder: (_, _) => const Scaffold(body: Text('PlansTarget')),
+          ),
         ],
-        child: MaterialApp.router(
-          routerConfig: router,
-          locale: const Locale('en'),
-          supportedLocales: AppLocalizations.supportedLocales,
-          localizationsDelegates: const [
-            AppLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
+      );
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            sharedPreferencesProvider.overrideWithValue(prefs),
+            authNotifierProvider.overrideWith(_AuthStub.new),
+            notificationsRepositoryProvider.overrideWithValue(repo),
           ],
-          theme: AppearanceThemeBuilder.build(
-            settings: const AppearanceSettings(),
-            brightness: Brightness.light,
+          child: MaterialApp.router(
+            routerConfig: router,
             locale: const Locale('en'),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            theme: AppearanceThemeBuilder.build(
+              settings: const AppearanceSettings(),
+              brightness: Brightness.light,
+              locale: const Locale('en'),
+            ),
           ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.text('Over budget: Marketing & Ads'), findsOneWidget);
-    expect(find.text('Trial started'), findsOneWidget);
-    expect(find.text('Clear read'), findsOneWidget);
+      expect(find.text('Over budget: Marketing & Ads'), findsOneWidget);
+      expect(find.text('Trial started'), findsOneWidget);
+      expect(find.text('Clear read'), findsOneWidget);
 
-    await tester.tap(find.text('Clear read'));
-    await tester.pumpAndSettle();
-    expect(repo.clearReadCalled, isTrue);
-    expect(find.text('Trial started'), findsNothing);
+      await tester.tap(find.text('Clear read'));
+      await tester.pumpAndSettle();
+      expect(repo.clearReadCalled, isTrue);
+      expect(find.text('Trial started'), findsNothing);
 
-    await tester.tap(find.text('Over budget: Marketing & Ads'));
-    await tester.pumpAndSettle();
-    expect(repo.markedReadIds, ['n-1']);
-    expect(find.text('PulseTarget'), findsOneWidget);
+      await tester.tap(find.text('Over budget: Marketing & Ads'));
+      await tester.pumpAndSettle();
+      expect(repo.markedReadIds, ['n-1']);
+      expect(find.text('PulseTarget'), findsOneWidget);
 
-    router.go('/notifications');
-    await tester.pumpAndSettle();
-    expect(find.text('Over budget: Marketing & Ads'), findsOneWidget);
+      router.go('/notifications');
+      await tester.pumpAndSettle();
+      expect(find.text('Over budget: Marketing & Ads'), findsOneWidget);
 
-    await tester.drag(
-      find.text('Over budget: Marketing & Ads'),
-      const Offset(-500, 0),
-    );
-    await tester.pumpAndSettle();
-    expect(tester.takeException(), isNull);
-    expect(repo.dismissedIds, ['n-1']);
-    expect(find.text('You\'re all caught up'), findsOneWidget);
-  });
+      await tester.drag(
+        find.text('Over budget: Marketing & Ads'),
+        const Offset(-500, 0),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(repo.dismissedIds, ['n-1']);
+      expect(find.text('You\'re all caught up'), findsOneWidget);
+    },
+  );
 }

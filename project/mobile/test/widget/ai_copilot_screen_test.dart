@@ -27,32 +27,34 @@ import 'package:afab_mobile/features/categories/domain/category_providers.dart';
 import 'package:afab_mobile/features/customers/data/customer_dtos.dart';
 import 'package:afab_mobile/features/dashboard/data/dashboard_dtos.dart';
 import 'package:afab_mobile/features/dashboard/domain/dashboard_providers.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:decimal/decimal.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../helpers/widget_test_fonts.dart';
 
 class _AuthStub extends AuthNotifier {
   @override
   SessionState build() => const SessionState(
-        status: SessionStatus.authenticated,
-        user: UserProfile(
-          id: 'u-1',
-          firstName: 'Youssef',
-          lastName: 'Trabelsi',
-          email: 'youssef@carthage.tn',
-          emailVerified: true,
-          onboardingComplete: true,
-          businessId: 'biz-1',
-          businessName: 'Carthage Labs',
-          currency: 'TND',
-        ),
-      );
+    status: SessionStatus.authenticated,
+    user: UserProfile(
+      id: 'u-1',
+      firstName: 'Youssef',
+      lastName: 'Trabelsi',
+      email: 'youssef@carthage.tn',
+      emailVerified: true,
+      onboardingComplete: true,
+      businessId: 'biz-1',
+      businessName: 'Carthage Labs',
+      currency: 'TND',
+    ),
+  );
 }
 
 class _FakeHealthNotifier extends AiHealthNotifier {
@@ -61,10 +63,10 @@ class _FakeHealthNotifier extends AiHealthNotifier {
 
   @override
   AiHealthState build() => AiHealthState(
-        health: healthDto,
-        backendConnected: true,
-        lastChecked: DateTime(2026, 11, 26, 12, 0),
-      );
+    health: healthDto,
+    backendConnected: true,
+    lastChecked: DateTime(2026, 11, 26, 12, 0),
+  );
 
   @override
   Future<void> checkNow({bool fresh = true}) async {}
@@ -92,18 +94,18 @@ class _FakeSpeechService implements SpeechDictationService {
 class _CategoryListStub extends CategoryListNotifier {
   @override
   Future<List<CategoryDto>> build() async => const [
-        CategoryDto(
-          id: 'cat-1',
-          name: 'Office Supplies',
-          type: 'EXPENSE',
-          systemDefault: false,
-        ),
-      ];
+    CategoryDto(
+      id: 'cat-1',
+      name: 'Office Supplies',
+      type: 'EXPENSE',
+      systemDefault: false,
+    ),
+  ];
 }
 
 class _FakeAiRepository extends AiRepository {
   _FakeAiRepository()
-      : super(dio: Dio(), sseDio: Dio(), eventBus: GlobalEventBus());
+    : super(dio: Dio(), sseDio: Dio(), eventBus: GlobalEventBus());
 
   bool approveTxCalled = false;
   bool quotaFailNext = false;
@@ -142,27 +144,27 @@ class _FakeAiRepository extends AiRepository {
 
   @override
   Future<List<AiConversationSummaryDto>> listConversations() async => [
-        AiConversationSummaryDto(
-          id: 'conv-1',
-          title: 'Q4 Runway Review',
-          locale: 'en',
-          activeLanguage: 'EN',
-          updatedAt: DateTime.now(),
-          messageCount: 2,
-        ),
-      ];
+    AiConversationSummaryDto(
+      id: 'conv-1',
+      title: 'Q4 Runway Review',
+      locale: 'en',
+      activeLanguage: 'EN',
+      updatedAt: DateTime.now(),
+      messageCount: 2,
+    ),
+  ];
 
   @override
   Future<List<BusinessMemoryDto>> listMemory({String status = 'ALL'}) async => [
-        const BusinessMemoryDto(
-          id: 'mem-1',
-          memoryType: BusinessMemoryType.supplierPattern,
-          title: 'STEG Electricity',
-          content: 'STEG bills bi-monthly; classify as Utilities.',
-          status: 'APPROVED',
-          hasVector: true,
-        ),
-      ];
+    const BusinessMemoryDto(
+      id: 'mem-1',
+      memoryType: BusinessMemoryType.supplierPattern,
+      title: 'STEG Electricity',
+      content: 'STEG bills bi-monthly; classify as Utilities.',
+      status: 'APPROVED',
+      hasVector: true,
+    ),
+  ];
 
   @override
   Stream<SseEvent> streamChat({
@@ -178,7 +180,11 @@ class _FakeAiRepository extends AiRepository {
       yield const SseErrorEvent(
         code: 'PLAN_LIMIT_REACHED',
         message: 'Monthly AI query quota exhausted',
-        details: {'feature': 'ai.chat.queries_per_month', 'limit': 50, 'used': 50},
+        details: {
+          'feature': 'ai.chat.queries_per_month',
+          'limit': 50,
+          'used': 50,
+        },
       );
       return;
     }
@@ -195,13 +201,16 @@ class _FakeAiRepository extends AiRepository {
       tool: 'get_business_summary',
       evidenceCount: 1,
     );
-    yield const SseDeltaEvent(text: '### Revenue Breakdown\n\nNet profit is **1,250.500 TND**.');
+    yield const SseDeltaEvent(
+      text: '### Revenue Breakdown\n\nNet profit is **1,250.500 TND**.',
+    );
     yield SseDoneEvent(
       response: AiChatResponseDto(
         conversationId: 'conv-1',
         conversationTitle: 'Q4 Runway Review',
         messageId: 'msg-1',
-        content: '### Revenue Breakdown\n\nNet profit is **1,250.500 TND**.\n\n```sql\nSELECT 1;\n```\n\n| Metric | Value |\n|---|---|\n| Revenue | 5,000 |',
+        content:
+            '### Revenue Breakdown\n\nNet profit is **1,250.500 TND**.\n\n```sql\nSELECT 1;\n```\n\n| Metric | Value |\n|---|---|\n| Revenue | 5,000 |',
         thinkingContent: 'Verified BigDecimal summary totals.',
         toolsUsed: const ['get_business_summary'],
         dataCoverage: 'RAG_GROUNDED',
@@ -323,7 +332,9 @@ Widget _wrap({
       activeBusinessIdProvider.overrideWith(ActiveBusinessIdNotifier.new),
       isOnlineProvider.overrideWithValue(true),
       aiRepositoryProvider.overrideWithValue(repo),
-      aiHealthProvider.overrideWith(() => _FakeHealthNotifier(healthDto: health)),
+      aiHealthProvider.overrideWith(
+        () => _FakeHealthNotifier(healthDto: health),
+      ),
       speechDictationServiceProvider.overrideWithValue(_FakeSpeechService()),
       aiPulseProvider.overrideWith(
         (ref) async => AiPulseDto(
@@ -365,8 +376,8 @@ Future<void> _pumpUi(WidgetTester tester) async {
 }
 
 void main() {
-  setUpAll(() {
-    GoogleFonts.config.allowRuntimeFetching = false;
+  setUpAll(() async {
+    await configureWidgetTestFonts();
   });
 
   group('AiCopilotScreen (`AI-01`) widget tests', () {
@@ -454,35 +465,29 @@ void main() {
       },
     );
 
-    testWidgets(
-      'displays Ollama Offline banner cleanly',
-      (tester) async {
-        final repo = _FakeAiRepository();
-        const offlineHealth = AiHealthDto(
-          enabled: true,
-          ollamaReachable: false,
-          chatModel: 'gemma4:e4b',
-          chatModelReady: false,
-          chatModelLoaded: false,
-          embedModel: 'embeddinggemma-2:270m',
-          embedModelReady: false,
-          busy: false,
-          latencyMs: 0,
-        );
-        _setViewport(tester, const Size(390, 844));
+    testWidgets('displays Ollama Offline banner cleanly', (tester) async {
+      final repo = _FakeAiRepository();
+      const offlineHealth = AiHealthDto(
+        enabled: true,
+        ollamaReachable: false,
+        chatModel: 'gemma4:e4b',
+        chatModelReady: false,
+        chatModelLoaded: false,
+        embedModel: 'embeddinggemma-2:270m',
+        embedModelReady: false,
+        busy: false,
+        latencyMs: 0,
+      );
+      _setViewport(tester, const Size(390, 844));
 
-        await tester.pumpWidget(
-          _wrap(prefs: prefs, repo: repo, health: offlineHealth),
-        );
-        await _pumpUi(tester);
+      await tester.pumpWidget(
+        _wrap(prefs: prefs, repo: repo, health: offlineHealth),
+      );
+      await _pumpUi(tester);
 
-        expect(
-          find.textContaining('ollama pull gemma4:e4b'),
-          findsOneWidget,
-        );
-        expect(tester.takeException(), isNull);
-      },
-    );
+      expect(find.textContaining('ollama pull gemma4:e4b'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
 
     testWidgets(
       'AdaptiveShell hides redundant workspace AppBar on phone Copilot and collapses NavigationBar when keyboard opens',
@@ -654,8 +659,10 @@ void main() {
         expect(dark0.secondary, isNot(equals(light0.secondary)));
         expect(dark0.accent, isNot(equals(light0.accent)));
 
-        final darkQuarter =
-            CopilotAuroraBackdrop.samplePalette(0.25, isDark: true);
+        final darkQuarter = CopilotAuroraBackdrop.samplePalette(
+          0.25,
+          isDark: true,
+        );
         final darkHalf = CopilotAuroraBackdrop.samplePalette(0.5, isDark: true);
         final darkWrap = CopilotAuroraBackdrop.samplePalette(1.0, isDark: true);
         expect(dark0.primary, isNot(equals(darkQuarter.primary)));
@@ -673,7 +680,10 @@ void main() {
               ),
               home: const Scaffold(
                 body: SizedBox.expand(
-                  child: CopilotAuroraBackdrop(sending: false, activeMode: false),
+                  child: CopilotAuroraBackdrop(
+                    sending: false,
+                    activeMode: false,
+                  ),
                 ),
               ),
             ),

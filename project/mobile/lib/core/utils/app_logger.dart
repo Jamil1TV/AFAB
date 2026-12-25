@@ -10,8 +10,10 @@ abstract final class AppLogger {
 
   static void warn(String tag, String message, [Object? error]) {
     if (kDebugMode) {
-      debugPrint('[$tag][WARN] ${_sanitize(message)}'
-          '${error != null ? ' (${_sanitize(error.toString())})' : ''}');
+      debugPrint(
+        '[$tag][WARN] ${_sanitize(message)}'
+        '${error != null ? ' (${_sanitize(error.toString())})' : ''}',
+      );
     }
   }
 

@@ -13,7 +13,7 @@ import 'package:afab_mobile/shared/widgets/afab_card.dart';
 import 'package:afab_mobile/shared/widgets/afab_status_badge.dart';
 import 'package:afab_mobile/shared/widgets/afab_toast.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -161,22 +161,23 @@ class _BusinessProfileScreenState extends ConsumerState<BusinessProfileScreen> {
 
     setState(() => _saving = true);
     try {
-      final updated =
-          await ref.read(businessRepositoryProvider).updateBusiness(biz.id, {
-        'name': _nameCtrl.text.trim(),
-        'country': _country,
-        'industry': _industry,
-        'businessEmail': _emailCtrl.text.trim(),
-        'phoneNumber': _phoneCtrl.text.trim(),
-        'website': _websiteCtrl.text.trim(),
-        'taxId': _taxIdCtrl.text.trim(),
-        'addressLine': _addressCtrl.text.trim(),
-        'city': _cityCtrl.text.trim(),
-        'state': _stateCtrl.text.trim(),
-        'postalCode': _postalCtrl.text.trim(),
-        'description': _descCtrl.text.trim(),
-        'logoUrl': _logoUrlCtrl.text.trim(),
-      });
+      final updated = await ref
+          .read(businessRepositoryProvider)
+          .updateBusiness(biz.id, {
+            'name': _nameCtrl.text.trim(),
+            'country': _country,
+            'industry': _industry,
+            'businessEmail': _emailCtrl.text.trim(),
+            'phoneNumber': _phoneCtrl.text.trim(),
+            'website': _websiteCtrl.text.trim(),
+            'taxId': _taxIdCtrl.text.trim(),
+            'addressLine': _addressCtrl.text.trim(),
+            'city': _cityCtrl.text.trim(),
+            'state': _stateCtrl.text.trim(),
+            'postalCode': _postalCtrl.text.trim(),
+            'description': _descCtrl.text.trim(),
+            'logoUrl': _logoUrlCtrl.text.trim(),
+          });
 
       // Cache per-business metadata locally for offline export headers.
       final prefs = ref.read(prefsStoreProvider);
@@ -214,11 +215,11 @@ class _BusinessProfileScreenState extends ConsumerState<BusinessProfileScreen> {
     final raw = _logoUrlCtrl.text.trim();
     final initials = (biz?.name.isNotEmpty == true)
         ? biz!.name
-            .trim()
-            .split(RegExp(r'\s+'))
-            .take(2)
-            .map((w) => w.isNotEmpty ? w[0].toUpperCase() : '')
-            .join()
+              .trim()
+              .split(RegExp(r'\s+'))
+              .take(2)
+              .map((w) => w.isNotEmpty ? w[0].toUpperCase() : '')
+              .join()
         : 'AF';
 
     final fallback = Container(

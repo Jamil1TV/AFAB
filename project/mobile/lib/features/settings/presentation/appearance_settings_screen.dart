@@ -12,7 +12,7 @@ import 'package:afab_mobile/shared/widgets/afab_status_badge.dart';
 import 'package:afab_mobile/shared/widgets/afab_toast.dart';
 import 'package:decimal/decimal.dart';
 import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -116,7 +116,8 @@ class _AppearanceSettingsBodyState
 
     final (resolvedPrimary, _, _, _, _, _) = settings.resolveAccent();
     final lowContrast =
-        ThemeData.estimateBrightnessForColor(resolvedPrimary) == Brightness.light;
+        ThemeData.estimateBrightnessForColor(resolvedPrimary) ==
+        Brightness.light;
 
     final controlsColumn = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -235,7 +236,8 @@ class _AppearanceSettingsBodyState
                             label: switch (surf) {
                               AfabDarkSurface.midnight =>
                                 l10n.appearanceSurfaceMidnight,
-                              AfabDarkSurface.oled => l10n.appearanceSurfaceOled,
+                              AfabDarkSurface.oled =>
+                                l10n.appearanceSurfaceOled,
                               AfabDarkSurface.slate =>
                                 l10n.appearanceSurfaceSlate,
                               AfabDarkSurface.charcoal =>
@@ -271,8 +273,9 @@ class _AppearanceSettingsBodyState
                 spacing: 10,
                 runSpacing: 10,
                 children: [
-                  for (final preset in AfabAccentPreset.values
-                      .where((p) => p != AfabAccentPreset.custom))
+                  for (final preset in AfabAccentPreset.values.where(
+                    (p) => p != AfabAccentPreset.custom,
+                  ))
                     Semantics(
                       selected: settings.accentPreset == preset,
                       button: true,
@@ -351,7 +354,9 @@ class _AppearanceSettingsBodyState
                         border: Border.all(color: colors.border),
                       ),
                     ),
-                    helperText: lowContrast ? l10n.appearanceLowContrastWarn : null,
+                    helperText: lowContrast
+                        ? l10n.appearanceLowContrastWarn
+                        : null,
                   ),
                 ),
               ),
@@ -378,9 +383,8 @@ class _AppearanceSettingsBodyState
                     preset: font,
                     isAr: isAr,
                     selected: settings.fontFamily == font,
-                    onTap: () => notifier.update(
-                      settings.copyWith(fontFamily: font),
-                    ),
+                    onTap: () =>
+                        notifier.update(settings.copyWith(fontFamily: font)),
                   ),
                 ),
               ],
@@ -406,11 +410,12 @@ class _AppearanceSettingsBodyState
                 children: [
                   for (final s in AfabFontSizePreset.values)
                     ChoiceChip(
-                      label: Text('${s.id.toUpperCase()} (${(s.scale * 100).round()}%)'),
-                      selected: settings.fontSize == s,
-                      onSelected: (_) => notifier.update(
-                        settings.copyWith(fontSize: s),
+                      label: Text(
+                        '${s.id.toUpperCase()} (${(s.scale * 100).round()}%)',
                       ),
+                      selected: settings.fontSize == s,
+                      onSelected: (_) =>
+                          notifier.update(settings.copyWith(fontSize: s)),
                     ),
                 ],
               ),
@@ -426,11 +431,12 @@ class _AppearanceSettingsBodyState
                 children: [
                   for (final r in AfabRadiusPreset.values)
                     ChoiceChip(
-                      label: Text('${r.id.toUpperCase()} · ${r.baseRadius.round()}dp'),
-                      selected: settings.radius == r,
-                      onSelected: (_) => notifier.update(
-                        settings.copyWith(radius: r),
+                      label: Text(
+                        '${r.id.toUpperCase()} · ${r.baseRadius.round()}dp',
                       ),
+                      selected: settings.radius == r,
+                      onSelected: (_) =>
+                          notifier.update(settings.copyWith(radius: r)),
                     ),
                 ],
               ),
@@ -462,26 +468,23 @@ class _AppearanceSettingsBodyState
                   ),
                 ],
                 selectedValue: settings.density,
-                onSelected: (d) => notifier.update(
-                  settings.copyWith(density: d),
-                ),
+                onSelected: (d) =>
+                    notifier.update(settings.copyWith(density: d)),
               ),
               const SizedBox(height: 6),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 value: settings.enableGlow,
-                onChanged: (v) => notifier.update(
-                  settings.copyWith(enableGlow: v),
-                ),
+                onChanged: (v) =>
+                    notifier.update(settings.copyWith(enableGlow: v)),
                 title: Text(l10n.appearanceEnableGlow),
               ),
               Divider(height: 1, color: colors.border),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 value: settings.smoothTransitions,
-                onChanged: (v) => notifier.update(
-                  settings.copyWith(smoothTransitions: v),
-                ),
+                onChanged: (v) =>
+                    notifier.update(settings.copyWith(smoothTransitions: v)),
                 title: Text(l10n.appearanceSmoothTransitions),
               ),
             ],
@@ -678,8 +681,9 @@ class _ModeTile extends StatelessWidget {
       selected: selected,
       button: true,
       child: Material(
-        color:
-            selected ? colors.primary.withValues(alpha: 0.1) : colors.surfaceInset,
+        color: selected
+            ? colors.primary.withValues(alpha: 0.1)
+            : colors.surfaceInset,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
           side: BorderSide(
@@ -705,8 +709,8 @@ class _ModeTile extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                        color: selected ? colors.primary : colors.textPrimary,
-                      ),
+                    color: selected ? colors.primary : colors.textPrimary,
+                  ),
                 ),
               ],
             ),
@@ -803,23 +807,29 @@ class _FontOptionTile extends StatelessWidget {
     final colors = context.afabColors;
     final sampleStyle = switch (preset) {
       AfabFontFamilyPreset.inter =>
-        isAr ? GoogleFonts.cairo(fontSize: 14) : GoogleFonts.inter(fontSize: 14),
-      AfabFontFamilyPreset.serif => isAr
-          ? GoogleFonts.amiri(fontSize: 14)
-          : GoogleFonts.playfairDisplay(fontSize: 14),
+        isAr
+            ? GoogleFonts.cairo(fontSize: 14)
+            : GoogleFonts.inter(fontSize: 14),
+      AfabFontFamilyPreset.serif =>
+        isAr
+            ? GoogleFonts.amiri(fontSize: 14)
+            : GoogleFonts.playfairDisplay(fontSize: 14),
       AfabFontFamilyPreset.mono => GoogleFonts.jetBrainsMono(fontSize: 14),
-      AfabFontFamilyPreset.geometric => isAr
-          ? GoogleFonts.cairo(fontSize: 14)
-          : GoogleFonts.montserrat(fontSize: 14),
-      AfabFontFamilyPreset.kufi => isAr
-          ? GoogleFonts.reemKufi(fontSize: 14)
-          : GoogleFonts.cinzel(fontSize: 14),
+      AfabFontFamilyPreset.geometric =>
+        isAr
+            ? GoogleFonts.cairo(fontSize: 14)
+            : GoogleFonts.montserrat(fontSize: 14),
+      AfabFontFamilyPreset.kufi =>
+        isAr
+            ? GoogleFonts.reemKufi(fontSize: 14)
+            : GoogleFonts.cinzel(fontSize: 14),
       AfabFontFamilyPreset.system => const TextStyle(fontSize: 14),
     };
 
     return Material(
-      color:
-          selected ? colors.primary.withValues(alpha: 0.08) : colors.surfaceInset,
+      color: selected
+          ? colors.primary.withValues(alpha: 0.08)
+          : colors.surfaceInset,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
         side: BorderSide(
@@ -844,7 +854,9 @@ class _FontOptionTile extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      isAr ? 'AFAB المالية · 124,850' : 'AFAB Finance · \$124,850',
+                      isAr
+                          ? 'AFAB المالية · 124,850'
+                          : 'AFAB Finance · \$124,850',
                       style: sampleStyle.copyWith(color: colors.textPrimary),
                     ),
                   ],

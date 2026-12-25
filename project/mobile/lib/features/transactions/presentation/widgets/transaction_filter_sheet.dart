@@ -5,7 +5,7 @@ import 'package:afab_mobile/features/transactions/domain/transaction_providers.d
 import 'package:afab_mobile/features/transactions/presentation/widgets/transaction_list_card.dart';
 import 'package:afab_mobile/shared/widgets/afab_bottom_sheet.dart';
 import 'package:afab_mobile/shared/widgets/afab_button.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -17,18 +17,13 @@ Future<TransactionFilterState?> showTransactionFilterSheet(
   return showAfabBottomSheet<TransactionFilterState>(
     context: context,
     title: context.l10n.txFiltersTitle,
-    builder: (sheetCtx) => _FilterSheetBody(
-      initial: current,
-      categories: categories,
-    ),
+    builder: (sheetCtx) =>
+        _FilterSheetBody(initial: current, categories: categories),
   );
 }
 
 class _FilterSheetBody extends StatefulWidget {
-  const _FilterSheetBody({
-    required this.initial,
-    required this.categories,
-  });
+  const _FilterSheetBody({required this.initial, required this.categories});
 
   final TransactionFilterState initial;
   final List<CategoryDto> categories;
@@ -88,8 +83,8 @@ class _FilterSheetBodyState extends State<_FilterSheetBody> {
     final filteredCats = _type == null
         ? widget.categories
         : widget.categories
-            .where((c) => c.type.toUpperCase() == _type!.apiValue)
-            .toList();
+              .where((c) => c.type.toUpperCase() == _type!.apiValue)
+              .toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -179,8 +174,9 @@ class _FilterSheetBodyState extends State<_FilterSheetBody> {
         ),
         const SizedBox(height: 8),
         DropdownButtonFormField<String?>(
-          initialValue:
-              filteredCats.any((c) => c.id == _categoryId) ? _categoryId : null,
+          initialValue: filteredCats.any((c) => c.id == _categoryId)
+              ? _categoryId
+              : null,
           decoration: const InputDecoration(isDense: true),
           items: [
             DropdownMenuItem<String?>(value: null, child: Text(l10n.commonAll)),
@@ -232,7 +228,9 @@ class _FilterSheetBodyState extends State<_FilterSheetBody> {
                 label: l10n.txFilterReset,
                 variant: AfabButtonVariant.secondary,
                 onPressed: () {
-                  final (s, e) = resolveDatesForPeriod(TransactionPeriod.monthly);
+                  final (s, e) = resolveDatesForPeriod(
+                    TransactionPeriod.monthly,
+                  );
                   Navigator.of(context).pop(
                     TransactionFilterState(
                       period: TransactionPeriod.monthly,

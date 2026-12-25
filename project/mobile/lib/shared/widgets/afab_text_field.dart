@@ -1,5 +1,5 @@
 import 'package:afab_mobile/core/theme/afab_colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class AfabTextField extends StatelessWidget {
@@ -71,9 +71,9 @@ class AfabTextField extends StatelessWidget {
         Text(
           label,
           style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                color: colors.textPrimary,
-                fontWeight: FontWeight.w600,
-              ),
+            color: colors.textPrimary,
+            fontWeight: FontWeight.w600,
+          ),
         ),
         const SizedBox(height: 6),
         field,
@@ -130,10 +130,7 @@ class _AfabPasswordFieldState extends State<AfabPasswordField> {
       prefixIcon: const Icon(LucideIcons.lock, size: 18),
       suffixIcon: IconButton(
         onPressed: () => setState(() => _obscure = !_obscure),
-        icon: Icon(
-          _obscure ? LucideIcons.eye : LucideIcons.eyeOff,
-          size: 18,
-        ),
+        icon: Icon(_obscure ? LucideIcons.eye : LucideIcons.eyeOff, size: 18),
       ),
     );
   }

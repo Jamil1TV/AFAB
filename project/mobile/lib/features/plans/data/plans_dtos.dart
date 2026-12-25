@@ -51,8 +51,9 @@ class BusinessAllocationItemDto {
       primary: json['primary'] as bool? ?? false,
       active: json['active'] as bool? ?? false,
       selectedForPending: json['selectedForPending'] as bool? ?? false,
-      createdAt:
-          rawDt != null && rawDt.isNotEmpty ? DateTime.tryParse(rawDt) : null,
+      createdAt: rawDt != null && rawDt.isNotEmpty
+          ? DateTime.tryParse(rawDt)
+          : null,
     );
   }
 }
@@ -91,12 +92,14 @@ class BusinessAllocationDto {
   final List<BusinessAllocationItemDto> businesses;
 
   factory BusinessAllocationDto.fromJson(Map<String, dynamic> json) {
-    final rawPendingIds = json['pendingBusinessIds'] as List<dynamic>? ?? const [];
+    final rawPendingIds =
+        json['pendingBusinessIds'] as List<dynamic>? ?? const [];
     final rawBiz = json['businesses'] as List<dynamic>? ?? const [];
     final rawEff = json['pendingChangeEffectiveAt']?.toString();
     return BusinessAllocationDto(
-      currentPlanSlug:
-          (json['currentPlanSlug'] ?? 'free').toString().toLowerCase(),
+      currentPlanSlug: (json['currentPlanSlug'] ?? 'free')
+          .toString()
+          .toLowerCase(),
       currentPlanName: (json['currentPlanName'] ?? 'Free').toString(),
       editableLimit: (json['editableLimit'] as num?)?.toInt() ?? 1,
       editableCount: (json['editableCount'] as num?)?.toInt() ?? 0,
@@ -203,8 +206,9 @@ class PaymentHistoryItemDto {
     for (var i = 0; i < scale; i++) {
       divisor *= 10;
     }
-    return (Decimal.fromInt(amountCents) / Decimal.fromInt(divisor))
-        .toDecimal(scaleOnInfinitePrecision: scale);
+    return (Decimal.fromInt(amountCents) / Decimal.fromInt(divisor)).toDecimal(
+      scaleOnInfinitePrecision: scale,
+    );
   }
 
   factory PaymentHistoryItemDto.fromJson(Map<String, dynamic> json) {
@@ -253,8 +257,7 @@ class BillingHistoryResponseDto {
       paymentHistory: rawPay
           .whereType<Map<dynamic, dynamic>>()
           .map(
-            (e) =>
-                PaymentHistoryItemDto.fromJson(Map<String, dynamic>.from(e)),
+            (e) => PaymentHistoryItemDto.fromJson(Map<String, dynamic>.from(e)),
           )
           .toList(),
     );
@@ -313,8 +316,7 @@ class UpgradeSubscriptionResponseDto {
       mode: (json['mode'] ?? 'CHECKOUT').toString().toUpperCase(),
       sessionId: json['sessionId']?.toString(),
       url: json['url']?.toString(),
-      snapshotJson:
-          rawSnap is Map ? Map<String, dynamic>.from(rawSnap) : null,
+      snapshotJson: rawSnap is Map ? Map<String, dynamic>.from(rawSnap) : null,
     );
   }
 }

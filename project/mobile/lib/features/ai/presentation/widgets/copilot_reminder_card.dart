@@ -4,7 +4,7 @@ import 'package:afab_mobile/features/ai/data/ai_dtos.dart';
 import 'package:afab_mobile/shared/widgets/afab_button.dart';
 import 'package:afab_mobile/shared/widgets/afab_card.dart';
 import 'package:afab_mobile/shared/widgets/afab_toast.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -32,12 +32,8 @@ class _CopilotReminderCardState extends State<CopilotReminderCard> {
     _subjectCtrl = TextEditingController(
       text: (p['emailSubject'] ?? '').toString(),
     );
-    _emailCtrl = TextEditingController(
-      text: (p['emailBody'] ?? '').toString(),
-    );
-    _waCtrl = TextEditingController(
-      text: (p['whatsappBody'] ?? '').toString(),
-    );
+    _emailCtrl = TextEditingController(text: (p['emailBody'] ?? '').toString());
+    _waCtrl = TextEditingController(text: (p['whatsappBody'] ?? '').toString());
   }
 
   @override
@@ -63,18 +59,16 @@ class _CopilotReminderCardState extends State<CopilotReminderCard> {
     final uri = Uri(
       scheme: 'mailto',
       path: email,
-      queryParameters: {
-        'subject': _subjectCtrl.text,
-        'body': _emailCtrl.text,
-      },
+      queryParameters: {'subject': _subjectCtrl.text, 'body': _emailCtrl.text},
     );
     await launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 
   Future<void> _launchWhatsapp() async {
     final rawPhone = (widget.draft.payload['customerPhone'] ?? '').toString();
-    final cleanPhone =
-        rawPhone.replaceAll(RegExp(r'[^0-9+]'), '').replaceFirst('+', '');
+    final cleanPhone = rawPhone
+        .replaceAll(RegExp(r'[^0-9+]'), '')
+        .replaceFirst('+', '');
     final uri = Uri.parse(
       'https://wa.me/$cleanPhone?text=${Uri.encodeComponent(_waCtrl.text)}',
     );

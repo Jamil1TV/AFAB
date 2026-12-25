@@ -8,7 +8,7 @@ import 'package:afab_mobile/shared/widgets/afab_card.dart';
 import 'package:afab_mobile/shared/widgets/afab_toast.dart';
 import 'package:decimal/decimal.dart';
 import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -132,10 +132,10 @@ class CopilotChartCard extends StatelessWidget {
               child: switch (chart.chartType) {
                 'donut' || 'pie' => _buildDonut(colors, curr),
                 'line' || 'area' => _buildLineOrArea(
-                    colors,
-                    curr,
-                    fillArea: chart.chartType == 'area',
-                  ),
+                  colors,
+                  curr,
+                  fillArea: chart.chartType == 'area',
+                ),
                 _ => _buildBar(colors, curr),
               },
             ),
@@ -204,7 +204,8 @@ class CopilotChartCard extends StatelessWidget {
                     value: _numVal(chart.data[i], key).abs().clamp(0.01, 1e12),
                     color: _palette[i % _palette.length],
                     radius: 36,
-                    showTitle: total > 0 &&
+                    showTitle:
+                        total > 0 &&
                         (_numVal(chart.data[i], key).abs() / total) >= 0.08,
                     title: total > 0
                         ? '${((_numVal(chart.data[i], key).abs() / total) * 100).round()}%'
@@ -296,14 +297,19 @@ class CopilotChartCard extends StatelessWidget {
         gridData: FlGridData(
           show: true,
           drawVerticalLine: false,
-          getDrawingHorizontalLine: (_) =>
-              FlLine(color: colors.border.withValues(alpha: 0.6), strokeWidth: 1),
+          getDrawingHorizontalLine: (_) => FlLine(
+            color: colors.border.withValues(alpha: 0.6),
+            strokeWidth: 1,
+          ),
         ),
         borderData: FlBorderData(show: false),
         titlesData: FlTitlesData(
-          topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-          rightTitles:
-              const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          topTitles: const AxisTitles(
+            sideTitles: SideTitles(showTitles: false),
+          ),
+          rightTitles: const AxisTitles(
+            sideTitles: SideTitles(showTitles: false),
+          ),
           leftTitles: AxisTitles(
             sideTitles: SideTitles(
               showTitles: true,
@@ -350,12 +356,18 @@ class CopilotChartCard extends StatelessWidget {
               dotData: FlDotData(show: chart.data.length <= 12),
               belowBarData: BarAreaData(
                 show: fillArea,
-                color: _resolveSeriesColor(series[si].colorToken, si, colors)
-                    .withValues(alpha: 0.14),
+                color: _resolveSeriesColor(
+                  series[si].colorToken,
+                  si,
+                  colors,
+                ).withValues(alpha: 0.14),
               ),
               spots: [
                 for (var di = 0; di < chart.data.length; di++)
-                  FlSpot(di.toDouble(), _numVal(chart.data[di], series[si].key)),
+                  FlSpot(
+                    di.toDouble(),
+                    _numVal(chart.data[di], series[si].key),
+                  ),
               ],
             ),
         ],
@@ -380,14 +392,19 @@ class CopilotChartCard extends StatelessWidget {
         gridData: FlGridData(
           show: true,
           drawVerticalLine: false,
-          getDrawingHorizontalLine: (_) =>
-              FlLine(color: colors.border.withValues(alpha: 0.6), strokeWidth: 1),
+          getDrawingHorizontalLine: (_) => FlLine(
+            color: colors.border.withValues(alpha: 0.6),
+            strokeWidth: 1,
+          ),
         ),
         borderData: FlBorderData(show: false),
         titlesData: FlTitlesData(
-          topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-          rightTitles:
-              const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          topTitles: const AxisTitles(
+            sideTitles: SideTitles(showTitles: false),
+          ),
+          rightTitles: const AxisTitles(
+            sideTitles: SideTitles(showTitles: false),
+          ),
           leftTitles: AxisTitles(
             sideTitles: SideTitles(
               showTitles: true,

@@ -1,6 +1,6 @@
 import 'package:afab_mobile/core/theme/afab_colors.dart';
 import 'package:afab_mobile/core/theme/appearance_settings.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class AfabSegmentItem<T> {
@@ -61,7 +61,8 @@ class AfabSegmentedBar<T> extends ConsumerWidget {
                       ),
                       child: Text(
                         item.label,
-                        style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                        style: Theme.of(context).textTheme.labelMedium
+                            ?.copyWith(
                               color: item.value == selectedValue
                                   ? Colors.white
                                   : colors.textMuted,

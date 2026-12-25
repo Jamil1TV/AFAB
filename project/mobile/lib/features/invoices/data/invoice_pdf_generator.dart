@@ -21,16 +21,13 @@ abstract final class InvoicePdfGenerator {
     String? signatoryName,
     String? signatoryTitle,
   }) async {
-    final doc = pw.Document(
-      title: invoice.invoiceNumber,
-      author: businessName,
-    );
+    final doc = pw.Document(title: invoice.invoiceNumber, author: businessName);
 
     String fmt(Decimal amount) => MoneyFormatter.formatDecimal(
-          amount,
-          currency: invoice.currency,
-          numberFormat: numberFormat,
-        );
+      amount,
+      currency: invoice.currency,
+      numberFormat: numberFormat,
+    );
 
     doc.addPage(
       pw.MultiPage(
@@ -317,8 +314,10 @@ abstract final class InvoicePdfGenerator {
       signatoryTitle: signatoryTitle,
     );
     final dir = await getTemporaryDirectory();
-    final safeName = invoice.invoiceNumber
-        .replaceAll(RegExp(r'[^A-Za-z0-9._-]'), '_');
+    final safeName = invoice.invoiceNumber.replaceAll(
+      RegExp(r'[^A-Za-z0-9._-]'),
+      '_',
+    );
     final file = File('${dir.path}/$safeName.pdf');
     await file.writeAsBytes(bytes, flush: true);
     await SharePlus.instance.share(

@@ -4,7 +4,7 @@ import 'package:afab_mobile/core/network/dio_client.dart';
 import 'package:afab_mobile/core/utils/app_logger.dart';
 import 'package:afab_mobile/features/app_states/error_and_not_found_screen.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -22,17 +22,15 @@ Future<void> main() async {
     return true;
   };
   ErrorWidget.builder = (details) => AfabSafeErrorCard(
-        debugDetails: kDebugMode ? details.exceptionAsString() : null,
-      );
+    debugDetails: kDebugMode ? details.exceptionAsString() : null,
+  );
 
   await AppEnv.init();
   final prefs = await SharedPreferences.getInstance();
 
   runApp(
     ProviderScope(
-      overrides: [
-        sharedPreferencesProvider.overrideWithValue(prefs),
-      ],
+      overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
       child: const AfabApp(),
     ),
   );

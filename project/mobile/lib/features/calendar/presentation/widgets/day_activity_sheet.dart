@@ -10,7 +10,7 @@ import 'package:afab_mobile/shared/widgets/afab_card.dart';
 import 'package:afab_mobile/shared/widgets/afab_empty_state.dart';
 import 'package:afab_mobile/shared/widgets/afab_status_badge.dart';
 import 'package:afab_mobile/shared/widgets/money_text.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -140,10 +140,10 @@ class DayActivityContent extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               l10n.calendarOverlayInvoicesDue,
-              style: Theme.of(context)
-                  .textTheme
-                  .labelMedium
-                  ?.copyWith(color: colors.warning, fontWeight: FontWeight.w700),
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                color: colors.warning,
+                fontWeight: FontWeight.w700,
+              ),
             ),
             const SizedBox(height: 6),
             for (final inv in dueInvoices) ...[
@@ -157,7 +157,11 @@ class DayActivityContent extends StatelessWidget {
                   },
                   child: Row(
                     children: [
-                      Icon(LucideIcons.fileText, size: 17, color: colors.warning),
+                      Icon(
+                        LucideIcons.fileText,
+                        size: 17,
+                        color: colors.warning,
+                      ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Column(
@@ -196,10 +200,10 @@ class DayActivityContent extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               l10n.calendarOverlayRecurring,
-              style: Theme.of(context)
-                  .textTheme
-                  .labelMedium
-                  ?.copyWith(color: colors.info, fontWeight: FontWeight.w700),
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                color: colors.info,
+                fontWeight: FontWeight.w700,
+              ),
             ),
             const SizedBox(height: 6),
             for (final r in recurringRuns) ...[
@@ -275,9 +279,7 @@ class _CalendarTxTile extends StatelessWidget {
                 borderRadius: BorderRadius.circular(9),
               ),
               child: Icon(
-                isIncome
-                    ? LucideIcons.arrowUpRight
-                    : LucideIcons.arrowDownLeft,
+                isIncome ? LucideIcons.arrowUpRight : LucideIcons.arrowDownLeft,
                 size: 16,
                 color: tint,
               ),
@@ -308,9 +310,9 @@ class _CalendarTxTile extends StatelessWidget {
               currency: curr,
               showSign: true,
               style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    color: tint,
-                    fontWeight: FontWeight.w700,
-                  ),
+                color: tint,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ],
         ),

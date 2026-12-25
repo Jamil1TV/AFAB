@@ -28,21 +28,19 @@ class TransactionReceiptsNotifier extends AsyncNotifier<List<ReceiptDto>> {
   Future<void> deleteReceipt(String receiptId) async {
     await ref.read(receiptRepositoryProvider).deleteReceipt(receiptId);
     final current = state.value ?? const [];
-    state = AsyncValue.data(
-      current.where((r) => r.id != receiptId).toList(),
-    );
+    state = AsyncValue.data(current.where((r) => r.id != receiptId).toList());
   }
 }
 
 final transactionReceiptsProvider = AsyncNotifierProvider.autoDispose
     .family<TransactionReceiptsNotifier, List<ReceiptDto>, String>(
-  TransactionReceiptsNotifier.new,
-);
+      TransactionReceiptsNotifier.new,
+    );
 
-final receiptContentProvider =
-    FutureProvider.autoDispose.family<Uint8List, String>((ref, receiptId) async {
-  return ref.read(receiptRepositoryProvider).downloadContent(receiptId);
-});
+final receiptContentProvider = FutureProvider.autoDispose
+    .family<Uint8List, String>((ref, receiptId) async {
+      return ref.read(receiptRepositoryProvider).downloadContent(receiptId);
+    });
 
 @immutable
 class ReceiptUploadState {
@@ -77,7 +75,9 @@ class ReceiptUploadController extends Notifier<ReceiptUploadState> {
       cancelToken: cancelToken,
     );
     try {
-      final created = await ref.read(receiptRepositoryProvider).uploadReceipt(
+      final created = await ref
+          .read(receiptRepositoryProvider)
+          .uploadReceipt(
             transactionId: transactionId,
             filePath: filePath,
             filename: filename,
@@ -112,5 +112,5 @@ class ReceiptUploadController extends Notifier<ReceiptUploadState> {
 
 final receiptUploadControllerProvider = NotifierProvider.autoDispose
     .family<ReceiptUploadController, ReceiptUploadState, String>(
-  ReceiptUploadController.new,
-);
+      ReceiptUploadController.new,
+    );

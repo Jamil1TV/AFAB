@@ -6,7 +6,7 @@ import 'package:afab_mobile/core/theme/afab_colors.dart';
 import 'package:afab_mobile/core/utils/responsive.dart';
 import 'package:afab_mobile/features/ai/domain/ai_providers.dart';
 import 'package:afab_mobile/features/ai/presentation/global_copilot_sheet.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,10 +14,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class AdaptiveShell extends ConsumerStatefulWidget {
-  const AdaptiveShell({
-    super.key,
-    required this.navigationShell,
-  });
+  const AdaptiveShell({super.key, required this.navigationShell});
 
   final StatefulNavigationShell navigationShell;
 
@@ -185,8 +182,9 @@ class _AdaptiveShellState extends ConsumerState<AdaptiveShell> {
           children: [
             Container(
               decoration: BoxDecoration(
-                border:
-                    BorderDirectional(end: BorderSide(color: colors.border)),
+                border: BorderDirectional(
+                  end: BorderSide(color: colors.border),
+                ),
               ),
               child: SingleChildScrollView(
                 child: ConstrainedBox(
@@ -310,10 +308,7 @@ class _AutoHideBottomNavBar extends StatelessWidget {
             curve: Curves.easeOutCubic,
             alignment: Alignment.topCenter,
             heightFactor: visible ? 1.0 : 0.0,
-            child: IgnorePointer(
-              ignoring: !visible,
-              child: child,
-            ),
+            child: IgnorePointer(ignoring: !visible, child: child),
           ),
         ),
       ],

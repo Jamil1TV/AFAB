@@ -25,12 +25,10 @@ class CustomersRepository {
         'size': size,
         'sortBy': sortBy,
         'sortOrder': sortOrder,
-        if (search != null && search.trim().isNotEmpty)
-          'search': search.trim(),
+        if (search != null && search.trim().isNotEmpty) 'search': search.trim(),
         if (status != null && status.isNotEmpty && status != 'All')
           'status': status,
-        if (group != null && group.isNotEmpty && group != 'All')
-          'group': group,
+        if (group != null && group.isNotEmpty && group != 'All') 'group': group,
       };
       final res = await dio.get<Map<String, dynamic>>(
         '/customers',

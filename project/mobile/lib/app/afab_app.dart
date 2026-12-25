@@ -14,9 +14,11 @@ import 'package:afab_mobile/features/auth/domain/session_state.dart';
 import 'package:afab_mobile/features/business/domain/business_providers.dart';
 import 'package:afab_mobile/features/dashboard/domain/dashboard_providers.dart';
 import 'package:afab_mobile/shared/widgets/afab_toast.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AfabApp extends ConsumerStatefulWidget {
   const AfabApp({super.key});

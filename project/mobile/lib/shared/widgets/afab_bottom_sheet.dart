@@ -1,5 +1,5 @@
 import 'package:afab_mobile/core/theme/afab_colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 Future<T?> showAfabBottomSheet<T>({
@@ -50,7 +50,11 @@ Future<T?> showAfabBottomSheet<T>({
                     ),
                     IconButton(
                       onPressed: () => Navigator.of(sheetContext).pop(),
-                      icon: Icon(LucideIcons.x, color: colors.textMuted, size: 20),
+                      icon: Icon(
+                        LucideIcons.x,
+                        color: colors.textMuted,
+                        size: 20,
+                      ),
                     ),
                   ],
                 ),

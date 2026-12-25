@@ -13,7 +13,7 @@ import 'package:afab_mobile/shared/widgets/afab_status_badge.dart';
 import 'package:afab_mobile/shared/widgets/afab_toast.dart';
 import 'package:afab_mobile/shared/widgets/money_text.dart';
 import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -271,10 +271,7 @@ class _DecisionLabScreenState extends ConsumerState<DecisionLabScreen> {
                 const SizedBox(height: 12),
                 AfabSegmentedBar<int>(
                   items: [
-                    AfabSegmentItem(
-                      value: 0,
-                      label: l10n.decisionLabTabStudio,
-                    ),
+                    AfabSegmentItem(value: 0, label: l10n.decisionLabTabStudio),
                     AfabSegmentItem(
                       value: 1,
                       label: l10n.decisionLabTabQuickBuilder,
@@ -393,8 +390,7 @@ class _DecisionLabScreenState extends ConsumerState<DecisionLabScreen> {
                       controller: _startingCashCtrl,
                       keyboardType: TextInputType.number,
                       decoration: InputDecoration(
-                        labelText:
-                            isAr ? 'رصيد افتراضي' : 'Cash Reserve (Opt)',
+                        labelText: isAr ? 'رصيد افتراضي' : 'Cash Reserve (Opt)',
                         isDense: true,
                       ),
                     ),
@@ -412,8 +408,9 @@ class _DecisionLabScreenState extends ConsumerState<DecisionLabScreen> {
                         controller: _extraExpCtrl,
                         keyboardType: TextInputType.number,
                         decoration: InputDecoration(
-                          labelText:
-                              isAr ? 'تكلفة شهرية ($curr)' : 'Extra Monthly ($curr)',
+                          labelText: isAr
+                              ? 'تكلفة شهرية ($curr)'
+                              : 'Extra Monthly ($curr)',
                           isDense: true,
                         ),
                       ),
@@ -431,11 +428,14 @@ class _DecisionLabScreenState extends ConsumerState<DecisionLabScreen> {
                     ),
                   ],
                 ),
-              if (_preset == 'REVENUE_DROP' || _preset == 'CUSTOM_COMPOSITE') ...[
+              if (_preset == 'REVENUE_DROP' ||
+                  _preset == 'CUSTOM_COMPOSITE') ...[
                 const SizedBox(height: 10),
                 TextField(
                   controller: _revPctCtrl,
-                  keyboardType: const TextInputType.numberWithOptions(signed: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    signed: true,
+                  ),
                   decoration: InputDecoration(
                     labelText: isAr ? 'تغير الإيرادات %' : 'Revenue Change %',
                     isDense: true,
@@ -544,8 +544,8 @@ class _DecisionLabScreenState extends ConsumerState<DecisionLabScreen> {
                       variant: res.verdict == 'DEFICIT_RISK'
                           ? AfabBadgeVariant.danger
                           : (res.verdict == 'TIGHT'
-                              ? AfabBadgeVariant.warning
-                              : AfabBadgeVariant.success),
+                                ? AfabBadgeVariant.warning
+                                : AfabBadgeVariant.success),
                     ),
                     const SizedBox(width: 6),
                     IconButton(
@@ -553,11 +553,14 @@ class _DecisionLabScreenState extends ConsumerState<DecisionLabScreen> {
                       onPressed: _convertingStudio
                           ? null
                           : () => _openLegacyInStudio(
-                                legacyScenarioId: res.scenarioId,
-                                overrideName: res.name,
-                              ),
-                      icon: Icon(LucideIcons.workflow,
-                          size: 17, color: colors.primary),
+                              legacyScenarioId: res.scenarioId,
+                              overrideName: res.name,
+                            ),
+                      icon: Icon(
+                        LucideIcons.workflow,
+                        size: 17,
+                        color: colors.primary,
+                      ),
                     ),
                   ],
                 ),
@@ -585,7 +588,8 @@ class _DecisionLabScreenState extends ConsumerState<DecisionLabScreen> {
                   children: [
                     Expanded(
                       child: _LabKpi(
-                        label: '${isAr ? 'أدنى نقطة' : 'Trough'} (${res.lowestCashMonth})',
+                        label:
+                            '${isAr ? 'أدنى نقطة' : 'Trough'} (${res.lowestCashMonth})',
                         value: '${res.lowestCashPoint} $curr',
                       ),
                     ),
@@ -623,7 +627,9 @@ class _DecisionLabScreenState extends ConsumerState<DecisionLabScreen> {
                                   return const SizedBox.shrink();
                                 }
                                 return Text(
-                                  res.monthlyProjections[idx].month.substring(5),
+                                  res.monthlyProjections[idx].month.substring(
+                                    5,
+                                  ),
                                   style: const TextStyle(fontSize: 10),
                                 );
                               },
@@ -633,9 +639,11 @@ class _DecisionLabScreenState extends ConsumerState<DecisionLabScreen> {
                         lineBarsData: [
                           LineChartBarData(
                             spots: [
-                              for (var i = 0;
-                                  i < res.monthlyProjections.length;
-                                  i++)
+                              for (
+                                var i = 0;
+                                i < res.monthlyProjections.length;
+                                i++
+                              )
                                 FlSpot(
                                   i.toDouble(),
                                   res.monthlyProjections[i].mcP90Cumulative,
@@ -647,9 +655,11 @@ class _DecisionLabScreenState extends ConsumerState<DecisionLabScreen> {
                           ),
                           LineChartBarData(
                             spots: [
-                              for (var i = 0;
-                                  i < res.monthlyProjections.length;
-                                  i++)
+                              for (
+                                var i = 0;
+                                i < res.monthlyProjections.length;
+                                i++
+                              )
                                 FlSpot(
                                   i.toDouble(),
                                   res.monthlyProjections[i].mcP10Cumulative,
@@ -661,9 +671,11 @@ class _DecisionLabScreenState extends ConsumerState<DecisionLabScreen> {
                           ),
                           LineChartBarData(
                             spots: [
-                              for (var i = 0;
-                                  i < res.monthlyProjections.length;
-                                  i++)
+                              for (
+                                var i = 0;
+                                i < res.monthlyProjections.length;
+                                i++
+                              )
                                 FlSpot(
                                   i.toDouble(),
                                   res.monthlyProjections[i].cumulativeBaseline,
@@ -675,9 +687,11 @@ class _DecisionLabScreenState extends ConsumerState<DecisionLabScreen> {
                           ),
                           LineChartBarData(
                             spots: [
-                              for (var i = 0;
-                                  i < res.monthlyProjections.length;
-                                  i++)
+                              for (
+                                var i = 0;
+                                i < res.monthlyProjections.length;
+                                i++
+                              )
                                 FlSpot(
                                   i.toDouble(),
                                   res.monthlyProjections[i].cumulativeScenario,
@@ -710,8 +724,11 @@ class _DecisionLabScreenState extends ConsumerState<DecisionLabScreen> {
                   children: [
                     Row(
                       children: [
-                        Icon(LucideIcons.sparkles,
-                            size: 16, color: colors.primary),
+                        Icon(
+                          LucideIcons.sparkles,
+                          size: 16,
+                          color: colors.primary,
+                        ),
                         const SizedBox(width: 6),
                         Text(
                           isAr ? 'موجز القرار الذكي' : 'AI Decision Brief',
@@ -729,8 +746,8 @@ class _DecisionLabScreenState extends ConsumerState<DecisionLabScreen> {
                   res.aiBrief ??
                       (res.aiBriefStatus == 'GENERATING'
                           ? (isAr
-                              ? 'جاري صياغة الموجز عبر Gemma 4...'
-                              : 'Synthesizing brief with Gemma 4...')
+                                ? 'جاري صياغة الموجز عبر Gemma 4...'
+                                : 'Synthesizing brief with Gemma 4...')
                           : res.copilotPrompt),
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
@@ -803,8 +820,9 @@ class _DecisionLabScreenState extends ConsumerState<DecisionLabScreen> {
                   ? 'مقارنة المحددة (${_compareSelectedIds.length})'
                   : 'Compare Selected (${_compareSelectedIds.length})',
               isLoading: _comparing,
-              onPressed:
-                  _compareSelectedIds.length >= 2 ? _compareSelected : null,
+              onPressed: _compareSelectedIds.length >= 2
+                  ? _compareSelected
+                  : null,
             ),
           ),
         if (_compareRes != null) ...[
@@ -884,23 +902,27 @@ class _DecisionLabScreenState extends ConsumerState<DecisionLabScreen> {
                             onPressed: _convertingStudio
                                 ? null
                                 : () => _openLegacyInStudio(
-                                      legacyScenarioId: sc.id,
-                                      overrideName: sc.name,
-                                    ),
+                                    legacyScenarioId: sc.id,
+                                    overrideName: sc.name,
+                                  ),
                             icon: const Icon(LucideIcons.workflow, size: 14),
                             label: Text(isAr ? 'استوديو' : 'Flow'),
                           ),
                         ],
                       ),
                       IconButton(
-                        icon: Icon(LucideIcons.trash2,
-                            size: 17, color: colors.danger),
+                        icon: Icon(
+                          LucideIcons.trash2,
+                          size: 17,
+                          color: colors.danger,
+                        ),
                         onPressed: () async {
                           await ref
                               .read(aiRepositoryProvider)
                               .deleteScenario(sc.id);
-                          final next =
-                              await ref.read(aiRepositoryProvider).listScenarios();
+                          final next = await ref
+                              .read(aiRepositoryProvider)
+                              .listScenarios();
                           if (mounted) setState(() => _saved = next);
                         },
                       ),
@@ -946,10 +968,9 @@ class _LabKpi extends StatelessWidget {
               value,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: Theme.of(context)
-                  .textTheme
-                  .titleSmall
-                  ?.copyWith(fontWeight: FontWeight.w700),
+              style: Theme.of(
+                context,
+              ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
             ),
           ),
         ],

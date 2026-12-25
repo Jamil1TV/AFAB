@@ -125,11 +125,7 @@ class AiRepository {
     try {
       final res = await dio.post<Map<String, dynamic>>(
         '/ai/messages/$messageId/feedback',
-        data: {
-          'rating': rating,
-          'reason': ?reason,
-          'note': ?note,
-        },
+        data: {'rating': rating, 'reason': ?reason, 'note': ?note},
       );
       return AiMessageDto.fromJson(res.data ?? const {});
     } on DioException catch (e) {
@@ -205,8 +201,9 @@ class AiRepository {
     try {
       final res = await dio.post<List<dynamic>>(
         '/ai/insights/refresh',
-        queryParameters:
-            (lang != null && lang.isNotEmpty) ? {'lang': lang} : null,
+        queryParameters: (lang != null && lang.isNotEmpty)
+            ? {'lang': lang}
+            : null,
       );
       return (res.data ?? const [])
           .whereType<Map<dynamic, dynamic>>()
@@ -229,8 +226,9 @@ class AiRepository {
     try {
       final res = await dio.post<Map<String, dynamic>>(
         '/ai/insights/$insightId/feedback',
-        queryParameters:
-            (lang != null && lang.isNotEmpty) ? {'lang': lang} : null,
+        queryParameters: (lang != null && lang.isNotEmpty)
+            ? {'lang': lang}
+            : null,
         data: {
           'feedbackType': feedbackType,
           'note': ?note,
@@ -254,12 +252,10 @@ class AiRepository {
     try {
       final res = await dio.patch<Map<String, dynamic>>(
         '/ai/insights/$insightId/status',
-        queryParameters:
-            (lang != null && lang.isNotEmpty) ? {'lang': lang} : null,
-        data: {
-          'status': status,
-          'snoozeDays': ?snoozeDays,
-        },
+        queryParameters: (lang != null && lang.isNotEmpty)
+            ? {'lang': lang}
+            : null,
+        data: {'status': status, 'snoozeDays': ?snoozeDays},
       );
       return AiInsightDto.fromJson(res.data ?? const {});
     } on DioException catch (e) {
@@ -308,7 +304,8 @@ class AiRepository {
     required String filename,
     String? contentType,
   }) async {
-    final mime = contentType ?? AiAttachmentValidator.guessContentType(filename);
+    final mime =
+        contentType ?? AiAttachmentValidator.guessContentType(filename);
     try {
       final form = FormData.fromMap({
         'file': MultipartFile.fromBytes(
@@ -321,8 +318,9 @@ class AiRepository {
         '/ai/attachments/stage',
         data: form,
       );
-      return AiAttachmentDto.fromJson(res.data ?? const {})
-          .withLocalBytes(bytes);
+      return AiAttachmentDto.fromJson(
+        res.data ?? const {},
+      ).withLocalBytes(bytes);
     } on DioException catch (e) {
       throw ErrorMapper.fromDio(e);
     }
@@ -502,7 +500,8 @@ class AiRepository {
     if (upper == 'PLAN_LIMIT_REACHED') {
       final failure = PlanLimitReachedFailure(
         message: ev.message,
-        feature: (ev.details['feature'] ?? 'ai.chat.queries_per_month').toString(),
+        feature: (ev.details['feature'] ?? 'ai.chat.queries_per_month')
+            .toString(),
         limit: (ev.details['limit'] as num?)?.toInt() ?? 0,
         used: (ev.details['used'] as num?)?.toInt() ?? 0,
         upgradeTo: (ev.details['upgradeTo'] ?? 'plus').toString(),
@@ -522,11 +521,7 @@ class AiRepository {
     if (upper == 'AI_SERVICE_UNAVAILABLE') {
       return AiUnavailableFailure(message: ev.message);
     }
-    return ServerFailure(
-      message: ev.message,
-      code: ev.code,
-      statusCode: 503,
-    );
+    return ServerFailure(message: ev.message, code: ev.code, statusCode: 503);
   }
 
   void _emitGlobalPolicyFailureIfNeeded(AppFailure failure) {
@@ -630,9 +625,7 @@ class AiRepository {
       );
       return (res.data ?? const [])
           .whereType<Map<dynamic, dynamic>>()
-          .map(
-            (e) => BusinessMemoryDto.fromJson(Map<String, dynamic>.from(e)),
-          )
+          .map((e) => BusinessMemoryDto.fromJson(Map<String, dynamic>.from(e)))
           .toList();
     } on DioException catch (e) {
       throw ErrorMapper.fromDio(e);
@@ -752,9 +745,7 @@ class AiRepository {
       );
       return (res.data ?? const [])
           .whereType<Map<dynamic, dynamic>>()
-          .map(
-            (e) => ScenarioSummaryDto.fromJson(Map<String, dynamic>.from(e)),
-          )
+          .map((e) => ScenarioSummaryDto.fromJson(Map<String, dynamic>.from(e)))
           .toList();
     } on DioException catch (e) {
       throw ErrorMapper.fromDio(e);
@@ -786,11 +777,7 @@ class AiRepository {
     try {
       final res = await dio.patch<Map<String, dynamic>>(
         '/ai/scenarios/$id',
-        data: {
-          'name': ?name,
-          'pinned': ?pinned,
-          'archived': ?archived,
-        },
+        data: {'name': ?name, 'pinned': ?pinned, 'archived': ?archived},
       );
       return ScenarioSummaryDto.fromJson(res.data ?? const {});
     } on DioException catch (e) {
@@ -844,9 +831,7 @@ class AiRepository {
       );
       return (res.data ?? const [])
           .whereType<Map<dynamic, dynamic>>()
-          .map(
-            (e) => StudioSummaryDto.fromJson(Map<String, dynamic>.from(e)),
-          )
+          .map((e) => StudioSummaryDto.fromJson(Map<String, dynamic>.from(e)))
           .toList();
     } on DioException catch (e) {
       throw ErrorMapper.fromDio(e);
@@ -940,12 +925,12 @@ class AiRepository {
 
   Future<List<StudioVersionDto>> listStudioVersions(String studioId) async {
     try {
-      final res = await dio.get<List<dynamic>>('/ai/studios/$studioId/versions');
+      final res = await dio.get<List<dynamic>>(
+        '/ai/studios/$studioId/versions',
+      );
       return (res.data ?? const [])
           .whereType<Map<dynamic, dynamic>>()
-          .map(
-            (e) => StudioVersionDto.fromJson(Map<String, dynamic>.from(e)),
-          )
+          .map((e) => StudioVersionDto.fromJson(Map<String, dynamic>.from(e)))
           .toList();
     } on DioException catch (e) {
       throw ErrorMapper.fromDio(e);
@@ -1015,9 +1000,7 @@ class AiRepository {
       );
       return (res.data ?? const [])
           .whereType<Map<dynamic, dynamic>>()
-          .map(
-            (e) => StudioNodeTraceDto.fromJson(Map<String, dynamic>.from(e)),
-          )
+          .map((e) => StudioNodeTraceDto.fromJson(Map<String, dynamic>.from(e)))
           .toList();
     } on DioException catch (e) {
       throw ErrorMapper.fromDio(e);

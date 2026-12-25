@@ -7,7 +7,7 @@ import 'package:afab_mobile/features/auth/presentation/widgets/auth_scaffold.dar
 import 'package:afab_mobile/shared/widgets/afab_button.dart';
 import 'package:afab_mobile/shared/widgets/afab_card.dart';
 import 'package:afab_mobile/shared/widgets/afab_text_field.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -45,7 +45,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     });
 
     try {
-      final res = await ref.read(authNotifierProvider.notifier).login(
+      final res = await ref
+          .read(authNotifierProvider.notifier)
+          .login(
             email: _emailCtrl.text,
             password: _passwordCtrl.text,
             rememberMe: _rememberMe,
@@ -78,18 +80,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             Text(
               l10n.authLoginTitle,
               style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.3,
-                  ),
+                fontSize: 24,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.3,
+              ),
             ),
             const SizedBox(height: 6),
             Text(
               l10n.authLoginSubtitle,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    fontSize: 14.5,
-                    color: colors.textMuted,
-                  ),
+                fontSize: 14.5,
+                color: colors.textMuted,
+              ),
             ),
             const SizedBox(height: 24),
             if (_errorBanner != null) ...[
@@ -97,15 +99,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 borderColor: colors.danger.withValues(alpha: 0.45),
                 child: Row(
                   children: [
-                    Icon(LucideIcons.circleAlert, size: 18, color: colors.danger),
+                    Icon(
+                      LucideIcons.circleAlert,
+                      size: 18,
+                      color: colors.danger,
+                    ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
                         _errorBanner!,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: colors.danger,
-                              fontWeight: FontWeight.w600,
-                            ),
+                          color: colors.danger,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ],
@@ -125,7 +131,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               validator: (v) {
                 final val = (v ?? '').trim();
                 if (val.isEmpty) return l10n.authEmailRequired;
-                if (!AppValidators.isValidEmail(val)) return l10n.authEmailInvalid;
+                if (!AppValidators.isValidEmail(val)) {
+                  return l10n.authEmailInvalid;
+                }
                 return null;
               },
             ),
@@ -168,9 +176,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             l10n.authRememberMe,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodyMedium
+                            style: Theme.of(context).textTheme.bodyMedium
                                 ?.copyWith(
                                   fontSize: 13.5,
                                   color: colors.textMuted,
@@ -201,7 +207,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   ),
                 );
 
-                final canKeepSingleRow = constraints.maxWidth >= 260 &&
+                final canKeepSingleRow =
+                    constraints.maxWidth >= 260 &&
                     MediaQuery.textScalerOf(context).scale(14) <= 16.5;
 
                 if (canKeepSingleRow) {
@@ -232,10 +239,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               expand: true,
               onPressed: _submit,
             ),
-            Divider(
-              height: 32,
-              color: colors.border.withValues(alpha: 0.65),
-            ),
+            Divider(height: 32, color: colors.border.withValues(alpha: 0.65)),
             Wrap(
               alignment: WrapAlignment.center,
               crossAxisAlignment: WrapCrossAlignment.center,
@@ -244,9 +248,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 Text(
                   l10n.authNoAccount,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        fontSize: 14,
-                        color: colors.textMuted,
-                      ),
+                    fontSize: 14,
+                    color: colors.textMuted,
+                  ),
                 ),
                 TextButton(
                   onPressed: () => context.go('/signup'),

@@ -59,12 +59,8 @@ abstract final class NlpTransactionParser {
   static final RegExp _thousandsAmountRegex = RegExp(
     r'\b\d{1,3}(?:,\d{3})+(?:\.\d{1,4})?\b',
   );
-  static final RegExp _commaDecimalRegex = RegExp(
-    r'\b\d+,\d{1,3}(?!\d)',
-  );
-  static final RegExp _standardAmountRegex = RegExp(
-    r'\b\d+(?:\.\d{1,4})?\b',
-  );
+  static final RegExp _commaDecimalRegex = RegExp(r'\b\d+,\d{1,3}(?!\d)');
+  static final RegExp _standardAmountRegex = RegExp(r'\b\d+(?:\.\d{1,4})?\b');
 
   static ParsedNlpTransaction parse(
     String rawInput, {
@@ -84,7 +80,8 @@ abstract final class NlpTransactionParser {
     var date = now;
     if (lower.contains('yesterday') || lower.contains('أمس')) {
       date = now.subtract(const Duration(days: 1));
-    } else if (lower.contains('last week') || lower.contains('الأسبوع الماضي')) {
+    } else if (lower.contains('last week') ||
+        lower.contains('الأسبوع الماضي')) {
       date = now.subtract(const Duration(days: 7));
     }
     final formattedDate = DateFormat('yyyy-MM-dd', 'en_US').format(date);
@@ -99,7 +96,8 @@ abstract final class NlpTransactionParser {
     final paymentMethod = _detectPaymentMethod(lower);
 
     // 6. Tax-deductible keyword
-    final taxDeductible = lower.contains('tax') ||
+    final taxDeductible =
+        lower.contains('tax') ||
         lower.contains('deductible') ||
         lower.contains('ضريبة') ||
         lower.contains('ضريبي');

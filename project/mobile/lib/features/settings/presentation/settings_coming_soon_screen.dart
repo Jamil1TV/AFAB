@@ -7,7 +7,7 @@ import 'package:afab_mobile/shared/widgets/afab_button.dart';
 import 'package:afab_mobile/shared/widgets/afab_card.dart';
 import 'package:afab_mobile/shared/widgets/afab_loader.dart';
 import 'package:afab_mobile/shared/widgets/afab_status_badge.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -32,7 +32,8 @@ class SettingsComingSoonScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final title = switch (tab) {
-      ComingSoonSettingsTab.usersPermissions => l10n.settingsTabUsersPermissions,
+      ComingSoonSettingsTab.usersPermissions =>
+        l10n.settingsTabUsersPermissions,
       ComingSoonSettingsTab.notifications => l10n.settingsTabNotifications,
       ComingSoonSettingsTab.integrations => l10n.settingsTabIntegrations,
     };
@@ -52,11 +53,7 @@ class SettingsComingSoonScreen extends ConsumerWidget {
 }
 
 class SettingsComingSoonBody extends ConsumerWidget {
-  const SettingsComingSoonBody({
-    super.key,
-    required this.tab,
-    this.onBack,
-  });
+  const SettingsComingSoonBody({super.key, required this.tab, this.onBack});
 
   final ComingSoonSettingsTab tab;
   final VoidCallback? onBack;
@@ -69,20 +66,20 @@ class SettingsComingSoonBody extends ConsumerWidget {
 
     final (icon, title, description) = switch (tab) {
       ComingSoonSettingsTab.usersPermissions => (
-          LucideIcons.users,
-          l10n.settingsTabUsersPermissions,
-          l10n.comingSoonUsersDesc,
-        ),
+        LucideIcons.users,
+        l10n.settingsTabUsersPermissions,
+        l10n.comingSoonUsersDesc,
+      ),
       ComingSoonSettingsTab.notifications => (
-          LucideIcons.bell,
-          l10n.settingsTabNotifications,
-          l10n.comingSoonNotificationsDesc,
-        ),
+        LucideIcons.bell,
+        l10n.settingsTabNotifications,
+        l10n.comingSoonNotificationsDesc,
+      ),
       ComingSoonSettingsTab.integrations => (
-          LucideIcons.webhook,
-          l10n.settingsTabIntegrations,
-          l10n.comingSoonIntegrationsDesc,
-        ),
+        LucideIcons.webhook,
+        l10n.settingsTabIntegrations,
+        l10n.comingSoonIntegrationsDesc,
+      ),
     };
 
     return SingleChildScrollView(
@@ -121,9 +118,9 @@ class SettingsComingSoonBody extends ConsumerWidget {
                     Text(
                       description,
                       textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: colors.textMuted,
-                          ),
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodyMedium?.copyWith(color: colors.textMuted),
                     ),
                     const SizedBox(height: 18),
                     Wrap(
@@ -257,8 +254,9 @@ class _ReadOnlyMembersSection extends ConsumerWidget {
                         children: [
                           CircleAvatar(
                             radius: 18,
-                            backgroundColor:
-                                colors.primary.withValues(alpha: 0.12),
+                            backgroundColor: colors.primary.withValues(
+                              alpha: 0.12,
+                            ),
                             child: Text(
                               members[i].fullName.isNotEmpty
                                   ? members[i].fullName[0].toUpperCase()
@@ -286,8 +284,9 @@ class _ReadOnlyMembersSection extends ConsumerWidget {
                                     members[i].email,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style:
-                                        Theme.of(context).textTheme.bodySmall,
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.bodySmall,
                                   ),
                                 ),
                               ],
@@ -299,8 +298,8 @@ class _ReadOnlyMembersSection extends ConsumerWidget {
                             variant: members[i].role == 'OWNER'
                                 ? AfabBadgeVariant.primary
                                 : (members[i].role == 'ADMIN'
-                                    ? AfabBadgeVariant.info
-                                    : AfabBadgeVariant.neutral),
+                                      ? AfabBadgeVariant.info
+                                      : AfabBadgeVariant.neutral),
                           ),
                         ],
                       ),

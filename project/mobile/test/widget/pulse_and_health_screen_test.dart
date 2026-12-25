@@ -12,36 +12,38 @@ import 'package:afab_mobile/features/auth/domain/auth_notifier.dart';
 import 'package:afab_mobile/features/auth/domain/session_state.dart';
 import 'package:afab_mobile/features/business/data/business_dto.dart';
 import 'package:afab_mobile/features/business/domain/business_providers.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:decimal/decimal.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../helpers/widget_test_fonts.dart';
 
 class _AuthStub extends AuthNotifier {
   @override
   SessionState build() => const SessionState(
-        status: SessionStatus.authenticated,
-        user: UserProfile(
-          id: 'u-1',
-          firstName: 'Youssef',
-          lastName: 'Trabelsi',
-          email: 'youssef@carthage.tn',
-          emailVerified: true,
-          onboardingComplete: true,
-          businessId: 'biz-1',
-          businessName: 'Carthage Labs',
-          currency: 'TND',
-        ),
-      );
+    status: SessionStatus.authenticated,
+    user: UserProfile(
+      id: 'u-1',
+      firstName: 'Youssef',
+      lastName: 'Trabelsi',
+      email: 'youssef@carthage.tn',
+      emailVerified: true,
+      onboardingComplete: true,
+      businessId: 'biz-1',
+      businessName: 'Carthage Labs',
+      currency: 'TND',
+    ),
+  );
 }
 
 class _FakePulseAiRepo extends AiRepository {
   _FakePulseAiRepo()
-      : super(dio: Dio(), sseDio: Dio(), eventBus: GlobalEventBus());
+    : super(dio: Dio(), sseDio: Dio(), eventBus: GlobalEventBus());
 
   bool feedbackCalled = false;
   bool? lastSaveToMemory;
@@ -255,8 +257,8 @@ Widget _wrap({
 }
 
 void main() {
-  setUpAll(() {
-    GoogleFonts.config.allowRuntimeFetching = false;
+  setUpAll(() async {
+    await configureWidgetTestFonts();
   });
 
   group('PulseAndHealthScreen', () {
@@ -267,75 +269,82 @@ void main() {
       prefs = await SharedPreferences.getInstance();
     });
 
-    testWidgets('renders weekly briefing, expands evidence, and submits feedback', (tester) async {
-      _setViewport(tester, const Size(420, 860));
-      final repo = _FakePulseAiRepo();
+    testWidgets(
+      'renders weekly briefing, expands evidence, and submits feedback',
+      (tester) async {
+        _setViewport(tester, const Size(420, 860));
+        final repo = _FakePulseAiRepo();
 
-      await tester.pumpWidget(_wrap(prefs: prefs, repo: repo));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(_wrap(prefs: prefs, repo: repo));
+        await tester.pumpAndSettle();
 
-      expect(find.text('Weekly Executive Briefing'), findsOneWidget);
-      expect(find.text('AI Executive Synthesis'), findsOneWidget);
-      expect(find.textContaining('within your fleet pattern'), findsOneWidget);
-      await tester.drag(find.byType(ListView), const Offset(0, -360));
-      await tester.pumpAndSettle();
-      expect(find.text('Fuel spend up 45% vs 3-mo avg'), findsOneWidget);
-      expect(find.textContaining('Fuel Fleet Card'), findsOneWidget);
-      expect(find.text('Calculation & Evidence (1)'), findsOneWidget);
+        expect(find.text('Weekly Executive Briefing'), findsOneWidget);
+        expect(find.text('AI Executive Synthesis'), findsOneWidget);
+        expect(
+          find.textContaining('within your fleet pattern'),
+          findsOneWidget,
+        );
+        await tester.drag(find.byType(ListView), const Offset(0, -360));
+        await tester.pumpAndSettle();
+        expect(find.text('Fuel spend up 45% vs 3-mo avg'), findsOneWidget);
+        expect(find.textContaining('Fuel Fleet Card'), findsOneWidget);
+        expect(find.text('Calculation & Evidence (1)'), findsOneWidget);
 
-      await tester.ensureVisible(find.text('Calculation & Evidence (1)'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Calculation & Evidence (1)'));
-      await tester.pumpAndSettle();
-      expect(find.text('Formula: current_vs_3m_average'), findsOneWidget);
-      expect(find.text('Change %: 45'), findsOneWidget);
+        await tester.ensureVisible(find.text('Calculation & Evidence (1)'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Calculation & Evidence (1)'));
+        await tester.pumpAndSettle();
+        expect(find.text('Formula: current_vs_3m_average'), findsOneWidget);
+        expect(find.text('Change %: 45'), findsOneWidget);
 
-      await tester.ensureVisible(find.text('Dismiss'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Dismiss'));
-      await tester.pumpAndSettle();
-      expect(find.text('Feedback & Learning'), findsOneWidget);
+        await tester.ensureVisible(find.text('Dismiss'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Dismiss'));
+        await tester.pumpAndSettle();
+        expect(find.text('Feedback & Learning'), findsOneWidget);
 
-      await tester.ensureVisible(find.text('Submit & Dismiss'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Submit & Dismiss'));
-      await tester.pumpAndSettle();
-      expect(repo.feedbackCalled, isTrue);
-      expect(repo.lastDismissedId, 'ins-1');
-    });
+        await tester.ensureVisible(find.text('Submit & Dismiss'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Submit & Dismiss'));
+        await tester.pumpAndSettle();
+        expect(repo.feedbackCalled, isTrue);
+        expect(repo.lastDismissedId, 'ins-1');
+      },
+    );
 
-    testWidgets('renders Health Guardian dimensions & NO_DATA distinction + zero overflow 320x568 EN and 1280x800 AR RTL', (tester) async {
-      final repo = _FakePulseAiRepo();
+    testWidgets(
+      'renders Health Guardian dimensions & NO_DATA distinction + zero overflow 320x568 EN and 1280x800 AR RTL',
+      (tester) async {
+        final repo = _FakePulseAiRepo();
 
-      _setViewport(tester, const Size(320, 568), textScale: 1.3);
-      await tester.pumpWidget(
-        _wrap(prefs: prefs, repo: repo, initialTab: 1),
-      );
-      await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull);
-      await tester.drag(find.byType(ListView), const Offset(0, -300));
-      await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull);
-      expect(find.text('Profitability'), findsOneWidget);
-      expect(find.text('34.2% cash margin'), findsOneWidget);
+        _setViewport(tester, const Size(320, 568), textScale: 1.3);
+        await tester.pumpWidget(_wrap(prefs: prefs, repo: repo, initialTab: 1));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        await tester.drag(find.byType(ListView), const Offset(0, -300));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        expect(find.text('Profitability'), findsOneWidget);
+        expect(find.text('34.2% cash margin'), findsOneWidget);
 
-      _setViewport(tester, const Size(1280, 800), textScale: 1.0);
-      await tester.pumpWidget(
-        _wrap(
-          prefs: prefs,
-          repo: repo,
-          initialTab: 0,
-          locale: const Locale('ar'),
-          brightness: Brightness.dark,
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull);
-      await tester.drag(find.byType(ListView), const Offset(0, -400));
-      await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull);
-      expect(find.text('عالي'), findsOneWidget);
-      expect(find.text('الأدلة: قوية'), findsOneWidget);
-    });
+        _setViewport(tester, const Size(1280, 800), textScale: 1.0);
+        await tester.pumpWidget(
+          _wrap(
+            prefs: prefs,
+            repo: repo,
+            initialTab: 0,
+            locale: const Locale('ar'),
+            brightness: Brightness.dark,
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        await tester.drag(find.byType(ListView), const Offset(0, -400));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        expect(find.text('عالي'), findsOneWidget);
+        expect(find.text('الأدلة: قوية'), findsOneWidget);
+      },
+    );
   });
 }

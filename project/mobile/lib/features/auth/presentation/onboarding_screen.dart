@@ -7,7 +7,7 @@ import 'package:afab_mobile/features/auth/presentation/widgets/auth_scaffold.dar
 import 'package:afab_mobile/shared/widgets/afab_bottom_sheet.dart';
 import 'package:afab_mobile/shared/widgets/afab_button.dart';
 import 'package:afab_mobile/shared/widgets/afab_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -37,7 +37,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       _errorBanner = null;
     });
     try {
-      await ref.read(authNotifierProvider.notifier).completeOnboarding(
+      await ref
+          .read(authNotifierProvider.notifier)
+          .completeOnboarding(
             country: _country,
             industry: _industry,
             businessType: _businessType,
@@ -72,12 +74,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             final filtered = query.trim().isEmpty
                 ? items
                 : items
-                    .where(
-                      (i) => i.label
-                          .toLowerCase()
-                          .contains(query.trim().toLowerCase()),
-                    )
-                    .toList();
+                      .where(
+                        (i) => i.label.toLowerCase().contains(
+                          query.trim().toLowerCase(),
+                        ),
+                      )
+                      .toList();
             return Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -97,7 +99,11 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     ),
                     title: Text(item.label),
                     trailing: item.id == selectedId
-                        ? Icon(LucideIcons.check, size: 18, color: colors.primary)
+                        ? Icon(
+                            LucideIcons.check,
+                            size: 18,
+                            color: colors.primary,
+                          )
                         : null,
                     onTap: () {
                       onSelected(item.id);
@@ -140,18 +146,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               Text(
                 l10n.onboardingStep(_step),
                 style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      color: colors.primary,
-                      fontWeight: FontWeight.w700,
-                    ),
+                  color: colors.primary,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
-              Text(
-                switch (_step) {
-                  1 => l10n.onboardingStep1Tab,
-                  2 => l10n.onboardingStep2Tab,
-                  _ => l10n.onboardingStep3Tab,
-                },
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
+              Text(switch (_step) {
+                1 => l10n.onboardingStep1Tab,
+                2 => l10n.onboardingStep2Tab,
+                _ => l10n.onboardingStep3Tab,
+              }, style: Theme.of(context).textTheme.bodySmall),
             ],
           ),
           const SizedBox(height: 8),
@@ -169,10 +172,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           const SizedBox(height: 6),
           Text(
             stepSubtitle,
-            style: Theme.of(context)
-                .textTheme
-                .bodyMedium
-                ?.copyWith(color: colors.textMuted),
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: colors.textMuted),
           ),
           const SizedBox(height: 20),
           if (_errorBanner != null) ...[
@@ -180,10 +182,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               borderColor: colors.danger.withValues(alpha: 0.45),
               child: Text(
                 _errorBanner!,
-                style: Theme.of(context)
-                    .textTheme
-                    .bodySmall
-                    ?.copyWith(color: colors.danger, fontWeight: FontWeight.w600),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: colors.danger,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
             const SizedBox(height: 16),
@@ -281,8 +283,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             const SizedBox(height: 14),
             _PickerField(
               label: l10n.onboardingFiscalYearLabel,
-              value:
-                  BusinessConstants.localizedMonth(_fiscalYearStartMonth, locale),
+              value: BusinessConstants.localizedMonth(
+                _fiscalYearStartMonth,
+                locale,
+              ),
               icon: LucideIcons.calendar,
               onTap: () => _pickOption(
                 title: l10n.onboardingFiscalYearLabel,
@@ -349,8 +353,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   child: AfabButton(
                     label: l10n.commonBack,
                     variant: AfabButtonVariant.secondary,
-                    onPressed:
-                        _submitting ? null : () => setState(() => _step--),
+                    onPressed: _submitting
+                        ? null
+                        : () => setState(() => _step--),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -402,9 +407,9 @@ class _PickerField extends StatelessWidget {
         Text(
           label,
           style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                color: colors.textPrimary,
-                fontWeight: FontWeight.w600,
-              ),
+            color: colors.textPrimary,
+            fontWeight: FontWeight.w600,
+          ),
         ),
         const SizedBox(height: 6),
         InkWell(
@@ -429,7 +434,11 @@ class _PickerField extends StatelessWidget {
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
                 ),
-                Icon(LucideIcons.chevronDown, size: 18, color: colors.textMuted),
+                Icon(
+                  LucideIcons.chevronDown,
+                  size: 18,
+                  color: colors.textMuted,
+                ),
               ],
             ),
           ),

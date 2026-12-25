@@ -17,16 +17,12 @@ class ExpensePeriodNotifier extends Notifier<DashboardPeriod> {
 
 final expensePeriodProvider =
     NotifierProvider<ExpensePeriodNotifier, DashboardPeriod>(
-  ExpensePeriodNotifier.new,
-);
+      ExpensePeriodNotifier.new,
+    );
 
 @immutable
 class ExpenseFilterState {
-  const ExpenseFilterState({
-    this.categoryId,
-    this.search = '',
-    this.page = 0,
-  });
+  const ExpenseFilterState({this.categoryId, this.search = '', this.page = 0});
 
   final String? categoryId;
   final String search;
@@ -59,7 +55,8 @@ class ExpenseFilterNotifier extends Notifier<ExpenseFilterState> {
         : state.copyWith(categoryId: id, page: 0);
   }
 
-  void setSearch(String query) => state = state.copyWith(search: query, page: 0);
+  void setSearch(String query) =>
+      state = state.copyWith(search: query, page: 0);
 
   void setPage(int page) => state = state.copyWith(page: page);
 
@@ -68,8 +65,8 @@ class ExpenseFilterNotifier extends Notifier<ExpenseFilterState> {
 
 final expenseFilterProvider =
     NotifierProvider<ExpenseFilterNotifier, ExpenseFilterState>(
-  ExpenseFilterNotifier.new,
-);
+      ExpenseFilterNotifier.new,
+    );
 
 final expenseSummaryProvider = FutureProvider<ExpenseSummaryDto>((ref) async {
   final session = ref.watch(authNotifierProvider);
@@ -95,7 +92,9 @@ final expenseListProvider = FutureProvider<TransactionPageDto>((ref) async {
   final cancelToken = CancelToken();
   ref.onDispose(cancelToken.cancel);
 
-  return ref.read(expenseRepositoryProvider).getExpenses(
+  return ref
+      .read(expenseRepositoryProvider)
+      .getExpenses(
         categoryId: filter.categoryId,
         search: filter.search,
         page: filter.page,

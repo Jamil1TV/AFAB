@@ -31,14 +31,14 @@ enum InvoiceStatus {
       this == InvoiceStatus.overdue;
 
   AfabBadgeVariant get badgeVariant => switch (this) {
-        InvoiceStatus.draft => AfabBadgeVariant.neutral,
-        InvoiceStatus.sent => AfabBadgeVariant.info,
-        InvoiceStatus.unpaid => AfabBadgeVariant.warning,
-        InvoiceStatus.partiallyPaid => AfabBadgeVariant.primary,
-        InvoiceStatus.paid => AfabBadgeVariant.success,
-        InvoiceStatus.overdue => AfabBadgeVariant.danger,
-        InvoiceStatus.cancelled => AfabBadgeVariant.neutral,
-      };
+    InvoiceStatus.draft => AfabBadgeVariant.neutral,
+    InvoiceStatus.sent => AfabBadgeVariant.info,
+    InvoiceStatus.unpaid => AfabBadgeVariant.warning,
+    InvoiceStatus.partiallyPaid => AfabBadgeVariant.primary,
+    InvoiceStatus.paid => AfabBadgeVariant.success,
+    InvoiceStatus.overdue => AfabBadgeVariant.danger,
+    InvoiceStatus.cancelled => AfabBadgeVariant.neutral,
+  };
 
   String localizedLabel(BuildContext context) {
     final l10n = context.l10n;
@@ -423,11 +423,11 @@ class InvoiceItemRequestDto {
   final Decimal taxRate;
 
   Map<String, dynamic> toJson() => {
-        'description': description.trim(),
-        'quantity': quantity.toString(),
-        'unitPrice': unitPrice.toString(),
-        'taxRate': taxRate.toString(),
-      };
+    'description': description.trim(),
+    'quantity': quantity.toString(),
+    'unitPrice': unitPrice.toString(),
+    'taxRate': taxRate.toString(),
+  };
 }
 
 @immutable
@@ -453,7 +453,8 @@ class CreateInvoiceRequestDto {
   Map<String, dynamic> toJson() {
     final cleanNotes = notes?.trim();
     return {
-      if (customerId != null && customerId!.isNotEmpty) 'customerId': customerId,
+      if (customerId != null && customerId!.isNotEmpty)
+        'customerId': customerId,
       'issueDate': issueDate,
       'dueDate': dueDate,
       'currency': currency.toUpperCase(),

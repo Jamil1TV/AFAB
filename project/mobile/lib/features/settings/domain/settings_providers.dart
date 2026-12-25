@@ -27,18 +27,20 @@ class SelectedSettingsTabNotifier extends Notifier<SettingsTabId> {
 
 final selectedSettingsTabProvider =
     NotifierProvider<SelectedSettingsTabNotifier, SettingsTabId>(
-  SelectedSettingsTabNotifier.new,
-);
+      SelectedSettingsTabNotifier.new,
+    );
 
 final activeSessionsProvider = FutureProvider<List<SessionDto>>((ref) async {
   return ref.read(settingsRepositoryProvider).listSessions();
 });
 
 final businessMembersProvider =
-    FutureProvider.family<List<BusinessMemberDto>, String>(
-        (ref, businessId) async {
-  return ref.read(businessRepositoryProvider).listMembers(businessId);
-});
+    FutureProvider.family<List<BusinessMemberDto>, String>((
+      ref,
+      businessId,
+    ) async {
+      return ref.read(businessRepositoryProvider).listMembers(businessId);
+    });
 
 Future<void> invalidateAfterBusinessSettingsUpdate(WidgetRef ref) async {
   ref.invalidate(dashboardSummaryProvider);

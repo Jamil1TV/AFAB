@@ -16,7 +16,7 @@ import 'package:afab_mobile/shared/widgets/afab_loader.dart';
 import 'package:afab_mobile/shared/widgets/afab_status_badge.dart';
 import 'package:afab_mobile/shared/widgets/afab_toast.dart';
 import 'package:afab_mobile/shared/widgets/password_strength_indicator.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -292,7 +292,11 @@ class _SecuritySettingsBodyState extends ConsumerState<SecuritySettingsBody> {
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(LucideIcons.keyRound, size: 18, color: colors.primary),
+                      Icon(
+                        LucideIcons.keyRound,
+                        size: 18,
+                        color: colors.primary,
+                      ),
                       const SizedBox(width: 10),
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -358,8 +362,9 @@ class _SecuritySettingsBodyState extends ConsumerState<SecuritySettingsBody> {
                         ? AfabButtonVariant.secondary
                         : AfabButtonVariant.primary,
                     compact: true,
-                    onPressed:
-                        twoFactorOn ? _openTwoFactorManage : _openTwoFactorSetup,
+                    onPressed: twoFactorOn
+                        ? _openTwoFactorManage
+                        : _openTwoFactorSetup,
                   ),
                 ],
               ),
@@ -469,9 +474,9 @@ class _SecuritySettingsBodyState extends ConsumerState<SecuritySettingsBody> {
                                             : 'Unknown Device',
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .labelLarge,
+                                        style: Theme.of(
+                                          context,
+                                        ).textTheme.labelLarge,
                                       ),
                                       if (s.ipAddress != null &&
                                           s.ipAddress!.isNotEmpty)
@@ -479,21 +484,20 @@ class _SecuritySettingsBodyState extends ConsumerState<SecuritySettingsBody> {
                                           textDirection: TextDirection.ltr,
                                           child: Text(
                                             s.ipAddress!,
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .bodySmall,
+                                            style: Theme.of(
+                                              context,
+                                            ).textTheme.bodySmall,
                                           ),
                                         ),
                                       if (s.createdAt != null)
                                         Text(
-                                          AfabDateFormatter
-                                              .formatRelativeTimestamp(
+                                          AfabDateFormatter.formatRelativeTimestamp(
                                             s.createdAt,
                                             locale,
                                           ),
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .labelSmall,
+                                          style: Theme.of(
+                                            context,
+                                          ).textTheme.labelSmall,
                                         ),
                                     ],
                                   ),
@@ -579,11 +583,7 @@ class _SecuritySettingsBodyState extends ConsumerState<SecuritySettingsBody> {
                       ],
                     )
                   : Column(
-                      children: [
-                        mainCol,
-                        const SizedBox(height: 16),
-                        tipsCard,
-                      ],
+                      children: [mainCol, const SizedBox(height: 16), tipsCard],
                     ),
             ),
           ),
@@ -674,10 +674,9 @@ class _ChangePasswordSheetState extends ConsumerState<_ChangePasswordSheet> {
       _error = null;
     });
     try {
-      await ref.read(settingsRepositoryProvider).changePassword(
-            currentPassword: cur,
-            newPassword: next,
-          );
+      await ref
+          .read(settingsRepositoryProvider)
+          .changePassword(currentPassword: cur, newPassword: next);
       if (mounted) Navigator.of(context).pop(true);
     } on AppFailure catch (e) {
       if (mounted) {
@@ -716,7 +715,9 @@ class _ChangePasswordSheetState extends ConsumerState<_ChangePasswordSheet> {
               decoration: InputDecoration(
                 labelText: l10n.securityCurrentPwd,
                 suffixIcon: IconButton(
-                  icon: Icon(_obscureCur ? LucideIcons.eye : LucideIcons.eyeOff),
+                  icon: Icon(
+                    _obscureCur ? LucideIcons.eye : LucideIcons.eyeOff,
+                  ),
                   onPressed: () => setState(() => _obscureCur = !_obscureCur),
                 ),
               ),
@@ -732,7 +733,9 @@ class _ChangePasswordSheetState extends ConsumerState<_ChangePasswordSheet> {
               decoration: InputDecoration(
                 labelText: l10n.securityNewPwd,
                 suffixIcon: IconButton(
-                  icon: Icon(_obscureNew ? LucideIcons.eye : LucideIcons.eyeOff),
+                  icon: Icon(
+                    _obscureNew ? LucideIcons.eye : LucideIcons.eyeOff,
+                  ),
                   onPressed: () => setState(() => _obscureNew = !_obscureNew),
                 ),
               ),
@@ -753,10 +756,9 @@ class _ChangePasswordSheetState extends ConsumerState<_ChangePasswordSheet> {
             const SizedBox(height: 8),
             Text(
               _error!,
-              style: Theme.of(context)
-                  .textTheme
-                  .bodySmall
-                  ?.copyWith(color: colors.danger),
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: colors.danger),
             ),
           ],
           const SizedBox(height: 16),
@@ -837,7 +839,9 @@ class _TwoFactorSetupSheetState extends ConsumerState<_TwoFactorSetupSheet> {
       _verifyError = null;
     });
     try {
-      await ref.read(settingsRepositoryProvider).enableTwoFactor(
+      await ref
+          .read(settingsRepositoryProvider)
+          .enableTwoFactor(
             secret: setup.secret,
             code: code,
             backupCodes: setup.backupCodes,
@@ -954,7 +958,9 @@ class _TwoFactorSetupSheetState extends ConsumerState<_TwoFactorSetupSheet> {
 
     if (_step == 2) {
       return Padding(
-        padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.viewInsetsOf(context).bottom,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1097,8 +1103,9 @@ class _TwoFactorManageSheetState extends ConsumerState<_TwoFactorManageSheet> {
   Future<void> _regenerate() async {
     setState(() => _regenBusy = true);
     try {
-      final codes =
-          await ref.read(settingsRepositoryProvider).regenerateBackupCodes();
+      final codes = await ref
+          .read(settingsRepositoryProvider)
+          .regenerateBackupCodes();
       if (mounted) {
         setState(() {
           _newCodes = codes;
@@ -1193,10 +1200,9 @@ class _TwoFactorManageSheetState extends ConsumerState<_TwoFactorManageSheet> {
               children: [
                 Text(
                   l10n.securityDisable2faTitle,
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleSmall
-                      ?.copyWith(color: colors.danger),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleSmall?.copyWith(color: colors.danger),
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -1245,10 +1251,7 @@ class _QrCodeWidget extends StatelessWidget {
       errorCorrectLevel: QrErrorCorrectLevel.M,
     );
     final qrImage = QrImage(qrCode);
-    return CustomPaint(
-      size: Size.square(size),
-      painter: _QrPainter(qrImage),
-    );
+    return CustomPaint(size: Size.square(size), painter: _QrPainter(qrImage));
   }
 }
 

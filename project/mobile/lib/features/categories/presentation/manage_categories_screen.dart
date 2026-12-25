@@ -14,7 +14,7 @@ import 'package:afab_mobile/shared/widgets/afab_loader.dart';
 import 'package:afab_mobile/shared/widgets/afab_segmented_bar.dart';
 import 'package:afab_mobile/shared/widgets/afab_status_badge.dart';
 import 'package:afab_mobile/shared/widgets/afab_toast.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -69,7 +69,9 @@ class _ManageCategoriesScreenState
     } on AppFailure catch (e) {
       if (!mounted) return;
       if (e.statusCode == 409) {
-        final match = RegExp(r'used by (\d+) transaction').firstMatch(e.message);
+        final match = RegExp(
+          r'used by (\d+) transaction',
+        ).firstMatch(e.message);
         final count = int.tryParse(match?.group(1) ?? '');
         setState(() {
           _errorBanner = count != null
@@ -88,7 +90,8 @@ class _ManageCategoriesScreenState
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final colors = context.afabColors;
-    final isEditable = !(ref.watch(activeBusinessProvider)?.isReadOnly ?? false);
+    final isEditable =
+        !(ref.watch(activeBusinessProvider)?.isReadOnly ?? false);
     final categoriesAsync = ref.watch(categoryListProvider);
 
     return Scaffold(
@@ -98,10 +101,8 @@ class _ManageCategoriesScreenState
           if (isEditable)
             IconButton(
               tooltip: l10n.txCatNewBtn,
-              onPressed: () => showCategoryEditorSheet(
-                context,
-                activeType: _activeType,
-              ),
+              onPressed: () =>
+                  showCategoryEditorSheet(context, activeType: _activeType),
               icon: const Icon(LucideIcons.plus),
             ),
         ],
@@ -141,9 +142,9 @@ class _ManageCategoriesScreenState
                     child: Text(
                       l10n.commonReadOnlyNotice,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: colors.warning,
-                            fontWeight: FontWeight.w600,
-                          ),
+                        color: colors.warning,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ],
@@ -162,11 +163,11 @@ class _ManageCategoriesScreenState
                         Expanded(
                           child: Text(
                             _errorBanner!,
-                            style:
-                                Theme.of(context).textTheme.bodySmall?.copyWith(
-                                      color: colors.danger,
-                                      fontWeight: FontWeight.w600,
-                                    ),
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(
+                                  color: colors.danger,
+                                  fontWeight: FontWeight.w600,
+                                ),
                           ),
                         ),
                       ],

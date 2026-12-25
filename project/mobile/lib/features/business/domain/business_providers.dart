@@ -25,8 +25,8 @@ class ActiveBusinessIdNotifier extends Notifier<String?> {
 
 final activeBusinessIdProvider =
     NotifierProvider<ActiveBusinessIdNotifier, String?>(
-  ActiveBusinessIdNotifier.new,
-);
+      ActiveBusinessIdNotifier.new,
+    );
 
 final businessListProvider = FutureProvider<List<BusinessDto>>((ref) async {
   final session = ref.watch(authNotifierProvider);
@@ -35,7 +35,9 @@ final businessListProvider = FutureProvider<List<BusinessDto>>((ref) async {
       session.needsOnboarding) {
     return const [];
   }
-  final businesses = await ref.read(businessRepositoryProvider).listBusinesses();
+  final businesses = await ref
+      .read(businessRepositoryProvider)
+      .listBusinesses();
   if (businesses.isNotEmpty) {
     final currentId = ref.read(activeBusinessIdProvider);
     final activeMatch = businesses.where((b) => b.id == currentId).firstOrNull;

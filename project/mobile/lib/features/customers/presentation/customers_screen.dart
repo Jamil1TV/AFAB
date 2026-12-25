@@ -19,7 +19,7 @@ import 'package:afab_mobile/shared/widgets/analytics_charts.dart';
 import 'package:afab_mobile/shared/widgets/money_text.dart';
 import 'package:decimal/decimal.dart';
 import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -143,8 +143,9 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
                         ),
                       ],
                       selectedValue: filter.period,
-                      onSelected: (p) =>
-                          ref.read(customersFilterProvider.notifier).setPeriod(p),
+                      onSelected: (p) => ref
+                          .read(customersFilterProvider.notifier)
+                          .setPeriod(p),
                     ),
                   ],
                 ),
@@ -218,7 +219,9 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
                           ],
                         ),
                         const SizedBox(height: 14),
-                        _CustomerSegmentsDonutCard(donut: summary.overviewDonut),
+                        _CustomerSegmentsDonutCard(
+                          donut: summary.overviewDonut,
+                        ),
                         if (summary.topCustomers.isNotEmpty) ...[
                           const SizedBox(height: 14),
                           AfabCard(
@@ -227,19 +230,25 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
                               children: [
                                 Text(
                                   l10n.customersTopTitle,
-                                  style: Theme.of(context).textTheme.titleMedium,
+                                  style: Theme.of(
+                                    context,
+                                  ).textTheme.titleMedium,
                                 ),
                                 const SizedBox(height: 10),
-                                for (var i = 0;
-                                    i < summary.topCustomers.length && i < 5;
-                                    i++) ...[
+                                for (
+                                  var i = 0;
+                                  i < summary.topCustomers.length && i < 5;
+                                  i++
+                                ) ...[
                                   InkWell(
                                     onTap: () {
                                       final id = summary.topCustomers[i].id;
                                       if (isExpanded) {
                                         ref
-                                            .read(selectedCustomerIdProvider
-                                                .notifier)
+                                            .read(
+                                              selectedCustomerIdProvider
+                                                  .notifier,
+                                            )
                                             .select(id);
                                       } else {
                                         context.push('/customers/$id');
@@ -261,18 +270,19 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
                                                   maxLines: 1,
                                                   overflow:
                                                       TextOverflow.ellipsis,
-                                                  style: Theme.of(context)
-                                                      .textTheme
-                                                      .titleSmall,
+                                                  style: Theme.of(
+                                                    context,
+                                                  ).textTheme.titleSmall,
                                                 ),
                                                 Text(
                                                   l10n.customersOrdersCount(
-                                                    summary.topCustomers[i]
+                                                    summary
+                                                        .topCustomers[i]
                                                         .ordersCount,
                                                   ),
-                                                  style: Theme.of(context)
-                                                      .textTheme
-                                                      .bodySmall,
+                                                  style: Theme.of(
+                                                    context,
+                                                  ).textTheme.bodySmall,
                                                 ),
                                               ],
                                             ),
@@ -465,8 +475,10 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
                               IconButton(
                                 onPressed: page.pageNumber > 0
                                     ? () => ref
-                                        .read(customersFilterProvider.notifier)
-                                        .setPage(page.pageNumber - 1)
+                                          .read(
+                                            customersFilterProvider.notifier,
+                                          )
+                                          .setPage(page.pageNumber - 1)
                                     : null,
                                 icon: const Icon(Icons.chevron_left),
                               ),
@@ -479,8 +491,10 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
                               IconButton(
                                 onPressed: page.pageNumber + 1 < page.totalPages
                                     ? () => ref
-                                        .read(customersFilterProvider.notifier)
-                                        .setPage(page.pageNumber + 1)
+                                          .read(
+                                            customersFilterProvider.notifier,
+                                          )
+                                          .setPage(page.pageNumber + 1)
                                     : null,
                                 icon: const Icon(Icons.chevron_right),
                               ),
@@ -570,18 +584,18 @@ class _CustomerCountKpiCard extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: colors.textMuted,
-                  fontWeight: FontWeight.w600,
-                ),
+              color: colors.textMuted,
+              fontWeight: FontWeight.w600,
+            ),
           ),
           const SizedBox(height: 6),
           Directionality(
             textDirection: TextDirection.ltr,
             child: Text(
               value,
-              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w700),
             ),
           ),
           const SizedBox(height: 10),
@@ -598,10 +612,9 @@ class _CustomerCountKpiCard extends StatelessWidget {
               ),
               Text(
                 subLabel,
-                style: Theme.of(context)
-                    .textTheme
-                    .bodySmall
-                    ?.copyWith(color: deltaColor),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: deltaColor),
               ),
             ],
           ),
@@ -744,10 +757,9 @@ class _SegmentLegendRow extends StatelessWidget {
           textDirection: TextDirection.ltr,
           child: Text(
             '$count (${pct.toStringAsFixed(0)}%)',
-            style: Theme.of(context)
-                .textTheme
-                .labelSmall
-                ?.copyWith(fontWeight: FontWeight.w700),
+            style: Theme.of(
+              context,
+            ).textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w700),
           ),
         ),
       ],
@@ -790,9 +802,9 @@ class _CustomerDirectoryCard extends StatelessWidget {
             child: Text(
               customer.initials,
               style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    color: colors.primary,
-                    fontWeight: FontWeight.w700,
-                  ),
+                color: colors.primary,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
           const SizedBox(width: 12),
@@ -808,8 +820,8 @@ class _CustomerDirectoryCard extends StatelessWidget {
                     Text(
                       customer.name,
                       style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                     AfabStatusBadge(
                       label: customer.status,
@@ -840,19 +852,17 @@ class _CustomerDirectoryCard extends StatelessWidget {
                       amount: customer.totalRevenue,
                       currency: currency,
                       style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                            color: colors.success,
-                            fontWeight: FontWeight.w700,
-                          ),
+                        color: colors.success,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                     if (customer.outstandingBalance > Decimal.zero)
                       Directionality(
                         textDirection: TextDirection.ltr,
                         child: Text(
                           '${l10n.customersKpiOutstanding}: ${MoneyFormatter.formatDecimal(customer.outstandingBalance, currency: currency)}',
-                          style:
-                              Theme.of(context).textTheme.labelSmall?.copyWith(
-                                    color: colors.warning,
-                                  ),
+                          style: Theme.of(context).textTheme.labelSmall
+                              ?.copyWith(color: colors.warning),
                         ),
                       ),
                     Text(

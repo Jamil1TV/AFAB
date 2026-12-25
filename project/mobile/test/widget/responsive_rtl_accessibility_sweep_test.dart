@@ -39,31 +39,33 @@ import 'package:afab_mobile/features/settings/presentation/settings_home_screen.
 import 'package:afab_mobile/features/transactions/data/transaction_dtos.dart';
 import 'package:afab_mobile/features/transactions/domain/transaction_providers.dart';
 import 'package:afab_mobile/features/transactions/presentation/transactions_screen.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:decimal/decimal.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../helpers/widget_test_fonts.dart';
 
 class _SweepAuthNotifier extends AuthNotifier {
   @override
   SessionState build() => const SessionState(
-        status: SessionStatus.authenticated,
-        user: UserProfile(
-          id: 'u1',
-          firstName: 'Youssef',
-          lastName: 'Trabelsi',
-          email: 'youssef@carthage.tn',
-          emailVerified: true,
-          onboardingComplete: true,
-          businessId: 'biz-1',
-          businessName: 'Carthage Labs',
-          currency: 'TND',
-        ),
-      );
+    status: SessionStatus.authenticated,
+    user: UserProfile(
+      id: 'u1',
+      firstName: 'Youssef',
+      lastName: 'Trabelsi',
+      email: 'youssef@carthage.tn',
+      emailVerified: true,
+      onboardingComplete: true,
+      businessId: 'biz-1',
+      businessName: 'Carthage Labs',
+      currency: 'TND',
+    ),
+  );
 }
 
 class _FakeAuthRepo extends Fake implements AuthRepository {}
@@ -77,34 +79,34 @@ class _SweepNotifications extends NotificationsNotifier {
 class _SweepCategories extends CategoryListNotifier {
   @override
   Future<List<CategoryDto>> build() async => const [
-        CategoryDto(
-          id: 'c1',
-          businessId: null,
-          name: 'Software',
-          type: 'EXPENSE',
-          icon: 'Laptop',
-          color: '#8B5CF6',
-          systemDefault: true,
-        ),
-      ];
+    CategoryDto(
+      id: 'c1',
+      businessId: null,
+      name: 'Software',
+      type: 'EXPENSE',
+      icon: 'Laptop',
+      color: '#8B5CF6',
+      systemDefault: true,
+    ),
+  ];
 }
 
 class _SweepAiHealth extends AiHealthNotifier {
   @override
   AiHealthState build() => const AiHealthState(
-        health: AiHealthDto(
-          enabled: true,
-          ollamaReachable: true,
-          chatModel: 'gemma4:e4b',
-          chatModelReady: true,
-          chatModelLoaded: true,
-          embedModel: 'embeddinggemma-2:270m',
-          embedModelReady: true,
-          busy: false,
-          latencyMs: 25,
-        ),
-        backendConnected: true,
-      );
+    health: AiHealthDto(
+      enabled: true,
+      ollamaReachable: true,
+      chatModel: 'gemma4:e4b',
+      chatModelReady: true,
+      chatModelLoaded: true,
+      embedModel: 'embeddinggemma-2:270m',
+      embedModelReady: true,
+      busy: false,
+      latencyMs: 25,
+    ),
+    backendConnected: true,
+  );
 
   @override
   Future<void> checkNow({bool fresh = true}) async {}
@@ -119,8 +121,7 @@ class _SweepSpeech implements SpeechDictationService {
     required void Function(String text, bool isFinal) onResult,
     required void Function(String status) onStatus,
     required void Function(String message, bool permissionDenied) onError,
-  }) async =>
-      true;
+  }) async => true;
   @override
   Future<void> stop() async {}
 }
@@ -130,33 +131,33 @@ class _SweepAiRepo extends AiRepository {
 
   @override
   Future<AiStatusDto> getStatus({bool fresh = false}) async => AiStatusDto(
-        health: const AiHealthDto(
-          enabled: true,
-          ollamaReachable: true,
-          chatModel: 'gemma4:e4b',
-          chatModelReady: true,
-          chatModelLoaded: true,
-          embedModel: 'embeddinggemma-2:270m',
-          embedModelReady: true,
-          busy: false,
-          latencyMs: 25,
-        ),
-        indexedChunks: 10,
-        approvedMemories: 1,
-        quota: const AiTokenUsageDto(
-          promptTokens: 0,
-          completionTokens: 0,
-          totalTokens: 0,
-          monthlyTokensUsed: 100,
-          monthlyTokensLimit: 10000,
-          monthlyTokensRemaining: 9900,
-          monthlyQueriesUsed: 2,
-          monthlyQueriesLimit: 50,
-          monthlyQueriesRemaining: 48,
-          planSlug: 'plus',
-          planName: 'Plus',
-        ),
-      );
+    health: const AiHealthDto(
+      enabled: true,
+      ollamaReachable: true,
+      chatModel: 'gemma4:e4b',
+      chatModelReady: true,
+      chatModelLoaded: true,
+      embedModel: 'embeddinggemma-2:270m',
+      embedModelReady: true,
+      busy: false,
+      latencyMs: 25,
+    ),
+    indexedChunks: 10,
+    approvedMemories: 1,
+    quota: const AiTokenUsageDto(
+      promptTokens: 0,
+      completionTokens: 0,
+      totalTokens: 0,
+      monthlyTokensUsed: 100,
+      monthlyTokensLimit: 10000,
+      monthlyTokensRemaining: 9900,
+      monthlyQueriesUsed: 2,
+      monthlyQueriesLimit: 50,
+      monthlyQueriesRemaining: 48,
+      planSlug: 'plus',
+      planName: 'Plus',
+    ),
+  );
 
   @override
   Future<List<AiConversationSummaryDto>> listConversations() async => const [];
@@ -170,8 +171,7 @@ class _SweepAiRepo extends AiRepository {
     List<String> attachmentIds = const [],
     Map<String, String>? screenContext,
     CancelToken? cancelToken,
-  }) =>
-      const Stream.empty();
+  }) => const Stream.empty();
 }
 
 class _SweepInvoicesRepo extends InvoicesRepository {
@@ -397,9 +397,9 @@ Future<void> _pumpSweep({
             locale: locale,
           ),
           builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context).copyWith(
-              textScaler: TextScaler.linear(textScale),
-            ),
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: TextScaler.linear(textScale)),
             child: child ?? const SizedBox.shrink(),
           ),
           home: screen,
@@ -426,8 +426,8 @@ Future<void> _pumpSweep({
 }
 
 void main() {
-  setUpAll(() {
-    GoogleFonts.config.allowRuntimeFetching = false;
+  setUpAll(() async {
+    await configureWidgetTestFonts();
   });
 
   group('Phase 7 Responsive & Accessibility Matrix Sweep', () {
@@ -437,7 +437,10 @@ void main() {
       (name: 'TransactionsScreen', screen: const TransactionsScreen()),
       (name: 'InvoicesScreen', screen: const InvoicesScreen()),
       (name: 'AiCopilotScreen', screen: const AiCopilotScreen()),
-      (name: 'PlansAndSubscriptionScreen', screen: const PlansAndSubscriptionScreen()),
+      (
+        name: 'PlansAndSubscriptionScreen',
+        screen: const PlansAndSubscriptionScreen(),
+      ),
       (name: 'SettingsHomeScreen', screen: const SettingsHomeScreen()),
     ];
 

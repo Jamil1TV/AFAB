@@ -22,7 +22,7 @@ import 'package:afab_mobile/shared/widgets/analytics_charts.dart';
 import 'package:afab_mobile/shared/widgets/money_text.dart';
 import 'package:decimal/decimal.dart';
 import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -141,12 +141,7 @@ class _InvoicesScreenState extends ConsumerState<InvoicesScreen> {
               ]);
             },
             child: ListView(
-              padding: EdgeInsets.fromLTRB(
-                isExpanded ? 24 : 16,
-                16,
-                16,
-                96,
-              ),
+              padding: EdgeInsets.fromLTRB(isExpanded ? 24 : 16, 16, 16, 96),
               children: [
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -247,9 +242,11 @@ class _InvoicesScreenState extends ConsumerState<InvoicesScreen> {
                                   description: l10n.invoicesUpcomingEmpty,
                                 )
                               else
-                                for (var i = 0;
-                                    i < summary.upcomingDueList.length;
-                                    i++) ...[
+                                for (
+                                  var i = 0;
+                                  i < summary.upcomingDueList.length;
+                                  i++
+                                ) ...[
                                   _UpcomingDueTile(
                                     item: summary.upcomingDueList[i],
                                     currency: curr,
@@ -328,8 +325,7 @@ class _InvoicesScreenState extends ConsumerState<InvoicesScreen> {
                         icon: LucideIcons.fileText,
                         title: l10n.invoicesEmptyTitle,
                         description: l10n.invoicesEmptyDesc,
-                        actionLabel:
-                            isEditable ? l10n.invoicesCreateBtn : null,
+                        actionLabel: isEditable ? l10n.invoicesCreateBtn : null,
                         onAction: isEditable
                             ? () => context.push('/invoices/new')
                             : null,
@@ -357,8 +353,8 @@ class _InvoicesScreenState extends ConsumerState<InvoicesScreen> {
                               IconButton(
                                 onPressed: page.pageNumber > 0
                                     ? () => ref
-                                        .read(invoicesFilterProvider.notifier)
-                                        .setPage(page.pageNumber - 1)
+                                          .read(invoicesFilterProvider.notifier)
+                                          .setPage(page.pageNumber - 1)
                                     : null,
                                 icon: const Icon(Icons.chevron_left),
                               ),
@@ -371,8 +367,8 @@ class _InvoicesScreenState extends ConsumerState<InvoicesScreen> {
                               IconButton(
                                 onPressed: page.pageNumber + 1 < page.totalPages
                                     ? () => ref
-                                        .read(invoicesFilterProvider.notifier)
-                                        .setPage(page.pageNumber + 1)
+                                          .read(invoicesFilterProvider.notifier)
+                                          .setPage(page.pageNumber + 1)
                                     : null,
                                 icon: const Icon(Icons.chevron_right),
                               ),
@@ -413,10 +409,7 @@ class _InvoicesScreenState extends ConsumerState<InvoicesScreen> {
 }
 
 class _StatusBreakdownCard extends StatelessWidget {
-  const _StatusBreakdownCard({
-    required this.items,
-    required this.currency,
-  });
+  const _StatusBreakdownCard({required this.items, required this.currency});
 
   final List<InvoiceStatusBreakdownItemDto> items;
   final String currency;
@@ -504,9 +497,7 @@ class _StatusBreakdownCard extends StatelessWidget {
                             MoneyText(
                               amount: items[i].amount,
                               currency: currency,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .labelSmall
+                              style: Theme.of(context).textTheme.labelSmall
                                   ?.copyWith(fontWeight: FontWeight.w700),
                             ),
                           ],
@@ -562,10 +553,9 @@ class _UpcomingDueTile extends StatelessWidget {
                     textDirection: TextDirection.ltr,
                     child: Text(
                       item.invoiceId,
-                      style: Theme.of(context)
-                          .textTheme
-                          .titleSmall
-                          ?.copyWith(fontWeight: FontWeight.w700),
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                   Text(
@@ -581,10 +571,9 @@ class _UpcomingDueTile extends StatelessWidget {
             MoneyText(
               amount: item.amount,
               currency: currency,
-              style: Theme.of(context)
-                  .textTheme
-                  .titleSmall
-                  ?.copyWith(fontWeight: FontWeight.w700),
+              style: Theme.of(
+                context,
+              ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
             ),
           ],
         ),
@@ -635,10 +624,9 @@ class _InvoiceListCard extends StatelessWidget {
                     invoice.invoiceNumber,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context)
-                        .textTheme
-                        .titleSmall
-                        ?.copyWith(fontWeight: FontWeight.w800),
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ),
               ),
@@ -684,9 +672,9 @@ class _InvoiceListCard extends StatelessWidget {
               MoneyText(
                 amount: invoice.totalAmount,
                 currency: invoice.currency,
-                style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
               ),
             ],
           ),

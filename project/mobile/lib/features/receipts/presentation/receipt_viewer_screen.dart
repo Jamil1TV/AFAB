@@ -13,7 +13,7 @@ import 'package:afab_mobile/shared/widgets/afab_empty_state.dart';
 import 'package:afab_mobile/shared/widgets/afab_loader.dart';
 import 'package:afab_mobile/shared/widgets/afab_status_badge.dart';
 import 'package:afab_mobile/shared/widgets/afab_toast.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -155,7 +155,8 @@ class _ReceiptViewerScreenState extends ConsumerState<ReceiptViewerScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).languageCode;
-    final isEditable = !(ref.watch(activeBusinessProvider)?.isReadOnly ?? false);
+    final isEditable =
+        !(ref.watch(activeBusinessProvider)?.isReadOnly ?? false);
     final bytesAsync = ref.watch(receiptContentProvider(widget.receiptId));
     final receiptsList = ref
         .watch(transactionReceiptsProvider(widget.transactionId))
@@ -198,10 +199,12 @@ class _ReceiptViewerScreenState extends ConsumerState<ReceiptViewerScreen> {
           if (isEditable)
             IconButton(
               tooltip: l10n.commonDelete,
-              onPressed: _busyAction ? null : () async {
-                final resolved = await _resolveMeta();
-                if (mounted) await _deleteReceipt(resolved);
-              },
+              onPressed: _busyAction
+                  ? null
+                  : () async {
+                      final resolved = await _resolveMeta();
+                      if (mounted) await _deleteReceipt(resolved);
+                    },
               icon: const Icon(LucideIcons.trash2, color: Color(0xFFF87171)),
             ),
         ],
@@ -215,10 +218,9 @@ class _ReceiptViewerScreenState extends ConsumerState<ReceiptViewerScreen> {
               const SizedBox(height: 16),
               Text(
                 l10n.receiptsViewerLoading,
-                style: Theme.of(context)
-                    .textTheme
-                    .bodyMedium
-                    ?.copyWith(color: Colors.white70),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyMedium?.copyWith(color: Colors.white70),
               ),
             ],
           ),
@@ -236,7 +238,8 @@ class _ReceiptViewerScreenState extends ConsumerState<ReceiptViewerScreen> {
           ),
         ),
         data: (bytes) {
-          final isPdf = meta?.isPdf ??
+          final isPdf =
+              meta?.isPdf ??
               (bytes.length >= 4 &&
                   bytes[0] == 0x25 &&
                   bytes[1] == 0x50 &&
@@ -267,8 +270,9 @@ class _ReceiptViewerScreenState extends ConsumerState<ReceiptViewerScreen> {
                                   width: 64,
                                   height: 64,
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFFEF4444)
-                                        .withValues(alpha: 0.15),
+                                    color: const Color(
+                                      0xFFEF4444,
+                                    ).withValues(alpha: 0.15),
                                     borderRadius: BorderRadius.circular(16),
                                   ),
                                   child: const Icon(
@@ -281,18 +285,14 @@ class _ReceiptViewerScreenState extends ConsumerState<ReceiptViewerScreen> {
                                 Text(
                                   l10n.receiptsPdfReady,
                                   textAlign: TextAlign.center,
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .titleMedium
+                                  style: Theme.of(context).textTheme.titleMedium
                                       ?.copyWith(color: Colors.white),
                                 ),
                                 const SizedBox(height: 6),
                                 Text(
                                   l10n.receiptsPdfHint,
                                   textAlign: TextAlign.center,
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .bodySmall
+                                  style: Theme.of(context).textTheme.bodySmall
                                       ?.copyWith(color: Colors.white70),
                                 ),
                                 const SizedBox(height: 20),
@@ -356,9 +356,7 @@ class _ReceiptViewerScreenState extends ConsumerState<ReceiptViewerScreen> {
                           textDirection: TextDirection.ltr,
                           child: Text(
                             meta.formattedSize,
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodySmall
+                            style: Theme.of(context).textTheme.bodySmall
                                 ?.copyWith(color: Colors.white70),
                           ),
                         ),
@@ -368,9 +366,7 @@ class _ReceiptViewerScreenState extends ConsumerState<ReceiptViewerScreen> {
                               meta.createdAt,
                               locale,
                             ),
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodySmall
+                            style: Theme.of(context).textTheme.bodySmall
                                 ?.copyWith(color: Colors.white54),
                           ),
                         if (meta.sha256Checksum.isNotEmpty)
@@ -378,9 +374,7 @@ class _ReceiptViewerScreenState extends ConsumerState<ReceiptViewerScreen> {
                             textDirection: TextDirection.ltr,
                             child: Text(
                               'SHA-256: ${meta.sha256Checksum.substring(0, meta.sha256Checksum.length > 16 ? 16 : meta.sha256Checksum.length)}…',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .labelSmall
+                              style: Theme.of(context).textTheme.labelSmall
                                   ?.copyWith(color: Colors.white54),
                             ),
                           ),

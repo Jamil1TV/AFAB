@@ -1,14 +1,7 @@
 import 'package:afab_mobile/core/theme/afab_colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-enum AfabBadgeVariant {
-  neutral,
-  success,
-  warning,
-  danger,
-  info,
-  primary,
-}
+enum AfabBadgeVariant { neutral, success, warning, danger, info, primary }
 
 class AfabStatusBadge extends StatelessWidget {
   const AfabStatusBadge({
@@ -27,37 +20,37 @@ class AfabStatusBadge extends StatelessWidget {
     final colors = context.afabColors;
     final (bg, fg, border) = switch (variant) {
       AfabBadgeVariant.neutral => (
-          colors.isDark
-              ? Colors.white.withValues(alpha: 0.06)
-              : const Color(0xFFF3F4F6),
-          colors.textMuted,
-          Colors.transparent,
-        ),
+        colors.isDark
+            ? Colors.white.withValues(alpha: 0.06)
+            : const Color(0xFFF3F4F6),
+        colors.textMuted,
+        Colors.transparent,
+      ),
       AfabBadgeVariant.success => (
-          colors.successBg,
-          colors.success,
-          colors.success.withValues(alpha: 0.25),
-        ),
+        colors.successBg,
+        colors.success,
+        colors.success.withValues(alpha: 0.25),
+      ),
       AfabBadgeVariant.warning => (
-          colors.warningBg,
-          colors.warning,
-          colors.warning.withValues(alpha: 0.25),
-        ),
+        colors.warningBg,
+        colors.warning,
+        colors.warning.withValues(alpha: 0.25),
+      ),
       AfabBadgeVariant.danger => (
-          colors.dangerBg,
-          colors.danger,
-          colors.danger.withValues(alpha: 0.25),
-        ),
+        colors.dangerBg,
+        colors.danger,
+        colors.danger.withValues(alpha: 0.25),
+      ),
       AfabBadgeVariant.info => (
-          colors.infoBg,
-          colors.info,
-          colors.info.withValues(alpha: 0.25),
-        ),
+        colors.infoBg,
+        colors.info,
+        colors.info.withValues(alpha: 0.25),
+      ),
       AfabBadgeVariant.primary => (
-          colors.primary.withValues(alpha: 0.12),
-          colors.primary,
-          colors.primary.withValues(alpha: 0.28),
-        ),
+        colors.primary.withValues(alpha: 0.12),
+        colors.primary,
+        colors.primary.withValues(alpha: 0.28),
+      ),
     };
 
     return Container(
@@ -80,9 +73,9 @@ class AfabStatusBadge extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: fg,
-                    fontWeight: FontWeight.w700,
-                  ),
+                color: fg,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ],

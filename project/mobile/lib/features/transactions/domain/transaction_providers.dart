@@ -86,10 +86,12 @@ class TransactionFilterState {
       type: clearType ? null : (type ?? this.type),
       categoryId: clearCategoryId ? null : (categoryId ?? this.categoryId),
       status: clearStatus ? null : (status ?? this.status),
-      paymentMethod:
-          clearPaymentMethod ? null : (paymentMethod ?? this.paymentMethod),
-      taxDeductible:
-          clearTaxDeductible ? null : (taxDeductible ?? this.taxDeductible),
+      paymentMethod: clearPaymentMethod
+          ? null
+          : (paymentMethod ?? this.paymentMethod),
+      taxDeductible: clearTaxDeductible
+          ? null
+          : (taxDeductible ?? this.taxDeductible),
       page: page ?? this.page,
       sortField: sortField ?? this.sortField,
       sortAscending: sortAscending ?? this.sortAscending,
@@ -107,17 +109,17 @@ class TransactionFilterState {
   final fmt = DateFormat('yyyy-MM-dd', 'en_US');
   return switch (period) {
     TransactionPeriod.weekly => (
-        fmt.format(now.subtract(const Duration(days: 6))),
-        fmt.format(now),
-      ),
+      fmt.format(now.subtract(const Duration(days: 6))),
+      fmt.format(now),
+    ),
     TransactionPeriod.monthly => (
-        fmt.format(DateTime(now.year, now.month, 1)),
-        fmt.format(DateTime(now.year, now.month + 1, 0)),
-      ),
+      fmt.format(DateTime(now.year, now.month, 1)),
+      fmt.format(DateTime(now.year, now.month + 1, 0)),
+    ),
     TransactionPeriod.yearly => (
-        fmt.format(DateTime(now.year, 1, 1)),
-        fmt.format(DateTime(now.year, 12, 31)),
-      ),
+      fmt.format(DateTime(now.year, 1, 1)),
+      fmt.format(DateTime(now.year, 12, 31)),
+    ),
     TransactionPeriod.all => (null, null),
     TransactionPeriod.custom => (null, null),
   };
@@ -163,15 +165,13 @@ class TransactionFilterNotifier extends Notifier<TransactionFilterState> {
   }
 
   void setType(TransactionType? type) {
-    state = state.copyWith(
-      type: type,
-      clearType: type == null,
-      page: 0,
-    );
+    state = state.copyWith(type: type, clearType: type == null, page: 0);
   }
 
   void setCategoryId(String? categoryId) {
-    final clean = (categoryId != null && categoryId.isNotEmpty) ? categoryId : null;
+    final clean = (categoryId != null && categoryId.isNotEmpty)
+        ? categoryId
+        : null;
     state = state.copyWith(
       categoryId: clean,
       clearCategoryId: clean == null,
@@ -213,9 +213,12 @@ class TransactionFilterNotifier extends Notifier<TransactionFilterState> {
     String? endDate,
     TransactionPeriod? period,
   }) {
-    final cleanCat = (categoryId != null && categoryId.isNotEmpty) ? categoryId : null;
+    final cleanCat = (categoryId != null && categoryId.isNotEmpty)
+        ? categoryId
+        : null;
     state = TransactionFilterState(
-      period: period ??
+      period:
+          period ??
           ((startDate != null || endDate != null)
               ? TransactionPeriod.custom
               : state.period),
@@ -256,8 +259,8 @@ class TransactionFilterNotifier extends Notifier<TransactionFilterState> {
 
 final transactionFilterProvider =
     NotifierProvider<TransactionFilterNotifier, TransactionFilterState>(
-  TransactionFilterNotifier.new,
-);
+      TransactionFilterNotifier.new,
+    );
 
 final transactionListProvider = FutureProvider<TransactionPageDto>((ref) async {
   final session = ref.watch(authNotifierProvider);
@@ -271,7 +274,9 @@ final transactionListProvider = FutureProvider<TransactionPageDto>((ref) async {
   final cancelToken = CancelToken();
   ref.onDispose(cancelToken.cancel);
 
-  return ref.read(transactionRepositoryProvider).getTransactions(
+  return ref
+      .read(transactionRepositoryProvider)
+      .getTransactions(
         type: filter.type,
         categoryId: filter.categoryId,
         status: filter.status,
@@ -288,9 +293,9 @@ final transactionListProvider = FutureProvider<TransactionPageDto>((ref) async {
 
 final transactionDetailProvider = FutureProvider.autoDispose
     .family<TransactionDto, String>((ref, id) async {
-  ref.watch(activeBusinessIdProvider);
-  return ref.read(transactionRepositoryProvider).getTransactionById(id);
-});
+      ref.watch(activeBusinessIdProvider);
+      return ref.read(transactionRepositoryProvider).getTransactionById(id);
+    });
 
 class SelectedTransactionIdNotifier extends Notifier<String?> {
   @override
@@ -304,8 +309,8 @@ class SelectedTransactionIdNotifier extends Notifier<String?> {
 
 final selectedTransactionIdProvider =
     NotifierProvider<SelectedTransactionIdNotifier, String?>(
-  SelectedTransactionIdNotifier.new,
-);
+      SelectedTransactionIdNotifier.new,
+    );
 
 /// Helper to invalidate all dependent ledgers and analytics after any
 /// transaction create / edit / split / delete mutation.

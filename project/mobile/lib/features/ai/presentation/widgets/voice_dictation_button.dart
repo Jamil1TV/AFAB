@@ -2,7 +2,7 @@ import 'package:afab_mobile/core/l10n/l10n_extension.dart';
 import 'package:afab_mobile/core/theme/afab_colors.dart';
 import 'package:afab_mobile/features/ai/domain/speech_dictation_service.dart';
 import 'package:afab_mobile/shared/widgets/afab_toast.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -125,9 +125,9 @@ class _VoiceDictationButtonState extends ConsumerState<VoiceDictationButton> {
                   child: Text(
                     _locale.shortLabel,
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          fontWeight: FontWeight.w800,
-                          color: colors.textMuted,
-                        ),
+                      fontWeight: FontWeight.w800,
+                      color: colors.textMuted,
+                    ),
                   ),
                 ),
               ),
@@ -145,12 +145,11 @@ class _VoiceDictationButtonState extends ConsumerState<VoiceDictationButton> {
               backgroundColor: _listening
                   ? colors.danger
                   : (widget.borderless
-                      ? (colors.isDark
-                          ? Colors.white.withValues(alpha: 0.08)
-                          : colors.surfaceInset)
-                      : Colors.transparent),
-              foregroundColor:
-                  _listening ? Colors.white : colors.textMuted,
+                        ? (colors.isDark
+                              ? Colors.white.withValues(alpha: 0.08)
+                              : colors.surfaceInset)
+                        : Colors.transparent),
+              foregroundColor: _listening ? Colors.white : colors.textMuted,
               shape: const CircleBorder(),
             ),
             icon: Icon(

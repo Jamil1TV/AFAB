@@ -19,7 +19,8 @@ String localizeAuthFailure(BuildContext context, Object error) {
       'INVALID_2FA_CODE' => l10n.authErrorInvalid2FaCode,
       'RATE_LIMITED' || 'RATE_LIMIT_UNAVAILABLE' => l10n.authErrorRateLimited,
       'NETWORK_ERROR' => l10n.authErrorNetworkFailure,
-      _ => error.message.isNotEmpty ? error.message : l10n.authErrorServerFailure,
+      _ =>
+        error.message.isNotEmpty ? error.message : l10n.authErrorServerFailure,
     };
   }
   return l10n.authErrorServerFailure;

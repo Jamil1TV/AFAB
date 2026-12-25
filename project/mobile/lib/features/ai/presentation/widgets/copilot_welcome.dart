@@ -5,7 +5,7 @@ import 'package:afab_mobile/shared/widgets/afab_brand_logo.dart';
 import 'package:afab_mobile/shared/widgets/afab_button.dart';
 import 'package:afab_mobile/shared/widgets/money_text.dart';
 import 'package:decimal/decimal.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -91,9 +91,7 @@ class CopilotWelcome extends ConsumerWidget {
                           Text(
                             '${l10n.aiHeroTitleStart}${l10n.aiHeroTitleHighlight}',
                             textAlign: TextAlign.center,
-                            style: Theme.of(context)
-                                .textTheme
-                                .headlineMedium
+                            style: Theme.of(context).textTheme.headlineMedium
                                 ?.copyWith(
                                   fontSize: isCompactHeight
                                       ? 21
@@ -132,7 +130,8 @@ class CopilotWelcome extends ConsumerWidget {
                                           .labelLarge
                                           ?.copyWith(
                                             fontWeight: FontWeight.w700,
-                                            color: pulse.safeMonthNetProfit >=
+                                            color:
+                                                pulse.safeMonthNetProfit >=
                                                     Decimal.zero
                                                 ? colors.success
                                                 : colors.danger,
@@ -153,12 +152,12 @@ class CopilotWelcome extends ConsumerWidget {
                                   label: l10n.aiPulseAlerts,
                                   value:
                                       (pulse.highCount + pulse.mediumCount) > 0
-                                          ? '${pulse.highCount + pulse.mediumCount}'
-                                          : l10n.aiPulseHealthy,
+                                      ? '${pulse.highCount + pulse.mediumCount}'
+                                      : l10n.aiPulseHealthy,
                                   dotColor:
                                       (pulse.highCount + pulse.mediumCount) > 0
-                                          ? colors.warning
-                                          : colors.success,
+                                      ? colors.warning
+                                      : colors.success,
                                 ),
                               ],
                             ),
@@ -232,9 +231,9 @@ class _PulseDotPill extends StatelessWidget {
           child: Text(
             '$label: $value',
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: colors.textMuted,
-                  fontWeight: FontWeight.w600,
-                ),
+              color: colors.textMuted,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
       ],
@@ -276,11 +275,11 @@ class _MinimalPromptRow extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w400,
-                          color: colors.textPrimary,
-                          height: 1.32,
-                        ),
+                      fontSize: 15,
+                      fontWeight: FontWeight.w400,
+                      color: colors.textPrimary,
+                      height: 1.32,
+                    ),
                   ),
                 ),
               ],

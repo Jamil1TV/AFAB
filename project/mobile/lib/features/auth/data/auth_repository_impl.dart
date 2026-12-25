@@ -114,8 +114,7 @@ class AuthRepository {
   Future<void> resetPasswordByToken({
     required String token,
     required String password,
-  }) =>
-      remote.resetPasswordByToken(token: token, password: password);
+  }) => remote.resetPasswordByToken(token: token, password: password);
 
   Future<UserProfile> completeOnboarding({
     required String businessId,

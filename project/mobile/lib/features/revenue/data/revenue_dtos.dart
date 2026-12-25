@@ -46,8 +46,9 @@ class RevenueSummaryDto {
       refunds: MoneyFormatter.parseDecimal(json['refunds']),
       netRevenue: MoneyFormatter.parseDecimal(json['netRevenue']),
       avgPerDay: MoneyFormatter.parseDecimal(json['avgPerDay']),
-      highestRevenueAmount:
-          MoneyFormatter.parseDecimal(json['highestRevenueAmount']),
+      highestRevenueAmount: MoneyFormatter.parseDecimal(
+        json['highestRevenueAmount'],
+      ),
       highestRevenueDate: (json['highestRevenueDate'] ?? '-').toString(),
       totalInvoices: (json['totalInvoices'] as num?)?.toInt() ?? 0,
       currency: (json['currency'] ?? 'USD').toString(),

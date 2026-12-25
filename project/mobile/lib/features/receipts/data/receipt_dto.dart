@@ -49,7 +49,8 @@ class ReceiptDto {
       businessId: (json['businessId'] ?? '').toString(),
       transactionId: (json['transactionId'] ?? '').toString(),
       originalFilename: (json['originalFilename'] ?? 'receipt').toString(),
-      contentType: (json['contentType'] ?? 'application/octet-stream').toString(),
+      contentType: (json['contentType'] ?? 'application/octet-stream')
+          .toString(),
       fileSizeBytes: (json['fileSizeBytes'] as num?)?.toInt() ?? 0,
       sha256Checksum: (json['sha256Checksum'] ?? '').toString(),
       createdAt: json['createdAt'] is String
@@ -81,7 +82,8 @@ class PresignedDownloadDto {
       url: (json['url'] ?? '').toString(),
       expiresInSeconds: (json['expiresInSeconds'] as num?)?.toInt() ?? 300,
       filename: (json['filename'] ?? 'receipt').toString(),
-      contentType: (json['contentType'] ?? 'application/octet-stream').toString(),
+      contentType: (json['contentType'] ?? 'application/octet-stream')
+          .toString(),
     );
   }
 }

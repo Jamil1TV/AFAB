@@ -31,8 +31,7 @@ class SessionState {
 
   bool get isAuthenticated =>
       status == SessionStatus.authenticated && user != null;
-  bool get needsEmailVerification =>
-      isAuthenticated && !(user!.emailVerified);
+  bool get needsEmailVerification => isAuthenticated && !(user!.emailVerified);
   bool get needsOnboarding =>
       isAuthenticated && user!.emailVerified && !(user!.onboardingComplete);
 

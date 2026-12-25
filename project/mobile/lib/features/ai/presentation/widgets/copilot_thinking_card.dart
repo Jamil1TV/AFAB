@@ -5,7 +5,7 @@ import 'package:afab_mobile/core/theme/afab_colors.dart';
 import 'package:afab_mobile/features/ai/domain/message_direction_resolver.dart';
 import 'package:afab_mobile/features/ai/presentation/widgets/copilot_markdown.dart';
 import 'package:afab_mobile/shared/widgets/afab_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class CopilotThinkingCard extends StatefulWidget {
@@ -99,8 +99,9 @@ class _CopilotThinkingCardState extends State<CopilotThinkingCard> {
                     children: [
                       _AuroraConstellationDots(
                         tick: elapsedTenths,
-                        activeColor:
-                            isLiveStreaming ? colors.success : colors.primary,
+                        activeColor: isLiveStreaming
+                            ? colors.success
+                            : colors.primary,
                         reduceMotion: reduceMotion,
                       ),
                       const SizedBox(width: 10),
@@ -111,14 +112,15 @@ class _CopilotThinkingCardState extends State<CopilotThinkingCard> {
                               : _headline(context, elapsedTenths),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style:
-                              Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                    fontSize: 15.5,
-                                    fontWeight: FontWeight.w500,
-                                    height: 1.45,
-                                    color: colors.textPrimary
-                                        .withValues(alpha: 0.92),
-                                  ),
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(
+                                fontSize: 15.5,
+                                fontWeight: FontWeight.w500,
+                                height: 1.45,
+                                color: colors.textPrimary.withValues(
+                                  alpha: 0.92,
+                                ),
+                              ),
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -126,14 +128,14 @@ class _CopilotThinkingCardState extends State<CopilotThinkingCard> {
                         textDirection: TextDirection.ltr,
                         child: Text(
                           l10n.aiElapsedSeconds(elapsedStr),
-                          style:
-                              Theme.of(context).textTheme.labelSmall?.copyWith(
-                                    fontSize: 11.5,
-                                    color: colors.textMuted,
-                                    fontFeatures: const [
-                                      FontFeature.tabularFigures(),
-                                    ],
-                                  ),
+                          style: Theme.of(context).textTheme.labelSmall
+                              ?.copyWith(
+                                fontSize: 11.5,
+                                color: colors.textMuted,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
                         ),
                       ),
                       if (hasThinkingTrace) ...[
@@ -180,9 +182,7 @@ class _CopilotThinkingCardState extends State<CopilotThinkingCard> {
                         const SizedBox(width: 4),
                         Text(
                           '${localizedToolLabel(l10n, done.tool)} (${done.evidenceCount})',
-                          style: Theme.of(context)
-                              .textTheme
-                              .labelSmall
+                          style: Theme.of(context).textTheme.labelSmall
                               ?.copyWith(color: colors.success),
                         ),
                       ],
@@ -212,9 +212,7 @@ class _CopilotThinkingCardState extends State<CopilotThinkingCard> {
                         const SizedBox(width: 5),
                         Text(
                           localizedToolLabel(l10n, active),
-                          style: Theme.of(context)
-                              .textTheme
-                              .labelSmall
+                          style: Theme.of(context).textTheme.labelSmall
                               ?.copyWith(color: colors.primary),
                         ),
                       ],
@@ -229,9 +227,9 @@ class _CopilotThinkingCardState extends State<CopilotThinkingCard> {
               padding: const EdgeInsets.all(10),
               child: Text(
                 widget.thinkingText,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      height: 1.45,
-                    ),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(height: 1.45),
               ),
             ),
           ],
@@ -274,16 +272,13 @@ class _AuroraConstellationDots extends StatelessWidget {
     }
 
     Widget dot(int idx) => AnimatedContainer(
-          duration: reduceMotion
-              ? Duration.zero
-              : const Duration(milliseconds: 180),
-          width: 4,
-          height: 4,
-          decoration: BoxDecoration(
-            color: dotColor(idx),
-            shape: BoxShape.circle,
-          ),
-        );
+      duration: reduceMotion
+          ? Duration.zero
+          : const Duration(milliseconds: 180),
+      width: 4,
+      height: 4,
+      decoration: BoxDecoration(color: dotColor(idx), shape: BoxShape.circle),
+    );
 
     return SizedBox(
       width: 14,

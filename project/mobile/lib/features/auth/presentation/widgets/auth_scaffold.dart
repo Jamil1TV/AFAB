@@ -3,16 +3,12 @@ import 'package:afab_mobile/core/theme/afab_colors.dart';
 import 'package:afab_mobile/core/theme/appearance_settings.dart';
 import 'package:afab_mobile/core/utils/responsive.dart';
 import 'package:afab_mobile/shared/widgets/afab_brand_logo.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class AuthScaffold extends ConsumerWidget {
-  const AuthScaffold({
-    super.key,
-    required this.child,
-    this.maxWidth = 480,
-  });
+  const AuthScaffold({super.key, required this.child, this.maxWidth = 480});
 
   final Widget child;
   final double maxWidth;
@@ -22,7 +18,8 @@ class AuthScaffold extends ConsumerWidget {
     final colors = context.afabColors;
     final l10n = context.l10n;
     final viewportSize = MediaQuery.sizeOf(context);
-    final isExpanded = AfabBreakpoints.isExpandedTablet(viewportSize.width) &&
+    final isExpanded =
+        AfabBreakpoints.isExpandedTablet(viewportSize.width) &&
         viewportSize.height >= 520;
     final isTight = viewportSize.width < 360 || viewportSize.height < 640;
 
@@ -66,9 +63,9 @@ class AuthScaffold extends ConsumerWidget {
                   Text(
                     l10n.languageSwitchShort,
                     style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                          color: colors.textPrimary,
-                          fontWeight: FontWeight.w700,
-                        ),
+                      color: colors.textPrimary,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ],
               ),
@@ -203,25 +200,21 @@ class AuthScaffold extends ConsumerWidget {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             Center(
-                              child: AfabBrandLogo(
-                                size: isTight ? 68 : 92,
-                              ),
+                              child: AfabBrandLogo(size: isTight ? 68 : 92),
                             ),
                             SizedBox(height: isTight ? 10 : 14),
                             Text(
                               l10n.appTitle,
                               textAlign: TextAlign.center,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .headlineMedium
+                              style: Theme.of(context).textTheme.headlineMedium
                                   ?.copyWith(
                                     fontSize: isTight ? 24 : 28,
                                     fontWeight: FontWeight.w800,
                                     letterSpacing:
                                         Directionality.of(context) ==
-                                                TextDirection.rtl
-                                            ? 0
-                                            : 2.0,
+                                            TextDirection.rtl
+                                        ? 0
+                                        : 2.0,
                                     color: colors.textPrimary,
                                   ),
                             ),
@@ -231,9 +224,7 @@ class AuthScaffold extends ConsumerWidget {
                               textAlign: TextAlign.center,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .bodyMedium
+                              style: Theme.of(context).textTheme.bodyMedium
                                   ?.copyWith(
                                     fontSize: isTight ? 12.5 : 14,
                                     color: colors.textMuted,
@@ -307,9 +298,9 @@ class AuthScaffold extends ConsumerWidget {
                                               fontWeight: FontWeight.w800,
                                               letterSpacing:
                                                   Directionality.of(context) ==
-                                                          TextDirection.rtl
-                                                      ? 0
-                                                      : 1.5,
+                                                      TextDirection.rtl
+                                                  ? 0
+                                                  : 1.5,
                                             ),
                                       ),
                                     ),
@@ -325,8 +316,9 @@ class AuthScaffold extends ConsumerWidget {
                                         vertical: 6,
                                       ),
                                       decoration: BoxDecoration(
-                                        color: colors.primary
-                                            .withValues(alpha: 0.14),
+                                        color: colors.primary.withValues(
+                                          alpha: 0.14,
+                                        ),
                                         borderRadius: BorderRadius.circular(99),
                                       ),
                                       child: Row(
@@ -354,9 +346,9 @@ class AuthScaffold extends ConsumerWidget {
                                     const SizedBox(height: 18),
                                     Text(
                                       l10n.appTagline,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .displayLarge,
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.displayLarge,
                                     ),
                                     const SizedBox(height: 12),
                                     Text(
@@ -429,9 +421,7 @@ class _UtilityPill extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: colors.surface.withValues(alpha: colors.isDark ? 0.78 : 0.92),
-      shape: StadiumBorder(
-        side: BorderSide(color: colors.border),
-      ),
+      shape: StadiumBorder(side: BorderSide(color: colors.border)),
       clipBehavior: Clip.antiAlias,
       child: child,
     );

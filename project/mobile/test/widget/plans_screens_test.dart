@@ -15,31 +15,33 @@ import 'package:afab_mobile/features/plans/data/plans_repository.dart';
 import 'package:afab_mobile/features/plans/presentation/plans_and_subscription_screen.dart';
 import 'package:afab_mobile/features/plans/presentation/widgets/business_allocation_sheet.dart';
 import 'package:afab_mobile/features/plans/presentation/widgets/cancel_subscription_sheet.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../helpers/widget_test_fonts.dart';
 
 class _AuthStub extends AuthNotifier {
   @override
   SessionState build() => const SessionState(
-        status: SessionStatus.authenticated,
-        user: UserProfile(
-          id: 'u-1',
-          firstName: 'Youssef',
-          lastName: 'Trabelsi',
-          email: 'youssef@carthage.tn',
-          emailVerified: true,
-          onboardingComplete: true,
-          businessId: 'b-1',
-          businessName: 'Carthage Labs',
-          currency: 'EUR',
-          planTier: 'PLUS',
-        ),
-      );
+    status: SessionStatus.authenticated,
+    user: UserProfile(
+      id: 'u-1',
+      firstName: 'Youssef',
+      lastName: 'Trabelsi',
+      email: 'youssef@carthage.tn',
+      emailVerified: true,
+      onboardingComplete: true,
+      businessId: 'b-1',
+      businessName: 'Carthage Labs',
+      currency: 'EUR',
+      planTier: 'PLUS',
+    ),
+  );
 
   @override
   Future<void> refreshProfile() async {}
@@ -151,16 +153,16 @@ class _FakeBizRepo extends BusinessRepository {
 
   @override
   Future<List<BusinessDto>> listBusinesses() async => [
-        for (final b in allocDto.businesses)
-          BusinessDto(
-            id: b.id,
-            name: b.name,
-            currency: b.currency,
-            editable: b.editable,
-            primary: b.primary,
-            active: b.active,
-          ),
-      ];
+    for (final b in allocDto.businesses)
+      BusinessDto(
+        id: b.id,
+        name: b.name,
+        currency: b.currency,
+        editable: b.editable,
+        primary: b.primary,
+        active: b.active,
+      ),
+  ];
 
   @override
   Future<BusinessAllocationDto> getAllocations() async => allocDto;
@@ -192,17 +194,17 @@ void _setViewport(WidgetTester tester, Size size) {
 }
 
 List<BusinessAllocationItemDto> _fiveOwned() => List.generate(
-      5,
-      (i) => BusinessAllocationItemDto(
-        id: 'b-${i + 1}',
-        name: 'Workspace ${i + 1}',
-        currency: 'EUR',
-        industry: 'Technology',
-        editable: i < 4,
-        primary: i == 0,
-        active: i == 0,
-      ),
-    );
+  5,
+  (i) => BusinessAllocationItemDto(
+    id: 'b-${i + 1}',
+    name: 'Workspace ${i + 1}',
+    currency: 'EUR',
+    industry: 'Technology',
+    editable: i < 4,
+    primary: i == 0,
+    active: i == 0,
+  ),
+);
 
 Widget _wrap({
   required SharedPreferences prefs,
@@ -245,8 +247,8 @@ Widget _wrap({
 }
 
 void main() {
-  setUpAll(() {
-    GoogleFonts.config.allowRuntimeFetching = false;
+  setUpAll(() async {
+    await configureWidgetTestFonts();
   });
 
   group('Phase 6 Plans & Billing widget tests (`PLAN-01` & `PLAN-02`)', () {

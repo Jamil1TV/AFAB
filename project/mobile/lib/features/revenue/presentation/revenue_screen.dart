@@ -25,7 +25,7 @@ import 'package:afab_mobile/shared/widgets/afab_toast.dart';
 import 'package:afab_mobile/shared/widgets/analytics_charts.dart';
 import 'package:afab_mobile/shared/widgets/money_text.dart';
 import 'package:decimal/decimal.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -74,10 +74,7 @@ class _RevenueScreenState extends ConsumerState<RevenueScreen> {
       );
     } catch (e) {
       if (mounted) {
-        AfabToast.showError(
-          context,
-          '${context.l10n.errorGenericTitle}: $e',
-        );
+        AfabToast.showError(context, '${context.l10n.errorGenericTitle}: $e');
       }
     } finally {
       if (mounted) setState(() => _exporting = false);
@@ -205,8 +202,9 @@ class _RevenueScreenState extends ConsumerState<RevenueScreen> {
                             ),
                           ],
                           selectedValue: period,
-                          onSelected: (p) =>
-                              ref.read(revenuePeriodProvider.notifier).select(p),
+                          onSelected: (p) => ref
+                              .read(revenuePeriodProvider.notifier)
+                              .select(p),
                         ),
                         if (listAsync.hasValue &&
                             listAsync.value!.content.isNotEmpty)
@@ -333,16 +331,16 @@ class _RevenueScreenState extends ConsumerState<RevenueScreen> {
                                   children: [
                                     Text(
                                       l10n.revenueTopProductsTitle,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .titleSmall,
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.titleSmall,
                                     ),
                                     const SizedBox(height: 2),
                                     Text(
                                       l10n.revenueTopProductsEmpty,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .bodySmall,
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.bodySmall,
                                     ),
                                   ],
                                 ),
@@ -398,10 +396,10 @@ class _RevenueScreenState extends ConsumerState<RevenueScreen> {
                               isPositive: true,
                               periodComparisonLabel:
                                   AfabDateFormatter.formatIsoDate(
-                                summary.highestRevenueDate,
-                                dateFormat: dateFmt,
-                                locale: locale,
-                              ),
+                                    summary.highestRevenueDate,
+                                    dateFormat: dateFmt,
+                                    locale: locale,
+                                  ),
                               icon: LucideIcons.calendarDays,
                               topAccentColor: colors.warning,
                             ),
@@ -411,7 +409,8 @@ class _RevenueScreenState extends ConsumerState<RevenueScreen> {
                               currency: curr,
                               changeText: '${summary.totalInvoices}',
                               isPositive: true,
-                              periodComparisonLabel: l10n.revenueKpiCompletedSub,
+                              periodComparisonLabel:
+                                  l10n.revenueKpiCompletedSub,
                               icon: LucideIcons.fileText,
                               topAccentColor: colors.info,
                             ),
@@ -477,8 +476,10 @@ class _RevenueScreenState extends ConsumerState<RevenueScreen> {
                     SizedBox(
                       width: isExpanded ? 240 : width - 32,
                       child: DropdownButtonFormField<String?>(
-                        initialValue: incomeCategories
-                                .any((c) => c.id == filter.categoryId)
+                        initialValue:
+                            incomeCategories.any(
+                              (c) => c.id == filter.categoryId,
+                            )
                             ? filter.categoryId
                             : null,
                         isExpanded: true,
@@ -524,8 +525,9 @@ class _RevenueScreenState extends ConsumerState<RevenueScreen> {
                         description: l10n.txEmptyDesc,
                       );
                     }
-                    final curr =
-                        page.currency.isNotEmpty ? page.currency : fallbackCurr;
+                    final curr = page.currency.isNotEmpty
+                        ? page.currency
+                        : fallbackCurr;
                     return Column(
                       children: [
                         for (final tx in page.content) ...[
@@ -534,22 +536,25 @@ class _RevenueScreenState extends ConsumerState<RevenueScreen> {
                             fallbackCurrency: curr,
                             dateFormat: dateFmt,
                             isReadOnly: !isEditable,
-                            onTap: () =>
-                                context.push('/transactions/${tx.id}', extra: tx),
+                            onTap: () => context.push(
+                              '/transactions/${tx.id}',
+                              extra: tx,
+                            ),
                             onDuplicate: isEditable
                                 ? () => context.push(
-                                      '/transactions/${tx.id}/duplicate',
-                                      extra: tx,
-                                    )
+                                    '/transactions/${tx.id}/duplicate',
+                                    extra: tx,
+                                  )
                                 : null,
                             onEdit: isEditable
                                 ? () => context.push(
-                                      '/transactions/${tx.id}/edit',
-                                      extra: tx,
-                                    )
+                                    '/transactions/${tx.id}/edit',
+                                    extra: tx,
+                                  )
                                 : null,
-                            onDelete:
-                                isEditable ? () => _deleteTx(tx, curr) : null,
+                            onDelete: isEditable
+                                ? () => _deleteTx(tx, curr)
+                                : null,
                           ),
                           const SizedBox(height: 10),
                         ],
@@ -560,8 +565,8 @@ class _RevenueScreenState extends ConsumerState<RevenueScreen> {
                               IconButton(
                                 onPressed: page.pageNumber > 0
                                     ? () => ref
-                                        .read(revenueFilterProvider.notifier)
-                                        .setPage(page.pageNumber - 1)
+                                          .read(revenueFilterProvider.notifier)
+                                          .setPage(page.pageNumber - 1)
                                     : null,
                                 icon: const Icon(Icons.chevron_left),
                               ),
@@ -574,8 +579,8 @@ class _RevenueScreenState extends ConsumerState<RevenueScreen> {
                               IconButton(
                                 onPressed: page.pageNumber + 1 < page.totalPages
                                     ? () => ref
-                                        .read(revenueFilterProvider.notifier)
-                                        .setPage(page.pageNumber + 1)
+                                          .read(revenueFilterProvider.notifier)
+                                          .setPage(page.pageNumber + 1)
                                     : null,
                                 icon: const Icon(Icons.chevron_right),
                               ),

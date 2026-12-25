@@ -27,12 +27,9 @@ class CategoryListNotifier extends AsyncNotifier<List<CategoryDto>> {
     String? icon,
     String? color,
   }) async {
-    final created = await ref.read(categoryRepositoryProvider).createCategory(
-          name: name,
-          type: type,
-          icon: icon,
-          color: color,
-        );
+    final created = await ref
+        .read(categoryRepositoryProvider)
+        .createCategory(name: name, type: type, icon: icon, color: color);
     final current = state.value ?? const [];
     state = AsyncValue.data([...current, created]);
     _invalidateDependents();
@@ -45,12 +42,9 @@ class CategoryListNotifier extends AsyncNotifier<List<CategoryDto>> {
     String? icon,
     String? color,
   }) async {
-    final updated = await ref.read(categoryRepositoryProvider).updateCategory(
-          id: id,
-          name: name,
-          icon: icon,
-          color: color,
-        );
+    final updated = await ref
+        .read(categoryRepositoryProvider)
+        .updateCategory(id: id, name: name, icon: icon, color: color);
     final current = state.value ?? const [];
     state = AsyncValue.data([
       for (final c in current)
@@ -79,8 +73,8 @@ class CategoryListNotifier extends AsyncNotifier<List<CategoryDto>> {
 
 final categoryListProvider =
     AsyncNotifierProvider<CategoryListNotifier, List<CategoryDto>>(
-  CategoryListNotifier.new,
-);
+      CategoryListNotifier.new,
+    );
 
 final expenseCategoriesProvider = Provider<List<CategoryDto>>((ref) {
   final all = ref.watch(categoryListProvider).value ?? const [];

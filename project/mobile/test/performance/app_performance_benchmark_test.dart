@@ -29,51 +29,53 @@ import 'package:afab_mobile/features/dashboard/domain/dashboard_providers.dart';
 import 'package:afab_mobile/features/notifications/data/notification_dto.dart';
 import 'package:afab_mobile/features/notifications/domain/notifications_provider.dart';
 import 'package:afab_mobile/shared/widgets/afab_brand_logo.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:decimal/decimal.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../helpers/widget_test_fonts.dart';
 
 class _PerfAuthNotifier extends AuthNotifier {
   @override
   SessionState build() => const SessionState(
-        status: SessionStatus.authenticated,
-        user: UserProfile(
-          id: 'u-perf',
-          firstName: 'Youssef',
-          lastName: 'Trabelsi',
-          email: 'youssef@carthage.tn',
-          emailVerified: true,
-          onboardingComplete: true,
-          businessId: 'biz-1',
-          businessName: 'Carthage Labs',
-          currency: 'TND',
-        ),
-      );
+    status: SessionStatus.authenticated,
+    user: UserProfile(
+      id: 'u-perf',
+      firstName: 'Youssef',
+      lastName: 'Trabelsi',
+      email: 'youssef@carthage.tn',
+      emailVerified: true,
+      onboardingComplete: true,
+      businessId: 'biz-1',
+      businessName: 'Carthage Labs',
+      currency: 'TND',
+    ),
+  );
 }
 
 class _PerfHealthNotifier extends AiHealthNotifier {
   @override
   AiHealthState build() => AiHealthState(
-        health: const AiHealthDto(
-          enabled: true,
-          ollamaReachable: true,
-          chatModel: 'gemma4:e4b',
-          chatModelReady: true,
-          chatModelLoaded: true,
-          embedModel: 'embeddinggemma-2:270m',
-          embedModelReady: true,
-          busy: false,
-          latencyMs: 28,
-        ),
-        backendConnected: true,
-        lastChecked: DateTime(2026, 11, 27, 12, 0),
-      );
+    health: const AiHealthDto(
+      enabled: true,
+      ollamaReachable: true,
+      chatModel: 'gemma4:e4b',
+      chatModelReady: true,
+      chatModelLoaded: true,
+      embedModel: 'embeddinggemma-2:270m',
+      embedModelReady: true,
+      busy: false,
+      latencyMs: 28,
+    ),
+    backendConnected: true,
+    lastChecked: DateTime(2026, 11, 27, 12, 0),
+  );
 
   @override
   Future<void> checkNow({bool fresh = true}) async {}
@@ -100,8 +102,7 @@ class _PerfSpeechService implements SpeechDictationService {
     required void Function(String text, bool isFinal) onResult,
     required void Function(String status) onStatus,
     required void Function(String message, bool permissionDenied) onError,
-  }) async =>
-      true;
+  }) async => true;
 
   @override
   Future<void> stop() async {}
@@ -109,7 +110,7 @@ class _PerfSpeechService implements SpeechDictationService {
 
 class _PerfAiRepository extends AiRepository {
   _PerfAiRepository()
-      : super(dio: Dio(), sseDio: Dio(), eventBus: GlobalEventBus());
+    : super(dio: Dio(), sseDio: Dio(), eventBus: GlobalEventBus());
 
   @override
   Future<AiStatusDto> getStatus({bool fresh = false}) async {
@@ -227,7 +228,9 @@ Widget _buildShellApp({
         ),
       ),
       categoryListProvider.overrideWith(_PerfCategoriesNotifier.new),
-      aiCustomersDropdownProvider.overrideWith((_) async => const <CustomerDto>[]),
+      aiCustomersDropdownProvider.overrideWith(
+        (_) async => const <CustomerDto>[],
+      ),
     ],
     child: MaterialApp.router(
       routerConfig: router,
@@ -259,9 +262,8 @@ GoRouter _buildShellRouter({String initialLocation = '/copilot'}) {
             routes: [
               GoRoute(
                 path: '/dashboard',
-                builder: (_, _) => const Scaffold(
-                  body: Center(child: Text('Home Tab')),
-                ),
+                builder: (_, _) =>
+                    const Scaffold(body: Center(child: Text('Home Tab'))),
               ),
             ],
           ),
@@ -269,9 +271,8 @@ GoRouter _buildShellRouter({String initialLocation = '/copilot'}) {
             routes: [
               GoRoute(
                 path: '/transactions',
-                builder: (_, _) => const Scaffold(
-                  body: Center(child: Text('Finance Tab')),
-                ),
+                builder: (_, _) =>
+                    const Scaffold(body: Center(child: Text('Finance Tab'))),
               ),
             ],
           ),
@@ -287,9 +288,8 @@ GoRouter _buildShellRouter({String initialLocation = '/copilot'}) {
             routes: [
               GoRoute(
                 path: '/invoices',
-                builder: (_, _) => const Scaffold(
-                  body: Center(child: Text('Invoices Tab')),
-                ),
+                builder: (_, _) =>
+                    const Scaffold(body: Center(child: Text('Invoices Tab'))),
               ),
             ],
           ),
@@ -297,9 +297,8 @@ GoRouter _buildShellRouter({String initialLocation = '/copilot'}) {
             routes: [
               GoRoute(
                 path: '/more',
-                builder: (_, _) => const Scaffold(
-                  body: Center(child: Text('More Tab')),
-                ),
+                builder: (_, _) =>
+                    const Scaffold(body: Center(child: Text('More Tab'))),
               ),
             ],
           ),
@@ -320,8 +319,8 @@ Future<void> _pumpFrames(
 }
 
 void main() {
-  setUpAll(() {
-    GoogleFonts.config.allowRuntimeFetching = false;
+  setUpAll(() async {
+    await configureWidgetTestFonts();
   });
 
   group('AFAB Mobile Performance Benchmark & Regression Suite', () {
@@ -485,7 +484,8 @@ void main() {
             home: const Scaffold(
               body: CopilotThinkingCard(
                 streamPhase: 'streaming',
-                streamingText: '### Revenue Summary\n\n- Operating margin: **42%**',
+                streamingText:
+                    '### Revenue Summary\n\n- Operating margin: **42%**',
                 thinkingText: 'Auditing ledger',
                 activeTools: [],
                 completedTools: [],
@@ -544,7 +544,9 @@ void main() {
                   ),
                 ],
               ),
-              activeBusinessIdProvider.overrideWith(ActiveBusinessIdNotifier.new),
+              activeBusinessIdProvider.overrideWith(
+                ActiveBusinessIdNotifier.new,
+              ),
               isOnlineProvider.overrideWithValue(true),
               aiRepositoryProvider.overrideWithValue(_PerfAiRepository()),
               aiHealthProvider.overrideWith(_PerfHealthNotifier.new),
@@ -578,8 +580,10 @@ void main() {
         );
         await _pumpFrames(tester, count: 10);
 
-        final initialMounted =
-            find.byType(CopilotMessageBubble).evaluate().length;
+        final initialMounted = find
+            .byType(CopilotMessageBubble)
+            .evaluate()
+            .length;
         expect(initialMounted, greaterThan(0));
         expect(initialMounted, lessThanOrEqualTo(20));
 
@@ -587,14 +591,24 @@ void main() {
         final sw = Stopwatch()..start();
         for (var i = 0; i < 3; i++) {
           await tester.fling(listFinder, const Offset(0, 900), 2200);
-          await _pumpFrames(tester, count: 8, step: const Duration(milliseconds: 30));
+          await _pumpFrames(
+            tester,
+            count: 8,
+            step: const Duration(milliseconds: 30),
+          );
           await tester.fling(listFinder, const Offset(0, -900), 2200);
-          await _pumpFrames(tester, count: 8, step: const Duration(milliseconds: 30));
+          await _pumpFrames(
+            tester,
+            count: 8,
+            step: const Duration(milliseconds: 30),
+          );
         }
         sw.stop();
 
-        final afterFlingMounted =
-            find.byType(CopilotMessageBubble).evaluate().length;
+        final afterFlingMounted = find
+            .byType(CopilotMessageBubble)
+            .evaluate()
+            .length;
         debugPrint(
           '[PERF] 120-message thread: mounted=$initialMounted->$afterFlingMounted/120, 6 flings elapsed=${sw.elapsedMilliseconds}ms',
         );
@@ -623,9 +637,7 @@ void main() {
               locale: const Locale('en'),
             ),
             home: const Scaffold(
-              body: Center(
-                child: AfabBrandLogo(size: 22, showGlowRing: false),
-              ),
+              body: Center(child: AfabBrandLogo(size: 22, showGlowRing: false)),
             ),
           ),
         );
@@ -655,14 +667,24 @@ void main() {
 
         // Rapidly cycle all 5 tabs: Home -> Finance -> Copilot -> Invoices -> More -> Home
         final tabSw = Stopwatch()..start();
-        for (final label in ['Finance', 'Copilot', 'Invoices', 'More', 'Home']) {
+        for (final label in [
+          'Finance',
+          'Copilot',
+          'Invoices',
+          'More',
+          'Home',
+        ]) {
           await tester.tap(
             find.descendant(
               of: find.byType(AfabFloatingNavDock),
               matching: find.text(label),
             ),
           );
-          await _pumpFrames(tester, count: 4, step: const Duration(milliseconds: 50));
+          await _pumpFrames(
+            tester,
+            count: 4,
+            step: const Duration(milliseconds: 50),
+          );
         }
         tabSw.stop();
 

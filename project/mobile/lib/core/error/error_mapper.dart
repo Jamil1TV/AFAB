@@ -36,10 +36,12 @@ abstract final class ErrorMapper {
         ? data
         : (data is Map ? Map<String, dynamic>.from(data) : <String, dynamic>{});
 
-    final code = (map['code'] as String?) ??
+    final code =
+        (map['code'] as String?) ??
         (map['error'] as String?) ??
         'HTTP_$statusCode';
-    final message = (map['message'] as String?) ??
+    final message =
+        (map['message'] as String?) ??
         (map['error'] as String?) ??
         'Something went wrong. Please try again later.';
 
@@ -66,7 +68,8 @@ abstract final class ErrorMapper {
     }
 
     if (statusCode == 429) {
-      final retryHeader = headers?['retry-after']?.firstOrNull ??
+      final retryHeader =
+          headers?['retry-after']?.firstOrNull ??
           headers?['Retry-After']?.firstOrNull;
       final retrySeconds = int.tryParse(retryHeader ?? '') ?? 60;
       return RateLimitedFailure(
@@ -107,10 +110,6 @@ abstract final class ErrorMapper {
       return ConflictFailure(message: message, code: code);
     }
 
-    return ServerFailure(
-      message: message,
-      code: code,
-      statusCode: statusCode,
-    );
+    return ServerFailure(message: message, code: code, statusCode: statusCode);
   }
 }

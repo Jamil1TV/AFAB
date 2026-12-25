@@ -18,7 +18,7 @@ import 'package:afab_mobile/shared/widgets/afab_button.dart';
 import 'package:afab_mobile/shared/widgets/afab_card.dart';
 import 'package:afab_mobile/shared/widgets/afab_status_badge.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -164,8 +164,9 @@ class SettingsHomeScreen extends ConsumerWidget {
                       ),
                     Expanded(
                       child: switch (selectedTab) {
-                        SettingsTabId.general =>
-                          const GeneralSettingsScreen(embedded: true),
+                        SettingsTabId.general => const GeneralSettingsScreen(
+                          embedded: true,
+                        ),
                         SettingsTabId.businessProfile =>
                           const BusinessProfileScreen(embedded: true),
                         SettingsTabId.signature =>
@@ -180,30 +181,30 @@ class SettingsHomeScreen extends ConsumerWidget {
                                 .read(selectedSettingsTabProvider.notifier)
                                 .select(SettingsTabId.general),
                           ),
-                        SettingsTabId.notifications =>
-                          SettingsComingSoonScreen(
-                            tab: ComingSoonSettingsTab.notifications,
-                            embedded: true,
-                            onBackEmbedded: () => ref
-                                .read(selectedSettingsTabProvider.notifier)
-                                .select(SettingsTabId.general),
-                          ),
-                        SettingsTabId.security =>
-                          const SecuritySettingsScreen(embedded: true),
-                        SettingsTabId.integrations =>
-                          SettingsComingSoonScreen(
-                            tab: ComingSoonSettingsTab.integrations,
-                            embedded: true,
-                            onBackEmbedded: () => ref
-                                .read(selectedSettingsTabProvider.notifier)
-                                .select(SettingsTabId.general),
-                          ),
+                        SettingsTabId.notifications => SettingsComingSoonScreen(
+                          tab: ComingSoonSettingsTab.notifications,
+                          embedded: true,
+                          onBackEmbedded: () => ref
+                              .read(selectedSettingsTabProvider.notifier)
+                              .select(SettingsTabId.general),
+                        ),
+                        SettingsTabId.security => const SecuritySettingsScreen(
+                          embedded: true,
+                        ),
+                        SettingsTabId.integrations => SettingsComingSoonScreen(
+                          tab: ComingSoonSettingsTab.integrations,
+                          embedded: true,
+                          onBackEmbedded: () => ref
+                              .read(selectedSettingsTabProvider.notifier)
+                              .select(SettingsTabId.general),
+                        ),
                         SettingsTabId.dataExport =>
                           const DataExportSettingsScreen(embedded: true),
                         SettingsTabId.appearance =>
                           const AppearanceSettingsScreen(embedded: true),
-                        SettingsTabId.language =>
-                          const LanguageSettingsScreen(embedded: true),
+                        SettingsTabId.language => const LanguageSettingsScreen(
+                          embedded: true,
+                        ),
                       },
                     ),
                   ],
@@ -284,8 +285,9 @@ List<_SettingsTabEntry> _buildTabEntries(
       title: l10n.settingsTabSecurity,
       subtitle: l10n.settingsTabSecuritySub,
       badge: twoFactorOn ? l10n.settingsBadge2faOn : l10n.settingsBadge2faOff,
-      badgeVariant:
-          twoFactorOn ? AfabBadgeVariant.success : AfabBadgeVariant.warning,
+      badgeVariant: twoFactorOn
+          ? AfabBadgeVariant.success
+          : AfabBadgeVariant.warning,
     ),
     _SettingsTabEntry(
       id: SettingsTabId.appearance,
@@ -543,9 +545,9 @@ class _GroupHeading extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       title,
-      style: Theme.of(context).textTheme.labelLarge?.copyWith(
-            color: context.afabColors.textMuted,
-          ),
+      style: Theme.of(
+        context,
+      ).textTheme.labelLarge?.copyWith(color: context.afabColors.textMuted),
     );
   }
 }
@@ -602,7 +604,8 @@ class _GroupCard extends StatelessWidget {
                 ),
               ),
             ),
-            if (i < entries.length - 1) Divider(height: 1, color: colors.border),
+            if (i < entries.length - 1)
+              Divider(height: 1, color: colors.border),
           ],
         ],
       ),
@@ -656,8 +659,8 @@ class _RailTabTile extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                          color: selected ? colors.primary : colors.textPrimary,
-                        ),
+                      color: selected ? colors.primary : colors.textPrimary,
+                    ),
                   ),
                 ),
               ),

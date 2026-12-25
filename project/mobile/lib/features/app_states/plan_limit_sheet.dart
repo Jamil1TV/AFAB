@@ -4,19 +4,19 @@ import 'package:afab_mobile/core/theme/afab_colors.dart';
 import 'package:afab_mobile/shared/widgets/afab_bottom_sheet.dart';
 import 'package:afab_mobile/shared/widgets/afab_button.dart';
 import 'package:afab_mobile/shared/widgets/afab_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 String _friendlyFeatureName(String raw) => switch (raw) {
-      'business.max' => 'Workspaces',
-      'ai.messages_per_month' => 'AI Copilot Messages',
-      'ai.chat.queries_per_month' => 'AI Queries',
-      'ai.chat.tokens_per_month' => 'AI Tokens',
-      'export.per_month' => 'Report Exports',
-      'invoices.per_month' => 'Monthly Invoices',
-      _ => raw,
-    };
+  'business.max' => 'Workspaces',
+  'ai.messages_per_month' => 'AI Copilot Messages',
+  'ai.chat.queries_per_month' => 'AI Queries',
+  'ai.chat.tokens_per_month' => 'AI Tokens',
+  'export.per_month' => 'Report Exports',
+  'invoices.per_month' => 'Monthly Invoices',
+  _ => raw,
+};
 
 Future<void> showPlanLimitSheet(
   BuildContext context,
@@ -24,8 +24,9 @@ Future<void> showPlanLimitSheet(
 ) {
   final l10n = context.l10n;
   final colors = context.afabColors;
-  final progress =
-      event.limit > 0 ? (event.used / event.limit).clamp(0.0, 1.0) : 1.0;
+  final progress = event.limit > 0
+      ? (event.used / event.limit).clamp(0.0, 1.0)
+      : 1.0;
 
   return showAfabBottomSheet<void>(
     context: context,

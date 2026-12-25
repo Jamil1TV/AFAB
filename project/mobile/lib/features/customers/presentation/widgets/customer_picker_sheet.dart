@@ -7,7 +7,7 @@ import 'package:afab_mobile/features/customers/data/customer_dtos.dart';
 import 'package:afab_mobile/features/customers/data/customers_repository.dart';
 import 'package:afab_mobile/shared/widgets/afab_empty_state.dart';
 import 'package:afab_mobile/shared/widgets/afab_loader.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -91,7 +91,9 @@ class _CustomerPickerBodyState extends ConsumerState<_CustomerPickerBody> {
 
     final targetPage = reset ? 0 : _page + 1;
     try {
-      final result = await ref.read(customersRepositoryProvider).listCustomers(
+      final result = await ref
+          .read(customersRepositoryProvider)
+          .listCustomers(
             search: _searchCtrl.text.trim(),
             page: targetPage,
             size: 20,
@@ -148,7 +150,11 @@ class _CustomerPickerBodyState extends ConsumerState<_CustomerPickerBody> {
                   ),
                   IconButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    icon: Icon(LucideIcons.x, color: colors.textMuted, size: 20),
+                    icon: Icon(
+                      LucideIcons.x,
+                      color: colors.textMuted,
+                      size: 20,
+                    ),
                   ),
                 ],
               ),
@@ -171,101 +177,100 @@ class _CustomerPickerBodyState extends ConsumerState<_CustomerPickerBody> {
               child: _loading
                   ? const Center(child: AfabLoader(size: 48))
                   : _error != null
-                      ? AfabErrorState(
-                          title: l10n.errorGenericTitle,
-                          message: _error!,
-                          retryLabel: l10n.commonRetry,
-                          onRetry: () => _fetchPage(reset: true),
-                        )
-                      : ListView.separated(
-                          controller: _scrollCtrl,
-                          padding: const EdgeInsets.symmetric(vertical: 8),
-                          itemCount: _items.length + 1 + (_loadingMore ? 1 : 0),
-                          separatorBuilder: (_, _) =>
-                              Divider(height: 1, color: colors.border),
-                          itemBuilder: (ctx, index) {
-                            if (index == 0) {
-                              final isWalkIn = widget.selectedId == null ||
-                                  widget.selectedId!.isEmpty;
-                              return ListTile(
-                                leading: CircleAvatar(
-                                  backgroundColor: colors.surfaceInset,
-                                  child: Icon(
-                                    LucideIcons.userX,
+                  ? AfabErrorState(
+                      title: l10n.errorGenericTitle,
+                      message: _error!,
+                      retryLabel: l10n.commonRetry,
+                      onRetry: () => _fetchPage(reset: true),
+                    )
+                  : ListView.separated(
+                      controller: _scrollCtrl,
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      itemCount: _items.length + 1 + (_loadingMore ? 1 : 0),
+                      separatorBuilder: (_, _) =>
+                          Divider(height: 1, color: colors.border),
+                      itemBuilder: (ctx, index) {
+                        if (index == 0) {
+                          final isWalkIn =
+                              widget.selectedId == null ||
+                              widget.selectedId!.isEmpty;
+                          return ListTile(
+                            leading: CircleAvatar(
+                              backgroundColor: colors.surfaceInset,
+                              child: Icon(
+                                LucideIcons.userX,
+                                size: 18,
+                                color: colors.textMuted,
+                              ),
+                            ),
+                            title: Text(l10n.customersPickerWalkIn),
+                            subtitle: Text(
+                              l10n.customersPickerWalkInDesc,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            trailing: isWalkIn
+                                ? Icon(
+                                    LucideIcons.check,
+                                    color: colors.primary,
                                     size: 18,
-                                    color: colors.textMuted,
+                                  )
+                                : null,
+                            onTap: () => Navigator.of(
+                              context,
+                            ).pop(const CustomerPickerSelection(null)),
+                          );
+                        }
+
+                        final itemIdx = index - 1;
+                        if (itemIdx >= _items.length) {
+                          return const Padding(
+                            padding: EdgeInsets.all(16),
+                            child: Center(child: AfabLoader(size: 32)),
+                          );
+                        }
+
+                        final c = _items[itemIdx];
+                        final selected = widget.selectedId == c.id;
+                        return ListTile(
+                          leading: CircleAvatar(
+                            backgroundColor: colors.secondaryBg,
+                            child: Text(
+                              c.initials,
+                              style: Theme.of(context).textTheme.labelMedium
+                                  ?.copyWith(
+                                    color: colors.primary,
+                                    fontWeight: FontWeight.w700,
                                   ),
-                                ),
-                                title: Text(l10n.customersPickerWalkIn),
-                                subtitle: Text(
-                                  l10n.customersPickerWalkInDesc,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                trailing: isWalkIn
-                                    ? Icon(
-                                        LucideIcons.check,
-                                        color: colors.primary,
-                                        size: 18,
-                                      )
-                                    : null,
-                                onTap: () => Navigator.of(context).pop(
-                                  const CustomerPickerSelection(null),
-                                ),
-                              );
-                            }
-
-                            final itemIdx = index - 1;
-                            if (itemIdx >= _items.length) {
-                              return const Padding(
-                                padding: EdgeInsets.all(16),
-                                child: Center(child: AfabLoader(size: 32)),
-                              );
-                            }
-
-                            final c = _items[itemIdx];
-                            final selected = widget.selectedId == c.id;
-                            return ListTile(
-                              leading: CircleAvatar(
-                                backgroundColor: colors.secondaryBg,
-                                child: Text(
-                                  c.initials,
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .labelMedium
-                                      ?.copyWith(
-                                        color: colors.primary,
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                ),
-                              ),
-                              title: Text(
-                                c.name,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              subtitle: Text(
-                                [
-                                  if (c.customerCode.isNotEmpty) c.customerCode,
-                                  if (c.email != null && c.email!.isNotEmpty)
-                                    c.email!,
-                                ].join(' · '),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              trailing: selected
-                                  ? Icon(
-                                      LucideIcons.check,
-                                      color: colors.primary,
-                                      size: 18,
-                                    )
-                                  : null,
-                              onTap: () => Navigator.of(context).pop(
-                                CustomerPickerSelection(c),
-                              ),
-                            );
-                          },
-                        ),
+                            ),
+                          ),
+                          title: Text(
+                            c.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          subtitle: Text(
+                            [
+                              if (c.customerCode.isNotEmpty) c.customerCode,
+                              if (c.email != null && c.email!.isNotEmpty)
+                                c.email!,
+                            ].join(' · '),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          trailing: selected
+                              ? Icon(
+                                  LucideIcons.check,
+                                  color: colors.primary,
+                                  size: 18,
+                                )
+                              : null,
+                          onTap: () => Navigator.of(
+                            context,
+                          ).pop(CustomerPickerSelection(c)),
+                        );
+                      },
+                    ),
             ),
           ],
         ),

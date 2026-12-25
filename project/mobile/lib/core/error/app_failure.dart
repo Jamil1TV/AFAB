@@ -30,10 +30,8 @@ final class UnauthorizedFailure extends AppFailure {
 }
 
 final class ForbiddenFailure extends AppFailure {
-  const ForbiddenFailure({
-    required super.message,
-    super.code = 'FORBIDDEN',
-  }) : super(statusCode: 403);
+  const ForbiddenFailure({required super.message, super.code = 'FORBIDDEN'})
+    : super(statusCode: 403);
 }
 
 final class ValidationFailure extends AppFailure {
@@ -47,17 +45,13 @@ final class ValidationFailure extends AppFailure {
 }
 
 final class NotFoundFailure extends AppFailure {
-  const NotFoundFailure({
-    required super.message,
-    super.code = 'NOT_FOUND',
-  }) : super(statusCode: 404);
+  const NotFoundFailure({required super.message, super.code = 'NOT_FOUND'})
+    : super(statusCode: 404);
 }
 
 final class ConflictFailure extends AppFailure {
-  const ConflictFailure({
-    required super.message,
-    super.code = 'CONFLICT',
-  }) : super(statusCode: 409);
+  const ConflictFailure({required super.message, super.code = 'CONFLICT'})
+    : super(statusCode: 409);
 }
 
 final class RateLimitedFailure extends AppFailure {
@@ -97,9 +91,8 @@ final class BusinessReadOnlyFailure extends AppFailure {
 }
 
 final class AiUnavailableFailure extends AppFailure {
-  const AiUnavailableFailure({
-    required super.message,
-  }) : super(code: 'AI_SERVICE_UNAVAILABLE', statusCode: 503);
+  const AiUnavailableFailure({required super.message})
+    : super(code: 'AI_SERVICE_UNAVAILABLE', statusCode: 503);
 }
 
 final class ServerFailure extends AppFailure {

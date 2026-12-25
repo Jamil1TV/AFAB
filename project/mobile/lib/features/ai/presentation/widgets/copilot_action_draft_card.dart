@@ -17,7 +17,7 @@ import 'package:afab_mobile/shared/widgets/afab_card.dart';
 import 'package:afab_mobile/shared/widgets/afab_toast.dart';
 import 'package:afab_mobile/shared/widgets/money_text.dart';
 import 'package:decimal/decimal.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat;
@@ -88,9 +88,10 @@ class _CopilotActionDraftCardState
     super.initState();
     final p = widget.draft.payload;
     final todayIso = DateFormat('yyyy-MM-dd', 'en_US').format(DateTime.now());
-    final in30DaysIso = DateFormat('yyyy-MM-dd', 'en_US').format(
-      DateTime.now().add(const Duration(days: 30)),
-    );
+    final in30DaysIso = DateFormat(
+      'yyyy-MM-dd',
+      'en_US',
+    ).format(DateTime.now().add(const Duration(days: 30)));
 
     _txType = (p['type'] ?? 'EXPENSE').toString().toUpperCase();
     if (_txType != 'INCOME' && _txType != 'EXPENSE') _txType = 'EXPENSE';
@@ -103,10 +104,12 @@ class _CopilotActionDraftCardState
     );
     _txDate = (p['transactionDate'] ?? todayIso).toString();
     _txCategoryId = (p['categoryId'] ?? '').toString();
-    final rawMethod =
-        (p['paymentMethod'] ?? 'BANK_TRANSFER').toString().toUpperCase();
-    _txMethod =
-        _paymentMethods.contains(rawMethod) ? rawMethod : 'BANK_TRANSFER';
+    final rawMethod = (p['paymentMethod'] ?? 'BANK_TRANSFER')
+        .toString()
+        .toUpperCase();
+    _txMethod = _paymentMethods.contains(rawMethod)
+        ? rawMethod
+        : 'BANK_TRANSFER';
     _txNotesCtrl = TextEditingController(text: (p['notes'] ?? '').toString());
 
     _invCustomerId = (p['customerId'] ?? '').toString();
@@ -142,14 +145,13 @@ class _CopilotActionDraftCardState
 
   Future<void> _loadStagedPreview() async {
     final attId = widget.draft.stagedAttachmentId;
-    if (attId == null ||
-        attId.isEmpty ||
-        widget.draft.status != 'PENDING') {
+    if (attId == null || attId.isEmpty || widget.draft.status != 'PENDING') {
       return;
     }
     try {
-      final bytes =
-          await ref.read(aiRepositoryProvider).fetchAttachmentPreview(attId);
+      final bytes = await ref
+          .read(aiRepositoryProvider)
+          .fetchAttachmentPreview(attId);
       if (mounted && bytes.isNotEmpty) {
         setState(() => _receiptPreviewBytes = bytes);
       }
@@ -178,7 +180,9 @@ class _CopilotActionDraftCardState
     if (_saving || _dismissing || widget.isReadOnly) return;
     setState(() => _dismissing = true);
     try {
-      final updated = await ref.read(aiRepositoryProvider).dismissDraft(
+      final updated = await ref
+          .read(aiRepositoryProvider)
+          .dismissDraft(
             messageId: widget.messageId,
             draftId: widget.draft.draftId,
           );
@@ -186,7 +190,9 @@ class _CopilotActionDraftCardState
     } on AppFailure catch (e) {
       if (mounted) AfabToast.showError(context, e.message);
     } catch (_) {
-      if (mounted) AfabToast.showError(context, context.l10n.aiDraftDismissFailed);
+      if (mounted) {
+        AfabToast.showError(context, context.l10n.aiDraftDismissFailed);
+      }
     } finally {
       if (mounted) setState(() => _dismissing = false);
     }
@@ -207,7 +213,8 @@ class _CopilotActionDraftCardState
           AfabToast.showError(context, l10n.aiDraftInvalidAmount);
           return;
         }
-        final cats = ref.read(categoryListProvider).value ?? const <CategoryDto>[];
+        final cats =
+            ref.read(categoryListProvider).value ?? const <CategoryDto>[];
         final validCat = cats.any((c) => c.id == _txCategoryId)
             ? (_txCategoryId.isEmpty ? null : _txCategoryId)
             : null;
@@ -218,8 +225,9 @@ class _CopilotActionDraftCardState
           'type': _txType,
           'amount': double.parse(dec.toString()),
           'originalCurrency': curr.length == 3 ? curr : 'USD',
-          'description':
-              _txDescCtrl.text.trim().isEmpty ? 'Transaction' : _txDescCtrl.text.trim(),
+          'description': _txDescCtrl.text.trim().isEmpty
+              ? 'Transaction'
+              : _txDescCtrl.text.trim(),
           'transactionDate': _txDate,
           'categoryId': ?validCat,
           'paymentMethod': _txMethod,
@@ -244,7 +252,8 @@ class _CopilotActionDraftCardState
             )
             .toList();
         final custs =
-            ref.read(aiCustomersDropdownProvider).value ?? const <CustomerDto>[];
+            ref.read(aiCustomersDropdownProvider).value ??
+            const <CustomerDto>[];
         final validCust = custs.any((c) => c.id == _invCustomerId)
             ? (_invCustomerId.isEmpty ? null : _invCustomerId)
             : null;
@@ -266,17 +275,21 @@ class _CopilotActionDraftCardState
           AfabToast.showError(context, l10n.aiDraftInvalidAmount);
           return;
         }
-        final cats = ref.read(categoryListProvider).value ?? const <CategoryDto>[];
+        final cats =
+            ref.read(categoryListProvider).value ?? const <CategoryDto>[];
         final validCat = cats.any((c) => c.id == _budCategoryId)
             ? (_budCategoryId.isEmpty ? null : _budCategoryId)
             : null;
-        final threshold = (int.tryParse(_budAlertCtrl.text.trim()) ?? 80)
-            .clamp(10, 100);
+        final threshold = (int.tryParse(_budAlertCtrl.text.trim()) ?? 80).clamp(
+          10,
+          100,
+        );
         updated = await repo.approveBudgetDraft({
           'messageId': widget.messageId,
           'draftId': widget.draft.draftId,
-          'name':
-              _budNameCtrl.text.trim().isEmpty ? 'Budget' : _budNameCtrl.text.trim(),
+          'name': _budNameCtrl.text.trim().isEmpty
+              ? 'Budget'
+              : _budNameCtrl.text.trim(),
           'amount': double.parse(dec.toString()),
           'categoryId': ?validCat,
           'periodType': _budPeriod,
@@ -321,9 +334,9 @@ class _CopilotActionDraftCardState
                     '${l10n.aiDraftSavedBadge} · ${widget.draft.title}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          color: colors.success,
-                        ),
+                    style: Theme.of(
+                      context,
+                    ).textTheme.titleSmall?.copyWith(color: colors.success),
                   ),
                   Text(
                     widget.draft.summary,
@@ -414,8 +427,9 @@ class _CopilotActionDraftCardState
               ),
               IconButton(
                 tooltip: l10n.aiDraftDismiss,
-                onPressed:
-                    (_saving || _dismissing || widget.isReadOnly) ? null : _dismiss,
+                onPressed: (_saving || _dismissing || widget.isReadOnly)
+                    ? null
+                    : _dismiss,
                 icon: const Icon(LucideIcons.x, size: 16),
               ),
             ],
@@ -486,8 +500,9 @@ class _CopilotActionDraftCardState
                 icon: LucideIcons.check,
                 compact: true,
                 isLoading: _saving,
-                onPressed:
-                    (_saving || _dismissing || widget.isReadOnly) ? null : _approve,
+                onPressed: (_saving || _dismissing || widget.isReadOnly)
+                    ? null
+                    : _approve,
               ),
             ],
           ),
@@ -500,8 +515,9 @@ class _CopilotActionDraftCardState
     final filtered = allCategories
         .where((c) => c.type.toUpperCase() == _txType)
         .toList();
-    final effectiveCat =
-        filtered.any((c) => c.id == _txCategoryId) ? _txCategoryId : '';
+    final effectiveCat = filtered.any((c) => c.id == _txCategoryId)
+        ? _txCategoryId
+        : '';
 
     return Column(
       children: [
@@ -528,8 +544,9 @@ class _CopilotActionDraftCardState
               child: TextField(
                 controller: _txAmountCtrl,
                 textDirection: TextDirection.ltr,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
                 decoration: InputDecoration(
                   labelText: l10n.aiDraftAmount,
                   isDense: true,
@@ -563,7 +580,8 @@ class _CopilotActionDraftCardState
         ),
         const SizedBox(height: 10),
         InkWell(
-          onTap: () => _pickIsoDate(_txDate, (d) => setState(() => _txDate = d)),
+          onTap: () =>
+              _pickIsoDate(_txDate, (d) => setState(() => _txDate = d)),
           borderRadius: BorderRadius.circular(12),
           child: InputDecorator(
             decoration: InputDecoration(
@@ -587,7 +605,10 @@ class _CopilotActionDraftCardState
             isDense: true,
           ),
           items: [
-            DropdownMenuItem(value: '', child: Text(l10n.txDetailsUncategorized)),
+            DropdownMenuItem(
+              value: '',
+              child: Text(l10n.txDetailsUncategorized),
+            ),
             for (final c in filtered)
               DropdownMenuItem(value: c.id, child: Text(c.name)),
           ],
@@ -630,8 +651,9 @@ class _CopilotActionDraftCardState
   ) {
     final p = widget.draft.payload;
     final rawItems = p['items'] is List ? (p['items'] as List) : const [];
-    final effectiveCust =
-        customers.any((c) => c.id == _invCustomerId) ? _invCustomerId : '';
+    final effectiveCust = customers.any((c) => c.id == _invCustomerId)
+        ? _invCustomerId
+        : '';
     final total = MoneyFormatter.parseDecimal(p['totalAmount']);
 
     return Column(
@@ -726,7 +748,8 @@ class _CopilotActionDraftCardState
                       ),
                       const SizedBox(width: 8),
                       MoneyText(
-                        amount: MoneyFormatter.parseDecimal(raw['unitPrice']) *
+                        amount:
+                            MoneyFormatter.parseDecimal(raw['unitPrice']) *
                             MoneyFormatter.parseDecimal(raw['quantity'] ?? 1),
                         currency: _invCurrency,
                         style: Theme.of(context).textTheme.labelMedium,
@@ -746,9 +769,9 @@ class _CopilotActionDraftCardState
                     amount: total,
                     currency: _invCurrency,
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          color: colors.primary,
-                          fontWeight: FontWeight.w800,
-                        ),
+                      color: colors.primary,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ],
               ),
@@ -783,8 +806,9 @@ class _CopilotActionDraftCardState
     List<CategoryDto> allCategories,
   ) {
     final expenseCats = allCategories.where((c) => c.isExpense).toList();
-    final effectiveCat =
-        expenseCats.any((c) => c.id == _budCategoryId) ? _budCategoryId : '';
+    final effectiveCat = expenseCats.any((c) => c.id == _budCategoryId)
+        ? _budCategoryId
+        : '';
 
     return Column(
       children: [
@@ -805,8 +829,9 @@ class _CopilotActionDraftCardState
               child: TextField(
                 controller: _budAmountCtrl,
                 textDirection: TextDirection.ltr,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
                 decoration: InputDecoration(
                   labelText: l10n.aiDraftAmount,
                   isDense: true,

@@ -16,7 +16,7 @@ import 'package:afab_mobile/shared/widgets/afab_status_badge.dart';
 import 'package:afab_mobile/shared/widgets/afab_toast.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -134,10 +134,10 @@ class _SignatureSettingsBodyState extends ConsumerState<SignatureSettingsBody> {
       if (mounted) AfabToast.showError(context, context.l10n.signatureTooLarge);
       return;
     }
-    final processed = await compute(
-      processSignatureBytes,
-      (rawBytes: raw, makeTransparent: _makeTransparent),
-    );
+    final processed = await compute(processSignatureBytes, (
+      rawBytes: raw,
+      makeTransparent: _makeTransparent,
+    ));
     if (!mounted) return;
     setState(() {
       _pendingInkBytes = processed ?? raw;
@@ -147,7 +147,9 @@ class _SignatureSettingsBodyState extends ConsumerState<SignatureSettingsBody> {
   Future<void> _pickCameraOrFile({required bool camera}) async {
     try {
       if (camera) {
-        final picked = await ImagePicker().pickImage(source: ImageSource.camera);
+        final picked = await ImagePicker().pickImage(
+          source: ImageSource.camera,
+        );
         if (picked == null) return;
         await _handleRawUploadedBytes(await picked.readAsBytes());
       } else {
@@ -173,7 +175,9 @@ class _SignatureSettingsBodyState extends ConsumerState<SignatureSettingsBody> {
 
     setState(() => _saving = true);
     try {
-      await ref.read(signatureVaultProvider(businessId).notifier).saveSignature(
+      await ref
+          .read(signatureVaultProvider(businessId).notifier)
+          .saveSignature(
             editingId: _editingId,
             pngBytes: bytes,
             label: _labelCtrl.text,
@@ -323,7 +327,10 @@ class _SignatureSettingsBodyState extends ConsumerState<SignatureSettingsBody> {
                   key: const ValueKey('signature_draw_pad'),
                   onPanStart: (details) => setState(() {
                     _drawingActive = true;
-                    _strokes = [..._strokes, [details.localPosition]];
+                    _strokes = [
+                      ..._strokes,
+                      [details.localPosition],
+                    ];
                   }),
                   onPanUpdate: (details) => setState(() {
                     if (_strokes.isEmpty) return;
@@ -428,8 +435,9 @@ class _SignatureSettingsBodyState extends ConsumerState<SignatureSettingsBody> {
           TextField(
             controller: _titleCtrl,
             onChanged: (_) => setState(() {}),
-            decoration:
-                InputDecoration(labelText: l10n.signatureSignatoryTitle),
+            decoration: InputDecoration(
+              labelText: l10n.signatureSignatoryTitle,
+            ),
           ),
           CheckboxListTile(
             contentPadding: EdgeInsets.zero,
@@ -459,7 +467,8 @@ class _SignatureSettingsBodyState extends ConsumerState<SignatureSettingsBody> {
             variant: AfabButtonVariant.primary,
             expand: true,
             isLoading: _saving,
-            onPressed: (_pendingInkBytes != null || _strokes.isNotEmpty) && !_saving
+            onPressed:
+                (_pendingInkBytes != null || _strokes.isNotEmpty) && !_saving
                 ? () => _saveToVault(businessId)
                 : null,
           ),
@@ -623,10 +632,14 @@ class _SignatureSettingsBodyState extends ConsumerState<SignatureSettingsBody> {
                               padding: const EdgeInsets.only(bottom: 10),
                               child: _SignatureVaultTile(
                                 item: item,
-                                isActive: registry.activeSignature?.id == item.id,
+                                isActive:
+                                    registry.activeSignature?.id == item.id,
                                 onSetActive: () => ref
-                                    .read(signatureVaultProvider(businessId)
-                                        .notifier)
+                                    .read(
+                                      signatureVaultProvider(
+                                        businessId,
+                                      ).notifier,
+                                    )
                                     .setActive(item.id),
                                 onEdit: () => _startEdit(item),
                                 onShare: () async {
@@ -695,11 +708,7 @@ class _SignaturePadPainter extends CustomPainter {
     for (final s in strokes) {
       if (s.isEmpty) continue;
       if (s.length == 1) {
-        canvas.drawCircle(
-          s.first,
-          1.5,
-          Paint()..color = inkColor,
-        );
+        canvas.drawCircle(s.first, 1.5, Paint()..color = inkColor);
       } else {
         final path = Path()..moveTo(s.first.dx, s.first.dy);
         for (var i = 1; i < s.length; i++) {
@@ -764,7 +773,10 @@ class _SignatureVaultTile extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(item.label, style: Theme.of(context).textTheme.titleSmall),
+                  Text(
+                    item.label,
+                    style: Theme.of(context).textTheme.titleSmall,
+                  ),
                   Text(
                     '${item.signatoryName} · ${item.signatoryTitle}',
                     style: Theme.of(context).textTheme.bodySmall,

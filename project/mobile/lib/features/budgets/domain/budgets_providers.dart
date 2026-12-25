@@ -18,11 +18,12 @@ class IncludeArchivedBudgetsNotifier extends Notifier<bool> {
 
 final includeArchivedBudgetsProvider =
     NotifierProvider<IncludeArchivedBudgetsNotifier, bool>(
-  IncludeArchivedBudgetsNotifier.new,
-);
+      IncludeArchivedBudgetsNotifier.new,
+    );
 
-final budgetOverviewSummaryProvider =
-    FutureProvider<BudgetOverviewSummaryDto>((ref) async {
+final budgetOverviewSummaryProvider = FutureProvider<BudgetOverviewSummaryDto>((
+  ref,
+) async {
   final session = ref.watch(authNotifierProvider);
   if (!session.isAuthenticated ||
       session.needsEmailVerification ||

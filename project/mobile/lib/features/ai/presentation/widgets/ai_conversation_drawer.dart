@@ -8,7 +8,7 @@ import 'package:afab_mobile/shared/widgets/afab_button.dart';
 import 'package:afab_mobile/shared/widgets/afab_card.dart';
 import 'package:afab_mobile/shared/widgets/afab_status_badge.dart';
 import 'package:afab_mobile/shared/widgets/afab_toast.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -35,7 +35,10 @@ class AiConversationDrawerPanel extends ConsumerWidget {
     final colors = context.afabColors;
     final convAsync = ref.watch(aiConversationsProvider);
     final statusAsync = ref.watch(aiStatusProvider);
-    final query = ref.watch(aiConversationSearchQueryProvider).trim().toLowerCase();
+    final query = ref
+        .watch(aiConversationSearchQueryProvider)
+        .trim()
+        .toLowerCase();
 
     final all = convAsync.value ?? const <AiConversationSummaryDto>[];
     final filtered = query.isEmpty
@@ -154,7 +157,10 @@ class AiConversationDrawerPanel extends ConsumerWidget {
                 );
               }
               return ListView(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 children: [
                   if (pinned.isNotEmpty) ...[
                     Padding(
@@ -169,7 +175,8 @@ class AiConversationDrawerPanel extends ConsumerWidget {
                           const SizedBox(width: 4),
                           Text(
                             l10n.aiPinnedGroup,
-                            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                            style: Theme.of(context).textTheme.labelSmall
+                                ?.copyWith(
                                   color: colors.primary,
                                   fontWeight: FontWeight.w700,
                                 ),
@@ -198,9 +205,11 @@ class AiConversationDrawerPanel extends ConsumerWidget {
                             ConversationDateBucket.yesterday =>
                               l10n.aiGroupYesterday,
                             ConversationDateBucket.week => l10n.aiGroupWeek,
-                            ConversationDateBucket.earlier => l10n.aiGroupEarlier,
+                            ConversationDateBucket.earlier =>
+                              l10n.aiGroupEarlier,
                           },
-                          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          style: Theme.of(context).textTheme.labelSmall
+                              ?.copyWith(
                                 color: colors.textMuted,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -390,9 +399,9 @@ class _ConversationTile extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                  color: selected ? colors.primary : colors.textPrimary,
-                ),
+              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+              color: selected ? colors.primary : colors.textPrimary,
+            ),
           ),
           trailing: canEdit
               ? PopupMenuButton<String>(
@@ -441,7 +450,11 @@ class _ConversationTile extends StatelessWidget {
                       value: 'delete',
                       child: Row(
                         children: [
-                          Icon(LucideIcons.trash2, size: 15, color: colors.danger),
+                          Icon(
+                            LucideIcons.trash2,
+                            size: 15,
+                            color: colors.danger,
+                          ),
                           const SizedBox(width: 8),
                           Text(
                             l10n.aiDeleteConversation,
@@ -471,10 +484,12 @@ class _QuotaMeterCard extends StatelessWidget {
     final barColor = pct >= 90
         ? colors.danger
         : (pct >= 75 ? colors.warning : colors.primary);
-    final tokensLimitStr =
-        usage.isTokensUnlimited ? l10n.aiUnlimited : '${usage.monthlyTokensLimit}';
-    final queriesLimitStr =
-        usage.isQueriesUnlimited ? '∞' : '${usage.monthlyQueriesLimit}';
+    final tokensLimitStr = usage.isTokensUnlimited
+        ? l10n.aiUnlimited
+        : '${usage.monthlyTokensLimit}';
+    final queriesLimitStr = usage.isQueriesUnlimited
+        ? '∞'
+        : '${usage.monthlyQueriesLimit}';
 
     return Padding(
       padding: const EdgeInsets.all(12),
@@ -523,14 +538,14 @@ class _QuotaMeterCard extends StatelessWidget {
                       tokensLimitStr,
                     ),
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
                   ),
                   Text(
                     '${usage.monthlyQueriesUsed}/$queriesLimitStr ${l10n.aiQueriesLabel}',
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
                   ),
                 ],
               ),
@@ -581,10 +596,10 @@ class _DrawerNavShortcut extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      fontSize: 10.5,
-                      color: colors.textMuted,
-                      fontWeight: FontWeight.w600,
-                    ),
+                  fontSize: 10.5,
+                  color: colors.textMuted,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ],
           ),

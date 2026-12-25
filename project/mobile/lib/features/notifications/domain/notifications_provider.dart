@@ -52,8 +52,7 @@ class NotificationsNotifier extends AsyncNotifier<NotificationsResponseDto> {
   Future<void> dismiss(String id) async {
     final previous = state.value;
     if (previous != null) {
-      final filtered =
-          previous.notifications.where((n) => n.id != id).toList();
+      final filtered = previous.notifications.where((n) => n.id != id).toList();
       final nextUnread = filtered.where((n) => !n.read).length;
       state = AsyncValue.data(
         NotificationsResponseDto(
@@ -84,8 +83,8 @@ class NotificationsNotifier extends AsyncNotifier<NotificationsResponseDto> {
 
 final notificationsProvider =
     AsyncNotifierProvider<NotificationsNotifier, NotificationsResponseDto>(
-  NotificationsNotifier.new,
-);
+      NotificationsNotifier.new,
+    );
 
 final unreadNotificationCountProvider = Provider<int>((ref) {
   return ref.watch(notificationsProvider).value?.unreadCount ?? 0;

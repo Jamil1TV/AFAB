@@ -5,7 +5,7 @@ import 'package:afab_mobile/features/auth/domain/auth_notifier.dart';
 import 'package:afab_mobile/shared/widgets/afab_button.dart';
 import 'package:afab_mobile/shared/widgets/afab_card.dart';
 import 'package:afab_mobile/shared/widgets/afab_status_badge.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -32,7 +32,12 @@ class MoreHubScreen extends ConsumerWidget {
 
     final intelligenceItems = [
       (l10n.navPulseHealth, LucideIcons.activity, '/pulse', colors.primary),
-      (l10n.navDecisionLab, LucideIcons.flaskConical, '/decision-lab', colors.primary),
+      (
+        l10n.navDecisionLab,
+        LucideIcons.flaskConical,
+        '/decision-lab',
+        colors.primary,
+      ),
       (l10n.navCurrencies, LucideIcons.coins, '/currencies', colors.warning),
       (l10n.navReports, LucideIcons.chartBar, '/reports', colors.primary),
     ];
@@ -55,9 +60,9 @@ class MoreHubScreen extends ConsumerWidget {
                   child: Text(
                     user.initials,
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          color: colors.primary,
-                          fontWeight: FontWeight.w700,
-                        ),
+                      color: colors.primary,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -166,9 +171,9 @@ class _SectionTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       title,
-      style: Theme.of(context).textTheme.labelLarge?.copyWith(
-            color: context.afabColors.textMuted,
-          ),
+      style: Theme.of(
+        context,
+      ).textTheme.labelLarge?.copyWith(color: context.afabColors.textMuted),
     );
   }
 }

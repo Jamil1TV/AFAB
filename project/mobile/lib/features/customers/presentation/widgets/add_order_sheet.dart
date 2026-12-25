@@ -18,7 +18,7 @@ import 'package:afab_mobile/shared/widgets/afab_card.dart';
 import 'package:afab_mobile/shared/widgets/afab_text_field.dart';
 import 'package:afab_mobile/shared/widgets/afab_toast.dart';
 import 'package:decimal/decimal.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -50,15 +50,13 @@ Future<InvoiceDto?> showAddOrderSheet(
     context: context,
     title: context.l10n.customersOrderModalTitle,
     subtitle: customer.name,
-    builder: (ctx) => _AddOrderForm(customer: customer, showDialogHeader: false),
+    builder: (ctx) =>
+        _AddOrderForm(customer: customer, showDialogHeader: false),
   );
 }
 
 class _AddOrderForm extends ConsumerStatefulWidget {
-  const _AddOrderForm({
-    required this.customer,
-    required this.showDialogHeader,
-  });
+  const _AddOrderForm({required this.customer, required this.showDialogHeader});
 
   final CustomerDto customer;
   final bool showDialogHeader;
@@ -148,7 +146,8 @@ class _AddOrderFormState extends ConsumerState<_AddOrderForm> {
       final invId = _createdInvoice!.id;
 
       // Step 2: Issue if UNPAID or PAID.
-      if ((_initialStatus == 'UNPAID' || _initialStatus == 'PAID') && !_issued) {
+      if ((_initialStatus == 'UNPAID' || _initialStatus == 'PAID') &&
+          !_issued) {
         _createdInvoice = await repo.issueInvoice(invId, sent: false);
         _issued = true;
       }
@@ -244,10 +243,9 @@ class _AddOrderFormState extends ConsumerState<_AddOrderForm> {
               ),
               child: Text(
                 _serverError!,
-                style: Theme.of(context)
-                    .textTheme
-                    .bodySmall
-                    ?.copyWith(color: colors.danger),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: colors.danger),
               ),
             ),
             const SizedBox(height: 12),
@@ -313,9 +311,18 @@ class _AddOrderFormState extends ConsumerState<_AddOrderForm> {
                       value: 'BANK_TRANSFER',
                       child: Text(l10n.txMethodBankTransfer),
                     ),
-                    DropdownMenuItem(value: 'CARD', child: Text(l10n.txMethodCard)),
-                    DropdownMenuItem(value: 'CASH', child: Text(l10n.txMethodCash)),
-                    DropdownMenuItem(value: 'OTHER', child: Text(l10n.txMethodOther)),
+                    DropdownMenuItem(
+                      value: 'CARD',
+                      child: Text(l10n.txMethodCard),
+                    ),
+                    DropdownMenuItem(
+                      value: 'CASH',
+                      child: Text(l10n.txMethodCash),
+                    ),
+                    DropdownMenuItem(
+                      value: 'OTHER',
+                      child: Text(l10n.txMethodOther),
+                    ),
                   ],
                   onChanged: (v) {
                     if (v != null) setState(() => _paymentMethod = v);
@@ -333,7 +340,10 @@ class _AddOrderFormState extends ConsumerState<_AddOrderForm> {
               isDense: true,
             ),
             items: [
-              DropdownMenuItem(value: 'PAID', child: Text(l10n.invoicesStatusPaid)),
+              DropdownMenuItem(
+                value: 'PAID',
+                child: Text(l10n.invoicesStatusPaid),
+              ),
               DropdownMenuItem(
                 value: 'UNPAID',
                 child: Text(l10n.invoicesStatusUnpaid),
@@ -372,8 +382,9 @@ class _AddOrderFormState extends ConsumerState<_AddOrderForm> {
                 child: AfabButton(
                   label: l10n.commonCancel,
                   variant: AfabButtonVariant.secondary,
-                  onPressed:
-                      _submitting ? null : () => Navigator.of(context).pop(),
+                  onPressed: _submitting
+                      ? null
+                      : () => Navigator.of(context).pop(),
                 ),
               ),
               const SizedBox(width: 12),

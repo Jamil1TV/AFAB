@@ -11,7 +11,7 @@ import 'package:afab_mobile/shared/widgets/afab_button.dart';
 import 'package:afab_mobile/shared/widgets/afab_card.dart';
 import 'package:afab_mobile/shared/widgets/afab_status_badge.dart';
 import 'package:afab_mobile/shared/widgets/afab_toast.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -90,8 +90,8 @@ class _CancelSubscriptionBodyState
     if (widget.businesses.isNotEmpty) {
       final preferred =
           widget.businesses.where((b) => b.primary).firstOrNull ??
-              widget.businesses.where((b) => b.active).firstOrNull ??
-              widget.businesses.first;
+          widget.businesses.where((b) => b.active).firstOrNull ??
+          widget.businesses.first;
       _selectedBusinessId = preferred.id;
     }
   }
@@ -108,10 +108,9 @@ class _CancelSubscriptionBodyState
       final ids = _selectedBusinessId != null
           ? <String>[_selectedBusinessId!]
           : <String>[];
-      final updated =
-          await ref.read(plansRepositoryProvider).cancelSubscription(
-                selectedBusinessIds: ids,
-              );
+      final updated = await ref
+          .read(plansRepositoryProvider)
+          .cancelSubscription(selectedBusinessIds: ids);
       final isImmediateFree = updated.planSlug.toLowerCase() == 'free';
       if (isImmediateFree && ids.isNotEmpty) {
         await ensureEditableActiveBusinessIfNeeded(ref, ids);
@@ -144,7 +143,8 @@ class _CancelSubscriptionBodyState
     final endDateStr = endDt != null
         ? AfabDateFormatter.formatDateTime(endDt, locale: locale)
         : 'period end';
-    final canConfirm = !_submitting &&
+    final canConfirm =
+        !_submitting &&
         (widget.businesses.length <= 1 ||
             (_selectedBusinessId?.isNotEmpty ?? false));
 
@@ -273,8 +273,9 @@ class _CancelSubscriptionBodyState
                         child: InkWell(
                           onTap: _submitting
                               ? null
-                              : () =>
-                                  setState(() => _selectedBusinessId = biz.id),
+                              : () => setState(
+                                  () => _selectedBusinessId = biz.id,
+                                ),
                           child: Padding(
                             padding: const EdgeInsets.all(10),
                             child: Row(
@@ -297,9 +298,9 @@ class _CancelSubscriptionBodyState
                                         biz.name,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .labelLarge,
+                                        style: Theme.of(
+                                          context,
+                                        ).textTheme.labelLarge,
                                       ),
                                       Text(
                                         [
@@ -308,9 +309,9 @@ class _CancelSubscriptionBodyState
                                               biz.industry!.isNotEmpty)
                                             biz.industry!,
                                         ].join(' · '),
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .bodySmall,
+                                        style: Theme.of(
+                                          context,
+                                        ).textTheme.bodySmall,
                                       ),
                                     ],
                                   ),

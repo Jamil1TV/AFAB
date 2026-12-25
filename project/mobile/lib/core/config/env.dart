@@ -6,9 +6,7 @@ abstract final class AppEnv {
   static const String _definedApiBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
   );
-  static const String _definedWebAppUrl = String.fromEnvironment(
-    'WEB_APP_URL',
-  );
+  static const String _definedWebAppUrl = String.fromEnvironment('WEB_APP_URL');
   static const String _definedEnvironment = String.fromEnvironment(
     'ENVIRONMENT',
   );

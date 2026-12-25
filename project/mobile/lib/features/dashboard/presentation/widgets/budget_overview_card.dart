@@ -5,15 +5,12 @@ import 'package:afab_mobile/shared/widgets/afab_card.dart';
 import 'package:afab_mobile/shared/widgets/afab_empty_state.dart';
 import 'package:afab_mobile/shared/widgets/afab_status_badge.dart';
 import 'package:afab_mobile/shared/widgets/money_text.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class BudgetOverviewCard extends StatelessWidget {
-  const BudgetOverviewCard({
-    super.key,
-    required this.budgets,
-  });
+  const BudgetOverviewCard({super.key, required this.budgets});
 
   final BudgetSummaryDto? budgets;
 
@@ -21,7 +18,8 @@ class BudgetOverviewCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final colors = context.afabColors;
-    final items = budgets?.budgets.take(6).toList() ?? const <BudgetProgressDto>[];
+    final items =
+        budgets?.budgets.take(6).toList() ?? const <BudgetProgressDto>[];
 
     return AfabCard(
       child: Column(
@@ -105,23 +103,23 @@ class _BudgetBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final (barColor, badgeVariant, statusLabel) =
-        switch (item.alertLevel.toUpperCase()) {
+    final (barColor, badgeVariant, statusLabel) = switch (item.alertLevel
+        .toUpperCase()) {
       'OVER_BUDGET' => (
-          colors.danger,
-          AfabBadgeVariant.danger,
-          l10n.dashboardBudgetsOverLabel,
-        ),
+        colors.danger,
+        AfabBadgeVariant.danger,
+        l10n.dashboardBudgetsOverLabel,
+      ),
       'APPROACHING' => (
-          colors.warning,
-          AfabBadgeVariant.warning,
-          l10n.dashboardBudgetsApproachingLabel,
-        ),
+        colors.warning,
+        AfabBadgeVariant.warning,
+        l10n.dashboardBudgetsApproachingLabel,
+      ),
       _ => (
-          colors.success,
-          AfabBadgeVariant.success,
-          l10n.dashboardBudgetsOnTrackLabel,
-        ),
+        colors.success,
+        AfabBadgeVariant.success,
+        l10n.dashboardBudgetsOnTrackLabel,
+      ),
     };
     final progress = (item.percentageConsumed / 100.0).clamp(0.0, 1.0);
 
@@ -166,9 +164,9 @@ class _BudgetBar extends StatelessWidget {
                 Text(
                   '${item.percentageConsumed.toStringAsFixed(1)}%',
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: barColor,
-                        fontWeight: FontWeight.w700,
-                      ),
+                    color: barColor,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
                 Row(
                   mainAxisSize: MainAxisSize.min,
@@ -188,9 +186,9 @@ class _BudgetBar extends StatelessWidget {
                           : item.remainingAmount,
                       currency: item.currency,
                       style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                            color: colors.textPrimary,
-                            fontWeight: FontWeight.w700,
-                          ),
+                        color: colors.textPrimary,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ],
                 ),

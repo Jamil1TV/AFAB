@@ -7,7 +7,7 @@ import 'package:afab_mobile/shared/widgets/afab_card.dart';
 import 'package:afab_mobile/shared/widgets/afab_segmented_bar.dart';
 import 'package:afab_mobile/shared/widgets/afab_status_badge.dart';
 import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 enum SimulatedChartStyle { wave, candles }
@@ -104,7 +104,8 @@ class _SimulatedTickPanelState extends State<SimulatedTickPanel>
 
   _SimCandle _nextCandle(double anchor, int step) {
     final prevClose = _candles.isEmpty ? anchor : _candles.last.close;
-    final wave = math.sin(step * 0.55) * (anchor * 0.0018) +
+    final wave =
+        math.sin(step * 0.55) * (anchor * 0.0018) +
         math.cos(step * 0.27) * (anchor * 0.0009);
     final close = math.max(anchor * 0.5, anchor + wave);
     final span = (close - prevClose).abs();
@@ -246,9 +247,9 @@ class _SimulatedTickPanelState extends State<SimulatedTickPanel>
                 child: Text(
                   latest.toStringAsFixed(4),
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: colors.primary,
-                        fontWeight: FontWeight.w800,
-                      ),
+                    color: colors.primary,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
             ],
@@ -339,11 +340,11 @@ class _SimulatedTickPanelState extends State<SimulatedTickPanel>
                       Text(
                         c.close >= c.open ? 'BUY' : 'SELL',
                         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                              color: c.close >= c.open
-                                  ? const Color(0xFF0ECB81)
-                                  : const Color(0xFFF6465D),
-                              fontWeight: FontWeight.w700,
-                            ),
+                          color: c.close >= c.open
+                              ? const Color(0xFF0ECB81)
+                              : const Color(0xFFF6465D),
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                       Text(
                         c.close.toStringAsFixed(4),

@@ -26,14 +26,21 @@ import 'package:afab_mobile/shared/widgets/money_text.dart';
 import 'package:decimal/decimal.dart';
 import 'package:dio/dio.dart';
 import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-enum CurrenciesTab { markets, intelligence, simulatedTick, risk, alerts, directory }
+enum CurrenciesTab {
+  markets,
+  intelligence,
+  simulatedTick,
+  risk,
+  alerts,
+  directory,
+}
 
 /// Screen `INT-01`: Currencies & FX Markets, Two-Way Converter, Portfolio Impact,
 /// Risk Simulator, Device-Local Alerts, and 16-Currency Rate Directory.
@@ -141,10 +148,14 @@ class _CurrenciesScreenState extends ConsumerState<CurrenciesScreen> {
     if (_convRate > Decimal.zero) {
       if (fromSend) {
         final dec = CurrencyMinorUnits.decimalsFor(_toCurr);
-        _receiveCtrl.text = (parsed * _convRate).round(scale: dec).toStringAsFixed(dec);
+        _receiveCtrl.text = (parsed * _convRate)
+            .round(scale: dec)
+            .toStringAsFixed(dec);
       } else {
         final dec = CurrencyMinorUnits.decimalsFor(_fromCurr);
-        final inv = (parsed / _convRate).toDecimal(scaleOnInfinitePrecision: dec + 4);
+        final inv = (parsed / _convRate).toDecimal(
+          scaleOnInfinitePrecision: dec + 4,
+        );
         _sendCtrl.text = inv.round(scale: dec).toStringAsFixed(dec);
       }
     }
@@ -154,7 +165,9 @@ class _CurrenciesScreenState extends ConsumerState<CurrenciesScreen> {
       final token = CancelToken();
       _convCancel = token;
       try {
-        final res = await ref.read(currenciesRepositoryProvider).convert(
+        final res = await ref
+            .read(currenciesRepositoryProvider)
+            .convert(
               from: fromSend ? _fromCurr : _toCurr,
               to: fromSend ? _toCurr : _fromCurr,
               amount: parsed,
@@ -165,12 +178,15 @@ class _CurrenciesScreenState extends ConsumerState<CurrenciesScreen> {
           _convRate = fromSend
               ? res.exchangeRate
               : (res.exchangeRate > Decimal.zero
-                  ? (Decimal.one / res.exchangeRate)
-                      .toDecimal(scaleOnInfinitePrecision: 6)
-                  : Decimal.one);
+                    ? (Decimal.one / res.exchangeRate).toDecimal(
+                        scaleOnInfinitePrecision: 6,
+                      )
+                    : Decimal.one);
           final targetCurr = fromSend ? _toCurr : _fromCurr;
           final dec = CurrencyMinorUnits.decimalsFor(targetCurr);
-          final formatted = res.convertedAmount.round(scale: dec).toStringAsFixed(dec);
+          final formatted = res.convertedAmount
+              .round(scale: dec)
+              .toStringAsFixed(dec);
           if (fromSend) {
             _receiveCtrl.text = formatted;
           } else {
@@ -200,14 +216,18 @@ class _CurrenciesScreenState extends ConsumerState<CurrenciesScreen> {
     final text = '${_receiveCtrl.text.trim()} $_toCurr';
     await Clipboard.setData(ClipboardData(text: text));
     await HapticFeedback.lightImpact();
-    if (mounted) AfabToast.showSuccess(context, context.l10n.commonCopiedToClipboard);
+    if (mounted) {
+      AfabToast.showSuccess(context, context.l10n.commonCopiedToClipboard);
+    }
   }
 
   Future<void> _refreshAll() async {
     ref.invalidate(marketRatesProvider);
     ref.invalidate(directoryRatesMapProvider);
     ref.invalidate(currenciesPortfolioProvider);
-    await ref.read(marketRatesProvider.future).catchError((_) => <CurrencyPairDto>[]);
+    await ref
+        .read(marketRatesProvider.future)
+        .catchError((_) => <CurrencyPairDto>[]);
     if (mounted) setState(() => _lastUpdated = DateTime.now());
   }
 
@@ -227,8 +247,9 @@ class _CurrenciesScreenState extends ConsumerState<CurrenciesScreen> {
 
     final pairs = ratesAsync.value ?? const <CurrencyPairDto>[];
     final activePair = selectedPair ?? (pairs.isNotEmpty ? pairs.first : null);
-    final filteredTicker =
-        pairs.where((p) => p.matchesRegion(_region)).toList();
+    final filteredTicker = pairs
+        .where((p) => p.matchesRegion(_region))
+        .toList();
 
     final rateByPair = <String, Decimal>{
       for (final p in pairs) p.symbol: p.rate,
@@ -239,7 +260,10 @@ class _CurrenciesScreenState extends ConsumerState<CurrenciesScreen> {
         .toList();
 
     final tabItems = [
-      AfabSegmentItem(value: CurrenciesTab.markets, label: l10n.currenciesTabMarkets),
+      AfabSegmentItem(
+        value: CurrenciesTab.markets,
+        label: l10n.currenciesTabMarkets,
+      ),
       AfabSegmentItem(
         value: CurrenciesTab.intelligence,
         label: l10n.currenciesTabIntel,
@@ -249,7 +273,10 @@ class _CurrenciesScreenState extends ConsumerState<CurrenciesScreen> {
         label: l10n.currenciesTabSimulated,
       ),
       AfabSegmentItem(value: CurrenciesTab.risk, label: l10n.currenciesTabRisk),
-      AfabSegmentItem(value: CurrenciesTab.alerts, label: l10n.currenciesTabAlerts),
+      AfabSegmentItem(
+        value: CurrenciesTab.alerts,
+        label: l10n.currenciesTabAlerts,
+      ),
       AfabSegmentItem(
         value: CurrenciesTab.directory,
         label: l10n.currenciesTabDirectory,
@@ -348,8 +375,10 @@ class _CurrenciesScreenState extends ConsumerState<CurrenciesScreen> {
                   children: [
                     Builder(
                       builder: (context) {
-                        final safeViewBase = CurrencyCatalog.core16
-                                .any((c) => c.code == viewBase)
+                        final safeViewBase =
+                            CurrencyCatalog.core16.any(
+                              (c) => c.code == viewBase,
+                            )
                             ? viewBase
                             : 'USD';
                         return SizedBox(
@@ -361,8 +390,10 @@ class _CurrenciesScreenState extends ConsumerState<CurrenciesScreen> {
                             decoration: InputDecoration(
                               labelText: l10n.currenciesViewPrefix,
                               isDense: true,
-                              prefixIcon:
-                                  const Icon(LucideIcons.globe, size: 16),
+                              prefixIcon: const Icon(
+                                LucideIcons.globe,
+                                size: 16,
+                              ),
                             ),
                             items: [
                               for (final c in CurrencyCatalog.core16)
@@ -453,7 +484,9 @@ class _CurrenciesScreenState extends ConsumerState<CurrenciesScreen> {
                                   : colors.surface,
                               borderRadius: BorderRadius.circular(10),
                               border: Border.all(
-                                color: selected ? colors.primary : colors.border,
+                                color: selected
+                                    ? colors.primary
+                                    : colors.border,
                               ),
                             ),
                             child: Directionality(
@@ -471,7 +504,9 @@ class _CurrenciesScreenState extends ConsumerState<CurrenciesScreen> {
                                   const SizedBox(width: 8),
                                   Text(
                                     p.rate.toDouble().toStringAsFixed(4),
-                                    style: Theme.of(context).textTheme.bodySmall,
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.bodySmall,
                                   ),
                                   const SizedBox(width: 6),
                                   Text(
@@ -524,7 +559,11 @@ class _CurrenciesScreenState extends ConsumerState<CurrenciesScreen> {
                 else if (_tab == CurrenciesTab.intelligence)
                   const CurrencyIntelligenceTab()
                 else if (_tab == CurrenciesTab.simulatedTick)
-                  _buildSimulatedTab(context, pairs: pairs, activePair: activePair)
+                  _buildSimulatedTab(
+                    context,
+                    pairs: pairs,
+                    activePair: activePair,
+                  )
                 else if (_tab == CurrenciesTab.risk)
                   _buildRiskTab(
                     context,
@@ -589,13 +628,17 @@ class _CurrenciesScreenState extends ConsumerState<CurrenciesScreen> {
     final converterCard = _buildConverterCard(
       context,
       portfolioBalance: portfolioAsync.value?.netBalance ?? Decimal.zero,
-      portfolioCurrency: portfolioAsync.value?.baseCurrency ?? businessBaseCurrency,
+      portfolioCurrency:
+          portfolioAsync.value?.baseCurrency ?? businessBaseCurrency,
     );
 
-    final portfolioTargets = ['USD', 'EUR', 'TND', 'GBP', 'AED']
-        .where((c) => c != businessBaseCurrency)
-        .take(4)
-        .toList();
+    final portfolioTargets = [
+      'USD',
+      'EUR',
+      'TND',
+      'GBP',
+      'AED',
+    ].where((c) => c != businessBaseCurrency).take(4).toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -669,9 +712,7 @@ class _CurrenciesScreenState extends ConsumerState<CurrenciesScreen> {
                       MoneyText(
                         amount: snap.netBalance,
                         currency: snap.baseCurrency,
-                        style: Theme.of(context)
-                            .textTheme
-                            .headlineSmall
+                        style: Theme.of(context).textTheme.headlineSmall
                             ?.copyWith(fontWeight: FontWeight.w800),
                       ),
                       const SizedBox(height: 10),
@@ -698,11 +739,12 @@ class _CurrenciesScreenState extends ConsumerState<CurrenciesScreen> {
                                           ?.copyWith(color: colors.textMuted),
                                     ),
                                     MoneyText(
-                                      amount: snap.netBalance * dirRates[target]!,
+                                      amount:
+                                          snap.netBalance * dirRates[target]!,
                                       currency: target,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .titleSmall,
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.titleSmall,
                                     ),
                                   ],
                                 ),
@@ -776,10 +818,10 @@ class _CurrenciesScreenState extends ConsumerState<CurrenciesScreen> {
     final sourceBadgeLabel = detailedMeta == null
         ? l10n.currenciesSimulatedTrendCaption
         : (detailedMeta.source == 'REAL_HISTORICAL_ECB'
-            ? 'ECB · Vol ${detailedMeta.annualizedVolatilityPct.toStringAsFixed(1)}%'
-            : (!detailedMeta.isSynthetic
-                ? 'Market · Vol ${detailedMeta.annualizedVolatilityPct.toStringAsFixed(1)}%'
-                : l10n.currenciesSimulatedTrendCaption));
+              ? 'ECB · Vol ${detailedMeta.annualizedVolatilityPct.toStringAsFixed(1)}%'
+              : (!detailedMeta.isSynthetic
+                    ? 'Market · Vol ${detailedMeta.annualizedVolatilityPct.toStringAsFixed(1)}%'
+                    : l10n.currenciesSimulatedTrendCaption));
 
     return AfabCard(
       child: Column(
@@ -848,7 +890,9 @@ class _CurrenciesScreenState extends ConsumerState<CurrenciesScreen> {
               ),
               FilterChip(
                 label: Text(
-                  _barStyle ? l10n.currenciesChartBar : l10n.currenciesChartLine,
+                  _barStyle
+                      ? l10n.currenciesChartBar
+                      : l10n.currenciesChartLine,
                 ),
                 selected: _barStyle,
                 onSelected: (v) => setState(() => _barStyle = v),
@@ -1158,13 +1202,16 @@ class _CurrenciesScreenState extends ConsumerState<CurrenciesScreen> {
                   ActionChip(
                     label: Text(pct == 100 ? 'Max' : '$pct%'),
                     onPressed: () {
-                      final share = (portfolioBalance *
-                              Decimal.fromInt(pct) /
-                              Decimal.fromInt(100))
-                          .toDecimal(scaleOnInfinitePrecision: 4)
-                          .round(
-                            scale: CurrencyMinorUnits.decimalsFor(_fromCurr),
-                          );
+                      final share =
+                          (portfolioBalance *
+                                  Decimal.fromInt(pct) /
+                                  Decimal.fromInt(100))
+                              .toDecimal(scaleOnInfinitePrecision: 4)
+                              .round(
+                                scale: CurrencyMinorUnits.decimalsFor(
+                                  _fromCurr,
+                                ),
+                              );
                       _sendCtrl.text = share.toString();
                       _syncConverter(fromSend: true);
                     },
@@ -1243,13 +1290,15 @@ class _CurrenciesScreenState extends ConsumerState<CurrenciesScreen> {
       if (viewBase == businessBaseCurrency &&
           baseToForeign != null &&
           baseToForeign > Decimal.zero) {
-        spotRate = (Decimal.one / baseToForeign)
-            .toDecimal(scaleOnInfinitePrecision: 6);
+        spotRate = (Decimal.one / baseToForeign).toDecimal(
+          scaleOnInfinitePrecision: 6,
+        );
       } else if (baseToForeign != null &&
           dirRates[businessBaseCurrency] != null &&
           baseToForeign > Decimal.zero) {
-        spotRate = (dirRates[businessBaseCurrency]! / baseToForeign)
-            .toDecimal(scaleOnInfinitePrecision: 6);
+        spotRate = (dirRates[businessBaseCurrency]! / baseToForeign).toDecimal(
+          scaleOnInfinitePrecision: 6,
+        );
       }
     }
 
@@ -1352,10 +1401,9 @@ class _CurrenciesScreenState extends ConsumerState<CurrenciesScreen> {
               MoneyText(
                 amount: spotValuation,
                 currency: businessBaseCurrency,
-                style: Theme.of(context)
-                    .textTheme
-                    .titleLarge
-                    ?.copyWith(fontWeight: FontWeight.w800),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
               ),
             ],
           ),
@@ -1381,9 +1429,7 @@ class _CurrenciesScreenState extends ConsumerState<CurrenciesScreen> {
                           s.shiftPct == 0.0
                               ? '0.0% (${l10n.currenciesRiskSpotLabel})'
                               : '${s.shiftPct > 0 ? '+' : ''}${s.shiftPct.toStringAsFixed(1)}%',
-                          style: Theme.of(context)
-                              .textTheme
-                              .titleSmall
+                          style: Theme.of(context).textTheme.titleSmall
                               ?.copyWith(fontWeight: FontWeight.w700),
                         ),
                       ),
@@ -1403,10 +1449,9 @@ class _CurrenciesScreenState extends ConsumerState<CurrenciesScreen> {
                     MoneyText(
                       amount: s.projectedValue,
                       currency: businessBaseCurrency,
-                      style: Theme.of(context)
-                          .textTheme
-                          .titleSmall
-                          ?.copyWith(fontWeight: FontWeight.w700),
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                     if (s.shiftPct != 0.0)
                       MoneyText(
@@ -1414,11 +1459,11 @@ class _CurrenciesScreenState extends ConsumerState<CurrenciesScreen> {
                         currency: businessBaseCurrency,
                         showSign: true,
                         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                              color: s.deltaValue >= Decimal.zero
-                                  ? colors.success
-                                  : colors.danger,
-                              fontWeight: FontWeight.w700,
-                            ),
+                          color: s.deltaValue >= Decimal.zero
+                              ? colors.success
+                              : colors.danger,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                   ],
                 ),
@@ -1488,9 +1533,9 @@ class _CurrenciesScreenState extends ConsumerState<CurrenciesScreen> {
                   child: Text(
                     '${l10n.currenciesAlertsTriggeredTitle}: ${triggeredAlerts.map((e) => e.pair).join(', ')}',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: colors.success,
-                          fontWeight: FontWeight.w700,
-                        ),
+                      color: colors.success,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ],
@@ -1504,8 +1549,8 @@ class _CurrenciesScreenState extends ConsumerState<CurrenciesScreen> {
               final alertTargetOptions = CurrencyCatalog.core16
                   .where((c) => c.code != base)
                   .toList();
-              final effectiveAlertTarget = alertTargetOptions
-                      .any((c) => c.code == _alertPairTarget)
+              final effectiveAlertTarget =
+                  alertTargetOptions.any((c) => c.code == _alertPairTarget)
                   ? _alertPairTarget
                   : alertTargetOptions.first.code;
 
@@ -1558,7 +1603,9 @@ class _CurrenciesScreenState extends ConsumerState<CurrenciesScreen> {
                               ),
                             ],
                             onChanged: (v) {
-                              if (v != null) setState(() => _alertCondition = v);
+                              if (v != null) {
+                                setState(() => _alertCondition = v);
+                              }
                             },
                           ),
                         ),
@@ -1641,9 +1688,10 @@ class _CurrenciesScreenState extends ConsumerState<CurrenciesScreen> {
                 final curRate = rateByPair[a.pair];
                 final triggered = a.isTriggered(curRate);
                 final awayPct = (curRate != null && curRate > Decimal.zero)
-                    ? (((a.targetRate - curRate).toDouble() / curRate.toDouble()) *
-                            100.0)
-                        .abs()
+                    ? (((a.targetRate - curRate).toDouble() /
+                                  curRate.toDouble()) *
+                              100.0)
+                          .abs()
                     : null;
 
                 return Padding(
@@ -1689,10 +1737,12 @@ class _CurrenciesScreenState extends ConsumerState<CurrenciesScreen> {
                                   Directionality(
                                     textDirection: TextDirection.ltr,
                                     child: Text(
-                                      a.targetRate.toDouble().toStringAsFixed(4),
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .bodyMedium,
+                                      a.targetRate.toDouble().toStringAsFixed(
+                                        4,
+                                      ),
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.bodyMedium,
                                     ),
                                   ),
                                   if (awayPct != null)
@@ -1700,8 +1750,9 @@ class _CurrenciesScreenState extends ConsumerState<CurrenciesScreen> {
                                       l10n.currenciesAlertsAwayPct(
                                         awayPct.toStringAsFixed(2),
                                       ),
-                                      style:
-                                          Theme.of(context).textTheme.bodySmall,
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.bodySmall,
                                     ),
                                 ],
                               ),
@@ -1848,9 +1899,9 @@ class _CurrenciesScreenState extends ConsumerState<CurrenciesScreen> {
                     child: Text(
                       c.symbol,
                       style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                            color: context.afabColors.primary,
-                            fontWeight: FontWeight.w700,
-                          ),
+                        color: context.afabColors.primary,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -1860,9 +1911,7 @@ class _CurrenciesScreenState extends ConsumerState<CurrenciesScreen> {
                       children: [
                         Text(
                           c.code,
-                          style: Theme.of(context)
-                              .textTheme
-                              .titleSmall
+                          style: Theme.of(context).textTheme.titleSmall
                               ?.copyWith(fontWeight: FontWeight.w700),
                         ),
                         Text(
@@ -1880,10 +1929,9 @@ class _CurrenciesScreenState extends ConsumerState<CurrenciesScreen> {
                       Directionality(
                         textDirection: TextDirection.ltr,
                         child: Text(
-                          dirRates[c.code]?.toDouble().toStringAsFixed(4) ?? '—',
-                          style: Theme.of(context)
-                              .textTheme
-                              .titleSmall
+                          dirRates[c.code]?.toDouble().toStringAsFixed(4) ??
+                              '—',
+                          style: Theme.of(context).textTheme.titleSmall
                               ?.copyWith(fontWeight: FontWeight.w700),
                         ),
                       ),
@@ -1937,18 +1985,18 @@ class _FeaturedPairCard extends StatelessWidget {
                     pair.symbol,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context)
-                        .textTheme
-                        .titleSmall
-                        ?.copyWith(fontWeight: FontWeight.w700),
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ),
               AfabStatusBadge(
                 label:
                     '${isPos ? '+' : ''}${pair.change24h.toStringAsFixed(2)}%',
-                variant:
-                    isPos ? AfabBadgeVariant.success : AfabBadgeVariant.danger,
+                variant: isPos
+                    ? AfabBadgeVariant.success
+                    : AfabBadgeVariant.danger,
               ),
             ],
           ),
@@ -1957,10 +2005,9 @@ class _FeaturedPairCard extends StatelessWidget {
             textDirection: TextDirection.ltr,
             child: Text(
               pair.rate.toDouble().toStringAsFixed(4),
-              style: Theme.of(context)
-                  .textTheme
-                  .titleLarge
-                  ?.copyWith(fontWeight: FontWeight.w800),
+              style: Theme.of(
+                context,
+              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
             ),
           ),
           if (spark.length >= 2) ...[
@@ -2107,8 +2154,7 @@ class _CloudFxAlertsCardState extends ConsumerState<_CloudFxAlertsCard> {
                             ? (isAr ? 'إلغاء' : 'Cancel')
                             : (isAr ? 'قاعدة جديدة' : 'Add Cloud Rule'),
                         compact: true,
-                        onPressed: () =>
-                            setState(() => _showForm = !_showForm),
+                        onPressed: () => setState(() => _showForm = !_showForm),
                       ),
                     ],
                   ),
@@ -2155,7 +2201,9 @@ class _CloudFxAlertsCardState extends ConsumerState<_CloudFxAlertsCard> {
                     ),
                     DropdownMenuItem(
                       value: 'EXPOSURE_THRESHOLD',
-                      child: Text(isAr ? 'حد التعرض المفتوح' : 'Exposure Limit'),
+                      child: Text(
+                        isAr ? 'حد التعرض المفتوح' : 'Exposure Limit',
+                      ),
                     ),
                   ],
                   onChanged: (v) {
@@ -2165,7 +2213,9 @@ class _CloudFxAlertsCardState extends ConsumerState<_CloudFxAlertsCard> {
                 const SizedBox(height: 8),
                 TextField(
                   controller: _valCtrl,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                   decoration: InputDecoration(
                     labelText: isAr ? 'القيمة المستهدفة' : 'Threshold',
                     isDense: true,
@@ -2185,7 +2235,9 @@ class _CloudFxAlertsCardState extends ConsumerState<_CloudFxAlertsCard> {
                   onPressed: () async {
                     final parsed = double.tryParse(_valCtrl.text.trim());
                     if (parsed == null || parsed <= 0) return;
-                    await ref.read(cloudFxAlertsProvider.notifier).addAlert(
+                    await ref
+                        .read(cloudFxAlertsProvider.notifier)
+                        .addAlert(
                           baseCurrency: widget.baseCurrency,
                           targetCurrency: effectiveTarget,
                           alertType: _type,
@@ -2202,7 +2254,9 @@ class _CloudFxAlertsCardState extends ConsumerState<_CloudFxAlertsCard> {
                 ListTile(
                   dense: true,
                   contentPadding: EdgeInsets.zero,
-                  title: Text('${a.pairSymbol} · ${a.alertType} (${a.thresholdValue})'),
+                  title: Text(
+                    '${a.pairSymbol} · ${a.alertType} (${a.thresholdValue})',
+                  ),
                   subtitle: Text('Now: ${a.currentObservedValue}'),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -2214,8 +2268,11 @@ class _CloudFxAlertsCardState extends ConsumerState<_CloudFxAlertsCard> {
                             .toggleAlert(a.id, v),
                       ),
                       IconButton(
-                        icon: Icon(LucideIcons.trash2,
-                            size: 16, color: colors.danger),
+                        icon: Icon(
+                          LucideIcons.trash2,
+                          size: 16,
+                          color: colors.danger,
+                        ),
                         onPressed: () => ref
                             .read(cloudFxAlertsProvider.notifier)
                             .deleteAlert(a.id),

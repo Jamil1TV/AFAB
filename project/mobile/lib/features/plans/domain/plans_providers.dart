@@ -8,8 +8,9 @@ import 'package:afab_mobile/features/plans/data/plans_repository.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-final businessAllocationProvider =
-    FutureProvider<BusinessAllocationDto?>((ref) async {
+final businessAllocationProvider = FutureProvider<BusinessAllocationDto?>((
+  ref,
+) async {
   final session = ref.watch(authNotifierProvider);
   if (!session.isAuthenticated ||
       session.needsEmailVerification ||
@@ -19,8 +20,9 @@ final businessAllocationProvider =
   return ref.read(businessRepositoryProvider).getAllocations();
 });
 
-final billingHistoryProvider =
-    FutureProvider<BillingHistoryResponseDto?>((ref) async {
+final billingHistoryProvider = FutureProvider<BillingHistoryResponseDto?>((
+  ref,
+) async {
   final session = ref.watch(authNotifierProvider);
   if (!session.isAuthenticated ||
       session.needsEmailVerification ||
@@ -65,8 +67,9 @@ class PlansUiState {
           intervalSyncedFromSub ?? this.intervalSyncedFromSub,
       showPlanCardsOverride:
           showPlanCardsOverride ?? this.showPlanCardsOverride,
-      submittingAction:
-          clearSubmitting ? null : (submittingAction ?? this.submittingAction),
+      submittingAction: clearSubmitting
+          ? null
+          : (submittingAction ?? this.submittingAction),
       verifyingCheckout: verifyingCheckout ?? this.verifyingCheckout,
       pendingExternalBillingReturn:
           pendingExternalBillingReturn ?? this.pendingExternalBillingReturn,

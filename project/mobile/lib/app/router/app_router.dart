@@ -61,7 +61,10 @@ class _RouterRefreshListenable extends ChangeNotifier {
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   final listenable = _RouterRefreshListenable();
-  ref.listen<SessionState>(authNotifierProvider, (_, _) => listenable.refresh());
+  ref.listen<SessionState>(
+    authNotifierProvider,
+    (_, _) => listenable.refresh(),
+  );
   ref.onDispose(listenable.dispose);
 
   const unauthAllowed = {
@@ -75,7 +78,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     initialLocation: '/splash',
     refreshListenable: listenable,
-    errorBuilder: (context, _) => const ErrorAndNotFoundScreen(isNotFound: true),
+    errorBuilder: (context, _) =>
+        const ErrorAndNotFoundScreen(isNotFound: true),
     redirect: (context, state) {
       final session = ref.read(authNotifierProvider);
       final path = state.uri.path;
@@ -130,22 +134,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       return null;
     },
     routes: [
-      GoRoute(
-        path: '/splash',
-        builder: (_, _) => const SplashScreen(),
-      ),
-      GoRoute(
-        path: '/login',
-        builder: (_, _) => const LoginScreen(),
-      ),
+      GoRoute(path: '/splash', builder: (_, _) => const SplashScreen()),
+      GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
       GoRoute(
         path: '/two-factor',
         builder: (_, _) => const TwoFactorChallengeScreen(),
       ),
-      GoRoute(
-        path: '/signup',
-        builder: (_, _) => const SignUpScreen(),
-      ),
+      GoRoute(path: '/signup', builder: (_, _) => const SignUpScreen()),
       GoRoute(
         path: '/verify-email',
         builder: (_, _) => const EmailVerificationScreen(),
@@ -160,10 +155,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           initialToken: state.uri.queryParameters['token'],
         ),
       ),
-      GoRoute(
-        path: '/onboarding',
-        builder: (_, _) => const OnboardingScreen(),
-      ),
+      GoRoute(path: '/onboarding', builder: (_, _) => const OnboardingScreen()),
       GoRoute(
         path: '/maintenance',
         builder: (_, _) => const MaintenanceScreen(),
@@ -218,8 +210,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (_, state) => ReceiptViewerScreen(
           transactionId: state.pathParameters['transactionId']!,
           receiptId: state.pathParameters['receiptId']!,
-          initialReceipt:
-              state.extra is ReceiptDto ? state.extra as ReceiptDto : null,
+          initialReceipt: state.extra is ReceiptDto
+              ? state.extra as ReceiptDto
+              : null,
         ),
       ),
       GoRoute(
@@ -249,15 +242,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (_, state) => CreateEditInvoiceScreen(
           mode: InvoiceFormMode.edit,
           invoiceId: state.pathParameters['invoiceId']!,
-          initialInvoice:
-              state.extra is InvoiceDto ? state.extra as InvoiceDto : null,
+          initialInvoice: state.extra is InvoiceDto
+              ? state.extra as InvoiceDto
+              : null,
         ),
       ),
       GoRoute(
         path: '/invoices/:invoiceId',
-        builder: (_, state) => InvoiceDetailsScreen(
-          invoiceId: state.pathParameters['invoiceId']!,
-        ),
+        builder: (_, state) =>
+            InvoiceDetailsScreen(invoiceId: state.pathParameters['invoiceId']!),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
@@ -308,10 +301,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           ),
           StatefulShellBranch(
             routes: [
-              GoRoute(
-                path: '/more',
-                builder: (_, _) => const MoreHubScreen(),
-              ),
+              GoRoute(path: '/more', builder: (_, _) => const MoreHubScreen()),
               GoRoute(
                 path: '/expenses',
                 builder: (_, _) => const ExpensesScreen(),

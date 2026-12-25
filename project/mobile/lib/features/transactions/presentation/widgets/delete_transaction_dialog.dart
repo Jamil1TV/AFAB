@@ -2,7 +2,7 @@ import 'package:afab_mobile/core/l10n/l10n_extension.dart';
 import 'package:afab_mobile/core/money/money_formatter.dart';
 import 'package:afab_mobile/core/theme/afab_colors.dart';
 import 'package:afab_mobile/features/transactions/data/transaction_dtos.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 Future<bool> showDeleteTransactionDialog(
   BuildContext context, {

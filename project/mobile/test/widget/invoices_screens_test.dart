@@ -15,32 +15,34 @@ import 'package:afab_mobile/features/invoices/presentation/create_edit_invoice_s
 import 'package:afab_mobile/features/invoices/presentation/invoice_details_screen.dart';
 import 'package:afab_mobile/features/invoices/presentation/invoices_screen.dart';
 import 'package:afab_mobile/features/invoices/presentation/widgets/record_payment_sheet.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:decimal/decimal.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../helpers/widget_test_fonts.dart';
 
 class _AuthStub extends AuthNotifier {
   @override
   SessionState build() => const SessionState(
-        status: SessionStatus.authenticated,
-        user: UserProfile(
-          id: 'u-1',
-          firstName: 'Youssef',
-          lastName: 'Trabelsi',
-          email: 'youssef@carthage.tn',
-          emailVerified: true,
-          onboardingComplete: true,
-          businessId: 'biz-1',
-          businessName: 'Carthage Labs',
-          currency: 'TND',
-        ),
-      );
+    status: SessionStatus.authenticated,
+    user: UserProfile(
+      id: 'u-1',
+      firstName: 'Youssef',
+      lastName: 'Trabelsi',
+      email: 'youssef@carthage.tn',
+      emailVerified: true,
+      onboardingComplete: true,
+      businessId: 'biz-1',
+      businessName: 'Carthage Labs',
+      currency: 'TND',
+    ),
+  );
 }
 
 class _FakeInvoicesRepo extends InvoicesRepository {
@@ -233,8 +235,8 @@ Widget _wrap({
 }
 
 void main() {
-  setUpAll(() {
-    GoogleFonts.config.allowRuntimeFetching = false;
+  setUpAll(() async {
+    await configureWidgetTestFonts();
   });
 
   group('Invoices module widget tests', () {
@@ -246,136 +248,146 @@ void main() {
     });
 
     testWidgets(
-        'InvoicesScreen includes Sent filter chip & renders cleanly on phone + Dark AR tablet',
-        (tester) async {
-      final repo = _FakeInvoicesRepo();
-      _setViewport(tester, const Size(390, 844));
+      'InvoicesScreen includes Sent filter chip & renders cleanly on phone + Dark AR tablet',
+      (tester) async {
+        final repo = _FakeInvoicesRepo();
+        _setViewport(tester, const Size(390, 844));
 
-      await tester.pumpWidget(
-        _wrap(prefs: prefs, repo: repo, child: const InvoicesScreen()),
-      );
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          _wrap(prefs: prefs, repo: repo, child: const InvoicesScreen()),
+        );
+        await tester.pumpAndSettle();
 
-      await tester.scrollUntilVisible(
-        find.text('INV-2026-0041'),
-        300,
-        scrollable: find.byType(Scrollable).first,
-      );
-      expect(find.text('Sent'), findsAtLeastNWidgets(1));
-      expect(find.text('INV-2026-0041'), findsOneWidget);
-      expect(tester.takeException(), isNull);
+        await tester.scrollUntilVisible(
+          find.text('INV-2026-0041'),
+          300,
+          scrollable: find.byType(Scrollable).first,
+        );
+        expect(find.text('Sent'), findsAtLeastNWidgets(1));
+        expect(find.text('INV-2026-0041'), findsOneWidget);
+        expect(tester.takeException(), isNull);
 
-      _setViewport(tester, const Size(1024, 768));
-      await tester.pumpWidget(
-        _wrap(
-          prefs: prefs,
-          repo: repo,
-          locale: const Locale('ar'),
-          brightness: Brightness.dark,
-          child: const InvoicesScreen(),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets('InvoiceDetailsScreen exposes both Mark as Sent and Issue as Unpaid on DRAFT',
-        (tester) async {
-      final repo = _FakeInvoicesRepo();
-      _setViewport(tester, const Size(390, 844));
-
-      await tester.pumpWidget(
-        _wrap(
-          prefs: prefs,
-          repo: repo,
-          child: const InvoiceDetailsScreen(invoiceId: 'inv-draft-1'),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.text('Mark as Sent'), findsOneWidget);
-      expect(find.text('Issue as Unpaid'), findsOneWidget);
-      expect(find.text('Export PDF'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    });
+        _setViewport(tester, const Size(1024, 768));
+        await tester.pumpWidget(
+          _wrap(
+            prefs: prefs,
+            repo: repo,
+            locale: const Locale('ar'),
+            brightness: Brightness.dark,
+            child: const InvoicesScreen(),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      },
+    );
 
     testWidgets(
-        'CreateEditInvoiceScreen calculates live Decimal totals and shows dirty discard dialog',
-        (tester) async {
-      final repo = _FakeInvoicesRepo();
-      _setViewport(tester, const Size(390, 844));
+      'InvoiceDetailsScreen exposes both Mark as Sent and Issue as Unpaid on DRAFT',
+      (tester) async {
+        final repo = _FakeInvoicesRepo();
+        _setViewport(tester, const Size(390, 844));
 
-      await tester.pumpWidget(
-        _wrap(
-          prefs: prefs,
-          repo: repo,
-          child: const CreateEditInvoiceScreen(mode: InvoiceFormMode.create),
-        ),
-      );
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          _wrap(
+            prefs: prefs,
+            repo: repo,
+            child: const InvoiceDetailsScreen(invoiceId: 'inv-draft-1'),
+          ),
+        );
+        await tester.pumpAndSettle();
 
-      final priceField = find.widgetWithText(TextFormField, '0.00');
-      await tester.enterText(priceField, '100.000');
-      await tester.pumpAndSettle();
-
-      expect(find.textContaining('100.000'), findsAtLeastNWidgets(1));
-
-      await tester.tap(find.byIcon(LucideIcons.x).first);
-      await tester.pumpAndSettle();
-      expect(find.text('Discard unsaved changes?'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    });
+        expect(find.text('Mark as Sent'), findsOneWidget);
+        expect(find.text('Issue as Unpaid'), findsOneWidget);
+        expect(find.text('Export PDF'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
 
     testWidgets(
-        'RecordPaymentSheet shows 1:1 notice, conditional FX rate, and reuses single Idempotency-Key across retry',
-        (tester) async {
-      final repo = _FakeInvoicesRepo()..failNextPayment = true;
-      _setViewport(tester, const Size(390, 844));
+      'CreateEditInvoiceScreen calculates live Decimal totals and shows dirty discard dialog',
+      (tester) async {
+        final repo = _FakeInvoicesRepo();
+        _setViewport(tester, const Size(390, 844));
 
-      await tester.pumpWidget(
-        _wrap(
-          prefs: prefs,
-          repo: repo,
-          child: Builder(
-            builder: (ctx) => Scaffold(
-              body: ElevatedButton(
-                onPressed: () =>
-                    showRecordPaymentSheet(ctx, invoice: repo.crossCurrencyInv),
-                child: const Text('Pay Cross Currency'),
+        await tester.pumpWidget(
+          _wrap(
+            prefs: prefs,
+            repo: repo,
+            child: const CreateEditInvoiceScreen(mode: InvoiceFormMode.create),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final priceField = find.widgetWithText(TextFormField, '0.00');
+        await tester.enterText(priceField, '100.000');
+        await tester.pumpAndSettle();
+
+        expect(find.textContaining('100.000'), findsAtLeastNWidgets(1));
+
+        await tester.tap(find.byIcon(LucideIcons.x).first);
+        await tester.pumpAndSettle();
+        expect(find.text('Discard unsaved changes?'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'RecordPaymentSheet shows 1:1 notice, conditional FX rate, and reuses single Idempotency-Key across retry',
+      (tester) async {
+        final repo = _FakeInvoicesRepo()..failNextPayment = true;
+        _setViewport(tester, const Size(390, 844));
+
+        await tester.pumpWidget(
+          _wrap(
+            prefs: prefs,
+            repo: repo,
+            child: Builder(
+              builder: (ctx) => Scaffold(
+                body: ElevatedButton(
+                  onPressed: () => showRecordPaymentSheet(
+                    ctx,
+                    invoice: repo.crossCurrencyInv,
+                  ),
+                  child: const Text('Pay Cross Currency'),
+                ),
               ),
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Pay Cross Currency'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.text('Pay Cross Currency'));
+        await tester.pumpAndSettle();
 
-      expect(
-        find.textContaining('1:1 COMPLETED Income transaction'),
-        findsOneWidget,
-      );
-      expect(find.textContaining('Exchange Rate (1 EUR = ? TND)'), findsOneWidget);
+        expect(
+          find.textContaining('1:1 COMPLETED Income transaction'),
+          findsOneWidget,
+        );
+        expect(
+          find.textContaining('Exchange Rate (1 EUR = ? TND)'),
+          findsOneWidget,
+        );
 
-      await tester.tap(find.text('50%'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.text('50%'));
+        await tester.pumpAndSettle();
 
-      final confirmBtn = find.text('Confirm Payment');
-      await tester.ensureVisible(confirmBtn);
-      await tester.tap(confirmBtn);
-      await tester.pumpAndSettle();
+        final confirmBtn = find.text('Confirm Payment');
+        await tester.ensureVisible(confirmBtn);
+        await tester.tap(confirmBtn);
+        await tester.pumpAndSettle();
 
-      // First attempt fails -> retry CTA appears and keeps the exact same UUID key!
-      final retryBtn = find.text('Retry Same Payment');
-      expect(retryBtn, findsOneWidget);
-      await tester.ensureVisible(retryBtn);
-      await tester.tap(retryBtn);
-      await tester.pumpAndSettle();
+        // First attempt fails -> retry CTA appears and keeps the exact same UUID key!
+        final retryBtn = find.text('Retry Same Payment');
+        expect(retryBtn, findsOneWidget);
+        await tester.ensureVisible(retryBtn);
+        await tester.tap(retryBtn);
+        await tester.pumpAndSettle();
 
-      expect(repo.sentIdempotencyKeys.length, 2);
-      expect(repo.sentIdempotencyKeys[0], repo.sentIdempotencyKeys[1]);
-      expect(tester.takeException(), isNull);
-    });
+        expect(repo.sentIdempotencyKeys.length, 2);
+        expect(repo.sentIdempotencyKeys[0], repo.sentIdempotencyKeys[1]);
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 }

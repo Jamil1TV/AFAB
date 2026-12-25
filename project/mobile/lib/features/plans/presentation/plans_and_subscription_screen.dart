@@ -22,7 +22,7 @@ import 'package:afab_mobile/shared/widgets/afab_status_badge.dart';
 import 'package:afab_mobile/shared/widgets/afab_toast.dart';
 import 'package:afab_mobile/shared/widgets/money_text.dart';
 import 'package:decimal/decimal.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -53,7 +53,9 @@ class _PlansAndSubscriptionScreenState
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _handleDeepLinkParams());
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _handleDeepLinkParams(),
+    );
   }
 
   @override
@@ -62,7 +64,9 @@ class _PlansAndSubscriptionScreenState
     if (widget.checkoutStatus != oldWidget.checkoutStatus ||
         widget.sessionId != oldWidget.sessionId ||
         widget.changePlan != oldWidget.changePlan) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _handleDeepLinkParams());
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _handleDeepLinkParams(),
+      );
     }
   }
 
@@ -131,7 +135,9 @@ class _PlansAndSubscriptionScreenState
     ref
         .read(plansUiControllerProvider.notifier)
         .setPendingExternalBillingReturn(true);
-    final launched = await ref.read(billingUrlLauncherProvider).launchExternal(uri);
+    final launched = await ref
+        .read(billingUrlLauncherProvider)
+        .launchExternal(uri);
     if (!launched && mounted) {
       ref
           .read(plansUiControllerProvider.notifier)
@@ -152,7 +158,9 @@ class _PlansAndSubscriptionScreenState
 
     try {
       if (snapshot.hasActiveStripeSubscription) {
-        final res = await ref.read(plansRepositoryProvider).upgradeSubscription(
+        final res = await ref
+            .read(plansRepositoryProvider)
+            .upgradeSubscription(
               planSlug: targetSlug,
               billingInterval: ui.billingInterval,
               locale: locale,
@@ -161,7 +169,8 @@ class _PlansAndSubscriptionScreenState
           await refreshAllBillingData(ref);
           if (mounted) {
             final targetName =
-                res.snapshotJson?['planName']?.toString() ?? targetSlug.toUpperCase();
+                res.snapshotJson?['planName']?.toString() ??
+                targetSlug.toUpperCase();
             AfabToast.showSuccess(
               context,
               l10n.plansDirectUpgradeSuccess(targetName),
@@ -171,7 +180,9 @@ class _PlansAndSubscriptionScreenState
           await _launchBillingUrl(res.url!);
         }
       } else {
-        final res = await ref.read(plansRepositoryProvider).createCheckout(
+        final res = await ref
+            .read(plansRepositoryProvider)
+            .createCheckout(
               planSlug: targetSlug,
               billingInterval: ui.billingInterval,
               locale: locale,
@@ -198,8 +209,9 @@ class _PlansAndSubscriptionScreenState
     final uiCtrl = ref.read(plansUiControllerProvider.notifier);
     uiCtrl.setSubmittingAction('portal');
     try {
-      final res =
-          await ref.read(plansRepositoryProvider).createPortal(locale: locale);
+      final res = await ref
+          .read(plansRepositoryProvider)
+          .createPortal(locale: locale);
       if (res.url.isNotEmpty) {
         await _launchBillingUrl(res.url);
       }
@@ -277,12 +289,13 @@ class _PlansAndSubscriptionScreenState
       final uiCtrl = ref.read(plansUiControllerProvider.notifier);
       uiCtrl.setSubmittingAction(targetSlug);
       try {
-        final updated =
-            await ref.read(plansRepositoryProvider).scheduleDowngrade(
-                  targetPlanSlug: targetSlug,
-                  billingInterval: ui.billingInterval,
-                  selectedBusinessIds: owned.map((b) => b.id).toList(),
-                );
+        final updated = await ref
+            .read(plansRepositoryProvider)
+            .scheduleDowngrade(
+              targetPlanSlug: targetSlug,
+              billingInterval: ui.billingInterval,
+              selectedBusinessIds: owned.map((b) => b.id).toList(),
+            );
         await refreshAllBillingData(ref);
         if (mounted) {
           final isImmediate = updated.planSlug.toLowerCase() == targetSlug;
@@ -344,7 +357,8 @@ class _PlansAndSubscriptionScreenState
       );
     }
 
-    final sub = snapshot ??
+    final sub =
+        snapshot ??
         const SubscriptionSnapshotDto(
           planSlug: 'free',
           planName: 'Free',
@@ -393,9 +407,11 @@ class _PlansAndSubscriptionScreenState
                           // 1. Header + Active Businesses Pill
                           _HeaderSection(
                             sub: sub,
-                            editableCount: allocation?.editableCount ??
+                            editableCount:
+                                allocation?.editableCount ??
                                 sub.editableBusinessCount,
-                            editableLimit: allocation?.editableLimit ??
+                            editableLimit:
+                                allocation?.editableLimit ??
                                 sub.editableBusinessLimit,
                           ),
                           const SizedBox(height: 16),
@@ -446,14 +462,16 @@ class _PlansAndSubscriptionScreenState
                             _OwnedBusinessesCard(
                               owned: owned,
                               isOnline: isOnline,
-                              limit: allocation?.editableLimit ??
+                              limit:
+                                  allocation?.editableLimit ??
                                   sub.editableBusinessLimit,
                               maxWidth: width,
                               onManage: () => showBusinessAllocationSheet(
                                 context,
                                 mode: BusinessAllocationMode.manage,
                                 businesses: owned,
-                                maxAllowed: allocation?.editableLimit ??
+                                maxAllowed:
+                                    allocation?.editableLimit ??
                                     sub.editableBusinessLimit,
                               ),
                             ),
@@ -487,10 +505,7 @@ class _PlansAndSubscriptionScreenState
                           ],
 
                           // 5. Compare Plans Matrix (11 Rows)
-                          _ComparePlansSection(
-                            width: width,
-                            rows: compareRows,
-                          ),
+                          _ComparePlansSection(width: width, rows: compareRows),
                           const SizedBox(height: 20),
 
                           // 6. Subscription & Payment History
@@ -635,10 +650,8 @@ class _CurrentSubscriptionCard extends StatelessWidget {
     final (statusLabel, statusVariant) = switch (statusUpper) {
       'TRIALING' => (l10n.plansStatusTrialing, AfabBadgeVariant.primary),
       'PAST_DUE' => (l10n.plansStatusPastDue, AfabBadgeVariant.danger),
-      'CANCELED' || 'EXPIRED' => (
-          l10n.plansStatusCanceled,
-          AfabBadgeVariant.neutral,
-        ),
+      'CANCELED' ||
+      'EXPIRED' => (l10n.plansStatusCanceled, AfabBadgeVariant.neutral),
       _ => (l10n.plansStatusActive, AfabBadgeVariant.success),
     };
 
@@ -652,13 +665,16 @@ class _CurrentSubscriptionCard extends StatelessWidget {
     final queriesLimit = sub.aiQueriesLimit;
     final queriesUsed = sub.aiQueriesUsed;
     final isUnlimited = tokensLimit < 0 || sub.isPro;
-    final tokenRatio =
-        isUnlimited || tokensLimit <= 0 ? 0.1 : (tokensUsed / tokensLimit).clamp(0.0, 1.0);
+    final tokenRatio = isUnlimited || tokensLimit <= 0
+        ? 0.1
+        : (tokensUsed / tokensLimit).clamp(0.0, 1.0);
     final meterColor = tokenRatio >= 0.90
         ? colors.danger
         : (tokenRatio >= 0.75 ? colors.warning : colors.primary);
     final tokenLimitLabel = isUnlimited ? '∞' : '$tokensLimit';
-    final queryLimitLabel = queriesLimit < 0 || sub.isPro ? '∞' : '$queriesLimit';
+    final queryLimitLabel = queriesLimit < 0 || sub.isPro
+        ? '∞'
+        : '$queriesLimit';
 
     return AfabCard(
       padding: const EdgeInsets.all(16),
@@ -732,11 +748,12 @@ class _CurrentSubscriptionCard extends StatelessWidget {
             Text(
               l10n.plansTrialCountdown(sub.trialDaysRemaining!, endDateStr),
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: colors.primary,
-                    fontWeight: FontWeight.w600,
-                  ),
+                color: colors.primary,
+                fontWeight: FontWeight.w600,
+              ),
             ),
-          ] else if (endDateStr.isNotEmpty && sub.hasActivePaidSubscription) ...[
+          ] else if (endDateStr.isNotEmpty &&
+              sub.hasActivePaidSubscription) ...[
             const SizedBox(height: 10),
             Text(
               sub.hasPendingChange
@@ -762,8 +779,7 @@ class _CurrentSubscriptionCard extends StatelessWidget {
                     variant: AfabButtonVariant.premium,
                     compact: true,
                     isLoading: ui.submittingAction == 'pro',
-                    onPressed:
-                        (!isOnline || ui.isBusy) ? null : onUpgradeToPro,
+                    onPressed: (!isOnline || ui.isBusy) ? null : onUpgradeToPro,
                   ),
                   AfabButton(
                     label: ui.showPlanCardsOverride
@@ -841,8 +857,8 @@ class _CurrentSubscriptionCard extends StatelessWidget {
                           queryLimitLabel,
                         ),
                         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                              fontFeatures: const [FontFeature.tabularFigures()],
-                            ),
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
                       ),
                     ),
                   ],
@@ -885,14 +901,14 @@ class _CurrentSubscriptionCard extends StatelessWidget {
                           l10n.plansPendingChangeDesc(
                             endDateStr.isEmpty ? 'period end' : endDateStr,
                           ),
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                color: colors.textPrimary,
-                              ),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: colors.textPrimary),
                         ),
                       ),
                     ],
                   ),
-                  if (owned.length > (allocation?.pendingEditableLimit ?? 1)) ...[
+                  if (owned.length >
+                      (allocation?.pendingEditableLimit ?? 1)) ...[
                     const SizedBox(height: 8),
                     AfabButton(
                       label: l10n.plansConfigureFutureBusinesses,
@@ -916,9 +932,7 @@ class _CurrentSubscriptionCard extends StatelessWidget {
               decoration: BoxDecoration(
                 color: colors.dangerBg,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: colors.danger.withValues(alpha: 0.4),
-                ),
+                border: Border.all(color: colors.danger.withValues(alpha: 0.4)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -936,9 +950,8 @@ class _CurrentSubscriptionCard extends StatelessWidget {
                           l10n.plansGracePeriodTitle(
                             sub.gracePeriodHoursRemaining ?? 72,
                           ),
-                          style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                                color: colors.danger,
-                              ),
+                          style: Theme.of(context).textTheme.labelLarge
+                              ?.copyWith(color: colors.danger),
                         ),
                       ),
                     ],
@@ -1057,8 +1070,9 @@ class _OwnedBusinessesCard extends StatelessWidget {
                                     biz.name,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style:
-                                        Theme.of(context).textTheme.labelLarge,
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.labelLarge,
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
@@ -1070,8 +1084,9 @@ class _OwnedBusinessesCard extends StatelessWidget {
                                     ].join(' · '),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style:
-                                        Theme.of(context).textTheme.bodySmall,
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.bodySmall,
                                   ),
                                 ],
                               ),
@@ -1162,9 +1177,7 @@ class _BillingToggleAndTrial extends StatelessWidget {
             decoration: BoxDecoration(
               color: colors.primary.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(
-                color: colors.primary.withValues(alpha: 0.25),
-              ),
+              border: Border.all(color: colors.primary.withValues(alpha: 0.25)),
             ),
             child: Row(
               children: [
@@ -1297,8 +1310,9 @@ class _PlanTierCard extends StatelessWidget {
       ctaLabel = tier.slug == 'plus' && sub.isPlusTrialEligible
           ? l10n.plansStartTrialBtn
           : l10n.plansUpgradeToBtn(tier.name);
-      variant =
-          tier.highlighted ? AfabButtonVariant.premium : AfabButtonVariant.primary;
+      variant = tier.highlighted
+          ? AfabButtonVariant.premium
+          : AfabButtonVariant.primary;
     } else {
       ctaLabel = l10n.plansDowngradeToBtn(tier.name);
       variant = AfabButtonVariant.secondary;
@@ -1306,19 +1320,14 @@ class _PlanTierCard extends StatelessWidget {
 
     final borderColor = tier.highlighted
         ? colors.primary
-        : (tier.isVip
-            ? colors.warning.withValues(alpha: 0.5)
-            : colors.border);
+        : (tier.isVip ? colors.warning.withValues(alpha: 0.5) : colors.border);
 
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: colors.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: borderColor,
-          width: tier.highlighted ? 2 : 1,
-        ),
+        border: Border.all(color: borderColor, width: tier.highlighted ? 2 : 1),
         boxShadow: tier.highlighted
             ? [
                 BoxShadow(
@@ -1353,14 +1362,17 @@ class _PlanTierCard extends StatelessWidget {
                       tier.isVip
                           ? LucideIcons.crown
                           : (tier.highlighted
-                              ? LucideIcons.sparkles
-                              : LucideIcons.layers),
+                                ? LucideIcons.sparkles
+                                : LucideIcons.layers),
                       size: 18,
                       color: tier.isVip ? colors.warning : colors.primary,
                     ),
                   ),
                   const SizedBox(width: 10),
-                  Text(tier.name, style: Theme.of(context).textTheme.titleLarge),
+                  Text(
+                    tier.name,
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
                 ],
               ),
               if (tier.highlighted)
@@ -1383,9 +1395,9 @@ class _PlanTierCard extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             tier.subtitle,
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: colors.textMuted,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.labelMedium?.copyWith(color: colors.textMuted),
           ),
           const SizedBox(height: 12),
           Directionality(
@@ -1452,10 +1464,10 @@ class _PlanTierCard extends StatelessWidget {
                     child: Text(
                       feat.label,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: feat.included
-                                ? colors.textPrimary
-                                : colors.textMuted,
-                          ),
+                        color: feat.included
+                            ? colors.textPrimary
+                            : colors.textMuted,
+                      ),
                     ),
                   ),
                   if (feat.tooltip != null)
@@ -1483,10 +1495,7 @@ class _PlanTierCard extends StatelessWidget {
 }
 
 class _ComparePlansSection extends StatelessWidget {
-  const _ComparePlansSection({
-    required this.width,
-    required this.rows,
-  });
+  const _ComparePlansSection({required this.width, required this.rows});
 
   final double width;
   final List<PlanComparisonRow> rows;
@@ -1537,7 +1546,8 @@ class _ComparePlansSection extends StatelessWidget {
                         ),
                         child: Text(
                           row.feature,
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
                                 fontWeight: FontWeight.w600,
                                 color: colors.textPrimary,
                               ),
@@ -1592,7 +1602,8 @@ class _ComparePlansSection extends StatelessWidget {
                       ],
                     ),
                   ),
-                  if (i < rows.length - 1) Divider(height: 1, color: colors.border),
+                  if (i < rows.length - 1)
+                    Divider(height: 1, color: colors.border),
                 ],
               ],
             ),
@@ -1601,7 +1612,11 @@ class _ComparePlansSection extends StatelessWidget {
     );
   }
 
-  Widget _hdrCell(BuildContext context, String label, {bool highlight = false}) {
+  Widget _hdrCell(
+    BuildContext context,
+    String label, {
+    bool highlight = false,
+  }) {
     final colors = context.afabColors;
     return Container(
       color: highlight ? colors.primary.withValues(alpha: 0.08) : null,
@@ -1609,22 +1624,26 @@ class _ComparePlansSection extends StatelessWidget {
       child: Text(
         label,
         style: Theme.of(context).textTheme.labelLarge?.copyWith(
-              color: highlight ? colors.primary : colors.textPrimary,
-            ),
+          color: highlight ? colors.primary : colors.textPrimary,
+        ),
       ),
     );
   }
 
-  Widget _valCell(BuildContext context, String value, {bool highlight = false}) {
+  Widget _valCell(
+    BuildContext context,
+    String value, {
+    bool highlight = false,
+  }) {
     final colors = context.afabColors;
     return Container(
       color: highlight ? colors.primary.withValues(alpha: 0.04) : null,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       child: Text(
         value,
-        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: colors.textPrimary,
-            ),
+        style: Theme.of(
+          context,
+        ).textTheme.bodySmall?.copyWith(color: colors.textPrimary),
       ),
     );
   }
@@ -1652,7 +1671,9 @@ class _MiniTierVal extends StatelessWidget {
             : colors.surfaceInset,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
-          color: highlight ? colors.primary.withValues(alpha: 0.3) : colors.border,
+          color: highlight
+              ? colors.primary.withValues(alpha: 0.3)
+              : colors.border,
         ),
       ),
       child: Column(
@@ -1661,16 +1682,16 @@ class _MiniTierVal extends StatelessWidget {
           Text(
             tier,
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: highlight ? colors.primary : colors.textMuted,
-                  fontWeight: FontWeight.w700,
-                ),
+              color: highlight ? colors.primary : colors.textMuted,
+              fontWeight: FontWeight.w700,
+            ),
           ),
           const SizedBox(height: 2),
           Text(
             value,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: colors.textPrimary,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(color: colors.textPrimary),
           ),
         ],
       ),
@@ -1714,13 +1735,7 @@ class _HistorySection extends StatelessWidget {
       );
     }
 
-    return Column(
-      children: [
-        payCard,
-        const SizedBox(height: 14),
-        subCard,
-      ],
-    );
+    return Column(children: [payCard, const SizedBox(height: 14), subCard]);
   }
 }
 
@@ -1783,8 +1798,8 @@ class _PaymentHistoryCard extends StatelessWidget {
                                 variant: items[i].status == 'PAID'
                                     ? AfabBadgeVariant.success
                                     : (items[i].status == 'FAILED'
-                                        ? AfabBadgeVariant.danger
-                                        : AfabBadgeVariant.neutral),
+                                          ? AfabBadgeVariant.danger
+                                          : AfabBadgeVariant.neutral),
                               ),
                             ],
                           ),
@@ -1802,9 +1817,7 @@ class _PaymentHistoryCard extends StatelessWidget {
                               items[i].failureReason!.isNotEmpty)
                             Text(
                               items[i].failureReason!,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .bodySmall
+                              style: Theme.of(context).textTheme.bodySmall
                                   ?.copyWith(color: colors.danger),
                             ),
                         ],
@@ -1821,7 +1834,8 @@ class _PaymentHistoryCard extends StatelessWidget {
                   ],
                 ),
               ),
-              if (i < items.length - 1) Divider(height: 1, color: colors.border),
+              if (i < items.length - 1)
+                Divider(height: 1, color: colors.border),
             ],
         ],
       ),
@@ -1830,10 +1844,7 @@ class _PaymentHistoryCard extends StatelessWidget {
 }
 
 class _SubscriptionHistoryCard extends StatelessWidget {
-  const _SubscriptionHistoryCard({
-    required this.items,
-    required this.locale,
-  });
+  const _SubscriptionHistoryCard({required this.items, required this.locale});
 
   final List<SubscriptionHistoryItemDto> items;
   final String locale;
@@ -1895,7 +1906,8 @@ class _SubscriptionHistoryCard extends StatelessWidget {
                   ],
                 ),
               ),
-              if (i < items.length - 1) Divider(height: 1, color: colors.border),
+              if (i < items.length - 1)
+                Divider(height: 1, color: colors.border),
             ],
         ],
       ),

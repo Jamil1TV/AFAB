@@ -75,8 +75,8 @@ class ReportsFilterNotifier extends Notifier<ReportsFilterState> {
 
 final reportsFilterProvider =
     NotifierProvider<ReportsFilterNotifier, ReportsFilterState>(
-  ReportsFilterNotifier.new,
-);
+      ReportsFilterNotifier.new,
+    );
 
 sealed class ReportFetchResult<T> {
   const ReportFetchResult();
@@ -94,78 +94,84 @@ final class ReportPlanGated<T> extends ReportFetchResult<T> {
 
 final pnlReportProvider =
     FutureProvider<ReportFetchResult<ProfitAndLossReportDto>>((ref) async {
-  final session = ref.watch(authNotifierProvider);
-  if (!session.isAuthenticated ||
-      session.needsEmailVerification ||
-      session.needsOnboarding) {
-    throw StateError('Unauthenticated');
-  }
-  ref.watch(activeBusinessIdProvider);
-  final filter = ref.watch(reportsFilterProvider);
-  final cancelToken = CancelToken();
-  ref.onDispose(cancelToken.cancel);
+      final session = ref.watch(authNotifierProvider);
+      if (!session.isAuthenticated ||
+          session.needsEmailVerification ||
+          session.needsOnboarding) {
+        throw StateError('Unauthenticated');
+      }
+      ref.watch(activeBusinessIdProvider);
+      final filter = ref.watch(reportsFilterProvider);
+      final cancelToken = CancelToken();
+      ref.onDispose(cancelToken.cancel);
 
-  try {
-    final data = await ref.read(reportsRepositoryProvider).getProfitAndLoss(
-          period: filter.period,
-          startDate: filter.customStart,
-          endDate: filter.customEnd,
-          cancelToken: cancelToken,
-        );
-    return ReportLoaded(data);
-  } on PlanLimitReachedFailure catch (e) {
-    return ReportPlanGated(e);
-  }
-});
+      try {
+        final data = await ref
+            .read(reportsRepositoryProvider)
+            .getProfitAndLoss(
+              period: filter.period,
+              startDate: filter.customStart,
+              endDate: filter.customEnd,
+              cancelToken: cancelToken,
+            );
+        return ReportLoaded(data);
+      } on PlanLimitReachedFailure catch (e) {
+        return ReportPlanGated(e);
+      }
+    });
 
 final cashFlowReportProvider =
     FutureProvider<ReportFetchResult<CashFlowReportDto>>((ref) async {
-  final session = ref.watch(authNotifierProvider);
-  if (!session.isAuthenticated ||
-      session.needsEmailVerification ||
-      session.needsOnboarding) {
-    throw StateError('Unauthenticated');
-  }
-  ref.watch(activeBusinessIdProvider);
-  final filter = ref.watch(reportsFilterProvider);
-  final cancelToken = CancelToken();
-  ref.onDispose(cancelToken.cancel);
+      final session = ref.watch(authNotifierProvider);
+      if (!session.isAuthenticated ||
+          session.needsEmailVerification ||
+          session.needsOnboarding) {
+        throw StateError('Unauthenticated');
+      }
+      ref.watch(activeBusinessIdProvider);
+      final filter = ref.watch(reportsFilterProvider);
+      final cancelToken = CancelToken();
+      ref.onDispose(cancelToken.cancel);
 
-  try {
-    final data = await ref.read(reportsRepositoryProvider).getCashFlow(
-          period: filter.period,
-          startDate: filter.customStart,
-          endDate: filter.customEnd,
-          cancelToken: cancelToken,
-        );
-    return ReportLoaded(data);
-  } on PlanLimitReachedFailure catch (e) {
-    return ReportPlanGated(e);
-  }
-});
+      try {
+        final data = await ref
+            .read(reportsRepositoryProvider)
+            .getCashFlow(
+              period: filter.period,
+              startDate: filter.customStart,
+              endDate: filter.customEnd,
+              cancelToken: cancelToken,
+            );
+        return ReportLoaded(data);
+      } on PlanLimitReachedFailure catch (e) {
+        return ReportPlanGated(e);
+      }
+    });
 
 final comparisonReportProvider =
     FutureProvider<ReportFetchResult<ComparisonReportDto>>((ref) async {
-  final session = ref.watch(authNotifierProvider);
-  if (!session.isAuthenticated ||
-      session.needsEmailVerification ||
-      session.needsOnboarding) {
-    throw StateError('Unauthenticated');
-  }
-  ref.watch(activeBusinessIdProvider);
-  final filter = ref.watch(reportsFilterProvider);
-  final primary = filter.period == 'custom' ? 'this_month' : filter.period;
-  final cancelToken = CancelToken();
-  ref.onDispose(cancelToken.cancel);
+      final session = ref.watch(authNotifierProvider);
+      if (!session.isAuthenticated ||
+          session.needsEmailVerification ||
+          session.needsOnboarding) {
+        throw StateError('Unauthenticated');
+      }
+      ref.watch(activeBusinessIdProvider);
+      final filter = ref.watch(reportsFilterProvider);
+      final primary = filter.period == 'custom' ? 'this_month' : filter.period;
+      final cancelToken = CancelToken();
+      ref.onDispose(cancelToken.cancel);
 
-  try {
-    final data = await ref.read(reportsRepositoryProvider).getComparison(
-          primaryPeriod: primary,
-          comparisonPeriod: filter.comparisonPeriod,
-          cancelToken: cancelToken,
-        );
-    return ReportLoaded(data);
-  } on PlanLimitReachedFailure catch (e) {
-    return ReportPlanGated(e);
-  }
-});
+      try {
+        final data = await ref
+            .read(reportsRepositoryProvider)
+            .getComparison(
+              primaryPeriod: primary,
+              comparisonPeriod: filter.comparisonPeriod,
+              cancelToken: cancelToken,
+            );
+        return ReportLoaded(data);
+      } on PlanLimitReachedFailure catch (e) {
+        return ReportPlanGated(e);
+      }
+    });

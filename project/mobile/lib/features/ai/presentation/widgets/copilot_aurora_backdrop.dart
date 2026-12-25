@@ -2,7 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:afab_mobile/core/theme/afab_colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
 
 /// Atmospheric Gemini-style multi-layered fog backdrop behind the AI Copilot canvas.
@@ -253,12 +253,12 @@ class _AuroraFogPainter extends CustomPainter {
     required this.canvasBackground,
     this.onPaint,
   }) : super(
-          repaint: Listenable.merge([
-            phaseListenable,
-            activeAnimation,
-            modeAnimation,
-          ]),
-        );
+         repaint: Listenable.merge([
+           phaseListenable,
+           activeAnimation,
+           modeAnimation,
+         ]),
+       );
 
   final ValueNotifier<double> phaseListenable;
   final Animation<double> activeAnimation;
@@ -285,10 +285,7 @@ class _AuroraFogPainter extends CustomPainter {
     final topMode = modeAnimation.value.clamp(0.0, 1.0);
     final theta = phase * math.pi * 2.0;
 
-    final palette = CopilotAuroraBackdrop.samplePalette(
-      phase,
-      isDark: isDark,
-    );
+    final palette = CopilotAuroraBackdrop.samplePalette(phase, isDark: isDark);
 
     final primaryAlpha = isDark
         ? _lerp(0.40, 0.56, math.max(active, topMode * 0.55))
@@ -303,11 +300,26 @@ class _AuroraFogPainter extends CustomPainter {
     // When topMode == 0 (Welcome screen), fog rises softly from bottom (0.78..0.94h).
     // When topMode == 1 (Active/thinking), fog drifts near the top edge (0.04..0.22h).
     final primaryY =
-        size.height * _lerp(0.88 + 0.05 * math.cos(theta), 0.10 + 0.06 * math.cos(theta * 2.0), topMode);
+        size.height *
+        _lerp(
+          0.88 + 0.05 * math.cos(theta),
+          0.10 + 0.06 * math.cos(theta * 2.0),
+          topMode,
+        );
     final secondaryY =
-        size.height * _lerp(0.76 + 0.07 * math.sin(theta * 2.0 + 1.1), 0.18 + 0.08 * math.sin(theta * 2.0 + 1.3), topMode);
+        size.height *
+        _lerp(
+          0.76 + 0.07 * math.sin(theta * 2.0 + 1.1),
+          0.18 + 0.08 * math.sin(theta * 2.0 + 1.3),
+          topMode,
+        );
     final accentY =
-        size.height * _lerp(0.95 + 0.04 * math.sin(theta + 0.5), 0.03 + 0.05 * math.sin(theta * 3.0), topMode);
+        size.height *
+        _lerp(
+          0.95 + 0.04 * math.sin(theta + 0.5),
+          0.03 + 0.05 * math.sin(theta * 3.0),
+          topMode,
+        );
 
     // Restrict fill rect to the settled half-screen band when fully in Welcome
     // or Active mode to eliminate full-screen overdraw; span full canvas only mid-transition.
@@ -365,14 +377,11 @@ class _AuroraFogPainter extends CustomPainter {
     // against background stays seamless with zero edges or bands.
     final fadeStartY = topMode > 0.5 ? size.height * 0.48 : size.height * 0.52;
     final fadeEndY = topMode > 0.5 ? size.height * 0.84 : size.height * 0.16;
-    _fadePaint.shader = ui.Gradient.linear(
-      Offset(0, fadeStartY),
-      Offset(0, fadeEndY),
-      [
-        canvasBackground.withValues(alpha: 0.0),
-        canvasBackground.withValues(alpha: isDark ? 0.55 : 0.45),
-      ],
-    );
+    _fadePaint.shader =
+        ui.Gradient.linear(Offset(0, fadeStartY), Offset(0, fadeEndY), [
+          canvasBackground.withValues(alpha: 0.0),
+          canvasBackground.withValues(alpha: isDark ? 0.55 : 0.45),
+        ]);
     canvas.drawRect(bandRect, _fadePaint);
   }
 

@@ -33,8 +33,9 @@ class SettingsRepository {
 
   Future<AccountDeletionPreflightDto> getDeletionPreflight() async {
     try {
-      final res =
-          await _dio.get<Map<String, dynamic>>('/user/me/deletion-preflight');
+      final res = await _dio.get<Map<String, dynamic>>(
+        '/user/me/deletion-preflight',
+      );
       return AccountDeletionPreflightDto.fromJson(res.data ?? const {});
     } on DioException catch (e) {
       throw ErrorMapper.fromDio(e);
@@ -43,10 +44,7 @@ class SettingsRepository {
 
   Future<void> deleteMyAccount(String confirmation) async {
     try {
-      await _dio.delete<void>(
-        '/user/me',
-        data: {'confirmation': confirmation},
-      );
+      await _dio.delete<void>('/user/me', data: {'confirmation': confirmation});
     } on DioException catch (e) {
       throw ErrorMapper.fromDio(e);
     }
@@ -59,10 +57,7 @@ class SettingsRepository {
     try {
       await _dio.post<void>(
         '/auth/change-password',
-        data: {
-          'currentPassword': currentPassword,
-          'newPassword': newPassword,
-        },
+        data: {'currentPassword': currentPassword, 'newPassword': newPassword},
       );
     } on DioException catch (e) {
       throw ErrorMapper.fromDio(e);
@@ -86,11 +81,7 @@ class SettingsRepository {
     try {
       await _dio.post<void>(
         '/user/2fa/enable',
-        data: {
-          'secret': secret,
-          'code': code,
-          'backupCodes': backupCodes,
-        },
+        data: {'secret': secret, 'code': code, 'backupCodes': backupCodes},
       );
     } on DioException catch (e) {
       throw ErrorMapper.fromDio(e);
@@ -99,10 +90,7 @@ class SettingsRepository {
 
   Future<void> disableTwoFactor({required String password}) async {
     try {
-      await _dio.post<void>(
-        '/user/2fa/disable',
-        data: {'password': password},
-      );
+      await _dio.post<void>('/user/2fa/disable', data: {'password': password});
     } on DioException catch (e) {
       throw ErrorMapper.fromDio(e);
     }

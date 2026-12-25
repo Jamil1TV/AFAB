@@ -37,10 +37,7 @@ final class SseToolStartEvent extends SseEvent {
 }
 
 final class SseToolDoneEvent extends SseEvent {
-  const SseToolDoneEvent({
-    required this.tool,
-    required this.evidenceCount,
-  });
+  const SseToolDoneEvent({required this.tool, required this.evidenceCount});
 
   final String tool;
   final int evidenceCount;
@@ -114,7 +111,10 @@ class SseFrameParser {
   List<SseEvent> close() {
     final events = <SseEvent>[];
     if (_byteBuffer.isNotEmpty) {
-      final leftover = utf8.decode(_byteBuffer.takeBytes(), allowMalformed: true);
+      final leftover = utf8.decode(
+        _byteBuffer.takeBytes(),
+        allowMalformed: true,
+      );
       events.addAll(addText(leftover));
     }
     final remaining = _textBuffer.trim();
@@ -142,10 +142,10 @@ class SseFrameParser {
           final expectedLen = (b & 0xE0) == 0xC0
               ? 2
               : (b & 0xF0) == 0xE0
-                  ? 3
-                  : (b & 0xF8) == 0xF0
-                      ? 4
-                      : 1;
+              ? 3
+              : (b & 0xF8) == 0xF0
+              ? 4
+              : 1;
           final available = back + 1;
           if (available < expectedLen) {
             end = end - available;

@@ -7,7 +7,7 @@ import 'package:afab_mobile/features/auth/presentation/widgets/auth_scaffold.dar
 import 'package:afab_mobile/shared/widgets/afab_button.dart';
 import 'package:afab_mobile/shared/widgets/afab_card.dart';
 import 'package:afab_mobile/shared/widgets/afab_text_field.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -91,10 +91,9 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
             Text(
               l10n.authResetEmailSentSubtitle(_emailCtrl.text.trim()),
               textAlign: TextAlign.center,
-              style: Theme.of(context)
-                  .textTheme
-                  .bodyMedium
-                  ?.copyWith(color: colors.textMuted),
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: colors.textMuted),
             ),
             const SizedBox(height: 22),
             AfabButton(
@@ -128,10 +127,9 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
             const SizedBox(height: 6),
             Text(
               l10n.authForgotPasswordSubtitle,
-              style: Theme.of(context)
-                  .textTheme
-                  .bodyMedium
-                  ?.copyWith(color: colors.textMuted),
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: colors.textMuted),
             ),
             const SizedBox(height: 20),
             if (_errorBanner != null) ...[
@@ -140,9 +138,9 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                 child: Text(
                   _errorBanner!,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: colors.danger,
-                        fontWeight: FontWeight.w600,
-                      ),
+                    color: colors.danger,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
               const SizedBox(height: 16),
@@ -158,7 +156,9 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
               validator: (v) {
                 final val = (v ?? '').trim();
                 if (val.isEmpty) return l10n.authEmailRequired;
-                if (!AppValidators.isValidEmail(val)) return l10n.authEmailInvalid;
+                if (!AppValidators.isValidEmail(val)) {
+                  return l10n.authEmailInvalid;
+                }
                 return null;
               },
               onFieldSubmitted: (_) => _submit(),

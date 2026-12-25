@@ -55,10 +55,7 @@ class ExpenseRecurringItemDto {
 
 @immutable
 class DailyOverviewPointDto {
-  const DailyOverviewPointDto({
-    required this.date,
-    required this.amount,
-  });
+  const DailyOverviewPointDto({required this.date, required this.amount});
 
   final String date;
   final double amount;
@@ -107,8 +104,9 @@ class ExpenseSummaryDto {
       totalExpenses: MoneyFormatter.parseDecimal(json['totalExpenses']),
       avgPerDay: MoneyFormatter.parseDecimal(json['avgPerDay']),
       highestExpenseTitle: (json['highestExpenseTitle'] ?? '-').toString(),
-      highestExpenseAmount:
-          MoneyFormatter.parseDecimal(json['highestExpenseAmount']),
+      highestExpenseAmount: MoneyFormatter.parseDecimal(
+        json['highestExpenseAmount'],
+      ),
       categoryCount: (json['categoryCount'] as num?)?.toInt() ?? 0,
       recurringTotal: MoneyFormatter.parseDecimal(json['recurringTotal']),
       recurringPercentage:

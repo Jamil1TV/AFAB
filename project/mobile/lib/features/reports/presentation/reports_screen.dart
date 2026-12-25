@@ -24,7 +24,7 @@ import 'package:afab_mobile/shared/widgets/analytics_charts.dart';
 import 'package:afab_mobile/shared/widgets/money_text.dart';
 import 'package:decimal/decimal.dart';
 import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat;
@@ -46,11 +46,13 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
 
   Future<void> _pickCustomDateRange() async {
     final filter = ref.read(reportsFilterProvider);
-    final initialStart = (filter.customStart != null
+    final initialStart =
+        (filter.customStart != null
             ? DateTime.tryParse(filter.customStart!)
             : null) ??
         DateTime.now().subtract(const Duration(days: 30));
-    final initialEnd = (filter.customEnd != null
+    final initialEnd =
+        (filter.customEnd != null
             ? DateTime.tryParse(filter.customEnd!)
             : null) ??
         DateTime.now();
@@ -63,10 +65,9 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     );
     if (picked != null && mounted) {
       final fmt = DateFormat('yyyy-MM-dd', 'en_US');
-      ref.read(reportsFilterProvider.notifier).setCustomRange(
-            fmt.format(picked.start),
-            fmt.format(picked.end),
-          );
+      ref
+          .read(reportsFilterProvider.notifier)
+          .setCustomRange(fmt.format(picked.start), fmt.format(picked.end));
     }
   }
 
@@ -128,10 +129,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       if (mounted) AfabToast.showError(context, e.message);
     } catch (e) {
       if (mounted) {
-        AfabToast.showError(
-          context,
-          '${context.l10n.errorGenericTitle}: $e',
-        );
+        AfabToast.showError(context, '${context.l10n.errorGenericTitle}: $e');
       }
     } finally {
       if (mounted) {
@@ -190,7 +188,8 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         ? ref.watch(comparisonReportProvider)
         : null;
 
-    final isPlanGated = (pnlAsync?.value is ReportPlanGated) ||
+    final isPlanGated =
+        (pnlAsync?.value is ReportPlanGated) ||
         (cfAsync?.value is ReportPlanGated) ||
         (compAsync?.value is ReportPlanGated);
 
@@ -204,8 +203,8 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         ('custom', l10n.reportsPeriodCustom),
     ];
 
-    final effectivePeriod = filter.tab == ReportsTab.comparison &&
-            filter.period == 'custom'
+    final effectivePeriod =
+        filter.tab == ReportsTab.comparison && filter.period == 'custom'
         ? 'this_month'
         : filter.period;
 
@@ -217,7 +216,9 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
           final pnlKpiCols = width >= 1024
               ? 4
               : AfabBreakpoints.kpiColumnsForWidth(width);
-          final cfKpiCols = width >= 900 ? 3 : AfabBreakpoints.kpiColumnsForWidth(width);
+          final cfKpiCols = width >= 900
+              ? 3
+              : AfabBreakpoints.kpiColumnsForWidth(width);
 
           return RefreshIndicator(
             onRefresh: () async {
@@ -413,7 +414,8 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                                 limit: 0,
                                 used: 0,
                                 upgradeTo: 'pro',
-                                message: 'Pro plan required for custom date ranges.',
+                                message:
+                                    'Pro plan required for custom date ranges.',
                               ),
                             );
                             return;
@@ -474,10 +476,9 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                   const SizedBox(height: 6),
                   Text(
                     l10n.reportsIdenticalPeriodsHint,
-                    style: Theme.of(context)
-                        .textTheme
-                        .bodySmall
-                        ?.copyWith(color: colors.warning),
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodySmall?.copyWith(color: colors.warning),
                   ),
                 ],
                 const SizedBox(height: 16),
@@ -579,7 +580,9 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
   }) {
     final l10n = context.l10n;
     final colors = context.afabColors;
-    final curr = report.currency.isNotEmpty ? report.currency : fallbackCurrency;
+    final curr = report.currency.isNotEmpty
+        ? report.currency
+        : fallbackCurrency;
     final marginPositive = report.profitMarginPct >= 0;
 
     final revCard = _CategoryShareListCard(
@@ -672,7 +675,9 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
   }) {
     final l10n = context.l10n;
     final colors = context.afabColors;
-    final curr = report.currency.isNotEmpty ? report.currency : fallbackCurrency;
+    final curr = report.currency.isNotEmpty
+        ? report.currency
+        : fallbackCurrency;
     final trend = report.monthlyTrend;
     final hasAnyFlow = trend.any(
       (m) => m.inflow > Decimal.zero || m.outflow > Decimal.zero,
@@ -680,7 +685,10 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
 
     var maxY = 100.0;
     for (final m in trend) {
-      maxY = math.max(maxY, math.max(m.inflow.toDouble(), m.outflow.toDouble()));
+      maxY = math.max(
+        maxY,
+        math.max(m.inflow.toDouble(), m.outflow.toDouble()),
+      );
     }
 
     return Column(
@@ -799,8 +807,9 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                                   padding: const EdgeInsets.only(top: 6),
                                   child: Text(
                                     short,
-                                    style:
-                                        Theme.of(context).textTheme.labelSmall,
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.labelSmall,
                                   ),
                                 );
                               },
@@ -851,7 +860,9 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
   }) {
     final l10n = context.l10n;
     final colors = context.afabColors;
-    final curr = report.currency.isNotEmpty ? report.currency : fallbackCurrency;
+    final curr = report.currency.isNotEmpty
+        ? report.currency
+        : fallbackCurrency;
 
     return AfabCard(
       child: Column(
@@ -996,9 +1007,9 @@ class _MarginKpiCard extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: colors.textMuted,
-                  fontWeight: FontWeight.w600,
-                ),
+              color: colors.textMuted,
+              fontWeight: FontWeight.w600,
+            ),
           ),
           const SizedBox(height: 6),
           Directionality(
@@ -1006,9 +1017,9 @@ class _MarginKpiCard extends StatelessWidget {
             child: Text(
               '${marginPct.toStringAsFixed(1)}%',
               style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: tint,
-                  ),
+                fontWeight: FontWeight.w700,
+                color: tint,
+              ),
             ),
           ),
           const SizedBox(height: 8),
@@ -1062,10 +1073,9 @@ class _CategoryShareListCard extends StatelessWidget {
               MoneyText(
                 amount: total,
                 currency: currency,
-                style: Theme.of(context)
-                    .textTheme
-                    .titleSmall
-                    ?.copyWith(fontWeight: FontWeight.w700),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
               ),
             ],
           ),
@@ -1165,10 +1175,9 @@ class _ComparisonVarianceTile extends StatelessWidget {
             child: MoneyText(
               amount: primaryAmount,
               currency: currency,
-              style: Theme.of(context)
-                  .textTheme
-                  .titleLarge
-                  ?.copyWith(fontWeight: FontWeight.w800),
+              style: Theme.of(
+                context,
+              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
             ),
           ),
           const SizedBox(height: 8),

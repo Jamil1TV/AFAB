@@ -4,7 +4,7 @@ import 'package:afab_mobile/shared/widgets/afab_button.dart';
 import 'package:afab_mobile/shared/widgets/afab_card.dart';
 import 'package:afab_mobile/shared/widgets/afab_status_badge.dart';
 import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'studio_canvas_widget.dart';
@@ -89,17 +89,21 @@ class _StudioPaletteSheetState extends State<_StudioPaletteSheet> {
               children: [
                 ChoiceChip(
                   selected: !_showTemplates,
-                  label: Text(isAr
-                      ? 'العقد (${widget.catalog.nodes.length})'
-                      : 'Nodes (${widget.catalog.nodes.length})'),
+                  label: Text(
+                    isAr
+                        ? 'العقد (${widget.catalog.nodes.length})'
+                        : 'Nodes (${widget.catalog.nodes.length})',
+                  ),
                   onSelected: (_) => setState(() => _showTemplates = false),
                 ),
                 const SizedBox(width: 8),
                 ChoiceChip(
                   selected: _showTemplates,
-                  label: Text(isAr
-                      ? 'القوالب (${widget.catalog.templates.length})'
-                      : 'Templates (${widget.catalog.templates.length})'),
+                  label: Text(
+                    isAr
+                        ? 'القوالب (${widget.catalog.templates.length})'
+                        : 'Templates (${widget.catalog.templates.length})',
+                  ),
                   onSelected: (_) => setState(() => _showTemplates = true),
                 ),
                 const Spacer(),
@@ -116,8 +120,9 @@ class _StudioPaletteSheetState extends State<_StudioPaletteSheet> {
                 onChanged: (v) => setState(() => _search = v),
                 decoration: InputDecoration(
                   prefixIcon: const Icon(LucideIcons.search, size: 17),
-                  hintText:
-                      isAr ? 'ابحث عن عقدة مالية...' : 'Search financial nodes...',
+                  hintText: isAr
+                      ? 'ابحث عن عقدة مالية...'
+                      : 'Search financial nodes...',
                   isDense: true,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
@@ -147,20 +152,22 @@ class _StudioPaletteSheetState extends State<_StudioPaletteSheet> {
                                       style: Theme.of(context)
                                           .textTheme
                                           .titleSmall
-                                          ?.copyWith(fontWeight: FontWeight.w700),
+                                          ?.copyWith(
+                                            fontWeight: FontWeight.w700,
+                                          ),
                                     ),
                                   ),
                                   Chip(
                                     visualDensity: VisualDensity.compact,
-                                    label: Text('${tpl.recommendedHorizonMonths}M'),
+                                    label: Text(
+                                      '${tpl.recommendedHorizonMonths}M',
+                                    ),
                                   ),
                                 ],
                               ),
                               Text(
                                 isAr ? tpl.descriptionAr : tpl.descriptionEn,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .bodySmall
+                                style: Theme.of(context).textTheme.bodySmall
                                     ?.copyWith(color: colors.textMuted),
                               ),
                             ],
@@ -183,7 +190,11 @@ class _StudioPaletteSheetState extends State<_StudioPaletteSheet> {
                           leading: CircleAvatar(
                             radius: 14,
                             backgroundColor: accent.withValues(alpha: 0.18),
-                            child: Icon(LucideIcons.plus, size: 14, color: accent),
+                            child: Icon(
+                              LucideIcons.plus,
+                              size: 14,
+                              color: accent,
+                            ),
                           ),
                           title: Text(isAr ? n.titleAr : n.titleEn),
                           subtitle: Text(
@@ -301,7 +312,8 @@ class _NodeInspectorSheetState extends State<_NodeInspectorSheet> {
   Widget build(BuildContext context) {
     final colors = context.afabColors;
     final isAr = widget.isArabic;
-    final params = widget.descriptor?.parameters ?? const <NodeParameterSpecDto>[];
+    final params =
+        widget.descriptor?.parameters ?? const <NodeParameterSpecDto>[];
 
     return DraggableScrollableSheet(
       expand: false,
@@ -318,10 +330,9 @@ class _NodeInspectorSheetState extends State<_NodeInspectorSheet> {
                   isAr
                       ? (widget.descriptor?.titleAr ?? widget.node.type)
                       : (widget.descriptor?.titleEn ?? widget.node.type),
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleMedium
-                      ?.copyWith(fontWeight: FontWeight.w800),
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
               IconButton(
@@ -336,7 +347,9 @@ class _NodeInspectorSheetState extends State<_NodeInspectorSheet> {
             controller: _labelCtrl,
             decoration: InputDecoration(
               labelText: isAr ? 'اسم العقدة' : 'Node Label',
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
               isDense: true,
             ),
             onChanged: widget.onLabelChanged,
@@ -375,10 +388,9 @@ class _NodeInspectorSheetState extends State<_NodeInspectorSheet> {
                 children: [
                   Text(
                     isAr ? 'مخرجات آخر تشغيل' : 'Latest Run Trace',
-                    style: Theme.of(context)
-                        .textTheme
-                        .titleSmall
-                        ?.copyWith(fontWeight: FontWeight.w700),
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                   const SizedBox(height: 4),
                   if (widget.trace!.formulaDescription != null)
@@ -389,7 +401,10 @@ class _NodeInspectorSheetState extends State<_NodeInspectorSheet> {
                   const SizedBox(height: 6),
                   Text(
                     widget.trace!.outputsSummary.toString(),
-                    style: const TextStyle(fontFamily: 'monospace', fontSize: 11),
+                    style: const TextStyle(
+                      fontFamily: 'monospace',
+                      fontSize: 11,
+                    ),
                   ),
                 ],
               ),
@@ -475,7 +490,8 @@ class _NodeInspectorSheetState extends State<_NodeInspectorSheet> {
       );
     }
 
-    final isNumeric = p.dataType == 'NUMBER' ||
+    final isNumeric =
+        p.dataType == 'NUMBER' ||
         p.dataType == 'PERCENTAGE' ||
         p.dataType == 'INTEGER';
 
@@ -558,8 +574,8 @@ Future<void> showStudioResultsSheet({
                   variant: res.verdict == 'DEFICIT_RISK'
                       ? AfabBadgeVariant.danger
                       : res.verdict == 'TIGHT'
-                          ? AfabBadgeVariant.warning
-                          : AfabBadgeVariant.success,
+                      ? AfabBadgeVariant.warning
+                      : AfabBadgeVariant.success,
                 ),
                 const Spacer(),
                 TextButton.icon(
@@ -583,11 +599,13 @@ Future<void> showStudioResultsSheet({
               children: [
                 _ResultTile(
                   label: isArabic ? 'الرصيد النهائي' : 'Ending Cash',
-                  val: '${res.endingScenario.toStringAsFixed(0)} ${run.baseCurrency}',
+                  val:
+                      '${res.endingScenario.toStringAsFixed(0)} ${run.baseCurrency}',
                 ),
                 _ResultTile(
                   label: isArabic ? 'الأثر الصافي' : 'Net Impact',
-                  val: '${res.netScenarioImpact.toStringAsFixed(0)} ${run.baseCurrency}',
+                  val:
+                      '${res.netScenarioImpact.toStringAsFixed(0)} ${run.baseCurrency}',
                 ),
                 _ResultTile(
                   label: isArabic ? 'احتمال العجز' : 'Deficit Prob',
@@ -672,10 +690,9 @@ Future<void> showStudioResultsSheet({
                       isArabic
                           ? 'ملخص Gemma 4 التنفيذي'
                           : 'Gemma 4 Executive Brief',
-                      style: Theme.of(ctx)
-                          .textTheme
-                          .titleSmall
-                          ?.copyWith(fontWeight: FontWeight.w700),
+                      style: Theme.of(ctx).textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                     const SizedBox(height: 6),
                     Text(
@@ -689,10 +706,9 @@ Future<void> showStudioResultsSheet({
             const SizedBox(height: 12),
             Text(
               isArabic ? 'مسار تنفيذ العقد' : 'Per-Node Execution Trace',
-              style: Theme.of(ctx)
-                  .textTheme
-                  .titleSmall
-                  ?.copyWith(fontWeight: FontWeight.w700),
+              style: Theme.of(
+                ctx,
+              ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 6),
             for (final tr in traces)
@@ -763,10 +779,9 @@ class _ResultTile extends StatelessWidget {
             val,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: Theme.of(context)
-                .textTheme
-                .titleSmall
-                ?.copyWith(fontWeight: FontWeight.w700),
+            style: Theme.of(
+              context,
+            ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
           ),
         ],
       ),
@@ -863,10 +878,9 @@ class _AiAssistantSheetState extends State<_AiAssistantSheet> {
                   isAr ? 'مساعد Gemma 4 للاستوديو' : 'Gemma 4 Studio Assistant',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleMedium
-                      ?.copyWith(fontWeight: FontWeight.w800),
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
             ],
@@ -886,7 +900,9 @@ class _AiAssistantSheetState extends State<_AiAssistantSheet> {
           ),
           const SizedBox(height: 8),
           AfabButton(
-            label: isAr ? 'إنشاء مسودة نموذج بالذكاء' : 'Describe-to-Graph Draft',
+            label: isAr
+                ? 'إنشاء مسودة نموذج بالذكاء'
+                : 'Describe-to-Graph Draft',
             isLoading: widget.loading,
             onPressed: () {
               final q = _promptCtrl.text.trim();
@@ -944,7 +960,10 @@ class _AiAssistantSheetState extends State<_AiAssistantSheet> {
                     ],
                   ),
                   const SizedBox(height: 8),
-                  Text(prop.summary, style: Theme.of(context).textTheme.bodyMedium),
+                  Text(
+                    prop.summary,
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
                   if (prop.patches.isNotEmpty) ...[
                     const SizedBox(height: 10),
                     for (final p in prop.patches)
@@ -959,10 +978,10 @@ class _AiAssistantSheetState extends State<_AiAssistantSheet> {
                           p.op == 'ADD_NODE'
                               ? '+ ${p.nodeToAdd?.label ?? p.targetNodeType} (${p.targetNodeId})\n${isAr ? (p.reasonAr ?? p.reasonEn ?? "") : (p.reasonEn ?? "")}'
                               : p.op == 'ADD_EDGE' && p.edgeToAdd != null
-                                  ? '🔗 ${p.edgeToAdd!.sourceNodeId}.${p.edgeToAdd!.sourcePortId} -> ${p.edgeToAdd!.targetNodeId}.${p.edgeToAdd!.targetPortId}\n${isAr ? (p.reasonAr ?? p.reasonEn ?? "") : (p.reasonEn ?? "")}'
-                                  : p.op == 'REMOVE_EDGE'
-                                      ? '✂ ${p.targetNodeId} (${p.parameterKey ?? ""})\n${isAr ? (p.reasonAr ?? p.reasonEn ?? "") : (p.reasonEn ?? "")}'
-                                      : '${p.op} ${p.targetNodeId}.${p.parameterKey ?? ""}: ${p.beforeValue} -> ${p.afterValue}\n${isAr ? (p.reasonAr ?? p.reasonEn ?? "") : (p.reasonEn ?? "")}',
+                              ? '🔗 ${p.edgeToAdd!.sourceNodeId}.${p.edgeToAdd!.sourcePortId} -> ${p.edgeToAdd!.targetNodeId}.${p.edgeToAdd!.targetPortId}\n${isAr ? (p.reasonAr ?? p.reasonEn ?? "") : (p.reasonEn ?? "")}'
+                              : p.op == 'REMOVE_EDGE'
+                              ? '✂ ${p.targetNodeId} (${p.parameterKey ?? ""})\n${isAr ? (p.reasonAr ?? p.reasonEn ?? "") : (p.reasonEn ?? "")}'
+                              : '${p.op} ${p.targetNodeId}.${p.parameterKey ?? ""}: ${p.beforeValue} -> ${p.afterValue}\n${isAr ? (p.reasonAr ?? p.reasonEn ?? "") : (p.reasonEn ?? "")}',
                           style: const TextStyle(fontSize: 11),
                         ),
                       ),
@@ -1063,17 +1082,18 @@ class _CompareRunsSheetState extends State<_CompareRunsSheet> {
             isAr
                 ? 'مقارنة تشغيلات الاستوديو (2–4)'
                 : 'Compare Studio Runs & Variants (2-4)',
-            style: Theme.of(context)
-                .textTheme
-                .titleMedium
-                ?.copyWith(fontWeight: FontWeight.w800),
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 8),
           for (final r in widget.runs)
             CheckboxListTile(
               value: _selected.contains(r.id),
               title: Text(r.variantName ?? 'Base Case'),
-              subtitle: Text('${r.result?.verdict ?? r.status} · ${r.createdAt}'),
+              subtitle: Text(
+                '${r.result?.verdict ?? r.status} · ${r.createdAt}',
+              ),
               onChanged: (v) {
                 setState(() {
                   if (v == true && _selected.length < 4) {
@@ -1138,11 +1158,13 @@ Future<void> showStudioGoalSeekSheet({
   required Future<StudioGoalSeekResponseDto?> Function(
     String objective,
     double targetValue,
-  ) onSolve,
+  )
+  onSolve,
   required Future<void> Function(
     List<StudioAiPatchOpDto> patches,
     String summary,
-  ) onApplySolution,
+  )
+  onApplySolution,
 }) {
   return showModalBottomSheet<void>(
     context: context,
@@ -1170,11 +1192,10 @@ class _GoalSeekSheet extends StatefulWidget {
   final Future<StudioGoalSeekResponseDto?> Function(
     String objective,
     double targetValue,
-  ) onSolve;
-  final Future<void> Function(
-    List<StudioAiPatchOpDto> patches,
-    String summary,
-  ) onApplySolution;
+  )
+  onSolve;
+  final Future<void> Function(List<StudioAiPatchOpDto> patches, String summary)
+  onApplySolution;
 
   @override
   State<_GoalSeekSheet> createState() => _GoalSeekSheetState();
@@ -1247,17 +1268,20 @@ class _GoalSeekSheetState extends State<_GoalSeekSheet> {
           children: [
             Row(
               children: [
-                Icon(Icons.track_changes_rounded, size: 20, color: colors.primary),
+                Icon(
+                  Icons.track_changes_rounded,
+                  size: 20,
+                  color: colors.primary,
+                ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     isAr
                         ? 'محرك البحث العكسي للأهداف'
                         : 'Deterministic Goal-Seek Solver',
-                    style: Theme.of(context)
-                        .textTheme
-                        .titleMedium
-                        ?.copyWith(fontWeight: FontWeight.w800),
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ),
               ],
@@ -1267,10 +1291,9 @@ class _GoalSeekSheetState extends State<_GoalSeekSheet> {
               isAr
                   ? 'يحسب بدقة أقل التعديلات اللازمة على الافتراضات لتحقيق هدف السيولة أو المخاطر.'
                   : 'Deterministically solves exact minimum assumption adjustments needed to meet your cash or risk target.',
-              style: Theme.of(context)
-                  .textTheme
-                  .bodySmall
-                  ?.copyWith(color: colors.textMuted),
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: colors.textMuted),
             ),
             const SizedBox(height: 12),
             Wrap(
@@ -1312,8 +1335,10 @@ class _GoalSeekSheetState extends State<_GoalSeekSheet> {
                 Expanded(
                   child: TextField(
                     controller: _targetCtrl,
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true, signed: true),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                      signed: true,
+                    ),
                     decoration: InputDecoration(
                       labelText: isAr
                           ? 'العتبة المطلوبة (${isPct ? "%" : widget.baseCurrency})'
@@ -1337,13 +1362,26 @@ class _GoalSeekSheetState extends State<_GoalSeekSheet> {
             Wrap(
               spacing: 6,
               children: [
-                for (final preset in isPct
-                    ? const [('<= 5%', '5'), ('<= 15%', '15'), ('<= 25%', '25')]
-                    : const [('0', '0'), ('+15k', '15000'), ('+50k', '50000')])
+                for (final preset
+                    in isPct
+                        ? const [
+                            ('<= 5%', '5'),
+                            ('<= 15%', '15'),
+                            ('<= 25%', '25'),
+                          ]
+                        : const [
+                            ('0', '0'),
+                            ('+15k', '15000'),
+                            ('+50k', '50000'),
+                          ])
                   ActionChip(
                     visualDensity: VisualDensity.compact,
-                    label: Text(preset.$1, style: const TextStyle(fontSize: 11)),
-                    onPressed: () => setState(() => _targetCtrl.text = preset.$2),
+                    label: Text(
+                      preset.$1,
+                      style: const TextStyle(fontSize: 11),
+                    ),
+                    onPressed: () =>
+                        setState(() => _targetCtrl.text = preset.$2),
                   ),
               ],
             ),
@@ -1436,11 +1474,12 @@ class _GoalSeekSheetState extends State<_GoalSeekSheet> {
               if (res.solutions.isNotEmpty) ...[
                 const SizedBox(height: 12),
                 Text(
-                  isAr ? 'خيارات التعديل الفردي' : 'Ranked Single-Lever Options',
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleSmall
-                      ?.copyWith(fontWeight: FontWeight.w700),
+                  isAr
+                      ? 'خيارات التعديل الفردي'
+                      : 'Ranked Single-Lever Options',
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 6),
                 for (final sol in res.solutions)
@@ -1485,10 +1524,9 @@ class _GoalSeekSheetState extends State<_GoalSeekSheet> {
                             label: isAr ? 'تطبيق وتشغيل' : 'Apply & Re-run',
                             compact: true,
                             isLoading: _applying,
-                            onPressed: () => _apply(
-                              [sol.patch],
-                              'Goal-Seek: ${sol.nodeLabel}',
-                            ),
+                            onPressed: () => _apply([
+                              sol.patch,
+                            ], 'Goal-Seek: ${sol.nodeLabel}'),
                           ),
                         ],
                       ),
@@ -1551,7 +1589,9 @@ class _StudioQuickGuideSheetState extends State<_StudioQuickGuideSheet> {
         body: isAr
             ? 'اضغط "مختبر جاهز (14 عقدة)" لتشغيل تدفق متكامل فوراً مع صدمة صرف -8% ومونت كارلو، أو "نموذج أزمة" لتجربة إصلاح العجز بالذكاء.'
             : 'Tap "Test Lab (14n)" to run a connected live-ledger pipeline with -8% FX stress and Monte Carlo, or try "Bad Lab + AI Fix" to stress-test crisis recovery.',
-        action: isAr ? 'خطوة 1: جرّب القوالب الجاهزة' : 'Next: Edit Blocks & Wires',
+        action: isAr
+            ? 'خطوة 1: جرّب القوالب الجاهزة'
+            : 'Next: Edit Blocks & Wires',
       ),
       (
         title: isAr
@@ -1560,7 +1600,9 @@ class _StudioQuickGuideSheetState extends State<_StudioQuickGuideSheet> {
         body: isAr
             ? 'بدّل بين وضع "اللوحة" البصرية للسحب والتكبير أو وضع "القائمة" لقراءة كل عقدة ومدخلاتها وتعديلها بسهولة.'
             : 'Switch between the zoomable visual Canvas and clean Outline view to inspect nodes, ports, and wire validations on any screen size.',
-        action: isAr ? 'اضغط أي عقدة لفتح خصائصها' : 'Tap any node to edit parameters',
+        action: isAr
+            ? 'اضغط أي عقدة لفتح خصائصها'
+            : 'Tap any node to edit parameters',
       ),
       (
         title: isAr
@@ -1569,7 +1611,9 @@ class _StudioQuickGuideSheetState extends State<_StudioQuickGuideSheet> {
         body: isAr
             ? 'إذا أضفت عقدة بدون مدخلاتها المطلوبة، اضغط "إصلاح الربط بالذكاء" ليقترح المساعد العقد والأسلاك الناقصة وتعاينها قبل الاعتماد.'
             : 'Dropped a block with missing inputs? Tap "Fix Wiring with AI" to auto-suggest missing upstream sources and wires, then Approve & Apply.',
-        action: isAr ? 'لا يُعدَّل أي تدفق إلا بموافقتك' : 'Requires your approval before saving',
+        action: isAr
+            ? 'لا يُعدَّل أي تدفق إلا بموافقتك'
+            : 'Requires your approval before saving',
       ),
       (
         title: isAr
@@ -1578,7 +1622,9 @@ class _StudioQuickGuideSheetState extends State<_StudioQuickGuideSheet> {
         body: isAr
             ? 'حدد هدفاً مثل "أدنى سيولة >= 0" وسيحسب المحرك الحتمي أقل تعديلات مطلوبة على التوظيف أو المصروفات أو التحصيل لتحقيق الهدف.'
             : 'Set a target like Lowest Cash >= 0 or Deficit Risk <= 15% and let the deterministic binary solver find the minimum assumption shifts.',
-        action: isAr ? 'حساب رياضي دقيق 100% على الخادم' : '100% deterministic server BigDecimal math',
+        action: isAr
+            ? 'حساب رياضي دقيق 100% على الخادم'
+            : '100% deterministic server BigDecimal math',
       ),
       (
         title: isAr
@@ -1610,10 +1656,9 @@ class _StudioQuickGuideSheetState extends State<_StudioQuickGuideSheet> {
                     isAr
                         ? 'دليل استوديو القرارات (${_step + 1}/${steps.length})'
                         : 'Studio Interactive Guide (${_step + 1}/${steps.length})',
-                    style: Theme.of(context)
-                        .textTheme
-                        .titleSmall
-                        ?.copyWith(fontWeight: FontWeight.w800),
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ),
               ],
@@ -1624,7 +1669,9 @@ class _StudioQuickGuideSheetState extends State<_StudioQuickGuideSheet> {
                 for (int i = 0; i < steps.length; i++)
                   Expanded(
                     child: Container(
-                      margin: EdgeInsets.only(right: i < steps.length - 1 ? 4 : 0),
+                      margin: EdgeInsets.only(
+                        right: i < steps.length - 1 ? 4 : 0,
+                      ),
                       height: 4,
                       decoration: BoxDecoration(
                         color: i <= _step ? colors.primary : colors.border,
@@ -1637,18 +1684,16 @@ class _StudioQuickGuideSheetState extends State<_StudioQuickGuideSheet> {
             const SizedBox(height: 14),
             Text(
               cur.title,
-              style: Theme.of(context)
-                  .textTheme
-                  .titleMedium
-                  ?.copyWith(fontWeight: FontWeight.w800),
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 8),
             Text(
               cur.body,
-              style: Theme.of(context)
-                  .textTheme
-                  .bodyMedium
-                  ?.copyWith(height: 1.45),
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(height: 1.45),
             ),
             const SizedBox(height: 10),
             Container(
@@ -1678,7 +1723,9 @@ class _StudioQuickGuideSheetState extends State<_StudioQuickGuideSheet> {
                       widget.onLaunchTestLab();
                     },
                     icon: const Icon(LucideIcons.play, size: 14),
-                    label: Text(isAr ? 'تشغيل مختبر 14 عقدة' : 'Run 14-Node Test Lab'),
+                    label: Text(
+                      isAr ? 'تشغيل مختبر 14 عقدة' : 'Run 14-Node Test Lab',
+                    ),
                   ),
                   OutlinedButton.icon(
                     onPressed: () {
@@ -1686,7 +1733,9 @@ class _StudioQuickGuideSheetState extends State<_StudioQuickGuideSheet> {
                       widget.onLaunchBadLab();
                     },
                     icon: const Icon(LucideIcons.sparkles, size: 14),
-                    label: Text(isAr ? 'نموذج أزمة + إصلاح AI' : 'Run Bad Lab + AI Fix'),
+                    label: Text(
+                      isAr ? 'نموذج أزمة + إصلاح AI' : 'Run Bad Lab + AI Fix',
+                    ),
                   ),
                 ],
               ),
@@ -1739,7 +1788,8 @@ Future<void> showStudioPortConnectorSheet({
     String srcPortId,
     String dstNodeId,
     String dstPortId,
-  ) onConnectPorts,
+  )
+  onConnectPorts,
   required ValueChanged<String> onDeleteEdge,
 }) {
   return showModalBottomSheet<void>(
@@ -1782,7 +1832,8 @@ class _StudioPortConnectorSheet extends StatefulWidget {
     String srcPortId,
     String dstNodeId,
     String dstPortId,
-  ) onConnectPorts;
+  )
+  onConnectPorts;
   final ValueChanged<String> onDeleteEdge;
 
   @override
@@ -1810,7 +1861,8 @@ class _StudioPortConnectorSheetState extends State<_StudioPortConnectorSheet> {
                       e.targetPortId == inp.id,
                 ),
           );
-      _wireInputsMode = hasMissingReqInput ||
+      _wireInputsMode =
+          hasMissingReqInput ||
           ((desc?.outputs ?? const <NodePortSpecDto>[]).isEmpty);
     }
   }
@@ -1843,12 +1895,15 @@ class _StudioPortConnectorSheetState extends State<_StudioPortConnectorSheet> {
         )
         .toList();
 
-    final inputCandidates = <({
-      StudioNodeDto srcNode,
-      NodePortSpecDto srcPort,
-      NodePortSpecDto dstPort,
-      StudioEdgeDto? replacingEdge,
-    })>[];
+    final inputCandidates =
+        <
+          ({
+            StudioNodeDto srcNode,
+            NodePortSpecDto srcPort,
+            NodePortSpecDto dstPort,
+            StudioEdgeDto? replacingEdge,
+          })
+        >[];
 
     final inputPortsToMatch = widget.focusPort != null && widget.focusIsInput
         ? [widget.focusPort!]
@@ -1860,7 +1915,11 @@ class _StudioPortConnectorSheetState extends State<_StudioPortConnectorSheet> {
           .firstOrNull;
       for (final cand in widget.graph.nodes) {
         if (cand.id == anchor.id) continue;
-        if (wouldStudioEdgeCreateCycle(widget.graph.edges, cand.id, anchor.id)) {
+        if (wouldStudioEdgeCreateCycle(
+          widget.graph.edges,
+          cand.id,
+          anchor.id,
+        )) {
           continue;
         }
         final cDesc = widget.descriptors[cand.type];
@@ -1891,11 +1950,14 @@ class _StudioPortConnectorSheetState extends State<_StudioPortConnectorSheet> {
       }
     }
 
-    final outputCandidates = <({
-      NodePortSpecDto srcPort,
-      StudioNodeDto dstNode,
-      NodePortSpecDto dstPort,
-    })>[];
+    final outputCandidates =
+        <
+          ({
+            NodePortSpecDto srcPort,
+            StudioNodeDto dstNode,
+            NodePortSpecDto dstPort,
+          })
+        >[];
 
     final outputPortsToMatch = widget.focusPort != null && !widget.focusIsInput
         ? [widget.focusPort!]
@@ -1904,7 +1966,11 @@ class _StudioPortConnectorSheetState extends State<_StudioPortConnectorSheet> {
     for (final sp in outputPortsToMatch) {
       for (final cand in widget.graph.nodes) {
         if (cand.id == anchor.id) continue;
-        if (wouldStudioEdgeCreateCycle(widget.graph.edges, anchor.id, cand.id)) {
+        if (wouldStudioEdgeCreateCycle(
+          widget.graph.edges,
+          anchor.id,
+          cand.id,
+        )) {
           continue;
         }
         final cDesc = widget.descriptors[cand.type];
@@ -1945,12 +2011,11 @@ class _StudioPortConnectorSheetState extends State<_StudioPortConnectorSheet> {
                     widget.focusPort != null
                         ? '${anchor.label} · ${isAr ? widget.focusPort!.labelAr : widget.focusPort!.labelEn}'
                         : (isAr
-                            ? 'توصيل منافذ «${anchor.label}»'
-                            : 'Connect Ports · ${anchor.label}'),
-                    style: Theme.of(context)
-                        .textTheme
-                        .titleMedium
-                        ?.copyWith(fontWeight: FontWeight.w800),
+                              ? 'توصيل منافذ «${anchor.label}»'
+                              : 'Connect Ports · ${anchor.label}'),
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ),
               ],
@@ -1967,7 +2032,9 @@ class _StudioPortConnectorSheetState extends State<_StudioPortConnectorSheet> {
                   ),
                   ChoiceChip(
                     selected: !_wireInputsMode,
-                    label: Text(isAr ? 'إرسال مخرجات ->' : 'Connect Outputs ->'),
+                    label: Text(
+                      isAr ? 'إرسال مخرجات ->' : 'Connect Outputs ->',
+                    ),
                     onSelected: (_) => setState(() => _wireInputsMode = false),
                   ),
                 ],
@@ -1977,11 +2044,12 @@ class _StudioPortConnectorSheetState extends State<_StudioPortConnectorSheet> {
             if (_wireInputsMode) ...[
               if (existingIncoming.isNotEmpty) ...[
                 Text(
-                  isAr ? 'الروابط الحالية (اضغط لفك الرابط)' : 'Connected Inputs',
-                  style: Theme.of(context)
-                      .textTheme
-                      .labelLarge
-                      ?.copyWith(fontWeight: FontWeight.w700),
+                  isAr
+                      ? 'الروابط الحالية (اضغط لفك الرابط)'
+                      : 'Connected Inputs',
+                  style: Theme.of(
+                    context,
+                  ).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 6),
                 for (final edge in existingIncoming)
@@ -1998,8 +2066,11 @@ class _StudioPortConnectorSheetState extends State<_StudioPortConnectorSheet> {
                       subtitle: Text('-> ${edge.targetPortId}'),
                       trailing: IconButton(
                         tooltip: isAr ? 'فك الرابط' : 'Disconnect',
-                        icon: Icon(LucideIcons.trash2,
-                            size: 17, color: colors.danger),
+                        icon: Icon(
+                          LucideIcons.trash2,
+                          size: 17,
+                          color: colors.danger,
+                        ),
                         onPressed: () {
                           Navigator.pop(context);
                           widget.onDeleteEdge(edge.id);
@@ -2011,10 +2082,9 @@ class _StudioPortConnectorSheetState extends State<_StudioPortConnectorSheet> {
               ],
               Text(
                 isAr ? 'مصادر متوافقة للربط' : 'Available Upstream Sources',
-                style: Theme.of(context)
-                    .textTheme
-                    .labelLarge
-                    ?.copyWith(fontWeight: FontWeight.w700),
+                style: Theme.of(
+                  context,
+                ).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 6),
               if (inputCandidates.isEmpty)
@@ -2057,10 +2127,9 @@ class _StudioPortConnectorSheetState extends State<_StudioPortConnectorSheet> {
               if (existingOutgoing.isNotEmpty) ...[
                 Text(
                   isAr ? 'المخرجات المتصلة حالياً' : 'Connected Outputs',
-                  style: Theme.of(context)
-                      .textTheme
-                      .labelLarge
-                      ?.copyWith(fontWeight: FontWeight.w700),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 6),
                 for (final edge in existingOutgoing)
@@ -2077,8 +2146,11 @@ class _StudioPortConnectorSheetState extends State<_StudioPortConnectorSheet> {
                       subtitle: Text(edge.sourcePortId),
                       trailing: IconButton(
                         tooltip: isAr ? 'فك الرابط' : 'Disconnect',
-                        icon: Icon(LucideIcons.trash2,
-                            size: 17, color: colors.danger),
+                        icon: Icon(
+                          LucideIcons.trash2,
+                          size: 17,
+                          color: colors.danger,
+                        ),
                         onPressed: () {
                           Navigator.pop(context);
                           widget.onDeleteEdge(edge.id);
@@ -2089,11 +2161,12 @@ class _StudioPortConnectorSheetState extends State<_StudioPortConnectorSheet> {
                 const SizedBox(height: 10),
               ],
               Text(
-                isAr ? 'أهداف متوافقة للتوصيل' : 'Compatible Downstream Targets',
-                style: Theme.of(context)
-                    .textTheme
-                    .labelLarge
-                    ?.copyWith(fontWeight: FontWeight.w700),
+                isAr
+                    ? 'أهداف متوافقة للتوصيل'
+                    : 'Compatible Downstream Targets',
+                style: Theme.of(
+                  context,
+                ).textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 6),
               if (outputCandidates.isEmpty)

@@ -17,7 +17,7 @@ import 'package:afab_mobile/shared/widgets/afab_card.dart';
 import 'package:afab_mobile/shared/widgets/afab_status_badge.dart';
 import 'package:afab_mobile/shared/widgets/afab_toast.dart';
 import 'package:decimal/decimal.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' as intl;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -46,7 +46,9 @@ class _QuickAddBarState extends ConsumerState<QuickAddBar> {
     if (text.length < 2 || _aiParsing) return;
     setState(() => _aiParsing = true);
     try {
-      final res = await ref.read(aiRepositoryProvider).parseTransaction(
+      final res = await ref
+          .read(aiRepositoryProvider)
+          .parseTransaction(
             text: text,
             locale: Localizations.localeOf(context).languageCode,
           );
@@ -58,7 +60,10 @@ class _QuickAddBarState extends ConsumerState<QuickAddBar> {
     }
   }
 
-  Future<void> _submit(ParsedNlpTransaction? parsed, String defaultCurrency) async {
+  Future<void> _submit(
+    ParsedNlpTransaction? parsed,
+    String defaultCurrency,
+  ) async {
     final l10n = context.l10n;
     var activeAi = _aiResult;
     if (activeAi?.amount == null && (parsed == null || !parsed.isValid)) {
@@ -66,7 +71,9 @@ class _QuickAddBarState extends ConsumerState<QuickAddBar> {
       if (text.length >= 2) {
         setState(() => _aiParsing = true);
         try {
-          activeAi = await ref.read(aiRepositoryProvider).parseTransaction(
+          activeAi = await ref
+              .read(aiRepositoryProvider)
+              .parseTransaction(
                 text: text,
                 locale: Localizations.localeOf(context).languageCode,
               );
@@ -90,22 +97,28 @@ class _QuickAddBarState extends ConsumerState<QuickAddBar> {
         ? TransactionType.fromApi(activeAi.type)
         : (parsed?.type ?? TransactionType.expense);
     final finalCurrency =
-        (activeAi?.currency ?? parsed?.currency ?? defaultCurrency).toUpperCase();
-    final finalDesc = (activeAi?.description != null &&
+        (activeAi?.currency ?? parsed?.currency ?? defaultCurrency)
+            .toUpperCase();
+    final finalDesc =
+        (activeAi?.description != null &&
             activeAi!.description!.trim().isNotEmpty)
         ? activeAi.description!.trim()
         : (parsed?.description ?? _ctrl.text.trim());
-    final finalDate = activeAi?.transactionDate ?? parsed?.transactionDate ?? today;
+    final finalDate =
+        activeAi?.transactionDate ?? parsed?.transactionDate ?? today;
     final finalCatId = activeAi?.categoryId ?? parsed?.categoryId;
     final finalPm = activeAi?.paymentMethod != null
         ? PaymentMethod.fromApi(activeAi!.paymentMethod)
         : (parsed?.paymentMethod ?? PaymentMethod.cash);
-    final finalTax =
-        activeAi != null ? activeAi.taxDeductible : (parsed?.taxDeductible ?? false);
+    final finalTax = activeAi != null
+        ? activeAi.taxDeductible
+        : (parsed?.taxDeductible ?? false);
 
     setState(() => _submitting = true);
     try {
-      await ref.read(transactionRepositoryProvider).createTransaction(
+      await ref
+          .read(transactionRepositoryProvider)
+          .createTransaction(
             CreateTransactionPayload(
               type: finalType,
               amount: finalAmount,
@@ -165,9 +178,9 @@ class _QuickAddBarState extends ConsumerState<QuickAddBar> {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        color: colors.primary,
-                        fontWeight: FontWeight.w700,
-                      ),
+                    color: colors.primary,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
               if (_ctrl.text.trim().length >= 3)
@@ -239,8 +252,9 @@ class _QuickAddBarState extends ConsumerState<QuickAddBar> {
                         onInterimChanged: (_) {},
                         onFinalTranscript: (transcript) {
                           final prev = _ctrl.text.trimRight();
-                          _ctrl.text =
-                              prev.isEmpty ? transcript : '$prev $transcript';
+                          _ctrl.text = prev.isEmpty
+                              ? transcript
+                              : '$prev $transcript';
                           setState(() => _aiResult = null);
                         },
                       ),
@@ -290,13 +304,15 @@ class _QuickAddBarState extends ConsumerState<QuickAddBar> {
                   style: Theme.of(context).textTheme.labelSmall,
                 ),
                 AfabStatusBadge(
-                  label: (_aiResult != null
+                  label:
+                      (_aiResult != null
                               ? TransactionType.fromApi(_aiResult!.type)
                               : parsed!.type) ==
                           TransactionType.income
                       ? l10n.txTypeIncome
                       : l10n.txTypeExpense,
-                  variant: (_aiResult != null
+                  variant:
+                      (_aiResult != null
                               ? TransactionType.fromApi(_aiResult!.type)
                               : parsed!.type) ==
                           TransactionType.income
@@ -309,10 +325,11 @@ class _QuickAddBarState extends ConsumerState<QuickAddBar> {
                     child: AfabStatusBadge(
                       label: MoneyFormatter.formatDecimal(
                         (_aiResult?.amount ?? parsed?.amount)!,
-                        currency: (_aiResult?.currency ??
-                                parsed?.currency ??
-                                defaultCurrency)
-                            .toUpperCase(),
+                        currency:
+                            (_aiResult?.currency ??
+                                    parsed?.currency ??
+                                    defaultCurrency)
+                                .toUpperCase(),
                       ),
                       variant: AfabBadgeVariant.info,
                     ),
@@ -337,7 +354,8 @@ class _QuickAddBarState extends ConsumerState<QuickAddBar> {
                     textDirection: TextDirection.ltr,
                     child: AfabStatusBadge(
                       label:
-                          (_aiResult?.transactionDate ?? parsed?.transactionDate)!,
+                          (_aiResult?.transactionDate ??
+                          parsed?.transactionDate)!,
                       variant: AfabBadgeVariant.neutral,
                     ),
                   ),

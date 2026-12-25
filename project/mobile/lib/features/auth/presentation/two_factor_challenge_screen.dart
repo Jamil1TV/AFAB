@@ -6,7 +6,7 @@ import 'package:afab_mobile/features/auth/presentation/widgets/auth_scaffold.dar
 import 'package:afab_mobile/shared/widgets/afab_button.dart';
 import 'package:afab_mobile/shared/widgets/afab_card.dart';
 import 'package:afab_mobile/shared/widgets/afab_text_field.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -46,9 +46,7 @@ class _TwoFactorChallengeScreenState
       _errorBanner = null;
     });
     try {
-      await ref
-          .read(authNotifierProvider.notifier)
-          .verifyTwoFactor(code: code);
+      await ref.read(authNotifierProvider.notifier).verifyTwoFactor(code: code);
     } catch (e) {
       if (!mounted) return;
       setState(() => _errorBanner = localizeAuthFailure(context, e));
@@ -95,10 +93,9 @@ class _TwoFactorChallengeScreenState
           const SizedBox(height: 8),
           Text(
             l10n.authTwoFactorSubtitle,
-            style: Theme.of(context)
-                .textTheme
-                .bodyMedium
-                ?.copyWith(color: colors.textMuted),
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: colors.textMuted),
           ),
           const SizedBox(height: 20),
           if (_errorBanner != null) ...[
@@ -106,10 +103,10 @@ class _TwoFactorChallengeScreenState
               borderColor: colors.danger.withValues(alpha: 0.45),
               child: Text(
                 _errorBanner!,
-                style: Theme.of(context)
-                    .textTheme
-                    .bodySmall
-                    ?.copyWith(color: colors.danger, fontWeight: FontWeight.w600),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: colors.danger,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
             const SizedBox(height: 16),
@@ -119,10 +116,13 @@ class _TwoFactorChallengeScreenState
                 ? l10n.authBackupCodeLabel
                 : l10n.authTwoFactorEnterCode,
             controller: _codeCtrl,
-            hintText: _useBackupCode ? l10n.authBackupCodePlaceholder : '000000',
+            hintText: _useBackupCode
+                ? l10n.authBackupCodePlaceholder
+                : '000000',
             forceLtr: true,
-            keyboardType:
-                _useBackupCode ? TextInputType.text : TextInputType.number,
+            keyboardType: _useBackupCode
+                ? TextInputType.text
+                : TextInputType.number,
             maxLength: _useBackupCode ? 16 : 6,
             prefixIcon: Icon(
               _useBackupCode ? LucideIcons.keyRound : LucideIcons.smartphone,

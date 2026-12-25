@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:afab_mobile/core/l10n/generated/app_localizations.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Determines per-message BiDi text direction independently of app UI locale.
 abstract final class MessageDirectionResolver {
@@ -73,8 +73,7 @@ abstract final class AiAttachmentValidator {
       return 'File exceeds the 10 MB limit.';
     }
     final dotIdx = filename.lastIndexOf('.');
-    final ext =
-        dotIdx >= 0 ? filename.substring(dotIdx + 1).toLowerCase() : '';
+    final ext = dotIdx >= 0 ? filename.substring(dotIdx + 1).toLowerCase() : '';
     if (!allowedExtensions.contains(ext)) {
       return 'Unsupported file type ".$ext".';
     }
@@ -91,8 +90,7 @@ abstract final class AiAttachmentValidator {
 
   static String guessContentType(String filename) {
     final dotIdx = filename.lastIndexOf('.');
-    final ext =
-        dotIdx >= 0 ? filename.substring(dotIdx + 1).toLowerCase() : '';
+    final ext = dotIdx >= 0 ? filename.substring(dotIdx + 1).toLowerCase() : '';
     return switch (ext) {
       'jpg' || 'jpeg' => 'image/jpeg',
       'png' => 'image/png',

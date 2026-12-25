@@ -30,7 +30,8 @@ class CategoryDto {
   factory CategoryDto.fromJson(Map<String, dynamic> json) {
     final businessId = json['businessId']?.toString();
     // Java `isSystemDefault()` serializes via Jackson as `"systemDefault"`.
-    final isSys = (json['systemDefault'] as bool?) ??
+    final isSys =
+        (json['systemDefault'] as bool?) ??
         (json['isSystemDefault'] as bool?) ??
         (businessId == null || businessId.isEmpty);
     return CategoryDto(

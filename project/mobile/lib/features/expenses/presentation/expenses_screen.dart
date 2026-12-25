@@ -25,7 +25,7 @@ import 'package:afab_mobile/shared/widgets/afab_toast.dart';
 import 'package:afab_mobile/shared/widgets/analytics_charts.dart';
 import 'package:afab_mobile/shared/widgets/money_text.dart';
 import 'package:decimal/decimal.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -74,10 +74,7 @@ class _ExpensesScreenState extends ConsumerState<ExpensesScreen> {
       );
     } catch (e) {
       if (mounted) {
-        AfabToast.showError(
-          context,
-          '${context.l10n.errorGenericTitle}: $e',
-        );
+        AfabToast.showError(context, '${context.l10n.errorGenericTitle}: $e');
       }
     } finally {
       if (mounted) setState(() => _exporting = false);
@@ -206,8 +203,9 @@ class _ExpensesScreenState extends ConsumerState<ExpensesScreen> {
                             ),
                           ],
                           selectedValue: period,
-                          onSelected: (p) =>
-                              ref.read(expensePeriodProvider.notifier).select(p),
+                          onSelected: (p) => ref
+                              .read(expensePeriodProvider.notifier)
+                              .select(p),
                         ),
                         if (listAsync.hasValue &&
                             listAsync.value!.content.isNotEmpty)
@@ -347,17 +345,20 @@ class _ExpensesScreenState extends ConsumerState<ExpensesScreen> {
                                   style: Theme.of(context).textTheme.titleLarge,
                                 ),
                                 const SizedBox(height: 12),
-                                for (var i = 0;
-                                    i < summary.categoryBreakdown.length &&
-                                        i < 4;
-                                    i++) ...[
+                                for (
+                                  var i = 0;
+                                  i < summary.categoryBreakdown.length && i < 4;
+                                  i++
+                                ) ...[
                                   _CategoryProgressRow(
                                     item: summary.categoryBreakdown[i],
                                     currency: curr,
                                     fallbackColor:
                                         donutPalette[i % donutPalette.length],
                                   ),
-                                  if (i < summary.categoryBreakdown.length - 1 &&
+                                  if (i <
+                                          summary.categoryBreakdown.length -
+                                              1 &&
                                       i < 3)
                                     const SizedBox(height: 12),
                                 ],
@@ -377,8 +378,9 @@ class _ExpensesScreenState extends ConsumerState<ExpensesScreen> {
                                     width: 42,
                                     height: 42,
                                     decoration: BoxDecoration(
-                                      color: colors.primary
-                                          .withValues(alpha: 0.12),
+                                      color: colors.primary.withValues(
+                                        alpha: 0.12,
+                                      ),
                                       borderRadius: BorderRadius.circular(12),
                                     ),
                                     child: Icon(
@@ -395,16 +397,16 @@ class _ExpensesScreenState extends ConsumerState<ExpensesScreen> {
                                       children: [
                                         Text(
                                           l10n.expensesRecurringCardTitle,
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .titleSmall,
+                                          style: Theme.of(
+                                            context,
+                                          ).textTheme.titleSmall,
                                         ),
                                         const SizedBox(height: 2),
                                         Text(
                                           l10n.expensesRecurringEmpty,
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .bodySmall,
+                                          style: Theme.of(
+                                            context,
+                                          ).textTheme.bodySmall,
                                         ),
                                       ],
                                     ),
@@ -454,8 +456,10 @@ class _ExpensesScreenState extends ConsumerState<ExpensesScreen> {
                     SizedBox(
                       width: isExpanded ? 240 : width - 32,
                       child: DropdownButtonFormField<String?>(
-                        initialValue: expenseCategories
-                                .any((c) => c.id == filter.categoryId)
+                        initialValue:
+                            expenseCategories.any(
+                              (c) => c.id == filter.categoryId,
+                            )
                             ? filter.categoryId
                             : null,
                         isExpanded: true,
@@ -501,8 +505,9 @@ class _ExpensesScreenState extends ConsumerState<ExpensesScreen> {
                         description: l10n.txEmptyDesc,
                       );
                     }
-                    final curr =
-                        page.currency.isNotEmpty ? page.currency : fallbackCurr;
+                    final curr = page.currency.isNotEmpty
+                        ? page.currency
+                        : fallbackCurr;
                     return Column(
                       children: [
                         for (final tx in page.content) ...[
@@ -511,22 +516,25 @@ class _ExpensesScreenState extends ConsumerState<ExpensesScreen> {
                             fallbackCurrency: curr,
                             dateFormat: dateFmt,
                             isReadOnly: !isEditable,
-                            onTap: () =>
-                                context.push('/transactions/${tx.id}', extra: tx),
+                            onTap: () => context.push(
+                              '/transactions/${tx.id}',
+                              extra: tx,
+                            ),
                             onDuplicate: isEditable
                                 ? () => context.push(
-                                      '/transactions/${tx.id}/duplicate',
-                                      extra: tx,
-                                    )
+                                    '/transactions/${tx.id}/duplicate',
+                                    extra: tx,
+                                  )
                                 : null,
                             onEdit: isEditable
                                 ? () => context.push(
-                                      '/transactions/${tx.id}/edit',
-                                      extra: tx,
-                                    )
+                                    '/transactions/${tx.id}/edit',
+                                    extra: tx,
+                                  )
                                 : null,
-                            onDelete:
-                                isEditable ? () => _deleteTx(tx, curr) : null,
+                            onDelete: isEditable
+                                ? () => _deleteTx(tx, curr)
+                                : null,
                           ),
                           const SizedBox(height: 10),
                         ],
@@ -537,8 +545,8 @@ class _ExpensesScreenState extends ConsumerState<ExpensesScreen> {
                               IconButton(
                                 onPressed: page.pageNumber > 0
                                     ? () => ref
-                                        .read(expenseFilterProvider.notifier)
-                                        .setPage(page.pageNumber - 1)
+                                          .read(expenseFilterProvider.notifier)
+                                          .setPage(page.pageNumber - 1)
                                     : null,
                                 icon: const Icon(Icons.chevron_left),
                               ),
@@ -551,8 +559,8 @@ class _ExpensesScreenState extends ConsumerState<ExpensesScreen> {
                               IconButton(
                                 onPressed: page.pageNumber + 1 < page.totalPages
                                     ? () => ref
-                                        .read(expenseFilterProvider.notifier)
-                                        .setPage(page.pageNumber + 1)
+                                          .read(expenseFilterProvider.notifier)
+                                          .setPage(page.pageNumber + 1)
                                     : null,
                                 icon: const Icon(Icons.chevron_right),
                               ),

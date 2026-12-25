@@ -21,7 +21,7 @@ import 'package:afab_mobile/shared/widgets/afab_toast.dart';
 import 'package:afab_mobile/shared/widgets/analytics_charts.dart';
 import 'package:afab_mobile/shared/widgets/money_text.dart';
 import 'package:decimal/decimal.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -260,8 +260,9 @@ class BudgetsScreen extends ConsumerWidget {
                         icon: LucideIcons.piggyBank,
                         title: l10n.budgetsEmptyTitle,
                         description: l10n.budgetsEmptyDesc,
-                        actionLabel:
-                            isEditable ? l10n.budgetsCreateFirstBtn : null,
+                        actionLabel: isEditable
+                            ? l10n.budgetsCreateFirstBtn
+                            : null,
                         onAction: isEditable
                             ? () => showCreateEditBudgetSheet(context)
                             : null,
@@ -277,9 +278,9 @@ class BudgetsScreen extends ConsumerWidget {
                           onAskAi: () => _askCopilot(context, b),
                           onEdit: (isEditable && !b.isArchived)
                               ? () => showCreateEditBudgetSheet(
-                                    context,
-                                    editingBudget: b,
-                                  )
+                                  context,
+                                  editingBudget: b,
+                                )
                               : null,
                           onArchive: (isEditable && !b.isArchived)
                               ? () => _confirmArchive(context, ref, b)
@@ -348,18 +349,18 @@ class _BudgetCountKpiCard extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: colors.textMuted,
-                  fontWeight: FontWeight.w600,
-                ),
+              color: colors.textMuted,
+              fontWeight: FontWeight.w600,
+            ),
           ),
           const SizedBox(height: 6),
           Directionality(
             textDirection: TextDirection.ltr,
             child: Text(
               value,
-              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w700),
             ),
           ),
           const SizedBox(height: 8),
@@ -398,23 +399,19 @@ class _BudgetCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final colors = context.afabColors;
-    final (barColor, badgeVariant, alertLabel) =
-        switch (budget.alertLevel.toUpperCase()) {
+    final (barColor, badgeVariant, alertLabel) = switch (budget.alertLevel
+        .toUpperCase()) {
       'OVER_BUDGET' => (
-          colors.danger,
-          AfabBadgeVariant.danger,
-          l10n.budgetsAlertOver,
-        ),
+        colors.danger,
+        AfabBadgeVariant.danger,
+        l10n.budgetsAlertOver,
+      ),
       'APPROACHING' => (
-          colors.warning,
-          AfabBadgeVariant.warning,
-          l10n.budgetsAlertApproaching,
-        ),
-      _ => (
-          colors.success,
-          AfabBadgeVariant.success,
-          l10n.budgetsAlertOnTrack,
-        ),
+        colors.warning,
+        AfabBadgeVariant.warning,
+        l10n.budgetsAlertApproaching,
+      ),
+      _ => (colors.success, AfabBadgeVariant.success, l10n.budgetsAlertOnTrack),
     };
 
     final periodLabel = switch (budget.periodType) {
@@ -455,9 +452,7 @@ class _BudgetCard extends StatelessWidget {
                       children: [
                         Text(
                           budget.name,
-                          style: Theme.of(context)
-                              .textTheme
-                              .titleMedium
+                          style: Theme.of(context).textTheme.titleMedium
                               ?.copyWith(fontWeight: FontWeight.w700),
                         ),
                         AfabStatusBadge(
@@ -551,10 +546,9 @@ class _BudgetCard extends StatelessWidget {
                   MoneyText(
                     amount: budget.actualSpending,
                     currency: budget.currency,
-                    style: Theme.of(context)
-                        .textTheme
-                        .titleSmall
-                        ?.copyWith(fontWeight: FontWeight.w700),
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                   Text('/', style: Theme.of(context).textTheme.bodySmall),
                   MoneyText(
@@ -569,16 +563,17 @@ class _BudgetCard extends StatelessWidget {
                 child: Text(
                   '${pctVal.toStringAsFixed(1)}%',
                   style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                        color: barColor,
-                        fontWeight: FontWeight.w700,
-                      ),
+                    color: barColor,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 8),
           Semantics(
-            label: '${budget.name}: ${pctVal.toStringAsFixed(1)}% ${budget.alertLevel}',
+            label:
+                '${budget.name}: ${pctVal.toStringAsFixed(1)}% ${budget.alertLevel}',
             child: ClipRRect(
               borderRadius: BorderRadius.circular(99),
               child: LinearProgressIndicator(
@@ -605,10 +600,10 @@ class _BudgetCard extends StatelessWidget {
                           : '${l10n.dashboardBudgetsRemaining}: ',
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: budget.overBudgetAmount > Decimal.zero
-                                ? colors.danger
-                                : null,
-                          ),
+                        color: budget.overBudgetAmount > Decimal.zero
+                            ? colors.danger
+                            : null,
+                      ),
                     ),
                   ),
                   MoneyText(
@@ -617,11 +612,11 @@ class _BudgetCard extends StatelessWidget {
                         : budget.remainingAmount,
                     currency: budget.currency,
                     style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                          color: budget.overBudgetAmount > Decimal.zero
-                              ? colors.danger
-                              : colors.textPrimary,
-                          fontWeight: FontWeight.w700,
-                        ),
+                      color: budget.overBudgetAmount > Decimal.zero
+                          ? colors.danger
+                          : colors.textPrimary,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ],
               ),

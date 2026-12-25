@@ -16,7 +16,7 @@ import 'package:afab_mobile/shared/widgets/afab_text_field.dart';
 import 'package:afab_mobile/shared/widgets/afab_toast.dart';
 import 'package:afab_mobile/shared/widgets/money_text.dart';
 import 'package:decimal/decimal.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -30,10 +30,10 @@ class _LineItemControllers {
     String quantity = '1',
     String unitPrice = '',
     String taxRate = '0',
-  })  : descCtrl = TextEditingController(text: description),
-        qtyCtrl = TextEditingController(text: quantity),
-        priceCtrl = TextEditingController(text: unitPrice),
-        taxCtrl = TextEditingController(text: taxRate);
+  }) : descCtrl = TextEditingController(text: description),
+       qtyCtrl = TextEditingController(text: quantity),
+       priceCtrl = TextEditingController(text: unitPrice),
+       taxCtrl = TextEditingController(text: taxRate);
 
   final TextEditingController descCtrl;
   final TextEditingController qtyCtrl;
@@ -41,11 +41,11 @@ class _LineItemControllers {
   final TextEditingController taxCtrl;
 
   InvoiceLineInput toInput() => InvoiceLineInput(
-        description: descCtrl.text,
-        quantity: qtyCtrl.text,
-        unitPrice: priceCtrl.text,
-        taxRate: taxCtrl.text,
-      );
+    description: descCtrl.text,
+    quantity: qtyCtrl.text,
+    unitPrice: priceCtrl.text,
+    taxRate: taxCtrl.text,
+  );
 
   void dispose() {
     descCtrl.dispose();
@@ -223,8 +223,8 @@ class _CreateEditInvoiceScreenState
       _customerLabel = result.customer == null
           ? null
           : (result.customer!.customerCode.isNotEmpty
-              ? '${result.customer!.name} (${result.customer!.customerCode})'
-              : result.customer!.name);
+                ? '${result.customer!.name} (${result.customer!.customerCode})'
+                : result.customer!.name);
       _isDirty = true;
     });
   }
@@ -332,11 +332,14 @@ class _CreateEditInvoiceScreenState
           InvoiceItemRequestDto(
             description: l.descCtrl.text.trim(),
             quantity:
-                InvoiceCalculator.parseNormalized(l.qtyCtrl.text) ?? Decimal.one,
+                InvoiceCalculator.parseNormalized(l.qtyCtrl.text) ??
+                Decimal.one,
             unitPrice:
-                InvoiceCalculator.parseNormalized(l.priceCtrl.text) ?? Decimal.zero,
+                InvoiceCalculator.parseNormalized(l.priceCtrl.text) ??
+                Decimal.zero,
             taxRate:
-                InvoiceCalculator.parseNormalized(l.taxCtrl.text) ?? Decimal.zero,
+                InvoiceCalculator.parseNormalized(l.taxCtrl.text) ??
+                Decimal.zero,
           ),
       ],
     );
@@ -450,15 +453,14 @@ class _CreateEditInvoiceScreenState
                                     color: colors.dangerBg,
                                     borderRadius: BorderRadius.circular(12),
                                     border: Border.all(
-                                      color:
-                                          colors.danger.withValues(alpha: 0.3),
+                                      color: colors.danger.withValues(
+                                        alpha: 0.3,
+                                      ),
                                     ),
                                   ),
                                   child: Text(
                                     l10n.invoicesFormOnlyDraftError,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .bodySmall
+                                    style: Theme.of(context).textTheme.bodySmall
                                         ?.copyWith(color: colors.danger),
                                   ),
                                 ),
@@ -471,15 +473,14 @@ class _CreateEditInvoiceScreenState
                                     color: colors.dangerBg,
                                     borderRadius: BorderRadius.circular(12),
                                     border: Border.all(
-                                      color:
-                                          colors.danger.withValues(alpha: 0.3),
+                                      color: colors.danger.withValues(
+                                        alpha: 0.3,
+                                      ),
                                     ),
                                   ),
                                   child: Text(
                                     _serverError!,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .bodySmall
+                                    style: Theme.of(context).textTheme.bodySmall
                                         ?.copyWith(color: colors.danger),
                                   ),
                                 ),
@@ -489,7 +490,8 @@ class _CreateEditInvoiceScreenState
                               // Customer & Currency
                               AfabCard(
                                 child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
                                   children: [
                                     InkWell(
                                       onTap: _nonDraftLocked
@@ -616,14 +618,15 @@ class _CreateEditInvoiceScreenState
                                         Expanded(
                                           child: Text(
                                             l10n.invoicesLineItems,
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .titleMedium,
+                                            style: Theme.of(
+                                              context,
+                                            ).textTheme.titleMedium,
                                           ),
                                         ),
                                         TextButton.icon(
-                                          onPressed:
-                                              _nonDraftLocked ? null : _addLine,
+                                          onPressed: _nonDraftLocked
+                                              ? null
+                                              : _addLine,
                                           icon: const Icon(
                                             LucideIcons.plus,
                                             size: 16,
@@ -656,8 +659,8 @@ class _CreateEditInvoiceScreenState
                                                         TextInputAction.next,
                                                     onChanged: (_) =>
                                                         _markDirty(),
-                                                    validator: (v) => (v ==
-                                                                null ||
+                                                    validator: (v) =>
+                                                        (v == null ||
                                                             v.trim().isEmpty)
                                                         ? l10n.authFieldRequired
                                                         : null,
@@ -690,17 +693,16 @@ class _CreateEditInvoiceScreenState
                                                     enabled: !_nonDraftLocked,
                                                     forceLtr: true,
                                                     keyboardType:
-                                                        const TextInputType
-                                                            .numberWithOptions(
-                                                      decimal: true,
-                                                    ),
+                                                        const TextInputType.numberWithOptions(
+                                                          decimal: true,
+                                                        ),
                                                     onChanged: (_) =>
                                                         _markDirty(),
                                                     validator: (v) {
-                                                      final d = InvoiceCalculator
-                                                          .parseNormalized(
-                                                        v ?? '',
-                                                      );
+                                                      final d =
+                                                          InvoiceCalculator.parseNormalized(
+                                                            v ?? '',
+                                                          );
                                                       if (d == null ||
                                                           d <
                                                               InvoiceCalculator
@@ -724,17 +726,16 @@ class _CreateEditInvoiceScreenState
                                                     forceLtr: true,
                                                     hintText: '0.00',
                                                     keyboardType:
-                                                        const TextInputType
-                                                            .numberWithOptions(
-                                                      decimal: true,
-                                                    ),
+                                                        const TextInputType.numberWithOptions(
+                                                          decimal: true,
+                                                        ),
                                                     onChanged: (_) =>
                                                         _markDirty(),
                                                     validator: (v) {
-                                                      final d = InvoiceCalculator
-                                                          .parseNormalized(
-                                                        v ?? '',
-                                                      );
+                                                      final d =
+                                                          InvoiceCalculator.parseNormalized(
+                                                            v ?? '',
+                                                          );
                                                       if (d == null ||
                                                           d < Decimal.zero) {
                                                         return l10n
@@ -754,17 +755,16 @@ class _CreateEditInvoiceScreenState
                                                     enabled: !_nonDraftLocked,
                                                     forceLtr: true,
                                                     keyboardType:
-                                                        const TextInputType
-                                                            .numberWithOptions(
-                                                      decimal: true,
-                                                    ),
+                                                        const TextInputType.numberWithOptions(
+                                                          decimal: true,
+                                                        ),
                                                     onChanged: (_) =>
                                                         _markDirty(),
                                                     validator: (v) {
-                                                      final d = InvoiceCalculator
-                                                          .parseNormalized(
-                                                        v ?? '',
-                                                      );
+                                                      final d =
+                                                          InvoiceCalculator.parseNormalized(
+                                                            v ?? '',
+                                                          );
                                                       if (d == null ||
                                                           d < Decimal.zero ||
                                                           d >
@@ -784,8 +784,8 @@ class _CreateEditInvoiceScreenState
                                               alignment: AlignmentDirectional
                                                   .centerEnd,
                                               child: MoneyText(
-                                                amount: preview
-                                                    .lines[i].lineTotal,
+                                                amount:
+                                                    preview.lines[i].lineTotal,
                                                 currency: _currency,
                                                 style: Theme.of(context)
                                                     .textTheme
@@ -821,8 +821,8 @@ class _CreateEditInvoiceScreenState
                                       forceLtr: true,
                                       keyboardType:
                                           const TextInputType.numberWithOptions(
-                                        decimal: true,
-                                      ),
+                                            decimal: true,
+                                          ),
                                       onChanged: (_) => _markDirty(),
                                     ),
                                     const SizedBox(height: 12),
@@ -904,9 +904,9 @@ class _CreateEditInvoiceScreenState
                                     children: [
                                       Text(
                                         l10n.invoicesTotal,
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .labelSmall,
+                                        style: Theme.of(
+                                          context,
+                                        ).textTheme.labelSmall,
                                       ),
                                       MoneyText(
                                         amount: preview.total,
@@ -980,8 +980,8 @@ class _PreviewTotalRow extends StatelessWidget {
             currency: currency,
             style: (bold ? textTheme.titleMedium : textTheme.bodyMedium)
                 ?.copyWith(
-              fontWeight: bold ? FontWeight.w800 : FontWeight.w600,
-            ),
+                  fontWeight: bold ? FontWeight.w800 : FontWeight.w600,
+                ),
           ),
         ],
       ),

@@ -1,6 +1,6 @@
 import 'package:afab_mobile/core/theme/afab_colors.dart';
 import 'package:afab_mobile/core/theme/appearance_settings.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class AfabCard extends ConsumerWidget {
@@ -27,8 +27,7 @@ class AfabCard extends ConsumerWidget {
     final appearance = ref.watch(appearanceNotifierProvider);
     final isCompact = appearance.density == AfabDensity.compact;
     final radius = BorderRadius.circular(appearance.radius.cardRadius);
-    final resolvedPadding = padding ??
-        EdgeInsets.all(isCompact ? 14 : 18);
+    final resolvedPadding = padding ?? EdgeInsets.all(isCompact ? 14 : 18);
 
     Widget content = Container(
       decoration: BoxDecoration(
@@ -63,11 +62,7 @@ class AfabCard extends ConsumerWidget {
     if (onTap != null) {
       content = Material(
         color: Colors.transparent,
-        child: InkWell(
-          borderRadius: radius,
-          onTap: onTap,
-          child: content,
-        ),
+        child: InkWell(borderRadius: radius, onTap: onTap, child: content),
       );
     }
 
@@ -98,10 +93,7 @@ class AfabInsetPanel extends ConsumerWidget {
         borderRadius: BorderRadius.circular(appearance.radius.baseRadius),
         border: Border.all(color: borderColor ?? colors.border),
       ),
-      child: Material(
-        type: MaterialType.transparency,
-        child: child,
-      ),
+      child: Material(type: MaterialType.transparency, child: child),
     );
   }
 }

@@ -1,16 +1,9 @@
 import 'package:afab_mobile/core/theme/afab_colors.dart';
 import 'package:afab_mobile/core/theme/appearance_settings.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-enum AfabButtonVariant {
-  primary,
-  secondary,
-  soft,
-  danger,
-  premium,
-  ghost,
-}
+enum AfabButtonVariant { primary, secondary, soft, danger, premium, ghost }
 
 class AfabButton extends ConsumerWidget {
   const AfabButton({
@@ -117,10 +110,10 @@ class AfabButton extends ConsumerWidget {
             overflow: TextOverflow.ellipsis,
             maxLines: 1,
             style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: fg,
-                  fontSize: isLarge ? 15.5 : null,
-                  fontWeight: isLarge ? FontWeight.w700 : FontWeight.w600,
-                ),
+              color: fg,
+              fontSize: isLarge ? 15.5 : null,
+              fontWeight: isLarge ? FontWeight.w700 : FontWeight.w600,
+            ),
           ),
         ),
       ],

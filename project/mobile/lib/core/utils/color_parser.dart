@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Defensive CSS/hex color parser handling backend legacy strings such as
 /// `"var(--primary)"`, empty strings, `#RRGGBB`, or `#AARRGGBB` without throwing.

@@ -23,51 +23,68 @@ void main() {
     test('supports all 5 AFAB number format styles for USD', () {
       final amount = Decimal.parse('1234567.89');
       expect(
-        MoneyFormatter.formatDecimal(amount, currency: 'USD', numberFormat: 'US'),
+        MoneyFormatter.formatDecimal(
+          amount,
+          currency: 'USD',
+          numberFormat: 'US',
+        ),
         r'$1,234,567.89',
       );
       expect(
-        MoneyFormatter.formatDecimal(amount, currency: 'USD', numberFormat: 'EU'),
+        MoneyFormatter.formatDecimal(
+          amount,
+          currency: 'USD',
+          numberFormat: 'EU',
+        ),
         r'$1.234.567,89',
       );
       expect(
-        MoneyFormatter.formatDecimal(amount, currency: 'USD', numberFormat: 'SI'),
+        MoneyFormatter.formatDecimal(
+          amount,
+          currency: 'USD',
+          numberFormat: 'SI',
+        ),
         r'$1 234 567,89',
       );
       expect(
-        MoneyFormatter.formatDecimal(amount, currency: 'USD', numberFormat: 'DOT'),
+        MoneyFormatter.formatDecimal(
+          amount,
+          currency: 'USD',
+          numberFormat: 'DOT',
+        ),
         r'$1,234,567·89',
       );
       expect(
-        MoneyFormatter.formatDecimal(amount, currency: 'USD', numberFormat: 'RAW'),
+        MoneyFormatter.formatDecimal(
+          amount,
+          currency: 'USD',
+          numberFormat: 'RAW',
+        ),
         r'$1234567.89',
       );
     });
 
-    test('places negative and optional positive signs before currency prefix', () {
-      expect(
-        MoneyFormatter.formatDecimal(
-          Decimal.parse('-42.5'),
-          currency: 'USD',
-        ),
-        r'-$42.50',
-      );
-      expect(
-        MoneyFormatter.formatDecimal(
-          Decimal.parse('42.5'),
-          currency: 'EUR',
-          showSign: true,
-        ),
-        '+€42.50',
-      );
-    });
+    test(
+      'places negative and optional positive signs before currency prefix',
+      () {
+        expect(
+          MoneyFormatter.formatDecimal(Decimal.parse('-42.5'), currency: 'USD'),
+          r'-$42.50',
+        );
+        expect(
+          MoneyFormatter.formatDecimal(
+            Decimal.parse('42.5'),
+            currency: 'EUR',
+            showSign: true,
+          ),
+          '+€42.50',
+        );
+      },
+    );
 
     test('avoids IEEE-754 float drift on decimal arithmetic', () {
       final sum = Decimal.parse('0.1') + Decimal.parse('0.2');
-      expect(
-        MoneyFormatter.formatDecimal(sum, currency: 'USD'),
-        r'$0.30',
-      );
+      expect(MoneyFormatter.formatDecimal(sum, currency: 'USD'), r'$0.30');
     });
 
     test('formats compact amounts cleanly', () {

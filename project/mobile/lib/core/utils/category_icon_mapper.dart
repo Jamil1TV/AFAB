@@ -1,11 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class CategoryPickerIconOption {
-  const CategoryPickerIconOption({
-    required this.name,
-    required this.icon,
-  });
+  const CategoryPickerIconOption({required this.name, required this.icon});
 
   final String name;
   final IconData icon;
@@ -34,7 +31,10 @@ abstract final class CategoryIconMapper {
     CategoryPickerIconOption(name: 'Users', icon: LucideIcons.users),
     CategoryPickerIconOption(name: 'Package', icon: LucideIcons.package),
     CategoryPickerIconOption(name: 'Plane', icon: LucideIcons.plane),
-    CategoryPickerIconOption(name: 'ShoppingBag', icon: LucideIcons.shoppingBag),
+    CategoryPickerIconOption(
+      name: 'ShoppingBag',
+      icon: LucideIcons.shoppingBag,
+    ),
   ];
 
   static const List<CategoryColorSwatchOption> pickerColorSwatches = [
@@ -74,7 +74,10 @@ abstract final class CategoryIconMapper {
     if (rawName == null || rawName.trim().isEmpty) {
       return LucideIcons.tag;
     }
-    final normalized = rawName.trim().toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');
+    final normalized = rawName.trim().toLowerCase().replaceAll(
+      RegExp(r'[^a-z0-9]'),
+      '',
+    );
     return _byName[normalized] ?? LucideIcons.tag;
   }
 }

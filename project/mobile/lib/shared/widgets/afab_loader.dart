@@ -1,15 +1,11 @@
 import 'package:afab_mobile/core/theme/afab_colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shimmer/shimmer.dart';
 
 /// Native AFAB geometric "A" monogram loader inspired by `afab-loader.tsx`,
 /// automatically simplifying when `MediaQuery.disableAnimationsOf(context)` is true.
 class AfabLoader extends StatefulWidget {
-  const AfabLoader({
-    super.key,
-    this.size = 64,
-    this.label,
-  });
+  const AfabLoader({super.key, this.size = 64, this.label});
 
   final double size;
   final String? label;
@@ -76,9 +72,9 @@ class _AfabLoaderState extends State<AfabLoader>
           Text(
             widget.label!,
             textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  fontWeight: FontWeight.w500,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w500),
           ),
         ],
       ],
@@ -189,11 +185,7 @@ class AfabShimmerBox extends StatelessWidget {
 }
 
 class AfabListSkeleton extends StatelessWidget {
-  const AfabListSkeleton({
-    super.key,
-    this.count = 4,
-    this.itemHeight = 68,
-  });
+  const AfabListSkeleton({super.key, this.count = 4, this.itemHeight = 68});
 
   final int count;
   final double itemHeight;

@@ -15,7 +15,7 @@ import 'package:afab_mobile/shared/widgets/afab_segmented_bar.dart';
 import 'package:afab_mobile/shared/widgets/afab_status_badge.dart';
 import 'package:afab_mobile/shared/widgets/afab_toast.dart';
 import 'package:afab_mobile/shared/widgets/money_text.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -37,13 +37,11 @@ class _RecurringTransactionsScreenState
   Future<void> _runDue(RecurringTransactionDto rule) async {
     setState(() => _runningRuleId = rule.id);
     try {
-      final result =
-          await ref.read(recurringRepositoryProvider).runDue(rule.id);
+      final result = await ref
+          .read(recurringRepositoryProvider)
+          .runDue(rule.id);
       if (!mounted) return;
-      invalidateAfterRecurringRun(
-        ref,
-        generatedAny: result.generatedCount > 0,
-      );
+      invalidateAfterRecurringRun(ref, generatedAny: result.generatedCount > 0);
       if (result.generatedCount > 0) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -115,7 +113,9 @@ class _RecurringTransactionsScreenState
       invalidateAfterRecurringRun(ref);
       AfabToast.showSuccess(
         context,
-        hadExecutions ? l10n.recurringDeactivatedToast : l10n.recurringDeletedToast,
+        hadExecutions
+            ? l10n.recurringDeactivatedToast
+            : l10n.recurringDeletedToast,
       );
     } on AppFailure catch (e) {
       if (mounted) AfabToast.showError(context, e.message);
@@ -245,8 +245,9 @@ class _RecurringTransactionsScreenState
                         icon: LucideIcons.repeat,
                         title: l10n.recurringEmptyTitle,
                         description: l10n.recurringEmptyDesc,
-                        actionLabel:
-                            isEditable ? l10n.recurringCreateFirstBtn : null,
+                        actionLabel: isEditable
+                            ? l10n.recurringCreateFirstBtn
+                            : null,
                         onAction: isEditable
                             ? () => showCreateEditRecurringSheet(context)
                             : null,
@@ -260,10 +261,14 @@ class _RecurringTransactionsScreenState
                           scrollDirection: Axis.horizontal,
                           child: DataTable(
                             columns: [
-                              DataColumn(label: Text(l10n.txFormDescriptionLabel)),
+                              DataColumn(
+                                label: Text(l10n.txFormDescriptionLabel),
+                              ),
                               DataColumn(label: Text(l10n.txFilterType)),
                               DataColumn(label: Text(l10n.txFormAmountLabel)),
-                              DataColumn(label: Text(l10n.recurringFieldFrequency)),
+                              DataColumn(
+                                label: Text(l10n.recurringFieldFrequency),
+                              ),
                               DataColumn(label: Text(l10n.txSortDate)),
                               DataColumn(label: Text(l10n.txFilterStatus)),
                               DataColumn(label: Text(l10n.commonEdit)),
@@ -289,7 +294,9 @@ class _RecurringTransactionsScreenState
                                         currency: r.currency,
                                       ),
                                     ),
-                                    DataCell(Text(_freqLabel(context, r.frequency))),
+                                    DataCell(
+                                      Text(_freqLabel(context, r.frequency)),
+                                    ),
                                     DataCell(
                                       Directionality(
                                         textDirection: TextDirection.ltr,
@@ -324,17 +331,19 @@ class _RecurringTransactionsScreenState
                                                     height: 16,
                                                     child:
                                                         CircularProgressIndicator(
-                                                      strokeWidth: 2,
-                                                    ),
+                                                          strokeWidth: 2,
+                                                        ),
                                                   )
                                                 : Icon(
                                                     LucideIcons.refreshCw,
                                                     size: 16,
-                                                    color: r.active && isEditable
+                                                    color:
+                                                        r.active && isEditable
                                                         ? colors.primary
                                                         : colors.textMuted,
                                                   ),
-                                            onPressed: (r.active &&
+                                            onPressed:
+                                                (r.active &&
                                                     isEditable &&
                                                     _runningRuleId != r.id)
                                                 ? () => _runDue(r)
@@ -351,7 +360,8 @@ class _RecurringTransactionsScreenState
                                               size: 16,
                                               color: colors.warning,
                                             ),
-                                            onPressed: (isEditable &&
+                                            onPressed:
+                                                (isEditable &&
                                                     _togglingRuleId != r.id)
                                                 ? () => _toggleStatus(r)
                                                 : null,
@@ -364,10 +374,10 @@ class _RecurringTransactionsScreenState
                                             ),
                                             onPressed: isEditable
                                                 ? () =>
-                                                    showCreateEditRecurringSheet(
-                                                      context,
-                                                      editingRule: r,
-                                                    )
+                                                      showCreateEditRecurringSheet(
+                                                        context,
+                                                        editingRule: r,
+                                                      )
                                                 : null,
                                           ),
                                           IconButton(
@@ -477,10 +487,9 @@ class _RecurringRuleCard extends StatelessWidget {
             children: [
               Text(
                 rule.description,
-                style: Theme.of(context)
-                    .textTheme
-                    .titleMedium
-                    ?.copyWith(fontWeight: FontWeight.w700),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
               ),
               AfabStatusBadge(
                 label: rule.isIncome ? l10n.txTypeIncome : l10n.txTypeExpense,
@@ -519,8 +528,8 @@ class _RecurringRuleCard extends StatelessWidget {
                       amount: rule.amount,
                       currency: rule.currency,
                       style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                     const SizedBox(width: 8),
                     AfabStatusBadge(
@@ -583,8 +592,9 @@ class _RecurringRuleCard extends StatelessWidget {
                   label: Text(l10n.recurringRunDueBtn),
                 ),
                 IconButton(
-                  tooltip:
-                      rule.active ? l10n.recurringPauseBtn : l10n.recurringResumeBtn,
+                  tooltip: rule.active
+                      ? l10n.recurringPauseBtn
+                      : l10n.recurringResumeBtn,
                   icon: isToggling
                       ? const SizedBox(
                           width: 16,

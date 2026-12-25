@@ -4,7 +4,7 @@ import 'package:afab_mobile/features/auth/domain/auth_notifier.dart';
 import 'package:afab_mobile/features/auth/domain/session_state.dart';
 import 'package:afab_mobile/shared/widgets/afab_button.dart';
 import 'package:afab_mobile/shared/widgets/afab_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -42,7 +42,9 @@ class ErrorAndNotFoundScreen extends ConsumerWidget {
                       width: 64,
                       height: 64,
                       decoration: BoxDecoration(
-                        color: isNotFound ? colors.secondaryBg : colors.dangerBg,
+                        color: isNotFound
+                            ? colors.secondaryBg
+                            : colors.dangerBg,
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
@@ -58,8 +60,8 @@ class ErrorAndNotFoundScreen extends ConsumerWidget {
                       isNotFound ? '404' : l10n.errorGenericTitle,
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.displayLarge?.copyWith(
-                            color: isNotFound ? colors.primary : colors.danger,
-                          ),
+                        color: isNotFound ? colors.primary : colors.danger,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     Text(
@@ -86,7 +88,9 @@ class ErrorAndNotFoundScreen extends ConsumerWidget {
                       const SizedBox(height: 10),
                     ],
                     AfabButton(
-                      label: isAuthed ? l10n.notFoundGoHome : l10n.authLoginButton,
+                      label: isAuthed
+                          ? l10n.notFoundGoHome
+                          : l10n.authLoginButton,
                       icon: isAuthed ? LucideIcons.house : LucideIcons.logIn,
                       variant: onRetry != null
                           ? AfabButtonVariant.secondary

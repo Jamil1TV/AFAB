@@ -47,7 +47,9 @@ abstract final class AfabDateFormatter {
   static String formatRelativeTimestamp(DateTime? dt, String locale) {
     if (dt == null) return '';
     final local = dt.toLocal();
-    return DateFormat('MMM d, HH:mm', locale == 'ar' ? 'ar' : 'en_US')
-        .format(local);
+    return DateFormat(
+      'MMM d, HH:mm',
+      locale == 'ar' ? 'ar' : 'en_US',
+    ).format(local);
   }
 }

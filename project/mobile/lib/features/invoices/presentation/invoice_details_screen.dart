@@ -19,7 +19,7 @@ import 'package:afab_mobile/shared/widgets/afab_status_badge.dart';
 import 'package:afab_mobile/shared/widgets/afab_toast.dart';
 import 'package:afab_mobile/shared/widgets/money_text.dart';
 import 'package:decimal/decimal.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -135,10 +135,7 @@ class _InvoiceDetailsPaneState extends ConsumerState<InvoiceDetailsPane> {
       );
     } catch (e) {
       if (mounted) {
-        AfabToast.showError(
-          context,
-          '${context.l10n.errorGenericTitle}: $e',
-        );
+        AfabToast.showError(context, '${context.l10n.errorGenericTitle}: $e');
       }
     } finally {
       if (mounted) setState(() => _exportingPdf = false);
@@ -205,10 +202,12 @@ class _InvoiceDetailsPaneState extends ConsumerState<InvoiceDetailsPane> {
       ),
       data: (inv) {
         final isDraft = inv.status == InvoiceStatus.draft;
-        final canPay = inv.status.isPayable &&
+        final canPay =
+            inv.status.isPayable &&
             inv.outstandingBalance > Decimal.zero &&
             isEditable;
-        final canCancel = isEditable &&
+        final canCancel =
+            isEditable &&
             inv.status != InvoiceStatus.paid &&
             inv.status != InvoiceStatus.cancelled &&
             inv.paidAmount == Decimal.zero;
@@ -241,10 +240,9 @@ class _InvoiceDetailsPaneState extends ConsumerState<InvoiceDetailsPane> {
                       Expanded(
                         child: Text(
                           l10n.invoicesOverdueBanner,
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodySmall
-                              ?.copyWith(color: colors.danger),
+                          style: Theme.of(
+                            context,
+                          ).textTheme.bodySmall?.copyWith(color: colors.danger),
                         ),
                       ),
                     ],
@@ -265,9 +263,7 @@ class _InvoiceDetailsPaneState extends ConsumerState<InvoiceDetailsPane> {
                             textDirection: TextDirection.ltr,
                             child: Text(
                               inv.invoiceNumber,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .headlineSmall
+                              style: Theme.of(context).textTheme.headlineSmall
                                   ?.copyWith(fontWeight: FontWeight.w800),
                             ),
                           ),
@@ -308,17 +304,18 @@ class _InvoiceDetailsPaneState extends ConsumerState<InvoiceDetailsPane> {
                             onPressed: _busy
                                 ? null
                                 : () => context.push(
-                                      '/invoices/${inv.id}/edit',
-                                      extra: inv,
-                                    ),
+                                    '/invoices/${inv.id}/edit',
+                                    extra: inv,
+                                  ),
                           ),
                           AfabButton(
                             label: l10n.invoicesMarkSentBtn,
                             icon: LucideIcons.send,
                             compact: true,
                             isLoading: _busy,
-                            onPressed:
-                                _busy ? null : () => _issue(inv, sent: true),
+                            onPressed: _busy
+                                ? null
+                                : () => _issue(inv, sent: true),
                           ),
                           AfabButton(
                             label: l10n.invoicesIssueUnpaidBtn,
@@ -326,8 +323,9 @@ class _InvoiceDetailsPaneState extends ConsumerState<InvoiceDetailsPane> {
                             variant: AfabButtonVariant.soft,
                             compact: true,
                             isLoading: _busy,
-                            onPressed:
-                                _busy ? null : () => _issue(inv, sent: false),
+                            onPressed: _busy
+                                ? null
+                                : () => _issue(inv, sent: false),
                           ),
                         ],
                         if (canPay)
@@ -352,7 +350,9 @@ class _InvoiceDetailsPaneState extends ConsumerState<InvoiceDetailsPane> {
                           variant: AfabButtonVariant.secondary,
                           compact: true,
                           isLoading: _exportingPdf,
-                          onPressed: _exportingPdf ? null : () => _exportPdf(inv),
+                          onPressed: _exportingPdf
+                              ? null
+                              : () => _exportPdf(inv),
                         ),
                         if (canCancel)
                           AfabButton(
@@ -451,17 +451,16 @@ class _InvoiceDetailsPaneState extends ConsumerState<InvoiceDetailsPane> {
                                 Expanded(
                                   child: Text(
                                     inv.items[i].description,
-                                    style:
-                                        Theme.of(context).textTheme.titleSmall,
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.titleSmall,
                                   ),
                                 ),
                                 const SizedBox(width: 8),
                                 MoneyText(
                                   amount: inv.items[i].lineTotal,
                                   currency: inv.currency,
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .titleSmall
+                                  style: Theme.of(context).textTheme.titleSmall
                                       ?.copyWith(fontWeight: FontWeight.w700),
                                 ),
                               ],
@@ -481,8 +480,9 @@ class _InvoiceDetailsPaneState extends ConsumerState<InvoiceDetailsPane> {
                                         currency: inv.currency,
                                       ),
                                     ),
-                                    style:
-                                        Theme.of(context).textTheme.bodySmall,
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.bodySmall,
                                   ),
                                 ),
                                 if (inv.items[i].taxRate > Decimal.zero)
@@ -572,13 +572,15 @@ class _InvoiceDetailsPaneState extends ConsumerState<InvoiceDetailsPane> {
                             inv.payments[i].paymentMethod,
                           ),
                           linkedTxLabel: l10n.invoicesLinkedTx,
-                          onTapTx: (inv.payments[i].incomeTransactionId !=
-                                      null &&
-                                  inv.payments[i].incomeTransactionId!
+                          onTapTx:
+                              (inv.payments[i].incomeTransactionId != null &&
+                                  inv
+                                      .payments[i]
+                                      .incomeTransactionId!
                                       .isNotEmpty)
                               ? () => context.push(
-                                    '/transactions/${inv.payments[i].incomeTransactionId}',
-                                  )
+                                  '/transactions/${inv.payments[i].incomeTransactionId}',
+                                )
                               : null,
                         ),
                         if (i < inv.payments.length - 1)
@@ -655,9 +657,9 @@ class _SummaryRow extends StatelessWidget {
             currency: currency,
             style: (bold ? textTheme.titleMedium : textTheme.bodyMedium)
                 ?.copyWith(
-              fontWeight: bold ? FontWeight.w800 : FontWeight.w600,
-              color: valueColor,
-            ),
+                  fontWeight: bold ? FontWeight.w800 : FontWeight.w600,
+                  color: valueColor,
+                ),
           ),
         ],
       ),
@@ -708,9 +710,9 @@ class _PaymentHistoryTile extends StatelessWidget {
                 amount: payment.amount,
                 currency: payment.currency,
                 style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      color: colors.success,
-                      fontWeight: FontWeight.w700,
-                    ),
+                  color: colors.success,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ],
           ),

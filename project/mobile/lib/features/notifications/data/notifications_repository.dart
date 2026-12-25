@@ -13,8 +13,9 @@ class NotificationsRepository {
     try {
       final res = await _dio.get<Map<String, dynamic>>(
         '/notifications',
-        queryParameters:
-            (lang != null && lang.isNotEmpty) ? {'lang': lang} : null,
+        queryParameters: (lang != null && lang.isNotEmpty)
+            ? {'lang': lang}
+            : null,
       );
       return NotificationsResponseDto.fromJson(res.data ?? const {});
     } on DioException catch (e) {
@@ -26,8 +27,9 @@ class NotificationsRepository {
     try {
       final res = await _dio.put<Map<String, dynamic>>(
         '/notifications/$id/read',
-        queryParameters:
-            (lang != null && lang.isNotEmpty) ? {'lang': lang} : null,
+        queryParameters: (lang != null && lang.isNotEmpty)
+            ? {'lang': lang}
+            : null,
       );
       return NotificationsResponseDto.fromJson(res.data ?? const {});
     } on DioException catch (e) {
@@ -39,8 +41,9 @@ class NotificationsRepository {
     try {
       final res = await _dio.put<Map<String, dynamic>>(
         '/notifications/read-all',
-        queryParameters:
-            (lang != null && lang.isNotEmpty) ? {'lang': lang} : null,
+        queryParameters: (lang != null && lang.isNotEmpty)
+            ? {'lang': lang}
+            : null,
       );
       return NotificationsResponseDto.fromJson(res.data ?? const {});
     } on DioException catch (e) {
@@ -52,8 +55,9 @@ class NotificationsRepository {
     try {
       final res = await _dio.delete<Map<String, dynamic>>(
         '/notifications/$id',
-        queryParameters:
-            (lang != null && lang.isNotEmpty) ? {'lang': lang} : null,
+        queryParameters: (lang != null && lang.isNotEmpty)
+            ? {'lang': lang}
+            : null,
       );
       return NotificationsResponseDto.fromJson(res.data ?? const {});
     } on DioException catch (e) {
@@ -65,8 +69,9 @@ class NotificationsRepository {
     try {
       final res = await _dio.delete<Map<String, dynamic>>(
         '/notifications/read',
-        queryParameters:
-            (lang != null && lang.isNotEmpty) ? {'lang': lang} : null,
+        queryParameters: (lang != null && lang.isNotEmpty)
+            ? {'lang': lang}
+            : null,
       );
       return NotificationsResponseDto.fromJson(res.data ?? const {});
     } on DioException catch (e) {
@@ -75,7 +80,8 @@ class NotificationsRepository {
   }
 }
 
-final notificationsRepositoryProvider =
-    Provider<NotificationsRepository>((ref) {
+final notificationsRepositoryProvider = Provider<NotificationsRepository>((
+  ref,
+) {
   return NotificationsRepository(ref.watch(dioProvider));
 });

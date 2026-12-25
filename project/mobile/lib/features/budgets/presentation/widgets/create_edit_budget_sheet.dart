@@ -13,7 +13,7 @@ import 'package:afab_mobile/shared/widgets/afab_bottom_sheet.dart';
 import 'package:afab_mobile/shared/widgets/afab_button.dart';
 import 'package:afab_mobile/shared/widgets/afab_text_field.dart';
 import 'package:afab_mobile/shared/widgets/afab_toast.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -170,7 +170,8 @@ class _CreateEditBudgetFormState extends ConsumerState<_CreateEditBudgetForm> {
       _serverError = null;
     });
 
-    final bizCurrency = widget.editingBudget?.currency ??
+    final bizCurrency =
+        widget.editingBudget?.currency ??
         ref.read(activeBusinessProvider)?.currency ??
         'USD';
     final fmt = DateFormat('yyyy-MM-dd', 'en_US');
@@ -216,11 +217,11 @@ class _CreateEditBudgetFormState extends ConsumerState<_CreateEditBudgetForm> {
     final expenseCategories = ref.watch(expenseCategoriesProvider);
 
     String periodLabel(String p) => switch (p) {
-          'QUARTERLY' => l10n.budgetsPeriodQuarterly,
-          'YEARLY' => l10n.budgetsPeriodYearly,
-          'CUSTOM' => l10n.budgetsPeriodCustom,
-          _ => l10n.budgetsPeriodMonthly,
-        };
+      'QUARTERLY' => l10n.budgetsPeriodQuarterly,
+      'YEARLY' => l10n.budgetsPeriodYearly,
+      'CUSTOM' => l10n.budgetsPeriodCustom,
+      _ => l10n.budgetsPeriodMonthly,
+    };
 
     final validCat = expenseCategories.any((c) => c.id == _categoryId)
         ? _categoryId
@@ -261,10 +262,9 @@ class _CreateEditBudgetFormState extends ConsumerState<_CreateEditBudgetForm> {
               ),
               child: Text(
                 _serverError!,
-                style: Theme.of(context)
-                    .textTheme
-                    .bodySmall
-                    ?.copyWith(color: colors.danger),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: colors.danger),
               ),
             ),
             const SizedBox(height: 12),
@@ -287,8 +287,9 @@ class _CreateEditBudgetFormState extends ConsumerState<_CreateEditBudgetForm> {
                   label: l10n.budgetsFieldAmount(currency),
                   controller: _amountCtrl,
                   forceLtr: true,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                   validator: (v) {
                     final d = InvoiceCalculator.parseNormalized(v ?? '');
                     if (d == null || d < InvoiceCalculator.minPositive) {
@@ -439,8 +440,9 @@ class _CreateEditBudgetFormState extends ConsumerState<_CreateEditBudgetForm> {
                 child: AfabButton(
                   label: l10n.commonCancel,
                   variant: AfabButtonVariant.secondary,
-                  onPressed:
-                      _submitting ? null : () => Navigator.of(context).pop(),
+                  onPressed: _submitting
+                      ? null
+                      : () => Navigator.of(context).pop(),
                 ),
               ),
               const SizedBox(width: 12),

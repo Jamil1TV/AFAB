@@ -5,7 +5,7 @@ import 'package:afab_mobile/features/auth/domain/session_state.dart';
 import 'package:afab_mobile/shared/widgets/afab_brand_logo.dart';
 import 'package:afab_mobile/shared/widgets/afab_button.dart';
 import 'package:afab_mobile/shared/widgets/afab_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -135,11 +135,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
-                    LucideIcons.wifiOff,
-                    size: 36,
-                    color: colors.warning,
-                  ),
+                  Icon(LucideIcons.wifiOff, size: 36, color: colors.warning),
                   const SizedBox(height: 14),
                   Text(
                     l10n.splashOfflineTitle,
@@ -157,8 +153,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                     label: l10n.commonRetry,
                     icon: LucideIcons.refreshCw,
                     expand: true,
-                    onPressed: () =>
-                        ref.read(authNotifierProvider.notifier).restoreSession(),
+                    onPressed: () => ref
+                        .read(authNotifierProvider.notifier)
+                        .restoreSession(),
                   ),
                   const SizedBox(height: 10),
                   AfabButton(
@@ -184,18 +181,18 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
           Text(
             l10n.appTitle,
             style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 1.4,
-                ),
+              fontWeight: FontWeight.w800,
+              letterSpacing: 1.4,
+            ),
           ),
           const SizedBox(height: 6),
           Text(
             l10n.splashTagline,
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: colors.textMuted,
-                  fontWeight: FontWeight.w500,
-                ),
+              color: colors.textMuted,
+              fontWeight: FontWeight.w500,
+            ),
           ),
           const SizedBox(height: 30),
           SizedBox(
@@ -213,9 +210,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
           Text(
             l10n.splashRestoring,
             textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  fontWeight: FontWeight.w500,
-                ),
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w500),
           ),
         ],
       ],
@@ -224,10 +221,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     if (!reducedMotion && session.status != SessionStatus.offlineError) {
       heroContent = FadeTransition(
         opacity: _fadeAnim,
-        child: ScaleTransition(
-          scale: _scaleAnim,
-          child: heroContent,
-        ),
+        child: ScaleTransition(scale: _scaleAnim, child: heroContent),
       );
     }
 
@@ -261,8 +255,10 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                     padding: const EdgeInsets.all(24),
                     child: ConstrainedBox(
                       constraints: BoxConstraints(
-                        minHeight: (constraints.maxHeight - 48)
-                            .clamp(0.0, double.infinity),
+                        minHeight: (constraints.maxHeight - 48).clamp(
+                          0.0,
+                          double.infinity,
+                        ),
                       ),
                       child: Center(child: heroContent),
                     ),

@@ -8,7 +8,7 @@ import 'package:afab_mobile/shared/widgets/afab_button.dart';
 import 'package:afab_mobile/shared/widgets/afab_card.dart';
 import 'package:afab_mobile/shared/widgets/afab_text_field.dart';
 import 'package:afab_mobile/shared/widgets/password_strength_indicator.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -49,7 +49,9 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
       _errorBanner = null;
     });
     try {
-      await ref.read(authNotifierProvider.notifier).register(
+      await ref
+          .read(authNotifierProvider.notifier)
+          .register(
             firstName: _firstNameCtrl.text,
             lastName: _lastNameCtrl.text,
             email: _emailCtrl.text,
@@ -84,10 +86,9 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
             const SizedBox(height: 6),
             Text(
               l10n.authSignupSubtitle,
-              style: Theme.of(context)
-                  .textTheme
-                  .bodyMedium
-                  ?.copyWith(color: colors.textMuted),
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: colors.textMuted),
             ),
             const SizedBox(height: 20),
             if (_errorBanner != null) ...[
@@ -95,15 +96,19 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                 borderColor: colors.danger.withValues(alpha: 0.45),
                 child: Row(
                   children: [
-                    Icon(LucideIcons.circleAlert, size: 18, color: colors.danger),
+                    Icon(
+                      LucideIcons.circleAlert,
+                      size: 18,
+                      color: colors.danger,
+                    ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
                         _errorBanner!,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: colors.danger,
-                              fontWeight: FontWeight.w600,
-                            ),
+                          color: colors.danger,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ],
@@ -161,7 +166,9 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
               validator: (v) {
                 final val = (v ?? '').trim();
                 if (val.isEmpty) return l10n.authEmailRequired;
-                if (!AppValidators.isValidEmail(val)) return l10n.authEmailInvalid;
+                if (!AppValidators.isValidEmail(val)) {
+                  return l10n.authEmailInvalid;
+                }
                 return null;
               },
             ),

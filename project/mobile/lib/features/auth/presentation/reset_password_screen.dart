@@ -11,12 +11,19 @@ import 'package:afab_mobile/shared/widgets/afab_card.dart';
 import 'package:afab_mobile/shared/widgets/afab_loader.dart';
 import 'package:afab_mobile/shared/widgets/afab_text_field.dart';
 import 'package:afab_mobile/shared/widgets/password_strength_indicator.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-enum _ResetTokenStatus { needsInput, validating, valid, expired, invalid, success }
+enum _ResetTokenStatus {
+  needsInput,
+  validating,
+  valid,
+  expired,
+  invalid,
+  success,
+}
 
 /// Screen `AUTH-07`: Password reset via deep-linked or manually pasted token.
 /// Explicitly preserves `_` in Base64URL tokens via `AppValidators.sanitizeResetToken`.
@@ -97,10 +104,9 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
       _errorBanner = null;
     });
     try {
-      await ref.read(authRepositoryProvider).resetPasswordByToken(
-            token: token,
-            password: _passwordCtrl.text,
-          );
+      await ref
+          .read(authRepositoryProvider)
+          .resetPasswordByToken(token: token, password: _passwordCtrl.text);
       await ref.read(authNotifierProvider.notifier).handleSessionExpired();
       if (!mounted) return;
       setState(() => _status = _ResetTokenStatus.success);
@@ -122,188 +128,175 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
     return AuthScaffold(
       child: switch (_status) {
         _ResetTokenStatus.validating => Padding(
-            padding: const EdgeInsets.symmetric(vertical: 28),
-            child: Center(
-              child: AfabLoader(label: l10n.authResetPasswordValidating),
-            ),
+          padding: const EdgeInsets.symmetric(vertical: 28),
+          child: Center(
+            child: AfabLoader(label: l10n.authResetPasswordValidating),
           ),
+        ),
         _ResetTokenStatus.expired || _ResetTokenStatus.invalid => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Icon(
-                LucideIcons.link2Off,
-                size: 40,
-                color: colors.danger,
-              ),
-              const SizedBox(height: 14),
-              Text(
-                _status == _ResetTokenStatus.expired
-                    ? l10n.authTokenExpiredTitle
-                    : l10n.authTokenInvalidTitle,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.headlineMedium,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                _status == _ResetTokenStatus.expired
-                    ? l10n.authTokenExpiredMessage
-                    : l10n.authTokenInvalidMessage,
-                textAlign: TextAlign.center,
-                style: Theme.of(context)
-                    .textTheme
-                    .bodyMedium
-                    ?.copyWith(color: colors.textMuted),
-              ),
-              const SizedBox(height: 20),
-              AfabButton(
-                label: l10n.authRequestNewLink,
-                expand: true,
-                onPressed: () => context.go('/forgot-password'),
-              ),
-              const SizedBox(height: 10),
-              AfabButton(
-                label: l10n.authBackToLogin,
-                variant: AfabButtonVariant.secondary,
-                expand: true,
-                onPressed: () => context.go('/login'),
-              ),
-            ],
-          ),
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Icon(LucideIcons.link2Off, size: 40, color: colors.danger),
+            const SizedBox(height: 14),
+            Text(
+              _status == _ResetTokenStatus.expired
+                  ? l10n.authTokenExpiredTitle
+                  : l10n.authTokenInvalidTitle,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.headlineMedium,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              _status == _ResetTokenStatus.expired
+                  ? l10n.authTokenExpiredMessage
+                  : l10n.authTokenInvalidMessage,
+              textAlign: TextAlign.center,
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: colors.textMuted),
+            ),
+            const SizedBox(height: 20),
+            AfabButton(
+              label: l10n.authRequestNewLink,
+              expand: true,
+              onPressed: () => context.go('/forgot-password'),
+            ),
+            const SizedBox(height: 10),
+            AfabButton(
+              label: l10n.authBackToLogin,
+              variant: AfabButtonVariant.secondary,
+              expand: true,
+              onPressed: () => context.go('/login'),
+            ),
+          ],
+        ),
         _ResetTokenStatus.success => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Icon(
-                LucideIcons.circleCheck,
-                size: 44,
-                color: colors.success,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Icon(LucideIcons.circleCheck, size: 44, color: colors.success),
+            const SizedBox(height: 14),
+            Text(
+              l10n.authPasswordResetSuccessTitle,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.headlineMedium,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              l10n.authPasswordResetSuccessMessage,
+              textAlign: TextAlign.center,
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: colors.textMuted),
+            ),
+            const SizedBox(height: 20),
+            AfabButton(
+              label: l10n.authBackToLogin,
+              expand: true,
+              onPressed: () => context.go('/login'),
+            ),
+          ],
+        ),
+        _ResetTokenStatus.needsInput => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              l10n.authResetPasswordTitle,
+              style: Theme.of(context).textTheme.headlineMedium,
+            ),
+            const SizedBox(height: 14),
+            if (_errorBanner != null) ...[
+              AfabInsetPanel(
+                borderColor: colors.danger.withValues(alpha: 0.45),
+                child: Text(
+                  _errorBanner!,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodySmall?.copyWith(color: colors.danger),
+                ),
               ),
               const SizedBox(height: 14),
-              Text(
-                l10n.authPasswordResetSuccessTitle,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.headlineMedium,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                l10n.authPasswordResetSuccessMessage,
-                textAlign: TextAlign.center,
-                style: Theme.of(context)
-                    .textTheme
-                    .bodyMedium
-                    ?.copyWith(color: colors.textMuted),
-              ),
-              const SizedBox(height: 20),
-              AfabButton(
-                label: l10n.authBackToLogin,
-                expand: true,
-                onPressed: () => context.go('/login'),
-              ),
             ],
-          ),
-        _ResetTokenStatus.needsInput => Column(
+            AfabTextField(
+              label: l10n.authResetTokenLabel,
+              controller: _tokenCtrl,
+              hintText: l10n.authResetTokenHint,
+              forceLtr: true,
+              prefixIcon: const Icon(LucideIcons.keyRound, size: 18),
+            ),
+            const SizedBox(height: 18),
+            AfabButton(
+              label: l10n.authValidateTokenButton,
+              expand: true,
+              onPressed: () => _validateToken(_tokenCtrl.text),
+            ),
+          ],
+        ),
+        _ResetTokenStatus.valid => Form(
+          key: _formKey,
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
                 l10n.authResetPasswordTitle,
                 style: Theme.of(context).textTheme.headlineMedium,
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 6),
+              Text(
+                l10n.authResetPasswordSubtitle,
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyMedium?.copyWith(color: colors.textMuted),
+              ),
+              const SizedBox(height: 18),
               if (_errorBanner != null) ...[
                 AfabInsetPanel(
                   borderColor: colors.danger.withValues(alpha: 0.45),
                   child: Text(
                     _errorBanner!,
-                    style: Theme.of(context)
-                        .textTheme
-                        .bodySmall
-                        ?.copyWith(color: colors.danger),
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodySmall?.copyWith(color: colors.danger),
                   ),
                 ),
                 const SizedBox(height: 14),
               ],
-              AfabTextField(
-                label: l10n.authResetTokenLabel,
-                controller: _tokenCtrl,
-                hintText: l10n.authResetTokenHint,
-                forceLtr: true,
-                prefixIcon: const Icon(LucideIcons.keyRound, size: 18),
+              AfabPasswordField(
+                label: l10n.authNewPassword,
+                controller: _passwordCtrl,
+                hintText: l10n.authNewPasswordPlaceholder,
+                textInputAction: TextInputAction.next,
+                onChanged: (_) => setState(() {}),
+                validator: (v) {
+                  final pw = v ?? '';
+                  if (!AppValidators.evaluatePassword(pw).isStrongEnough) {
+                    return l10n.authResetPasswordWeak;
+                  }
+                  return null;
+                },
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 12),
+              PasswordStrengthIndicator(password: _passwordCtrl.text),
+              const SizedBox(height: 14),
+              AfabPasswordField(
+                label: l10n.authConfirmPassword,
+                controller: _confirmCtrl,
+                hintText: l10n.authConfirmPasswordPlaceholder,
+                textInputAction: TextInputAction.done,
+                validator: (v) => v != _passwordCtrl.text
+                    ? l10n.authResetPasswordMismatch
+                    : null,
+                onFieldSubmitted: (_) => _submitReset(),
+              ),
+              const SizedBox(height: 20),
               AfabButton(
-                label: l10n.authValidateTokenButton,
+                label: l10n.authResetButton,
+                isLoading: _submitting,
                 expand: true,
-                onPressed: () => _validateToken(_tokenCtrl.text),
+                onPressed: _submitReset,
               ),
             ],
           ),
-        _ResetTokenStatus.valid => Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  l10n.authResetPasswordTitle,
-                  style: Theme.of(context).textTheme.headlineMedium,
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  l10n.authResetPasswordSubtitle,
-                  style: Theme.of(context)
-                      .textTheme
-                      .bodyMedium
-                      ?.copyWith(color: colors.textMuted),
-                ),
-                const SizedBox(height: 18),
-                if (_errorBanner != null) ...[
-                  AfabInsetPanel(
-                    borderColor: colors.danger.withValues(alpha: 0.45),
-                    child: Text(
-                      _errorBanner!,
-                      style: Theme.of(context)
-                          .textTheme
-                          .bodySmall
-                          ?.copyWith(color: colors.danger),
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                ],
-                AfabPasswordField(
-                  label: l10n.authNewPassword,
-                  controller: _passwordCtrl,
-                  hintText: l10n.authNewPasswordPlaceholder,
-                  textInputAction: TextInputAction.next,
-                  onChanged: (_) => setState(() {}),
-                  validator: (v) {
-                    final pw = v ?? '';
-                    if (!AppValidators.evaluatePassword(pw).isStrongEnough) {
-                      return l10n.authResetPasswordWeak;
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 12),
-                PasswordStrengthIndicator(password: _passwordCtrl.text),
-                const SizedBox(height: 14),
-                AfabPasswordField(
-                  label: l10n.authConfirmPassword,
-                  controller: _confirmCtrl,
-                  hintText: l10n.authConfirmPasswordPlaceholder,
-                  textInputAction: TextInputAction.done,
-                  validator: (v) => v != _passwordCtrl.text
-                      ? l10n.authResetPasswordMismatch
-                      : null,
-                  onFieldSubmitted: (_) => _submitReset(),
-                ),
-                const SizedBox(height: 20),
-                AfabButton(
-                  label: l10n.authResetButton,
-                  isLoading: _submitting,
-                  expand: true,
-                  onPressed: _submitReset,
-                ),
-              ],
-            ),
-          ),
+        ),
       },
     );
   }

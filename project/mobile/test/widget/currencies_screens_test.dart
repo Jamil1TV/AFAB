@@ -12,31 +12,33 @@ import 'package:afab_mobile/features/currencies/data/currency_dtos.dart';
 import 'package:afab_mobile/features/currencies/domain/currencies_providers.dart';
 import 'package:afab_mobile/features/currencies/presentation/currencies_screen.dart';
 import 'package:afab_mobile/features/currencies/presentation/widgets/currency_migration_sheet.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:decimal/decimal.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../helpers/widget_test_fonts.dart';
 
 class _AuthStub extends AuthNotifier {
   @override
   SessionState build() => const SessionState(
-        status: SessionStatus.authenticated,
-        user: UserProfile(
-          id: 'u-1',
-          firstName: 'Youssef',
-          lastName: 'Trabelsi',
-          email: 'youssef@carthage.tn',
-          emailVerified: true,
-          onboardingComplete: true,
-          businessId: 'biz-1',
-          businessName: 'Carthage Labs',
-          currency: 'TND',
-        ),
-      );
+    status: SessionStatus.authenticated,
+    user: UserProfile(
+      id: 'u-1',
+      firstName: 'Youssef',
+      lastName: 'Trabelsi',
+      email: 'youssef@carthage.tn',
+      emailVerified: true,
+      onboardingComplete: true,
+      businessId: 'biz-1',
+      businessName: 'Carthage Labs',
+      currency: 'TND',
+    ),
+  );
 }
 
 class _FakeCurrenciesRepo extends CurrenciesRepository {
@@ -71,12 +73,11 @@ class _FakeCurrenciesRepo extends CurrenciesRepository {
     required String to,
     required String timeframe,
     CancelToken? cancelToken,
-  }) async =>
-      const [
-        HistoricalRatePointDto(date: '2026-11-24', rate: 0.331),
-        HistoricalRatePointDto(date: '2026-11-25', rate: 0.333),
-        HistoricalRatePointDto(date: '2026-11-26', rate: 0.3341),
-      ];
+  }) async => const [
+    HistoricalRatePointDto(date: '2026-11-24', rate: 0.331),
+    HistoricalRatePointDto(date: '2026-11-25', rate: 0.333),
+    HistoricalRatePointDto(date: '2026-11-26', rate: 0.3341),
+  ];
 
   @override
   Future<CurrencyConversionResultDto> convert({
@@ -193,8 +194,8 @@ Widget _wrap({
 }
 
 void main() {
-  setUpAll(() {
-    GoogleFonts.config.allowRuntimeFetching = false;
+  setUpAll(() async {
+    await configureWidgetTestFonts();
   });
 
   group('Currencies & Migration widget tests', () {
@@ -206,86 +207,88 @@ void main() {
     });
 
     testWidgets(
-        'CurrenciesScreen fixes viewBase reset, uses honest Simulated/Local labels, and saves alerts in SharedPreferences',
-        (tester) async {
-      final repo = _FakeCurrenciesRepo();
-      _setViewport(tester, const Size(390, 844));
+      'CurrenciesScreen fixes viewBase reset, uses honest Simulated/Local labels, and saves alerts in SharedPreferences',
+      (tester) async {
+        final repo = _FakeCurrenciesRepo();
+        _setViewport(tester, const Size(390, 844));
 
-      await tester.pumpWidget(
-        _wrap(prefs: prefs, repo: repo, child: const CurrenciesScreen()),
-      );
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          _wrap(prefs: prefs, repo: repo, child: const CurrenciesScreen()),
+        );
+        await tester.pumpAndSettle();
 
-      // Switch View base from TND -> EUR and verify it stays EUR
-      await tester.tap(find.text('TND').first);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('EUR').last);
-      await tester.pumpAndSettle();
-      expect(repo.requestedMarketBases, contains('EUR'));
-      expect(find.textContaining('Binance'), findsNothing);
+        // Switch View base from TND -> EUR and verify it stays EUR
+        await tester.tap(find.text('TND').first);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('EUR').last);
+        await tester.pumpAndSettle();
+        expect(repo.requestedMarketBases, contains('EUR'));
+        expect(find.textContaining('Binance'), findsNothing);
 
-      // Navigate to Local Alerts tab and save an alert
-      final alertsTab = find.text('Local Alerts');
-      await tester.ensureVisible(alertsTab);
-      await tester.pumpAndSettle();
-      await tester.tap(alertsTab);
-      await tester.pumpAndSettle();
-      expect(
-        find.text('Device-Local Alerts (Evaluated on Refresh)'),
-        findsOneWidget,
-      );
+        // Navigate to Local Alerts tab and save an alert
+        final alertsTab = find.text('Local Alerts');
+        await tester.ensureVisible(alertsTab);
+        await tester.pumpAndSettle();
+        await tester.tap(alertsTab);
+        await tester.pumpAndSettle();
+        expect(
+          find.text('Device-Local Alerts (Evaluated on Refresh)'),
+          findsOneWidget,
+        );
 
-      final newAlertBtn = find.text('New Alert').first;
-      await tester.ensureVisible(newAlertBtn);
-      await tester.pumpAndSettle();
-      await tester.tap(newAlertBtn);
-      await tester.pumpAndSettle();
-      final rateField = find.byType(TextFormField).first;
-      await tester.enterText(rateField, '3.25');
-      final saveBtn = find.text('Save Alert');
-      await tester.ensureVisible(saveBtn);
-      await tester.pumpAndSettle();
-      await tester.tap(saveBtn);
-      await tester.pumpAndSettle();
+        final newAlertBtn = find.text('New Alert').first;
+        await tester.ensureVisible(newAlertBtn);
+        await tester.pumpAndSettle();
+        await tester.tap(newAlertBtn);
+        await tester.pumpAndSettle();
+        final rateField = find.byType(TextFormField).first;
+        await tester.enterText(rateField, '3.25');
+        final saveBtn = find.text('Save Alert');
+        await tester.ensureVisible(saveBtn);
+        await tester.pumpAndSettle();
+        await tester.tap(saveBtn);
+        await tester.pumpAndSettle();
 
-      expect(prefs.getString('afab_fx_rate_alerts'), contains('3.25'));
-      expect(tester.takeException(), isNull);
-    });
+        expect(prefs.getString('afab_fx_rate_alerts'), contains('3.25'));
+        expect(tester.takeException(), isNull);
+      },
+    );
 
     testWidgets(
-        'CurrencyMigrationSheet allows target selection, displays immutability policy, and submits',
-        (tester) async {
-      final repo = _FakeCurrenciesRepo();
-      _setViewport(tester, const Size(1024, 768));
+      'CurrencyMigrationSheet allows target selection, displays immutability policy, and submits',
+      (tester) async {
+        final repo = _FakeCurrenciesRepo();
+        _setViewport(tester, const Size(1024, 768));
 
-      await tester.pumpWidget(
-        _wrap(
-          prefs: prefs,
-          repo: repo,
-          child: Builder(
-            builder: (ctx) => Scaffold(
-              body: ElevatedButton(
-                onPressed: () => showCurrencyMigrationSheet(ctx),
-                child: const Text('Open Migration'),
+        await tester.pumpWidget(
+          _wrap(
+            prefs: prefs,
+            repo: repo,
+            child: Builder(
+              builder: (ctx) => Scaffold(
+                body: ElevatedButton(
+                  onPressed: () => showCurrencyMigrationSheet(ctx),
+                  child: const Text('Open Migration'),
+                ),
               ),
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Open Migration'));
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Open Migration'));
+        await tester.pumpAndSettle();
 
-      expect(
-        find.text('Historical Financial Immutability Enforced'),
-        findsOneWidget,
-      );
-      expect(find.text('14 transaction(s)'), findsOneWidget);
+        expect(
+          find.text('Historical Financial Immutability Enforced'),
+          findsOneWidget,
+        );
+        expect(find.text('14 transaction(s)'), findsOneWidget);
 
-      await tester.tap(find.text('Confirm Currency Change'));
-      await tester.pumpAndSettle();
-      expect(repo.changedToCurrency, 'USD');
-      expect(tester.takeException(), isNull);
-    });
+        await tester.tap(find.text('Confirm Currency Change'));
+        await tester.pumpAndSettle();
+        expect(repo.changedToCurrency, 'USD');
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 }

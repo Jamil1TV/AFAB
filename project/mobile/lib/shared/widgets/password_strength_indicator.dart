@@ -1,7 +1,7 @@
 import 'package:afab_mobile/core/l10n/l10n_extension.dart';
 import 'package:afab_mobile/core/theme/afab_colors.dart';
 import 'package:afab_mobile/core/validation/validators.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class PasswordStrengthIndicator extends StatelessWidget {
@@ -56,9 +56,9 @@ class PasswordStrengthIndicator extends StatelessWidget {
                 Text(
                   label,
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: barColor,
-                        fontWeight: FontWeight.w700,
-                      ),
+                    color: barColor,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ],
             ),
@@ -98,8 +98,8 @@ class PasswordStrengthIndicator extends StatelessWidget {
                       child: Text(
                         text,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: met ? colors.textPrimary : colors.textMuted,
-                            ),
+                          color: met ? colors.textPrimary : colors.textMuted,
+                        ),
                       ),
                     ),
                   ],

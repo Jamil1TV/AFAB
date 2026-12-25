@@ -34,8 +34,10 @@ Uint8List? processSignatureBytes(
 
     final brightness = (r + g + b) / 3.0;
     if (brightness > 215.0) {
-      final newAlpha =
-          math.max(0, (255.0 - (brightness - 215.0) * 8.0).round());
+      final newAlpha = math.max(
+        0,
+        (255.0 - (brightness - 215.0) * 8.0).round(),
+      );
       pixel.setRgba(r, g, b, newAlpha);
     } else {
       pixel.setRgba(

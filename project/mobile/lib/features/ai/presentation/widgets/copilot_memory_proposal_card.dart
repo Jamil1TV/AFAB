@@ -6,7 +6,7 @@ import 'package:afab_mobile/features/ai/data/ai_repository.dart';
 import 'package:afab_mobile/shared/widgets/afab_button.dart';
 import 'package:afab_mobile/shared/widgets/afab_card.dart';
 import 'package:afab_mobile/shared/widgets/afab_toast.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -42,9 +42,7 @@ class _CopilotMemoryProposalCardState
     _titleCtrl = TextEditingController(
       text: (p['title'] ?? widget.draft.summary).toString(),
     );
-    _contentCtrl = TextEditingController(
-      text: (p['content'] ?? '').toString(),
-    );
+    _contentCtrl = TextEditingController(text: (p['content'] ?? '').toString());
   }
 
   @override
@@ -87,7 +85,9 @@ class _CopilotMemoryProposalCardState
     if (_busy) return;
     setState(() => _busy = true);
     try {
-      final updated = await ref.read(aiRepositoryProvider).dismissDraft(
+      final updated = await ref
+          .read(aiRepositoryProvider)
+          .dismissDraft(
             messageId: widget.messageId,
             draftId: widget.draft.draftId,
           );
@@ -122,9 +122,9 @@ class _CopilotMemoryProposalCardState
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      color: colors.success,
-                      fontWeight: FontWeight.w700,
-                    ),
+                  color: colors.success,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ],
@@ -149,9 +149,9 @@ class _CopilotMemoryProposalCardState
               Expanded(
                 child: Text(
                   l10n.aiMemoryProposalHeading,
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        color: colors.info,
-                      ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleSmall?.copyWith(color: colors.info),
                 ),
               ),
               IconButton(

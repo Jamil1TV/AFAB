@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:afab_mobile/core/theme/afab_colors.dart';
 import 'package:afab_mobile/features/ai/data/decision_studio_dtos.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -94,10 +94,12 @@ class _ActiveDragWire {
       portType: portType,
       startWorld: startWorld,
       currentWorld: currentWorld ?? this.currentWorld,
-      snappedDstNodeId:
-          clearSnap ? null : (snappedDstNodeId ?? this.snappedDstNodeId),
-      snappedDstPortId:
-          clearSnap ? null : (snappedDstPortId ?? this.snappedDstPortId),
+      snappedDstNodeId: clearSnap
+          ? null
+          : (snappedDstNodeId ?? this.snappedDstNodeId),
+      snappedDstPortId: clearSnap
+          ? null
+          : (snappedDstPortId ?? this.snappedDstPortId),
     );
   }
 }
@@ -143,13 +145,15 @@ class StudioCanvasWidget extends StatefulWidget {
     String srcPortId,
     String dstNodeId,
     String dstPortId,
-  ) onConnectPorts;
+  )
+  onConnectPorts;
   final ValueChanged<String> onDeleteEdge;
   final void Function(
     StudioNodeDto node, {
     NodePortSpecDto? focusPort,
     bool focusIsInput,
-  })? onOpenPortPicker;
+  })?
+  onOpenPortPicker;
   final ValueChanged<String>? onDuplicateNode;
   final ValueChanged<String>? onToggleBypass;
   final ValueChanged<String>? onDeleteNode;
@@ -287,7 +291,10 @@ class _StudioCanvasWidgetState extends State<StudioCanvasWidget> {
       desc?.inputs.length ?? 1,
       desc?.outputs.length ?? 1,
     );
-    return _headerH + _portsTopPad * 2 + math.max(1, portRows) * _portStride + 22;
+    return _headerH +
+        _portsTopPad * 2 +
+        math.max(1, portRows) * _portStride +
+        22;
   }
 
   Offset _portWorldPosition(
@@ -304,7 +311,8 @@ class _StudioCanvasWidgetState extends State<StudioCanvasWidget> {
       _worldH - _nodeHeightEstimate(widget.descriptors[node.type]) - 12.0,
     );
     final px = isOutput ? clampedX + _nodeW : clampedX;
-    final py = clampedY +
+    final py =
+        clampedY +
         _headerH +
         _portsTopPad +
         math.max(0, portIndex) * _portStride +
@@ -337,8 +345,8 @@ class _StudioCanvasWidgetState extends State<StudioCanvasWidget> {
       }
       if (_nodeDragExceededSlop) {
         final scale = _transformCtrl.value.getMaxScaleOnAxis();
-        final desc = widget.descriptors[
-            widget.graph.nodes
+        final desc =
+            widget.descriptors[widget.graph.nodes
                     .where((n) => n.id == _nodePointerNodeId)
                     .firstOrNull
                     ?.type ??
@@ -346,10 +354,11 @@ class _StudioCanvasWidgetState extends State<StudioCanvasWidget> {
         final maxY = _worldH - _nodeHeightEstimate(desc) - 12;
         setState(() {
           _nodeLocalDragPos = Offset(
-            (_nodeStartWorldPos!.dx + deltaGlobal.dx / scale)
-                .clamp(12.0, _worldW - _nodeW - 12.0),
-            (_nodeStartWorldPos!.dy + deltaGlobal.dy / scale)
-                .clamp(12.0, maxY),
+            (_nodeStartWorldPos!.dx + deltaGlobal.dx / scale).clamp(
+              12.0,
+              _worldW - _nodeW - 12.0,
+            ),
+            (_nodeStartWorldPos!.dy + deltaGlobal.dy / scale).clamp(12.0, maxY),
           );
         });
       }
@@ -512,7 +521,8 @@ class _StudioCanvasWidgetState extends State<StudioCanvasWidget> {
   Widget build(BuildContext context) {
     final colors = context.afabColors;
     final issuesByNode = <String, List<ValidationIssueDto>>{};
-    for (final issue in widget.validation?.issues ?? const <ValidationIssueDto>[]) {
+    for (final issue
+        in widget.validation?.issues ?? const <ValidationIssueDto>[]) {
       if (issue.nodeId != null) {
         issuesByNode.putIfAbsent(issue.nodeId!, () => []).add(issue);
       }
@@ -520,8 +530,8 @@ class _StudioCanvasWidgetState extends State<StudioCanvasWidget> {
 
     final selectedNode = widget.selectedNodeId != null
         ? widget.graph.nodes
-            .where((n) => n.id == widget.selectedNodeId)
-            .firstOrNull
+              .where((n) => n.id == widget.selectedNodeId)
+              .firstOrNull
         : null;
     final isInteractiveLocked =
         _nodePointerId != null || _wirePointerId != null || _dragWire != null;
@@ -531,8 +541,8 @@ class _StudioCanvasWidgetState extends State<StudioCanvasWidget> {
     for (final n in widget.graph.nodes) {
       renderPositions[n.id] =
           (_nodePointerNodeId == n.id && _nodeLocalDragPos != null)
-              ? _nodeLocalDragPos!
-              : Offset(n.position.x, n.position.y);
+          ? _nodeLocalDragPos!
+          : Offset(n.position.x, n.position.y);
     }
 
     return Column(
@@ -654,20 +664,20 @@ class _StudioCanvasWidgetState extends State<StudioCanvasWidget> {
                               ),
                             ),
                             for (final node in widget.graph.nodes)
-                                _buildPositionedNode(
-                                  context,
-                                  colors,
-                                  node,
-                                  renderPositions[node.id] ??
-                                      Offset(node.position.x, node.position.y),
-                                  issuesByNode[node.id] ?? const [],
-                                ),
-                            ],
-                          ),
+                              _buildPositionedNode(
+                                context,
+                                colors,
+                                node,
+                                renderPositions[node.id] ??
+                                    Offset(node.position.x, node.position.y),
+                                issuesByNode[node.id] ?? const [],
+                              ),
+                          ],
                         ),
                       ),
                     ),
                   ),
+                ),
 
                 // Top-left subtle touch usage hint when idle with empty or minimal selection
                 if (widget.graph.nodes.isNotEmpty &&
@@ -722,7 +732,9 @@ class _StudioCanvasWidgetState extends State<StudioCanvasWidget> {
                               : LucideIcons.maximize2,
                           tooltip: widget.isFullscreen
                               ? (widget.isArabic ? 'خروج' : 'Exit Full')
-                              : (widget.isArabic ? 'ملء الشاشة' : 'Full Screen'),
+                              : (widget.isArabic
+                                    ? 'ملء الشاشة'
+                                    : 'Full Screen'),
                           onPressed: widget.onToggleFullscreen!,
                         ),
                       ],
@@ -735,7 +747,11 @@ class _StudioCanvasWidgetState extends State<StudioCanvasWidget> {
                   Positioned(
                     right: 12,
                     bottom: 62,
-                    child: _buildRadarMinimap(colors, renderPositions, issuesByNode),
+                    child: _buildRadarMinimap(
+                      colors,
+                      renderPositions,
+                      issuesByNode,
+                    ),
                   ),
 
                 // Bottom-Right Zoom & Radar Bar
@@ -864,7 +880,11 @@ class _StudioCanvasWidgetState extends State<StudioCanvasWidget> {
                 IconButton(
                   visualDensity: VisualDensity.compact,
                   tooltip: widget.isArabic ? 'حذف' : 'Delete',
-                  icon: Icon(LucideIcons.trash2, size: 15, color: colors.danger),
+                  icon: Icon(
+                    LucideIcons.trash2,
+                    size: 15,
+                    color: colors.danger,
+                  ),
                   onPressed: () => widget.onDeleteNode!(node.id),
                 ),
             ],
@@ -909,13 +929,16 @@ class _StudioCanvasWidgetState extends State<StudioCanvasWidget> {
                 Builder(
                   builder: (_) {
                     final pos =
-                        renderPositions[n.id] ?? Offset(n.position.x, n.position.y);
-                    final hasErr = (issuesByNode[n.id] ?? const [])
-                        .any((i) => i.severity == 'ERROR');
+                        renderPositions[n.id] ??
+                        Offset(n.position.x, n.position.y);
+                    final hasErr = (issuesByNode[n.id] ?? const []).any(
+                      (i) => i.severity == 'ERROR',
+                    );
                     final accent = hasErr
                         ? colors.danger
                         : studioCategoryColor(
-                            widget.descriptors[n.type]?.category ?? 'CALCULATION',
+                            widget.descriptors[n.type]?.category ??
+                                'CALCULATION',
                           );
                     final selected = n.id == widget.selectedNodeId;
                     return Positioned(
@@ -954,18 +977,20 @@ class _StudioCanvasWidgetState extends State<StudioCanvasWidget> {
     final isSelected = widget.selectedNodeId == node.id;
     final isDragging = _nodePointerNodeId == node.id && _nodeDragExceededSlop;
     final trace = widget.tracesByNodeId[node.id];
-    final hasError = nodeIssues.any((i) => i.severity == 'ERROR') ||
+    final hasError =
+        nodeIssues.any((i) => i.severity == 'ERROR') ||
         trace?.status == 'FAILED';
-    final hasWarn = nodeIssues.any((i) => i.severity == 'WARNING') ||
+    final hasWarn =
+        nodeIssues.any((i) => i.severity == 'WARNING') ||
         trace?.status == 'WARNING';
 
     final borderColor = isDragging || isSelected
         ? colors.primary
         : hasError
-            ? colors.danger
-            : hasWarn
-                ? colors.warning
-                : colors.border;
+        ? colors.danger
+        : hasWarn
+        ? colors.warning
+        : colors.border;
 
     final maxY = _worldH - _nodeHeightEstimate(desc) - 12;
 
@@ -988,10 +1013,10 @@ class _StudioCanvasWidgetState extends State<StudioCanvasWidget> {
                 color: isDragging
                     ? colors.primary.withValues(alpha: 0.32)
                     : isSelected
-                        ? colors.primary.withValues(alpha: 0.22)
-                        : Colors.black.withValues(
-                            alpha: colors.isDark ? 0.35 : 0.08,
-                          ),
+                    ? colors.primary.withValues(alpha: 0.22)
+                    : Colors.black.withValues(
+                        alpha: colors.isDark ? 0.35 : 0.08,
+                      ),
                 blurRadius: isDragging ? 18 : (isSelected ? 14 : 8),
                 offset: Offset(0, isDragging ? 6 : 3),
               ),
@@ -1062,14 +1087,23 @@ class _StudioCanvasWidgetState extends State<StudioCanvasWidget> {
                               ),
                             ),
                             if (node.disabled)
-                              Icon(LucideIcons.eyeOff,
-                                  size: 13, color: colors.textMuted)
+                              Icon(
+                                LucideIcons.eyeOff,
+                                size: 13,
+                                color: colors.textMuted,
+                              )
                             else if (hasError)
-                              Icon(LucideIcons.circleX,
-                                  size: 14, color: colors.danger)
+                              Icon(
+                                LucideIcons.circleX,
+                                size: 14,
+                                color: colors.danger,
+                              )
                             else if (trace?.status == 'SUCCEEDED')
-                              Icon(LucideIcons.circleCheck,
-                                  size: 14, color: colors.success),
+                              Icon(
+                                LucideIcons.circleCheck,
+                                size: 14,
+                                color: colors.success,
+                              ),
                             const SizedBox(width: 4),
                             GestureDetector(
                               onTap: () => widget.onInspectNode(node.id),
@@ -1115,9 +1149,11 @@ class _StudioCanvasWidgetState extends State<StudioCanvasWidget> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          for (int outIdx = 0;
-                              outIdx < (desc?.outputs.length ?? 0);
-                              outIdx++)
+                          for (
+                            int outIdx = 0;
+                            outIdx < (desc?.outputs.length ?? 0);
+                            outIdx++
+                          )
                             _buildOutputPortChip(
                               context,
                               colors,
@@ -1136,8 +1172,10 @@ class _StudioCanvasWidgetState extends State<StudioCanvasWidget> {
                   behavior: HitTestBehavior.opaque,
                   onPointerDown: (e) => _onNodePointerDown(node, e),
                   child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
                     color: colors.surfaceInset,
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1200,7 +1238,8 @@ class _StudioCanvasWidgetState extends State<StudioCanvasWidget> {
     final connected = widget.graph.edges.any(
       (e) => e.targetNodeId == node.id && e.targetPortId == port.id,
     );
-    final isSnappedNow = activeDrag?.snappedDstNodeId == node.id &&
+    final isSnappedNow =
+        activeDrag?.snappedDstNodeId == node.id &&
         activeDrag?.snappedDstPortId == port.id;
     final pColor = studioPortColor(port.portType);
     final highlightGreen = hasWireSource && isCompatibleTarget && !cycleBlocked;
@@ -1275,19 +1314,19 @@ class _StudioCanvasWidgetState extends State<StudioCanvasWidget> {
               color: isSnappedNow || highlightGreen
                   ? colors.successBg
                   : missingRequired
-                      ? colors.dangerBg
-                      : connected
-                          ? pColor.withValues(alpha: 0.14)
-                          : colors.surfaceInset,
+                  ? colors.dangerBg
+                  : connected
+                  ? pColor.withValues(alpha: 0.14)
+                  : colors.surfaceInset,
               borderRadius: BorderRadius.circular(8),
               border: Border.all(
                 color: isSnappedNow || highlightGreen
                     ? colors.success
                     : missingRequired
-                        ? colors.danger
-                        : connected
-                            ? pColor
-                            : colors.border,
+                    ? colors.danger
+                    : connected
+                    ? pColor
+                    : colors.border,
                 width: (isSnappedNow || highlightGreen || missingRequired)
                     ? 1.6
                     : 0.9,
@@ -1312,8 +1351,9 @@ class _StudioCanvasWidgetState extends State<StudioCanvasWidget> {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 10.5,
-                      fontWeight:
-                          highlightGreen ? FontWeight.w700 : FontWeight.w500,
+                      fontWeight: highlightGreen
+                          ? FontWeight.w700
+                          : FontWeight.w500,
                       color: highlightGreen
                           ? colors.success
                           : colors.textPrimary,
@@ -1337,8 +1377,7 @@ class _StudioCanvasWidgetState extends State<StudioCanvasWidget> {
   ) {
     final isActivePending =
         (_pendingWire?.nodeId == node.id && _pendingWire?.portId == port.id) ||
-            (_dragWire?.srcNodeId == node.id &&
-                _dragWire?.srcPortId == port.id);
+        (_dragWire?.srcNodeId == node.id && _dragWire?.srcPortId == port.id);
     final pColor = studioPortColor(port.portType);
 
     return Padding(
@@ -1353,7 +1392,11 @@ class _StudioCanvasWidgetState extends State<StudioCanvasWidget> {
               _wireSrcNode = node;
               _wireSrcPort = port;
               _wireStartGlobal = e.position;
-              _wireStartWorld = _portWorldPosition(node, outIdx, isOutput: true);
+              _wireStartWorld = _portWorldPosition(
+                node,
+                outIdx,
+                isOutput: true,
+              );
               _wireExceededSlop = false;
             });
           },
@@ -1535,8 +1578,8 @@ class _StudioGridAndEdgesPainter extends CustomPainter {
           dstDesc?.inputs.indexWhere((p) => p.id == edge.targetPortId) ?? 0;
       final portType =
           (outIdx >= 0 && srcDesc != null && outIdx < srcDesc.outputs.length)
-              ? srcDesc.outputs[outIdx].portType
-              : 'MONEY';
+          ? srcDesc.outputs[outIdx].portType
+          : 'MONEY';
 
       final srcPos =
           renderPositions[src.id] ?? Offset(src.position.x, src.position.y);
@@ -1545,11 +1588,19 @@ class _StudioGridAndEdgesPainter extends CustomPainter {
 
       final start = Offset(
         srcPos.dx + nodeWidth,
-        srcPos.dy + headerH + portsTopPad + math.max(0, outIdx) * portStride + portRowH * 0.5,
+        srcPos.dy +
+            headerH +
+            portsTopPad +
+            math.max(0, outIdx) * portStride +
+            portRowH * 0.5,
       );
       final end = Offset(
         dstPos.dx,
-        dstPos.dy + headerH + portsTopPad + math.max(0, inIdx) * portStride + portRowH * 0.5,
+        dstPos.dy +
+            headerH +
+            portsTopPad +
+            math.max(0, inIdx) * portStride +
+            portRowH * 0.5,
       );
       final ctrlOffset = math.max(42.0, (end.dx - start.dx).abs() * 0.45);
       final path = Path()
@@ -1563,12 +1614,14 @@ class _StudioGridAndEdgesPainter extends CustomPainter {
           end.dy,
         );
 
-      final isHighlighted = selectedNodeId != null &&
+      final isHighlighted =
+          selectedNodeId != null &&
           (edge.sourceNodeId == selectedNodeId ||
               edge.targetNodeId == selectedNodeId);
       final paint = Paint()
-        ..color = studioPortColor(portType)
-            .withValues(alpha: isHighlighted ? 0.96 : 0.72)
+        ..color = studioPortColor(
+          portType,
+        ).withValues(alpha: isHighlighted ? 0.96 : 0.72)
         ..style = PaintingStyle.stroke
         ..strokeWidth = isHighlighted ? 3.0 : 2.1;
 
@@ -1603,8 +1656,9 @@ class _StudioGridAndEdgesPainter extends CustomPainter {
         );
 
       final snapped = dw.snappedDstNodeId != null;
-      final wireColor =
-          snapped ? const Color(0xFF10B981) : const Color(0xFFE5A93D);
+      final wireColor = snapped
+          ? const Color(0xFF10B981)
+          : const Color(0xFFE5A93D);
       final glowPaint = Paint()
         ..color = wireColor.withValues(alpha: 0.32)
         ..style = PaintingStyle.stroke

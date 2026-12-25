@@ -5,11 +5,14 @@ import 'package:afab_mobile/core/theme/appearance_theme_builder.dart';
 import 'package:afab_mobile/features/auth/domain/auth_notifier.dart';
 import 'package:afab_mobile/features/auth/domain/session_state.dart';
 import 'package:afab_mobile/features/auth/presentation/splash_screen.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
+
+import '../helpers/widget_test_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _SplashAuthStub extends AuthNotifier {
@@ -66,8 +69,8 @@ Widget _wrapSplash({
 }
 
 void main() {
-  setUpAll(() {
-    GoogleFonts.config.allowRuntimeFetching = false;
+  setUpAll(() async {
+    await configureWidgetTestFonts();
   });
 
   group('Branded SplashScreen widget tests', () {
@@ -79,27 +82,33 @@ void main() {
     });
 
     testWidgets(
-        'renders AFAB logo, wordmark, tagline, and progress indicator without overflow',
-        (tester) async {
-      _setViewport(tester, const Size(390, 844));
-      final stub = _SplashAuthStub(
-        const SessionState(status: SessionStatus.restoring),
-      );
+      'renders AFAB logo, wordmark, tagline, and progress indicator without overflow',
+      (tester) async {
+        _setViewport(tester, const Size(390, 844));
+        final stub = _SplashAuthStub(
+          const SessionState(status: SessionStatus.restoring),
+        );
 
-      await tester.pumpWidget(
-        _wrapSplash(prefs: prefs, authStub: stub, brightness: Brightness.dark),
-      );
-      await tester.pump(const Duration(milliseconds: 700));
+        await tester.pumpWidget(
+          _wrapSplash(
+            prefs: prefs,
+            authStub: stub,
+            brightness: Brightness.dark,
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 700));
 
-      expect(find.byType(Image), findsOneWidget);
-      expect(find.text('AFAB'), findsOneWidget);
-      expect(find.text('AI Finance Assistant for Business'), findsOneWidget);
-      expect(stub.restoreCalls, 1);
-      expect(tester.takeException(), isNull);
-    });
+        expect(find.byType(Image), findsOneWidget);
+        expect(find.text('AFAB'), findsOneWidget);
+        expect(find.text('AI Finance Assistant for Business'), findsOneWidget);
+        expect(stub.restoreCalls, 1);
+        expect(tester.takeException(), isNull);
+      },
+    );
 
-    testWidgets('renders cleanly on Arabic RTL short landscape (860x320)',
-        (tester) async {
+    testWidgets('renders cleanly on Arabic RTL short landscape (860x320)', (
+      tester,
+    ) async {
       _setViewport(tester, const Size(860, 320));
       final stub = _SplashAuthStub(
         const SessionState(status: SessionStatus.restoring),
@@ -119,8 +128,9 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('offlineError state shows retry card and re-invokes restore',
-        (tester) async {
+    testWidgets('offlineError state shows retry card and re-invokes restore', (
+      tester,
+    ) async {
       _setViewport(tester, const Size(390, 844));
       final stub = _SplashAuthStub(
         const SessionState(status: SessionStatus.offlineError),
@@ -153,7 +163,8 @@ void main() {
           ),
         );
         await tester.pump(const Duration(milliseconds: 700));
-        AssetImage unwrapAsset(ImageProvider provider) => provider is ResizeImage
+        AssetImage unwrapAsset(ImageProvider provider) =>
+            provider is ResizeImage
             ? provider.imageProvider as AssetImage
             : provider as AssetImage;
 

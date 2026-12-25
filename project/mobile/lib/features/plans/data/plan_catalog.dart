@@ -121,7 +121,9 @@ abstract final class PlanCatalog {
         yearlyMonthlyPrice: Decimal.parse('7.99'),
         editableBusinessLimit: 3,
         highlighted: true,
-        featuresHeader: isAr ? 'كل ما في Free، بالإضافة إلى:' : 'Everything in Free, plus:',
+        featuresHeader: isAr
+            ? 'كل ما في Free، بالإضافة إلى:'
+            : 'Everything in Free, plus:',
         features: [
           PlanFeatureItem(
             label: isAr
@@ -156,7 +158,9 @@ abstract final class PlanCatalog {
       PlanTierDefinition(
         slug: 'pro',
         name: 'Pro',
-        subtitle: isAr ? 'منظومة المدير المالي المتعددة' : 'Multi-Entity CFO Suite',
+        subtitle: isAr
+            ? 'منظومة المدير المالي المتعددة'
+            : 'Multi-Entity CFO Suite',
         description: isAr
             ? 'أقصى سعة مع 5 شركات نشطة وتصدير غير محدود وتقارير مخصصة.'
             : 'Maximum scale with 5 active businesses, unlimited exports, and custom reporting.',
@@ -164,7 +168,9 @@ abstract final class PlanCatalog {
         yearlyMonthlyPrice: Decimal.parse('15.99'),
         editableBusinessLimit: 5,
         isVip: true,
-        featuresHeader: isAr ? 'كل ما في Plus، بالإضافة إلى:' : 'Everything in Plus, plus:',
+        featuresHeader: isAr
+            ? 'كل ما في Plus، بالإضافة إلى:'
+            : 'Everything in Plus, plus:',
         features: [
           PlanFeatureItem(
             label: isAr
@@ -194,7 +200,9 @@ abstract final class PlanCatalog {
   static List<PlanComparisonRow> comparisonRows(bool isAr) {
     return [
       PlanComparisonRow(
-        feature: isAr ? 'رموز واستعلامات AI Copilot' : 'AI Copilot Tokens & Queries',
+        feature: isAr
+            ? 'رموز واستعلامات AI Copilot'
+            : 'AI Copilot Tokens & Queries',
         freeValue: isAr ? '10K · 20 استعلام' : '10K · 20 queries',
         plusValue: isAr ? '150K · 300 استعلام' : '150K · 300 queries',
         proValue: isAr ? 'غير محدود' : 'Unlimited',
@@ -224,7 +232,9 @@ abstract final class PlanCatalog {
         proValue: isAr ? 'غير محدود' : 'Unlimited',
       ),
       PlanComparisonRow(
-        feature: isAr ? 'الشركات النشطة (المفتوحة)' : 'Active (Unlocked) Businesses',
+        feature: isAr
+            ? 'الشركات النشطة (المفتوحة)'
+            : 'Active (Unlocked) Businesses',
         freeValue: '1',
         plusValue: '3',
         proValue: '5',
@@ -233,7 +243,9 @@ abstract final class PlanCatalog {
             : 'Maximum simultaneously editable workspaces.',
       ),
       PlanComparisonRow(
-        feature: isAr ? 'الشركات المقفلة المحفوظة' : 'Locked Vaulted Businesses',
+        feature: isAr
+            ? 'الشركات المقفلة المحفوظة'
+            : 'Locked Vaulted Businesses',
         freeValue: isAr ? 'غير محدود (قراءة فقط)' : 'Unlimited (Read-Only)',
         plusValue: isAr ? 'غير محدود (قراءة فقط)' : 'Unlimited (Read-Only)',
         proValue: isAr ? 'غير محدود (قراءة فقط)' : 'Unlimited (Read-Only)',
@@ -257,7 +269,9 @@ abstract final class PlanCatalog {
         proValue: isAr ? 'أولوية قصوى' : 'Dedicated VIP',
       ),
       PlanComparisonRow(
-        feature: isAr ? 'تجربة 7 أيام مجاناً (Plus فقط)' : '7-Day Free Trial (Plus Exclusive)',
+        feature: isAr
+            ? 'تجربة 7 أيام مجاناً (Plus فقط)'
+            : '7-Day Free Trial (Plus Exclusive)',
         freeValue: '—',
         plusValue: isAr ? 'مشمول' : 'Included',
         proValue: '—',

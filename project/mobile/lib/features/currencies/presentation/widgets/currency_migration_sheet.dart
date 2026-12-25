@@ -21,7 +21,7 @@ import 'package:afab_mobile/shared/widgets/afab_status_badge.dart';
 import 'package:afab_mobile/shared/widgets/afab_toast.dart';
 import 'package:afab_mobile/shared/widgets/money_text.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -232,8 +232,9 @@ class _CurrencyMigrationBodyState
                 ),
               ),
               IconButton(
-                onPressed:
-                    _submitting ? null : () => Navigator.of(context).pop(),
+                onPressed: _submitting
+                    ? null
+                    : () => Navigator.of(context).pop(),
                 icon: Icon(LucideIcons.x, color: colors.textMuted, size: 20),
               ),
             ],
@@ -272,10 +273,9 @@ class _CurrencyMigrationBodyState
                 Expanded(
                   child: Text(
                     _error!,
-                    style: Theme.of(context)
-                        .textTheme
-                        .bodySmall
-                        ?.copyWith(color: colors.danger),
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodySmall?.copyWith(color: colors.danger),
                   ),
                 ),
                 TextButton(
@@ -333,10 +333,9 @@ class _CurrencyMigrationBodyState
                   textDirection: TextDirection.ltr,
                   child: Text(
                     _preview!.oldCurrency,
-                    style: Theme.of(context)
-                        .textTheme
-                        .titleMedium
-                        ?.copyWith(fontWeight: FontWeight.w800),
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ),
                 Container(
@@ -353,9 +352,9 @@ class _CurrencyMigrationBodyState
                     child: Text(
                       '1 ${_preview!.oldCurrency} = ${_preview!.exchangeRate.toDouble().toStringAsFixed(4)} ${_preview!.newCurrency}',
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w700,
-                          ),
+                        color: Colors.white,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ),
@@ -364,9 +363,9 @@ class _CurrencyMigrationBodyState
                   child: Text(
                     _preview!.newCurrency,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          color: colors.primary,
-                          fontWeight: FontWeight.w800,
-                        ),
+                      color: colors.primary,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ),
               ],
@@ -422,9 +421,7 @@ class _CurrencyMigrationBodyState
                         child: MoneyText(
                           amount: _preview!.projectedNetBalance,
                           currency: _preview!.newCurrency,
-                          style: Theme.of(context)
-                              .textTheme
-                              .titleMedium
+                          style: Theme.of(context).textTheme.titleMedium
                               ?.copyWith(color: colors.primary),
                         ),
                       ),
@@ -478,9 +475,7 @@ class _CurrencyMigrationBodyState
                     Expanded(
                       child: Text(
                         l10n.migrationImmutabilityTitle,
-                        style: Theme.of(context)
-                            .textTheme
-                            .labelMedium
+                        style: Theme.of(context).textTheme.labelMedium
                             ?.copyWith(fontWeight: FontWeight.w700),
                       ),
                     ),
@@ -506,8 +501,9 @@ class _CurrencyMigrationBodyState
               child: AfabButton(
                 label: l10n.commonCancel,
                 variant: AfabButtonVariant.secondary,
-                onPressed:
-                    _submitting ? null : () => Navigator.of(context).pop(),
+                onPressed: _submitting
+                    ? null
+                    : () => Navigator.of(context).pop(),
               ),
             ),
             const SizedBox(width: 12),
@@ -517,7 +513,8 @@ class _CurrencyMigrationBodyState
                     ? l10n.migrationUpdating
                     : l10n.migrationConfirmBtn,
                 isLoading: _submitting,
-                onPressed: (canEdit &&
+                onPressed:
+                    (canEdit &&
                         !_loadingPreview &&
                         !_submitting &&
                         _preview != null)

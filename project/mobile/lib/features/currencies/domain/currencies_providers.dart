@@ -45,8 +45,8 @@ class ViewBaseCurrencyNotifier extends Notifier<String> {
 
 final viewBaseCurrencyProvider =
     NotifierProvider<ViewBaseCurrencyNotifier, String>(
-  ViewBaseCurrencyNotifier.new,
-);
+      ViewBaseCurrencyNotifier.new,
+    );
 
 final marketRatesProvider = FutureProvider<List<CurrencyPairDto>>((ref) async {
   final base = ref.watch(viewBaseCurrencyProvider);
@@ -70,8 +70,8 @@ class SelectedPairNotifier extends Notifier<CurrencyPairDto?> {
 
 final selectedPairProvider =
     NotifierProvider<SelectedPairNotifier, CurrencyPairDto?>(
-  SelectedPairNotifier.new,
-);
+      SelectedPairNotifier.new,
+    );
 
 @immutable
 class HistoryQueryKey {
@@ -98,21 +98,24 @@ class HistoryQueryKey {
 
 final historicalRatesProvider = FutureProvider.autoDispose
     .family<List<HistoricalRatePointDto>, HistoryQueryKey>((ref, key) async {
-  final cancelToken = CancelToken();
-  ref.onDispose(cancelToken.cancel);
-  return ref.read(currenciesRepositoryProvider).getHistoricalRates(
-        from: key.from,
-        to: key.to,
-        timeframe: key.timeframe,
-        cancelToken: cancelToken,
-      );
-});
+      final cancelToken = CancelToken();
+      ref.onDispose(cancelToken.cancel);
+      return ref
+          .read(currenciesRepositoryProvider)
+          .getHistoricalRates(
+            from: key.from,
+            to: key.to,
+            timeframe: key.timeframe,
+            cancelToken: cancelToken,
+          );
+    });
 
 /// Resolves spot rates for ALL 16 core currencies relative to `viewBaseCurrency`,
 /// fetching missing non-popular currencies (`MAD`, `TRY`, `EGP`, `AUD`, `CNY`)
 /// via `GET /currencies/convert` instead of hardcoded constants.
-final directoryRatesMapProvider =
-    FutureProvider<Map<String, Decimal>>((ref) async {
+final directoryRatesMapProvider = FutureProvider<Map<String, Decimal>>((
+  ref,
+) async {
   final base = ref.watch(viewBaseCurrencyProvider);
   final marketPairs = await ref.watch(marketRatesProvider.future);
   final map = <String, Decimal>{base: Decimal.one};
@@ -162,8 +165,9 @@ class PortfolioFxSnapshot {
   final bool isReadOnlyBlocked;
 }
 
-final currenciesPortfolioProvider =
-    FutureProvider<PortfolioFxSnapshot>((ref) async {
+final currenciesPortfolioProvider = FutureProvider<PortfolioFxSnapshot>((
+  ref,
+) async {
   final biz = ref.watch(activeBusinessProvider);
   final fallbackCurr = (biz?.currency ?? 'USD').toUpperCase();
   final fallbackName = biz?.name ?? 'AFAB';
@@ -180,10 +184,12 @@ final currenciesPortfolioProvider =
         .read(dashboardRepositoryProvider)
         .getSummary(DashboardPeriod.month);
     return PortfolioFxSnapshot(
-      businessName:
-          summary.businessName.isNotEmpty ? summary.businessName : fallbackName,
-      baseCurrency:
-          summary.currency.isNotEmpty ? summary.currency : fallbackCurr,
+      businessName: summary.businessName.isNotEmpty
+          ? summary.businessName
+          : fallbackName,
+      baseCurrency: summary.currency.isNotEmpty
+          ? summary.currency
+          : fallbackCurr,
       netBalance: summary.profit.rawValue,
     );
   } on BusinessReadOnlyFailure {
@@ -224,7 +230,9 @@ class LocalFxAlertsNotifier extends AsyncNotifier<List<FxRateAlert>> {
 
   Future<void> _persist(List<FxRateAlert> list) async {
     state = AsyncValue.data(list);
-    await ref.read(sharedPreferencesProvider).setString(
+    await ref
+        .read(sharedPreferencesProvider)
+        .setString(
           _alertsStorageKey,
           jsonEncode(list.map((e) => e.toJson()).toList()),
         );
@@ -266,27 +274,31 @@ class LocalFxAlertsNotifier extends AsyncNotifier<List<FxRateAlert>> {
 
 final localFxAlertsProvider =
     AsyncNotifierProvider<LocalFxAlertsNotifier, List<FxRateAlert>>(
-  LocalFxAlertsNotifier.new,
-);
+      LocalFxAlertsNotifier.new,
+    );
 
 final detailedHistoricalRatesProvider = FutureProvider.autoDispose
     .family<DetailedHistoryDto, HistoryQueryKey>((ref, key) async {
-  final cancelToken = CancelToken();
-  ref.onDispose(cancelToken.cancel);
-  return ref.read(currenciesRepositoryProvider).getDetailedHistory(
-        from: key.from,
-        to: key.to,
-        timeframe: key.timeframe,
-        cancelToken: cancelToken,
-      );
-});
+      final cancelToken = CancelToken();
+      ref.onDispose(cancelToken.cancel);
+      return ref
+          .read(currenciesRepositoryProvider)
+          .getDetailedHistory(
+            from: key.from,
+            to: key.to,
+            timeframe: key.timeframe,
+            cancelToken: cancelToken,
+          );
+    });
 
 final currencyIntelligenceProvider =
     FutureProvider.autoDispose<CurrencyIntelligenceDto>((ref) async {
-  ref.watch(activeBusinessIdProvider);
-  final lang = ref.watch(localeNotifierProvider.select((l) => l.languageCode));
-  return ref.read(currenciesRepositoryProvider).getIntelligence(lang: lang);
-});
+      ref.watch(activeBusinessIdProvider);
+      final lang = ref.watch(
+        localeNotifierProvider.select((l) => l.languageCode),
+      );
+      return ref.read(currenciesRepositoryProvider).getIntelligence(lang: lang);
+    });
 
 class CloudFxAlertsNotifier extends AsyncNotifier<List<CloudFxAlertDto>> {
   @override
@@ -303,7 +315,9 @@ class CloudFxAlertsNotifier extends AsyncNotifier<List<CloudFxAlertDto>> {
     bool notifyEmail = true,
     String? notes,
   }) async {
-    final created = await ref.read(currenciesRepositoryProvider).createCloudAlert(
+    final created = await ref
+        .read(currenciesRepositoryProvider)
+        .createCloudAlert(
           baseCurrency: baseCurrency,
           targetCurrency: targetCurrency,
           alertType: alertType,
@@ -316,8 +330,9 @@ class CloudFxAlertsNotifier extends AsyncNotifier<List<CloudFxAlertDto>> {
   }
 
   Future<void> toggleAlert(String id, bool active) async {
-    final updated =
-        await ref.read(currenciesRepositoryProvider).toggleCloudAlert(id, active);
+    final updated = await ref
+        .read(currenciesRepositoryProvider)
+        .toggleCloudAlert(id, active);
     final current = state.value ?? const [];
     state = AsyncValue.data([
       for (final a in current)
@@ -343,5 +358,5 @@ class CloudFxAlertsNotifier extends AsyncNotifier<List<CloudFxAlertDto>> {
 
 final cloudFxAlertsProvider =
     AsyncNotifierProvider<CloudFxAlertsNotifier, List<CloudFxAlertDto>>(
-  CloudFxAlertsNotifier.new,
-);
+      CloudFxAlertsNotifier.new,
+    );

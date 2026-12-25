@@ -8,7 +8,7 @@ import 'package:afab_mobile/shared/widgets/afab_empty_state.dart';
 import 'package:afab_mobile/shared/widgets/money_text.dart';
 import 'package:decimal/decimal.dart';
 import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class AfabKpiWrapGrid extends StatelessWidget {
@@ -94,9 +94,7 @@ class DailyTrendAreaChart extends StatelessWidget {
     final maxX = isSingle
         ? 0.5
         : (points.isEmpty ? 1.0 : (points.length - 1).toDouble());
-    final step = points.length <= 6
-        ? 1.0
-        : (points.length / 5).ceilToDouble();
+    final step = points.length <= 6 ? 1.0 : (points.length / 5).ceilToDouble();
 
     return AfabCard(
       child: Column(
@@ -130,8 +128,9 @@ class DailyTrendAreaChart extends StatelessWidget {
                   color: (badgeDotColor ?? accentColor).withValues(alpha: 0.10),
                   borderRadius: BorderRadius.circular(99),
                   border: Border.all(
-                    color:
-                        (badgeDotColor ?? accentColor).withValues(alpha: 0.28),
+                    color: (badgeDotColor ?? accentColor).withValues(
+                      alpha: 0.28,
+                    ),
                   ),
                 ),
                 child: Row(
@@ -150,8 +149,8 @@ class DailyTrendAreaChart extends StatelessWidget {
                       amount: totalAmount,
                       currency: currency,
                       style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ],
                 ),
@@ -237,10 +236,9 @@ class DailyTrendAreaChart extends StatelessWidget {
                         getTooltipColor: (_) => const Color(0xE60C101C),
                         getTooltipItems: (spots) => spots.map((s) {
                           final idx = s.x.round();
-                          final dateStr =
-                              (idx >= 0 && idx < points.length)
-                                  ? '${points[idx].date}\n'
-                                  : '';
+                          final dateStr = (idx >= 0 && idx < points.length)
+                              ? '${points[idx].date}\n'
+                              : '';
                           return LineTooltipItem(
                             '$dateStr${MoneyFormatter.formatNum(s.y, currency: currency)}',
                             const TextStyle(
@@ -393,8 +391,8 @@ class CategoryBreakdownDonutCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: colors.textPrimary,
-                          ),
+                        color: colors.textPrimary,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 8),

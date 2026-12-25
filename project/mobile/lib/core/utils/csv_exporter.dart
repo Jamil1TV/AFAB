@@ -42,18 +42,20 @@ abstract final class CsvExporter {
     );
 
     for (final tx in rows) {
-      final baseCurr =
-          tx.resolvedBaseCurrency.isNotEmpty ? tx.resolvedBaseCurrency : fallbackCurrency;
+      final baseCurr = tx.resolvedBaseCurrency.isNotEmpty
+          ? tx.resolvedBaseCurrency
+          : fallbackCurrency;
       final basePrecision = CurrencyMinorUnits.decimalsFor(baseCurr);
-      final formattedAmount =
-          tx.amount.round(scale: basePrecision).toStringAsFixed(basePrecision);
+      final formattedAmount = tx.amount
+          .round(scale: basePrecision)
+          .toStringAsFixed(basePrecision);
 
       final origCurr = tx.originalCurrency ?? baseCurr;
       final origPrecision = CurrencyMinorUnits.decimalsFor(origCurr);
       final formattedOrig = tx.originalAmount != null
           ? tx.originalAmount!
-              .round(scale: origPrecision)
-              .toStringAsFixed(origPrecision)
+                .round(scale: origPrecision)
+                .toStringAsFixed(origPrecision)
           : formattedAmount;
 
       buffer.writeln(

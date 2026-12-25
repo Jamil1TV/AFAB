@@ -50,10 +50,10 @@ class InvoicesFilterNotifier extends Notifier<InvoicesFilterState> {
   }
 
   void setStatus(InvoiceStatus? status) => state = state.copyWith(
-        status: status,
-        clearStatus: status == null,
-        page: 0,
-      );
+    status: status,
+    clearStatus: status == null,
+    page: 0,
+  );
 
   void setSearch(String query) =>
       state = state.copyWith(search: query, page: 0);
@@ -63,8 +63,8 @@ class InvoicesFilterNotifier extends Notifier<InvoicesFilterState> {
 
 final invoicesFilterProvider =
     NotifierProvider<InvoicesFilterNotifier, InvoicesFilterState>(
-  InvoicesFilterNotifier.new,
-);
+      InvoicesFilterNotifier.new,
+    );
 
 final invoiceSummaryProvider = FutureProvider<InvoiceSummaryDto>((ref) async {
   final session = ref.watch(authNotifierProvider);
@@ -92,7 +92,9 @@ final invoicesListProvider = FutureProvider<InvoicePageDto>((ref) async {
   final filter = ref.watch(invoicesFilterProvider);
   final cancelToken = CancelToken();
   ref.onDispose(cancelToken.cancel);
-  return ref.read(invoicesRepositoryProvider).listInvoices(
+  return ref
+      .read(invoicesRepositoryProvider)
+      .listInvoices(
         customerId: filter.customerId,
         status: filter.status,
         search: filter.search,
@@ -104,9 +106,9 @@ final invoicesListProvider = FutureProvider<InvoicePageDto>((ref) async {
 
 final invoiceDetailProvider = FutureProvider.autoDispose
     .family<InvoiceDto, String>((ref, id) async {
-  ref.watch(activeBusinessIdProvider);
-  return ref.read(invoicesRepositoryProvider).getInvoiceById(id);
-});
+      ref.watch(activeBusinessIdProvider);
+      return ref.read(invoicesRepositoryProvider).getInvoiceById(id);
+    });
 
 class SelectedInvoiceIdNotifier extends Notifier<String?> {
   @override
@@ -120,8 +122,8 @@ class SelectedInvoiceIdNotifier extends Notifier<String?> {
 
 final selectedInvoiceIdProvider =
     NotifierProvider<SelectedInvoiceIdNotifier, String?>(
-  SelectedInvoiceIdNotifier.new,
-);
+      SelectedInvoiceIdNotifier.new,
+    );
 
 /// Resolves an `UpcomingInvoiceItemDto` (`invoiceId` actually holds `invoiceNumber`)
 /// into a real UUID either from loaded invoices or via `GET /invoices?search=<num>&size=1`.
@@ -135,14 +137,13 @@ Future<String?> resolveInvoiceUuidByNumber(
       return inv.id;
     }
   }
-  final page = await ref.read(invoicesRepositoryProvider).listInvoices(
-        search: invoiceNumberOrId,
-        page: 0,
-        size: 5,
-      );
+  final page = await ref
+      .read(invoicesRepositoryProvider)
+      .listInvoices(search: invoiceNumberOrId, page: 0, size: 5);
   final exact = page.content
       .where(
-        (i) => i.invoiceNumber == invoiceNumberOrId || i.id == invoiceNumberOrId,
+        (i) =>
+            i.invoiceNumber == invoiceNumberOrId || i.id == invoiceNumberOrId,
       )
       .firstOrNull;
   return exact?.id ?? page.content.firstOrNull?.id;

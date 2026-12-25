@@ -34,10 +34,7 @@ class AuthNotifier extends Notifier<SessionState> {
           return;
         }
       }
-      state = SessionState(
-        status: SessionStatus.authenticated,
-        user: profile,
-      );
+      state = SessionState(status: SessionStatus.authenticated, user: profile);
     } on NetworkFailure catch (e) {
       state = SessionState(
         status: SessionStatus.offlineError,
@@ -196,9 +193,7 @@ class AuthNotifier extends Notifier<SessionState> {
       timezone: timezone,
       fiscalYearStartMonth: fiscalYearStartMonth,
     );
-    state = state.copyWith(
-      user: updated.copyWith(onboardingComplete: true),
-    );
+    state = state.copyWith(user: updated.copyWith(onboardingComplete: true));
   }
 
   Future<void> refreshProfile() async {
@@ -231,7 +226,9 @@ class AuthNotifier extends Notifier<SessionState> {
     if (state.status != SessionStatus.biometricLocked || state.user == null) {
       return;
     }
-    final ok = await ref.read(biometricLockServiceProvider).authenticate(reason);
+    final ok = await ref
+        .read(biometricLockServiceProvider)
+        .authenticate(reason);
     if (ok) {
       state = SessionState(
         status: SessionStatus.authenticated,

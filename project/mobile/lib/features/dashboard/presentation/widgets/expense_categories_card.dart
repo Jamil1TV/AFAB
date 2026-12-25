@@ -6,7 +6,7 @@ import 'package:afab_mobile/shared/widgets/afab_empty_state.dart';
 import 'package:afab_mobile/shared/widgets/money_text.dart';
 import 'package:decimal/decimal.dart';
 import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Expense categories donut card.
@@ -71,7 +71,8 @@ class ExpenseCategoriesCard extends StatelessWidget {
                             value: categories[i].numericValue.toDouble(),
                             color: _parseColor(
                               categories[i].colorHex,
-                              colors.chartPalette[i % colors.chartPalette.length],
+                              colors.chartPalette[i %
+                                  colors.chartPalette.length],
                             ),
                             radius: 24,
                             showTitle: false,
@@ -124,9 +125,9 @@ class ExpenseCategoriesCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: colors.textPrimary,
-                            fontWeight: FontWeight.w500,
-                          ),
+                        color: colors.textPrimary,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -134,9 +135,9 @@ class ExpenseCategoriesCard extends StatelessWidget {
                     amount: categories[i].numericValue,
                     currency: currency,
                     style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                          color: colors.textPrimary,
-                          fontWeight: FontWeight.w700,
-                        ),
+                      color: colors.textPrimary,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ],
               ),

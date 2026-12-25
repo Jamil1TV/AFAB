@@ -10,32 +10,34 @@ import 'package:afab_mobile/features/business/domain/business_providers.dart';
 import 'package:afab_mobile/features/calendar/presentation/financial_calendar_screen.dart';
 import 'package:afab_mobile/features/transactions/data/transaction_dtos.dart';
 import 'package:afab_mobile/features/transactions/data/transaction_repository.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:decimal/decimal.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../helpers/widget_test_fonts.dart';
 
 class _AuthStub extends AuthNotifier {
   @override
   SessionState build() => const SessionState(
-        status: SessionStatus.authenticated,
-        user: UserProfile(
-          id: 'u-1',
-          firstName: 'Youssef',
-          lastName: 'Trabelsi',
-          email: 'youssef@carthage.tn',
-          emailVerified: true,
-          onboardingComplete: true,
-          businessId: 'biz-1',
-          businessName: 'Carthage Labs',
-          currency: 'TND',
-        ),
-      );
+    status: SessionStatus.authenticated,
+    user: UserProfile(
+      id: 'u-1',
+      firstName: 'Youssef',
+      lastName: 'Trabelsi',
+      email: 'youssef@carthage.tn',
+      emailVerified: true,
+      onboardingComplete: true,
+      businessId: 'biz-1',
+      businessName: 'Carthage Labs',
+      currency: 'TND',
+    ),
+  );
 }
 
 class _FakeTxRepo extends TransactionRepository {
@@ -59,8 +61,7 @@ class _FakeTxRepo extends TransactionRepository {
   }) async {
     requestedWindows.add((startDate, endDate));
     final now = DateTime.now();
-    final day10 =
-        '${now.year}-${now.month.toString().padLeft(2, '0')}-10';
+    final day10 = '${now.year}-${now.month.toString().padLeft(2, '0')}-10';
     return TransactionPageDto(
       content: [
         TransactionDto(
@@ -137,8 +138,8 @@ Widget _wrap({
 }
 
 void main() {
-  setUpAll(() {
-    GoogleFonts.config.allowRuntimeFetching = false;
+  setUpAll(() async {
+    await configureWidgetTestFonts();
   });
 
   group('FinancialCalendarScreen widget tests', () {
@@ -150,49 +151,50 @@ void main() {
     });
 
     testWidgets(
-        'fetches exact month window, steps previous month, opens DayActivitySheet on phone, and renders Dark AR tablet cleanly',
-        (tester) async {
-      final repo = _FakeTxRepo();
-      _setViewport(tester, const Size(390, 844));
+      'fetches exact month window, steps previous month, opens DayActivitySheet on phone, and renders Dark AR tablet cleanly',
+      (tester) async {
+        final repo = _FakeTxRepo();
+        _setViewport(tester, const Size(390, 844));
 
-      await tester.pumpWidget(_wrap(prefs: prefs, txRepo: repo));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(_wrap(prefs: prefs, txRepo: repo));
+        await tester.pumpAndSettle();
 
-      expect(repo.requestedWindows.length, 1);
-      final initialWindow = repo.requestedWindows.first;
-      expect(initialWindow.$1, endsWith('-01'));
+        expect(repo.requestedWindows.length, 1);
+        final initialWindow = repo.requestedWindows.first;
+        expect(initialWindow.$1, endsWith('-01'));
 
-      // Step to previous month
-      await tester.tap(find.byIcon(LucideIcons.chevronLeft));
-      await tester.pumpAndSettle();
-      expect(repo.requestedWindows.length, 2);
-      expect(repo.requestedWindows[1].$1, isNot(initialWindow.$1));
+        // Step to previous month
+        await tester.tap(find.byIcon(LucideIcons.chevronLeft));
+        await tester.pumpAndSettle();
+        expect(repo.requestedWindows.length, 2);
+        expect(repo.requestedWindows[1].$1, isNot(initialWindow.$1));
 
-      // Return to Today (where day 10 Client Milestone resides)
-      await tester.tap(find.text('Today'));
-      await tester.pumpAndSettle();
+        // Return to Today (where day 10 Client Milestone resides)
+        await tester.tap(find.text('Today'));
+        await tester.pumpAndSettle();
 
-      // Tap day 10 to open DayActivitySheet
-      final day10 = find.text('10').first;
-      await tester.ensureVisible(day10);
-      await tester.pumpAndSettle();
-      await tester.tap(day10);
-      await tester.pumpAndSettle();
-      expect(find.text('Client Milestone'), findsAtLeastNWidgets(1));
-      expect(tester.takeException(), isNull);
+        // Tap day 10 to open DayActivitySheet
+        final day10 = find.text('10').first;
+        await tester.ensureVisible(day10);
+        await tester.pumpAndSettle();
+        await tester.tap(day10);
+        await tester.pumpAndSettle();
+        expect(find.text('Client Milestone'), findsAtLeastNWidgets(1));
+        expect(tester.takeException(), isNull);
 
-      // Tablet Dark AR RTL
-      _setViewport(tester, const Size(1024, 768));
-      await tester.pumpWidget(
-        _wrap(
-          prefs: prefs,
-          txRepo: repo,
-          locale: const Locale('ar'),
-          brightness: Brightness.dark,
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull);
-    });
+        // Tablet Dark AR RTL
+        _setViewport(tester, const Size(1024, 768));
+        await tester.pumpWidget(
+          _wrap(
+            prefs: prefs,
+            txRepo: repo,
+            locale: const Locale('ar'),
+            brightness: Brightness.dark,
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 }

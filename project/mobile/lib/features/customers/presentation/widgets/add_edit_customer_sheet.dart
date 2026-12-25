@@ -9,7 +9,7 @@ import 'package:afab_mobile/shared/widgets/afab_bottom_sheet.dart';
 import 'package:afab_mobile/shared/widgets/afab_button.dart';
 import 'package:afab_mobile/shared/widgets/afab_text_field.dart';
 import 'package:afab_mobile/shared/widgets/afab_toast.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -79,7 +79,13 @@ class _AddEditCustomerFormState extends ConsumerState<_AddEditCustomerForm> {
   bool _submitting = false;
   String? _serverError;
 
-  static const _groups = ['Standard', 'VIP', 'Wholesale', 'Enterprise', 'Partner'];
+  static const _groups = [
+    'Standard',
+    'VIP',
+    'Wholesale',
+    'Enterprise',
+    'Partner',
+  ];
   static const _statuses = ['Active', 'Inactive', 'New'];
 
   @override
@@ -157,18 +163,18 @@ class _AddEditCustomerFormState extends ConsumerState<_AddEditCustomerForm> {
     final colors = context.afabColors;
 
     String groupLabel(String g) => switch (g) {
-          'VIP' => l10n.customersGroupVip,
-          'Wholesale' => l10n.customersGroupWholesale,
-          'Enterprise' => l10n.customersGroupEnterprise,
-          'Partner' => l10n.customersGroupPartner,
-          _ => l10n.customersGroupStandard,
-        };
+      'VIP' => l10n.customersGroupVip,
+      'Wholesale' => l10n.customersGroupWholesale,
+      'Enterprise' => l10n.customersGroupEnterprise,
+      'Partner' => l10n.customersGroupPartner,
+      _ => l10n.customersGroupStandard,
+    };
 
     String statusLabel(String s) => switch (s) {
-          'Inactive' => l10n.customersStatusInactive,
-          'New' => l10n.customersStatusNew,
-          _ => l10n.customersStatusActive,
-        };
+      'Inactive' => l10n.customersStatusInactive,
+      'New' => l10n.customersStatusNew,
+      _ => l10n.customersStatusActive,
+    };
 
     return Form(
       key: _formKey,
@@ -205,10 +211,9 @@ class _AddEditCustomerFormState extends ConsumerState<_AddEditCustomerForm> {
               ),
               child: Text(
                 _serverError!,
-                style: Theme.of(context)
-                    .textTheme
-                    .bodySmall
-                    ?.copyWith(color: colors.danger),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: colors.danger),
               ),
             ),
             const SizedBox(height: 12),
@@ -331,8 +336,9 @@ class _AddEditCustomerFormState extends ConsumerState<_AddEditCustomerForm> {
                 child: AfabButton(
                   label: l10n.commonCancel,
                   variant: AfabButtonVariant.secondary,
-                  onPressed:
-                      _submitting ? null : () => Navigator.of(context).pop(),
+                  onPressed: _submitting
+                      ? null
+                      : () => Navigator.of(context).pop(),
                 ),
               ),
               const SizedBox(width: 12),

@@ -11,43 +11,46 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('Business Operations DTOs, Decimal Calculator & PDF', () {
-    test('CustomerDto & CustomerSummaryDto parse financial fields accurately', () {
-      final dto = CustomerDto.fromJson({
-        'id': 'cust-1',
-        'customerCode': 'CUST-0042',
-        'businessId': 'biz-1',
-        'name': 'Amine Ben Salem',
-        'companyName': 'Carthage Tech',
-        'email': 'amine@carthage.tn',
-        'phone': '+216 71 000 111',
-        'group': 'VIP',
-        'status': 'Active',
-        'totalRevenue': '12450.500',
-        'invoicedAmount': '15000.000',
-        'outstandingBalance': '2549.500',
-        'ordersCount': 4,
-        'orders': [
-          {
-            'id': 'inv-1',
-            'orderNumber': 'INV-2026-0009',
-            'customerId': 'cust-1',
-            'amount': '2549.500',
-            'status': 'PARTIALLY_PAID',
-            'orderDate': '2026-11-18',
-            'description': 'Q4 Consulting',
-            'paymentMethod': null,
-            'invoiceNumber': 'INV-2026-0009',
-          },
-        ],
-      });
+    test(
+      'CustomerDto & CustomerSummaryDto parse financial fields accurately',
+      () {
+        final dto = CustomerDto.fromJson({
+          'id': 'cust-1',
+          'customerCode': 'CUST-0042',
+          'businessId': 'biz-1',
+          'name': 'Amine Ben Salem',
+          'companyName': 'Carthage Tech',
+          'email': 'amine@carthage.tn',
+          'phone': '+216 71 000 111',
+          'group': 'VIP',
+          'status': 'Active',
+          'totalRevenue': '12450.500',
+          'invoicedAmount': '15000.000',
+          'outstandingBalance': '2549.500',
+          'ordersCount': 4,
+          'orders': [
+            {
+              'id': 'inv-1',
+              'orderNumber': 'INV-2026-0009',
+              'customerId': 'cust-1',
+              'amount': '2549.500',
+              'status': 'PARTIALLY_PAID',
+              'orderDate': '2026-11-18',
+              'description': 'Q4 Consulting',
+              'paymentMethod': null,
+              'invoiceNumber': 'INV-2026-0009',
+            },
+          ],
+        });
 
-      expect(dto.companyName, 'Carthage Tech');
-      expect(dto.totalRevenue, Decimal.parse('12450.500'));
-      expect(dto.invoicedAmount, Decimal.parse('15000.000'));
-      expect(dto.outstandingBalance, Decimal.parse('2549.500'));
-      expect(dto.orders.single.paymentMethod, isNull);
-      expect(dto.orders.single.status, 'PARTIALLY_PAID');
-    });
+        expect(dto.companyName, 'Carthage Tech');
+        expect(dto.totalRevenue, Decimal.parse('12450.500'));
+        expect(dto.invoicedAmount, Decimal.parse('15000.000'));
+        expect(dto.outstandingBalance, Decimal.parse('2549.500'));
+        expect(dto.orders.single.paymentMethod, isNull);
+        expect(dto.orders.single.status, 'PARTIALLY_PAID');
+      },
+    );
 
     test('InvoiceDto binds subtotal and discountAmount and all 7 statuses', () {
       for (final s in InvoiceStatus.values) {
@@ -137,47 +140,50 @@ void main() {
       expect(tooHighDiscount.total, Decimal.zero);
     });
 
-    test('InvoicePdfGenerator emits valid %PDF- bytes without throwing', () async {
-      final inv = InvoiceDto.fromJson({
-        'id': 'inv-pdf-1',
-        'businessId': 'biz-1',
-        'invoiceNumber': 'INV-2026-0099',
-        'customerName': 'Northwind Studio',
-        'customerEmail': 'billing@northwind.io',
-        'status': 'UNPAID',
-        'storedStatus': 'UNPAID',
-        'overdue': false,
-        'issueDate': '2026-11-10',
-        'dueDate': '2026-12-10',
-        'currency': 'TND',
-        'subtotal': '500.000',
-        'discountAmount': '25.000',
-        'taxAmount': '95.000',
-        'totalAmount': '570.000',
-        'paidAmount': '0.000',
-        'outstandingBalance': '570.000',
-        'notes': 'Pay within 30 days',
-        'items': [
-          {
-            'id': 'it-1',
-            'description': 'Monthly Retainer',
-            'quantity': '1',
-            'unitPrice': '500.000',
-            'taxRate': '19',
-            'lineSubtotal': '500.000',
-            'lineTax': '95.000',
-            'lineTotal': '595.000',
-          },
-        ],
-      });
+    test(
+      'InvoicePdfGenerator emits valid %PDF- bytes without throwing',
+      () async {
+        final inv = InvoiceDto.fromJson({
+          'id': 'inv-pdf-1',
+          'businessId': 'biz-1',
+          'invoiceNumber': 'INV-2026-0099',
+          'customerName': 'Northwind Studio',
+          'customerEmail': 'billing@northwind.io',
+          'status': 'UNPAID',
+          'storedStatus': 'UNPAID',
+          'overdue': false,
+          'issueDate': '2026-11-10',
+          'dueDate': '2026-12-10',
+          'currency': 'TND',
+          'subtotal': '500.000',
+          'discountAmount': '25.000',
+          'taxAmount': '95.000',
+          'totalAmount': '570.000',
+          'paidAmount': '0.000',
+          'outstandingBalance': '570.000',
+          'notes': 'Pay within 30 days',
+          'items': [
+            {
+              'id': 'it-1',
+              'description': 'Monthly Retainer',
+              'quantity': '1',
+              'unitPrice': '500.000',
+              'taxRate': '19',
+              'lineSubtotal': '500.000',
+              'lineTax': '95.000',
+              'lineTotal': '595.000',
+            },
+          ],
+        });
 
-      final bytes = await InvoicePdfGenerator.buildPdfBytes(
-        inv,
-        businessName: 'Carthage Labs',
-      );
-      expect(bytes.length, greaterThan(500));
-      expect(ascii.decode(bytes.sublist(0, 5)), '%PDF-');
-    });
+        final bytes = await InvoicePdfGenerator.buildPdfBytes(
+          inv,
+          businessName: 'Carthage Labs',
+        );
+        expect(bytes.length, greaterThan(500));
+        expect(ascii.decode(bytes.sublist(0, 5)), '%PDF-');
+      },
+    );
 
     test('BudgetDto and BudgetSummaryDto parse fields accurately', () {
       final summary = BudgetOverviewSummaryDto.fromJson({

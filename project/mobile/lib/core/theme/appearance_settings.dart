@@ -4,7 +4,7 @@ import 'dart:math' as math;
 
 import 'package:afab_mobile/core/network/dio_client.dart';
 import 'package:afab_mobile/core/theme/native_theme_sync.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 enum AfabAccentPreset {
@@ -268,17 +268,17 @@ class AppearanceSettings {
   }
 
   Map<String, dynamic> toJson() => {
-        'themeMode': themeMode.name,
-        'accentPreset': accentPreset.id,
-        'customPrimaryColor': customPrimaryHex,
-        'darkSurface': darkSurface.id,
-        'radius': radius.id,
-        'density': density.id,
-        'fontFamily': fontFamily.id,
-        'fontSize': fontSize.id,
-        'enableGlow': enableGlow,
-        'smoothTransitions': smoothTransitions,
-      };
+    'themeMode': themeMode.name,
+    'accentPreset': accentPreset.id,
+    'customPrimaryColor': customPrimaryHex,
+    'darkSurface': darkSurface.id,
+    'radius': radius.id,
+    'density': density.id,
+    'fontFamily': fontFamily.id,
+    'fontSize': fontSize.id,
+    'enableGlow': enableGlow,
+    'smoothTransitions': smoothTransitions,
+  };
 
   factory AppearanceSettings.fromJson(Map<String, dynamic> json) {
     final modeStr = json['themeMode']?.toString();
@@ -294,16 +294,22 @@ class AppearanceSettings {
       darkSurface: AfabDarkSurface.fromId(json['darkSurface']?.toString()),
       radius: AfabRadiusPreset.fromId(json['radius']?.toString()),
       density: AfabDensity.fromId(json['density']?.toString()),
-      fontFamily:
-          AfabFontFamilyPreset.fromId(json['fontFamily']?.toString()),
+      fontFamily: AfabFontFamilyPreset.fromId(json['fontFamily']?.toString()),
       fontSize: AfabFontSizePreset.fromId(json['fontSize']?.toString()),
       enableGlow: json['enableGlow'] as bool? ?? true,
       smoothTransitions: json['smoothTransitions'] as bool? ?? true,
     );
   }
 
-  (Color primary, Color hover, Color lightTint, Color darkSecondary, Color darkSecondaryFg, Color glow)
-      resolveAccent() {
+  (
+    Color primary,
+    Color hover,
+    Color lightTint,
+    Color darkSecondary,
+    Color darkSecondaryFg,
+    Color glow,
+  )
+  resolveAccent() {
     if (accentPreset != AfabAccentPreset.custom) {
       return (
         accentPreset.primary,
@@ -364,7 +370,9 @@ class AppearanceNotifier extends Notifier<AppearanceSettings> {
   Future<void> update(AppearanceSettings next) async {
     state = next;
     unawaited(NativeThemeSync.sync(next.themeMode));
-    await ref.read(prefsStoreProvider).setAppearanceJson(jsonEncode(next.toJson()));
+    await ref
+        .read(prefsStoreProvider)
+        .setAppearanceJson(jsonEncode(next.toJson()));
   }
 
   Future<void> setThemeMode(ThemeMode mode) =>
@@ -388,8 +396,8 @@ class AppearanceNotifier extends Notifier<AppearanceSettings> {
 
 final appearanceNotifierProvider =
     NotifierProvider<AppearanceNotifier, AppearanceSettings>(
-  AppearanceNotifier.new,
-);
+      AppearanceNotifier.new,
+    );
 
 enum AfabLocalePreference { system, en, ar }
 
@@ -432,8 +440,9 @@ class LocaleNotifier extends Notifier<Locale> {
   }
 
   Future<void> toggleLocale() {
-    final next =
-        state.languageCode == 'ar' ? const Locale('en') : const Locale('ar');
+    final next = state.languageCode == 'ar'
+        ? const Locale('en')
+        : const Locale('ar');
     return setLocale(next);
   }
 }

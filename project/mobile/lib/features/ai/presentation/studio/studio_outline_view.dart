@@ -1,7 +1,7 @@
 import 'package:afab_mobile/core/theme/afab_colors.dart';
 import 'package:afab_mobile/features/ai/data/decision_studio_dtos.dart';
 import 'package:afab_mobile/shared/widgets/afab_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'studio_canvas_widget.dart';
@@ -34,7 +34,8 @@ class StudioOutlineView extends StatelessWidget {
     String srcPortId,
     String dstNodeId,
     String dstPortId,
-  ) onConnectPorts;
+  )
+  onConnectPorts;
   final ValueChanged<String> onDeleteEdge;
   final ValueChanged<String> onToggleBypass;
   final ValueChanged<String> onDuplicateNode;
@@ -69,10 +70,9 @@ class StudioOutlineView extends StatelessWidget {
                 ? 'لا توجد عقد بعد — اضغط «إضافة عقدة» أو اختر قالباً جاهزاً.'
                 : 'No nodes yet — tap Add Node or Pick Template to build your flow.',
             textAlign: TextAlign.center,
-            style: Theme.of(context)
-                .textTheme
-                .bodyMedium
-                ?.copyWith(color: colors.textMuted),
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: colors.textMuted),
           ),
         ),
       );
@@ -90,10 +90,12 @@ class StudioOutlineView extends StatelessWidget {
         final issues = (validation?.issues ?? const <ValidationIssueDto>[])
             .where((i) => i.nodeId == node.id)
             .toList();
-        final outgoingEdges =
-            graph.edges.where((e) => e.sourceNodeId == node.id).toList();
-        final incomingEdges =
-            graph.edges.where((e) => e.targetNodeId == node.id).toList();
+        final outgoingEdges = graph.edges
+            .where((e) => e.sourceNodeId == node.id)
+            .toList();
+        final incomingEdges = graph.edges
+            .where((e) => e.targetNodeId == node.id)
+            .toList();
 
         return AfabCard(
           topAccentColor: accent,
@@ -125,18 +127,14 @@ class StudioOutlineView extends StatelessWidget {
                       children: [
                         Text(
                           node.label,
-                          style: Theme.of(context)
-                              .textTheme
-                              .titleSmall
+                          style: Theme.of(context).textTheme.titleSmall
                               ?.copyWith(fontWeight: FontWeight.w700),
                         ),
                         Text(
                           isArabic
                               ? (desc?.titleAr ?? node.type)
                               : (desc?.titleEn ?? node.type),
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodySmall
+                          style: Theme.of(context).textTheme.bodySmall
                               ?.copyWith(color: colors.textMuted),
                         ),
                       ],
@@ -245,7 +243,11 @@ class StudioOutlineView extends StatelessWidget {
                   IconButton(
                     tooltip: isArabic ? 'حذف' : 'Delete',
                     onPressed: () => onDeleteNode(node.id),
-                    icon: Icon(LucideIcons.trash2, size: 17, color: colors.danger),
+                    icon: Icon(
+                      LucideIcons.trash2,
+                      size: 17,
+                      color: colors.danger,
+                    ),
                   ),
                 ],
               ),
@@ -261,16 +263,23 @@ class StudioOutlineView extends StatelessWidget {
     StudioNodeDto sourceNode,
     NodeTypeDescriptorDto sourceDesc,
   ) {
-    final candidates = <({
-      NodePortSpecDto srcPort,
-      StudioNodeDto dstNode,
-      NodePortSpecDto dstPort,
-    })>[];
+    final candidates =
+        <
+          ({
+            NodePortSpecDto srcPort,
+            StudioNodeDto dstNode,
+            NodePortSpecDto dstPort,
+          })
+        >[];
 
     for (final sp in sourceDesc.outputs) {
       for (final candidate in graph.nodes) {
         if (candidate.id == sourceNode.id) continue;
-        if (wouldStudioEdgeCreateCycle(graph.edges, sourceNode.id, candidate.id)) {
+        if (wouldStudioEdgeCreateCycle(
+          graph.edges,
+          sourceNode.id,
+          candidate.id,
+        )) {
           continue;
         }
         final cDesc = descriptors[candidate.type];
@@ -305,10 +314,9 @@ class StudioOutlineView extends StatelessWidget {
                 isArabic
                     ? 'توصيل «${sourceNode.label}» إلى:'
                     : 'Connect "${sourceNode.label}" to:',
-                style: Theme.of(ctx)
-                    .textTheme
-                    .titleMedium
-                    ?.copyWith(fontWeight: FontWeight.w700),
+                style: Theme.of(
+                  ctx,
+                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 10),
               if (candidates.isEmpty)

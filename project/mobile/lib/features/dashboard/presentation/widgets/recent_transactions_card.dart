@@ -5,7 +5,7 @@ import 'package:afab_mobile/shared/widgets/afab_card.dart';
 import 'package:afab_mobile/shared/widgets/afab_empty_state.dart';
 import 'package:afab_mobile/shared/widgets/afab_status_badge.dart';
 import 'package:afab_mobile/shared/widgets/money_text.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -94,9 +94,9 @@ class _TxRow extends StatelessWidget {
           child: Text(
             item.initials,
             style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: tint,
-                  fontWeight: FontWeight.w700,
-                ),
+              color: tint,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
         const SizedBox(width: 12),
@@ -111,10 +111,7 @@ class _TxRow extends StatelessWidget {
                 style: Theme.of(context).textTheme.titleSmall,
               ),
               const SizedBox(height: 2),
-              Text(
-                item.date,
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
+              Text(item.date, style: Theme.of(context).textTheme.bodySmall),
             ],
           ),
         ),
@@ -127,9 +124,9 @@ class _TxRow extends StatelessWidget {
               currency: currency,
               showSign: true,
               style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    color: tint,
-                    fontWeight: FontWeight.w700,
-                  ),
+                color: tint,
+                fontWeight: FontWeight.w700,
+              ),
             ),
             const SizedBox(height: 4),
             AfabStatusBadge(

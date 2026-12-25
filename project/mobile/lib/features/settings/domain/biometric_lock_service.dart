@@ -14,14 +14,15 @@ class DeviceBiometricLockService implements BiometricLockService {
   DeviceBiometricLockService({
     LocalAuthentication? localAuth,
     FlutterSecureStorage? secureStorage,
-  })  : _localAuth = localAuth ?? LocalAuthentication(),
-        _secureStorage = secureStorage ??
-            const FlutterSecureStorage(
-              aOptions: AndroidOptions(),
-              iOptions: IOSOptions(
-                accessibility: KeychainAccessibility.first_unlock_this_device,
-              ),
-            );
+  }) : _localAuth = localAuth ?? LocalAuthentication(),
+       _secureStorage =
+           secureStorage ??
+           const FlutterSecureStorage(
+             aOptions: AndroidOptions(),
+             iOptions: IOSOptions(
+               accessibility: KeychainAccessibility.first_unlock_this_device,
+             ),
+           );
 
   static const String _enabledKey = 'afab_biometric_lock_enabled';
 

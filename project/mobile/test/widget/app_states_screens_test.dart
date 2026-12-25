@@ -13,14 +13,16 @@ import 'package:afab_mobile/features/app_states/maintenance_screen.dart';
 import 'package:afab_mobile/features/auth/data/auth_dtos.dart';
 import 'package:afab_mobile/features/auth/domain/auth_notifier.dart';
 import 'package:afab_mobile/features/auth/domain/session_state.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../helpers/widget_test_fonts.dart';
 
 class _HealthAdapter implements HttpClientAdapter {
   _HealthAdapter(this.healthy);
@@ -79,7 +81,9 @@ void _setViewport(WidgetTester tester, Size size) {
 Widget _wrapRouter({
   required SharedPreferences prefs,
   required Widget home,
-  SessionState session = const SessionState(status: SessionStatus.unauthenticated),
+  SessionState session = const SessionState(
+    status: SessionStatus.unauthenticated,
+  ),
   Dio? dio,
   Locale locale = const Locale('en'),
   Brightness brightness = Brightness.light,
@@ -88,10 +92,22 @@ Widget _wrapRouter({
     initialLocation: '/target',
     routes: [
       GoRoute(path: '/target', builder: (_, _) => home),
-      GoRoute(path: '/splash', builder: (_, _) => const Scaffold(body: Text('SPLASH_OK'))),
-      GoRoute(path: '/login', builder: (_, _) => const Scaffold(body: Text('LOGIN_OK'))),
-      GoRoute(path: '/dashboard', builder: (_, _) => const Scaffold(body: Text('DASHBOARD_OK'))),
-      GoRoute(path: '/plans', builder: (_, _) => const Scaffold(body: Text('PLANS_OK'))),
+      GoRoute(
+        path: '/splash',
+        builder: (_, _) => const Scaffold(body: Text('SPLASH_OK')),
+      ),
+      GoRoute(
+        path: '/login',
+        builder: (_, _) => const Scaffold(body: Text('LOGIN_OK')),
+      ),
+      GoRoute(
+        path: '/dashboard',
+        builder: (_, _) => const Scaffold(body: Text('DASHBOARD_OK')),
+      ),
+      GoRoute(
+        path: '/plans',
+        builder: (_, _) => const Scaffold(body: Text('PLANS_OK')),
+      ),
     ],
   );
 
@@ -122,164 +138,169 @@ Widget _wrapRouter({
 }
 
 void main() {
-  setUpAll(() {
-    GoogleFonts.config.allowRuntimeFetching = false;
+  setUpAll(() async {
+    await configureWidgetTestFonts();
   });
 
   group('Phase 7 Global App States Screens & Modals', () {
-    testWidgets('MaintenanceScreen probes /health and recovers cleanly on 200 UP', (tester) async {
-      SharedPreferences.setMockInitialValues({});
-      final prefs = await SharedPreferences.getInstance();
-      final adapter = _HealthAdapter(false);
-      final dio = Dio(BaseOptions(baseUrl: 'http://localhost:8080/api/v1'))
-        ..httpClientAdapter = adapter;
+    testWidgets(
+      'MaintenanceScreen probes /health and recovers cleanly on 200 UP',
+      (tester) async {
+        SharedPreferences.setMockInitialValues({});
+        final prefs = await SharedPreferences.getInstance();
+        final adapter = _HealthAdapter(false);
+        final dio = Dio(BaseOptions(baseUrl: 'http://localhost:8080/api/v1'))
+          ..httpClientAdapter = adapter;
 
-      _setViewport(tester, const Size(320, 568));
-      await tester.pumpWidget(
-        _wrapRouter(
-          prefs: prefs,
-          dio: dio,
-          home: const MaintenanceScreen(),
-        ),
-      );
-      await tester.pumpAndSettle();
+        _setViewport(tester, const Size(320, 568));
+        await tester.pumpWidget(
+          _wrapRouter(prefs: prefs, dio: dio, home: const MaintenanceScreen()),
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.byType(AfabFloatingNavDock), findsNothing);
-      await tester.ensureVisible(find.text('Check Server Health'));
-      await tester.tap(find.text('Check Server Health'));
-      await tester.pumpAndSettle();
-      expect(find.text('Backend Unreachable'), findsOneWidget);
-      expect(tester.takeException(), isNull);
+        expect(find.byType(AfabFloatingNavDock), findsNothing);
+        await tester.ensureVisible(find.text('Check Server Health'));
+        await tester.tap(find.text('Check Server Health'));
+        await tester.pumpAndSettle();
+        expect(find.text('Backend Unreachable'), findsOneWidget);
+        expect(tester.takeException(), isNull);
 
-      adapter.healthy = true;
-      await tester.tap(find.text('Check Server Health'));
-      await tester.pumpAndSettle();
-      expect(find.text('SPLASH_OK'), findsOneWidget);
+        adapter.healthy = true;
+        await tester.tap(find.text('Check Server Health'));
+        await tester.pumpAndSettle();
+        expect(find.text('SPLASH_OK'), findsOneWidget);
 
-      // Tablet 768x1024 Dark AR RTL check
-      _setViewport(tester, const Size(768, 1024));
-      await tester.pumpWidget(
-        _wrapRouter(
-          prefs: prefs,
-          dio: dio,
-          locale: const Locale('ar'),
-          brightness: Brightness.dark,
-          home: const MaintenanceScreen(),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets('ErrorAndNotFoundScreen is auth-aware and AfabSafeErrorCard works standalone', (tester) async {
-      SharedPreferences.setMockInitialValues({});
-      final prefs = await SharedPreferences.getInstance();
-
-      // Unauthenticated -> routes to /login
-      _setViewport(tester, const Size(390, 844));
-      await tester.pumpWidget(
-        _wrapRouter(
-          prefs: prefs,
-          home: const ErrorAndNotFoundScreen(isNotFound: true),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(find.text('404'), findsOneWidget);
-      expect(find.text('Log In'), findsOneWidget);
-      await tester.tap(find.text('Log In'));
-      await tester.pumpAndSettle();
-      expect(find.text('LOGIN_OK'), findsOneWidget);
-
-      // Authenticated error mode with retry
-      var retried = false;
-      await tester.pumpWidget(
-        _wrapRouter(
-          prefs: prefs,
-          session: const SessionState(
-            status: SessionStatus.authenticated,
-            user: UserProfile(
-              id: 'u1',
-              firstName: 'Youssef',
-              lastName: 'Trabelsi',
-              email: 'youssef@carthage.tn',
-              emailVerified: true,
-              onboardingComplete: true,
-              currency: 'USD',
-            ),
-          ),
-          home: ErrorAndNotFoundScreen(
-            isNotFound: false,
-            onRetry: () => retried = true,
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(find.text('Go to Dashboard'), findsOneWidget);
-      await tester.tap(find.text('Try Again'));
-      expect(retried, isTrue);
-
-      // Standalone safe error card without MaterialApp ancestor
-      await tester.pumpWidget(
-        const AfabSafeErrorCard(debugDetails: 'Sanitized test trace'),
-      );
-      expect(find.text('Unable to display this section'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets('PlanLimitSheet & BusinessReadOnlySheet render & AfabApp deduplicates bursts', (tester) async {
-      SharedPreferences.setMockInitialValues({});
-      final prefs = await SharedPreferences.getInstance();
-      final bus = GlobalEventBus();
-      addTearDown(bus.dispose);
-
-      _setViewport(tester, const Size(390, 844));
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            sharedPreferencesProvider.overrideWithValue(prefs),
-            globalEventBusProvider.overrideWithValue(bus),
-            authNotifierProvider.overrideWith(
-              () => _StubAuthNotifier(
-                const SessionState(status: SessionStatus.unauthenticated),
-              ),
-            ),
-          ],
-          child: const AfabApp(),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      // Emit 3 bursts of PlanLimitReachedEvent -> only 1 sheet opens
-      for (var i = 0; i < 3; i++) {
-        bus.emit(
-          const PlanLimitReachedEvent(
-            feature: 'business.max',
-            limit: 1,
-            used: 1,
-            upgradeTo: 'plus',
-            message: 'Upgrade required',
+        // Tablet 768x1024 Dark AR RTL check
+        _setViewport(tester, const Size(768, 1024));
+        await tester.pumpWidget(
+          _wrapRouter(
+            prefs: prefs,
+            dio: dio,
+            locale: const Locale('ar'),
+            brightness: Brightness.dark,
+            home: const MaintenanceScreen(),
           ),
         );
-      }
-      await tester.pumpAndSettle();
-      expect(find.text('Plan Limit Reached'), findsOneWidget);
-      expect(find.byType(LinearProgressIndicator), findsOneWidget);
-      expect(find.textContaining('Workspaces'), findsOneWidget);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      },
+    );
 
-      // Close sheet, then verify ReadOnlySheet
-      await tester.tap(find.text('Close'));
-      await tester.pumpAndSettle();
-      bus.emit(
-        const BusinessReadOnlyEvent(
-          businessId: 'b2',
-          businessName: 'Locked Branch',
-          message: 'Locked',
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(find.text('Workspace is Read-Only'), findsOneWidget);
-      expect(find.textContaining('Locked Branch'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    });
+    testWidgets(
+      'ErrorAndNotFoundScreen is auth-aware and AfabSafeErrorCard works standalone',
+      (tester) async {
+        SharedPreferences.setMockInitialValues({});
+        final prefs = await SharedPreferences.getInstance();
+
+        // Unauthenticated -> routes to /login
+        _setViewport(tester, const Size(390, 844));
+        await tester.pumpWidget(
+          _wrapRouter(
+            prefs: prefs,
+            home: const ErrorAndNotFoundScreen(isNotFound: true),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('404'), findsOneWidget);
+        expect(find.text('Log In'), findsOneWidget);
+        await tester.tap(find.text('Log In'));
+        await tester.pumpAndSettle();
+        expect(find.text('LOGIN_OK'), findsOneWidget);
+
+        // Authenticated error mode with retry
+        var retried = false;
+        await tester.pumpWidget(
+          _wrapRouter(
+            prefs: prefs,
+            session: const SessionState(
+              status: SessionStatus.authenticated,
+              user: UserProfile(
+                id: 'u1',
+                firstName: 'Youssef',
+                lastName: 'Trabelsi',
+                email: 'youssef@carthage.tn',
+                emailVerified: true,
+                onboardingComplete: true,
+                currency: 'USD',
+              ),
+            ),
+            home: ErrorAndNotFoundScreen(
+              isNotFound: false,
+              onRetry: () => retried = true,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Go to Dashboard'), findsOneWidget);
+        await tester.tap(find.text('Try Again'));
+        expect(retried, isTrue);
+
+        // Standalone safe error card without MaterialApp ancestor
+        await tester.pumpWidget(
+          const AfabSafeErrorCard(debugDetails: 'Sanitized test trace'),
+        );
+        expect(find.text('Unable to display this section'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'PlanLimitSheet & BusinessReadOnlySheet render & AfabApp deduplicates bursts',
+      (tester) async {
+        SharedPreferences.setMockInitialValues({});
+        final prefs = await SharedPreferences.getInstance();
+        final bus = GlobalEventBus();
+        addTearDown(bus.dispose);
+
+        _setViewport(tester, const Size(390, 844));
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              sharedPreferencesProvider.overrideWithValue(prefs),
+              globalEventBusProvider.overrideWithValue(bus),
+              authNotifierProvider.overrideWith(
+                () => _StubAuthNotifier(
+                  const SessionState(status: SessionStatus.unauthenticated),
+                ),
+              ),
+            ],
+            child: const AfabApp(),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Emit 3 bursts of PlanLimitReachedEvent -> only 1 sheet opens
+        for (var i = 0; i < 3; i++) {
+          bus.emit(
+            const PlanLimitReachedEvent(
+              feature: 'business.max',
+              limit: 1,
+              used: 1,
+              upgradeTo: 'plus',
+              message: 'Upgrade required',
+            ),
+          );
+        }
+        await tester.pumpAndSettle();
+        expect(find.text('Plan Limit Reached'), findsOneWidget);
+        expect(find.byType(LinearProgressIndicator), findsOneWidget);
+        expect(find.textContaining('Workspaces'), findsOneWidget);
+
+        // Close sheet, then verify ReadOnlySheet
+        await tester.tap(find.text('Close'));
+        await tester.pumpAndSettle();
+        bus.emit(
+          const BusinessReadOnlyEvent(
+            businessId: 'b2',
+            businessName: 'Locked Branch',
+            message: 'Locked',
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Workspace is Read-Only'), findsOneWidget);
+        expect(find.textContaining('Locked Branch'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 }

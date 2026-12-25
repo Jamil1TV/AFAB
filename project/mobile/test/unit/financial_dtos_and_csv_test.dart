@@ -5,46 +5,48 @@ import 'package:afab_mobile/features/expenses/data/expense_dtos.dart';
 import 'package:afab_mobile/features/revenue/data/revenue_dtos.dart';
 import 'package:afab_mobile/features/transactions/data/transaction_dtos.dart';
 import 'package:decimal/decimal.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('Financial Core DTOs, ColorParser & CsvExporter', () {
-    test('CategoryDto maps Jackson systemDefault and null businessId safely',
-        () {
-      final sysCat = CategoryDto.fromJson(const {
-        'id': 'c1',
-        'businessId': null,
-        'name': 'Software',
-        'type': 'EXPENSE',
-        'icon': 'Laptop',
-        'color': 'var(--primary)',
-        'systemDefault': true,
-      });
+    test(
+      'CategoryDto maps Jackson systemDefault and null businessId safely',
+      () {
+        final sysCat = CategoryDto.fromJson(const {
+          'id': 'c1',
+          'businessId': null,
+          'name': 'Software',
+          'type': 'EXPENSE',
+          'icon': 'Laptop',
+          'color': 'var(--primary)',
+          'systemDefault': true,
+        });
 
-      expect(sysCat.systemDefault, isTrue);
-      expect(sysCat.isExpense, isTrue);
-      expect(
-        ColorParser.parseHex(sysCat.color, const Color(0xFF8B5CF6)),
-        const Color(0xFF8B5CF6),
-      );
+        expect(sysCat.systemDefault, isTrue);
+        expect(sysCat.isExpense, isTrue);
+        expect(
+          ColorParser.parseHex(sysCat.color, const Color(0xFF8B5CF6)),
+          const Color(0xFF8B5CF6),
+        );
 
-      final customCat = CategoryDto.fromJson(const {
-        'id': 'c2',
-        'businessId': 'biz-1',
-        'name': 'Retainers',
-        'type': 'INCOME',
-        'icon': 'DollarSign',
-        'color': '#10B981',
-        'systemDefault': false,
-      });
-      expect(customCat.systemDefault, isFalse);
-      expect(customCat.isIncome, isTrue);
-      expect(
-        ColorParser.parseHex(customCat.color, Colors.black),
-        const Color(0xFF10B981),
-      );
-    });
+        final customCat = CategoryDto.fromJson(const {
+          'id': 'c2',
+          'businessId': 'biz-1',
+          'name': 'Retainers',
+          'type': 'INCOME',
+          'icon': 'DollarSign',
+          'color': '#10B981',
+          'systemDefault': false,
+        });
+        expect(customCat.systemDefault, isFalse);
+        expect(customCat.isIncome, isTrue);
+        expect(
+          ColorParser.parseHex(customCat.color, Colors.black),
+          const Color(0xFF10B981),
+        );
+      },
+    );
 
     test('TransactionDto parses FX snapshot, anomalies, and split items', () {
       final tx = TransactionDto.fromJson(const {
@@ -93,10 +95,15 @@ void main() {
       expect(tx.potentialDuplicate, isTrue);
       expect(tx.priceHikePercentage, Decimal.parse('12.5'));
 
-      final csv = CsvExporter.buildTransactionsCsv([tx], fallbackCurrency: 'TND');
+      final csv = CsvExporter.buildTransactionsCsv([
+        tx,
+      ], fallbackCurrency: 'TND');
       expect(csv.startsWith('\uFEFF'), isTrue);
       expect(csv.contains('3350.000'), isTrue); // 3-decimal TND precision
-      expect(csv.contains('"Figma & Cloud ""Annual"""'), isTrue); // escaped quotes
+      expect(
+        csv.contains('"Figma & Cloud ""Annual"""'),
+        isTrue,
+      ); // escaped quotes
     });
 
     test('ExpenseSummaryDto & RevenueSummaryDto parse backend DTO fields', () {
@@ -110,7 +117,12 @@ void main() {
         'recurringPercentage': 0.0,
         'currency': 'TND',
         'categoryBreakdown': [
-          {'name': 'Cloud', 'amount': 600, 'percentage': 48.0, 'color': '#8B5CF6'},
+          {
+            'name': 'Cloud',
+            'amount': 600,
+            'percentage': 48.0,
+            'color': '#8B5CF6',
+          },
         ],
         'recurringList': [],
         'dailyOverview': [

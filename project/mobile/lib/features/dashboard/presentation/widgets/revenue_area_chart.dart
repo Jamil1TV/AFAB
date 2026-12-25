@@ -6,7 +6,7 @@ import 'package:afab_mobile/features/dashboard/data/dashboard_dtos.dart';
 import 'package:afab_mobile/shared/widgets/afab_card.dart';
 import 'package:afab_mobile/shared/widgets/afab_status_badge.dart';
 import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class RevenueAreaChart extends StatelessWidget {
   const RevenueAreaChart({
@@ -23,13 +23,22 @@ class RevenueAreaChart extends StatelessWidget {
     final l10n = context.l10n;
     final colors = context.afabColors;
     final locale = Localizations.localeOf(context).languageCode;
-    final hasNonZero =
-        points.any((p) => p.revenue > 0 || p.expenses > 0);
+    final hasNonZero = points.any((p) => p.revenue > 0 || p.expenses > 0);
     final displayPoints = points.isNotEmpty
         ? points
         : const [
-            RevenueDataPointDto(month: '2026-01', name: 'Jan', revenue: 0, expenses: 0),
-            RevenueDataPointDto(month: '2026-02', name: 'Feb', revenue: 0, expenses: 0),
+            RevenueDataPointDto(
+              month: '2026-01',
+              name: 'Jan',
+              revenue: 0,
+              expenses: 0,
+            ),
+            RevenueDataPointDto(
+              month: '2026-02',
+              name: 'Feb',
+              revenue: 0,
+              expenses: 0,
+            ),
           ];
 
     var maxVal = 100.0;
@@ -71,8 +80,14 @@ class RevenueAreaChart extends StatelessWidget {
           Wrap(
             spacing: 16,
             children: [
-              _LegendItem(color: colors.primary, label: l10n.dashboardRevenueLabel),
-              _LegendItem(color: colors.info, label: l10n.dashboardExpensesLabel),
+              _LegendItem(
+                color: colors.primary,
+                label: l10n.dashboardRevenueLabel,
+              ),
+              _LegendItem(
+                color: colors.info,
+                label: l10n.dashboardExpensesLabel,
+              ),
             ],
           ),
           const SizedBox(height: 16),

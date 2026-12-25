@@ -90,9 +90,7 @@ class BusinessRepository {
       final list = res.data ?? const [];
       return list
           .whereType<Map<dynamic, dynamic>>()
-          .map(
-            (e) => BusinessMemberDto.fromJson(Map<String, dynamic>.from(e)),
-          )
+          .map((e) => BusinessMemberDto.fromJson(Map<String, dynamic>.from(e)))
           .toList();
     } on DioException catch (e) {
       throw ErrorMapper.fromDio(e);
@@ -116,9 +114,7 @@ class BusinessRepository {
 
   Future<BusinessAllocationDto> getAllocations() async {
     try {
-      final res = await _dio.get<Map<String, dynamic>>(
-        '/business/allocations',
-      );
+      final res = await _dio.get<Map<String, dynamic>>('/business/allocations');
       return BusinessAllocationDto.fromJson(res.data ?? const {});
     } on DioException catch (e) {
       throw ErrorMapper.fromDio(e);

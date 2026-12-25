@@ -24,11 +24,12 @@ class RecurringStatusFilterNotifier extends Notifier<RecurringStatusFilter> {
 
 final recurringStatusFilterProvider =
     NotifierProvider<RecurringStatusFilterNotifier, RecurringStatusFilter>(
-  RecurringStatusFilterNotifier.new,
-);
+      RecurringStatusFilterNotifier.new,
+    );
 
-final recurringListProvider =
-    FutureProvider<List<RecurringTransactionDto>>((ref) async {
+final recurringListProvider = FutureProvider<List<RecurringTransactionDto>>((
+  ref,
+) async {
   final session = ref.watch(authNotifierProvider);
   if (!session.isAuthenticated ||
       session.needsEmailVerification ||

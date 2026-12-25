@@ -18,7 +18,7 @@ import 'package:afab_mobile/shared/widgets/afab_status_badge.dart';
 import 'package:afab_mobile/shared/widgets/afab_toast.dart';
 import 'package:afab_mobile/shared/widgets/money_text.dart';
 import 'package:decimal/decimal.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -135,11 +135,9 @@ class _PulseAndHealthScreenState extends ConsumerState<PulseAndHealthScreen> {
   }
 
   void _openCopilotWithPrompt(String prompt, Map<String, String> ctx) {
-    ref.read(copilotLauncherProvider.notifier).openCopilot(
-          prompt: prompt,
-          autoSend: true,
-          screenContext: ctx,
-        );
+    ref
+        .read(copilotLauncherProvider.notifier)
+        .openCopilot(prompt: prompt, autoSend: true, screenContext: ctx);
   }
 
   @override
@@ -234,10 +232,10 @@ class _PulseAndHealthScreenState extends ConsumerState<PulseAndHealthScreen> {
                   );
                 },
                 onRegenerateAi: () => _regenerateBriefingAi(locale),
-                onAskHighlight: (h) => _openCopilotWithPrompt(
-                  h.copilotPrompt,
-                  {'source': 'WeeklyHighlight', 'kind': h.kind},
-                ),
+                onAskHighlight: (h) => _openCopilotWithPrompt(h.copilotPrompt, {
+                  'source': 'WeeklyHighlight',
+                  'kind': h.kind,
+                }),
               );
             },
           ),
@@ -251,7 +249,10 @@ class _PulseAndHealthScreenState extends ConsumerState<PulseAndHealthScreen> {
                   value: 'ACKNOWLEDGED',
                   label: l10n.pulseFilterAcknowledged,
                 ),
-                AfabSegmentItem(value: 'SNOOZED', label: l10n.pulseFilterSnoozed),
+                AfabSegmentItem(
+                  value: 'SNOOZED',
+                  label: l10n.pulseFilterSnoozed,
+                ),
                 AfabSegmentItem(
                   value: 'DISMISSED',
                   label: l10n.pulseFilterDismissed,
@@ -303,10 +304,10 @@ class _PulseAndHealthScreenState extends ConsumerState<PulseAndHealthScreen> {
                       ),
                       onInvestigate: ins.copilotPrompt == null
                           ? null
-                          : () => _openCopilotWithPrompt(
-                                ins.copilotPrompt!,
-                                {'source': 'PulseInsight', 'insightId': ins.id},
-                              ),
+                          : () => _openCopilotWithPrompt(ins.copilotPrompt!, {
+                              'source': 'PulseInsight',
+                              'insightId': ins.id,
+                            }),
                       onUseful: () => _handleUseful(filter, ins),
                       onSnooze: () => _handleSnooze(filter, ins),
                       onDismissWithFeedback: () =>
@@ -334,7 +335,9 @@ class _PulseAndHealthScreenState extends ConsumerState<PulseAndHealthScreen> {
     return RefreshIndicator(
       onRefresh: () async {
         ref.invalidate(aiHealthGuardianProvider);
-        await ref.read(aiHealthGuardianProvider.future).catchError(
+        await ref
+            .read(aiHealthGuardianProvider.future)
+            .catchError(
               (_) => const AiHealthGuardianDto(
                 currency: 'USD',
                 overallStatus: 'INSUFFICIENT_DATA',
@@ -390,7 +393,10 @@ class _PulseAndHealthScreenState extends ConsumerState<PulseAndHealthScreen> {
                           style: Theme.of(context).textTheme.labelMedium,
                         ),
                         AfabStatusBadge(
-                          label: _localizedHealthStatus(context, report.overallStatus),
+                          label: _localizedHealthStatus(
+                            context,
+                            report.overallStatus,
+                          ),
                           variant: _healthBadgeVariant(report.overallStatus),
                         ),
                       ],
@@ -411,9 +417,7 @@ class _PulseAndHealthScreenState extends ConsumerState<PulseAndHealthScreen> {
                           textDirection: TextDirection.ltr,
                           child: Text(
                             '${report.analysisVersion} · ${report.currency}',
-                            style: Theme.of(context)
-                                .textTheme
-                                .labelSmall
+                            style: Theme.of(context).textTheme.labelSmall
                                 ?.copyWith(color: colors.textMuted),
                           ),
                         ),
@@ -473,11 +477,12 @@ class _PulseAndHealthScreenState extends ConsumerState<PulseAndHealthScreen> {
   Future<void> _handleUseful(String filter, AiInsightDto ins) async {
     setState(() => _busyInsightId = ins.id);
     try {
-      await ref.read(aiInsightsProvider(filter).notifier).submitFeedback(
-            insightId: ins.id,
-            feedbackType: 'USEFUL',
-          );
-      if (mounted) AfabToast.showSuccess(context, context.l10n.pulseFeedbackSaved);
+      await ref
+          .read(aiInsightsProvider(filter).notifier)
+          .submitFeedback(insightId: ins.id, feedbackType: 'USEFUL');
+      if (mounted) {
+        AfabToast.showSuccess(context, context.l10n.pulseFeedbackSaved);
+      }
     } on AppFailure catch (e) {
       if (mounted) AfabToast.showError(context, e.message);
     } finally {
@@ -488,12 +493,12 @@ class _PulseAndHealthScreenState extends ConsumerState<PulseAndHealthScreen> {
   Future<void> _handleSnooze(String filter, AiInsightDto ins) async {
     setState(() => _busyInsightId = ins.id);
     try {
-      await ref.read(aiInsightsProvider(filter).notifier).updateStatus(
-            insightId: ins.id,
-            status: 'SNOOZED',
-            snoozeDays: 7,
-          );
-      if (mounted) AfabToast.showSuccess(context, context.l10n.pulseFeedbackSaved);
+      await ref
+          .read(aiInsightsProvider(filter).notifier)
+          .updateStatus(insightId: ins.id, status: 'SNOOZED', snoozeDays: 7);
+      if (mounted) {
+        AfabToast.showSuccess(context, context.l10n.pulseFeedbackSaved);
+      }
     } on AppFailure catch (e) {
       if (mounted) AfabToast.showError(context, e.message);
     } finally {
@@ -504,10 +509,9 @@ class _PulseAndHealthScreenState extends ConsumerState<PulseAndHealthScreen> {
   Future<void> _handleRestore(String filter, AiInsightDto ins) async {
     setState(() => _busyInsightId = ins.id);
     try {
-      await ref.read(aiInsightsProvider(filter).notifier).updateStatus(
-            insightId: ins.id,
-            status: 'ACTIVE',
-          );
+      await ref
+          .read(aiInsightsProvider(filter).notifier)
+          .updateStatus(insightId: ins.id, status: 'ACTIVE');
     } on AppFailure catch (e) {
       if (mounted) AfabToast.showError(context, e.message);
     } finally {
@@ -680,7 +684,11 @@ class _WeeklyBriefingCard extends StatelessWidget {
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(LucideIcons.calendarDays, size: 16, color: colors.primary),
+                      Icon(
+                        LucideIcons.calendarDays,
+                        size: 16,
+                        color: colors.primary,
+                      ),
                       const SizedBox(width: 6),
                       Flexible(
                         child: Text(
@@ -695,10 +703,9 @@ class _WeeklyBriefingCard extends StatelessWidget {
                     textDirection: TextDirection.ltr,
                     child: Text(
                       '${briefing.periodFrom} → ${briefing.periodTo}',
-                      style: Theme.of(context)
-                          .textTheme
-                          .labelSmall
-                          ?.copyWith(color: colors.textMuted),
+                      style: Theme.of(
+                        context,
+                      ).textTheme.labelSmall?.copyWith(color: colors.textMuted),
                     ),
                   ),
                 ],
@@ -800,20 +807,18 @@ class _WeeklyBriefingCard extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               '${l10n.pulseWeeklyTopSpend}: ${briefing.topExpenseCategory!}',
-              style: Theme.of(context)
-                  .textTheme
-                  .labelMedium
-                  ?.copyWith(color: colors.textMuted),
+              style: Theme.of(
+                context,
+              ).textTheme.labelMedium?.copyWith(color: colors.textMuted),
             ),
           ],
           if (briefing.dataCoverageNote.isNotEmpty) ...[
             const SizedBox(height: 8),
             Text(
               briefing.dataCoverageNote,
-              style: Theme.of(context)
-                  .textTheme
-                  .bodySmall
-                  ?.copyWith(color: colors.textMuted),
+              style: Theme.of(
+                context,
+              ).textTheme.bodySmall?.copyWith(color: colors.textMuted),
             ),
           ],
         ],
@@ -858,10 +863,9 @@ class _BriefingMetricTile extends StatelessWidget {
             MoneyText(
               amount: amount,
               currency: currency,
-              style: Theme.of(context)
-                  .textTheme
-                  .titleSmall
-                  ?.copyWith(fontWeight: FontWeight.w700),
+              style: Theme.of(
+                context,
+              ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
             ),
             if (deltaPct != null)
               Directionality(
@@ -869,11 +873,11 @@ class _BriefingMetricTile extends StatelessWidget {
                 child: Text(
                   '${deltaPct! >= 0 ? '+' : ''}${deltaPct!.toStringAsFixed(1)}%',
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: deltaPct! >= 0
-                            ? context.afabColors.success
-                            : context.afabColors.danger,
-                        fontWeight: FontWeight.w700,
-                      ),
+                    color: deltaPct! >= 0
+                        ? context.afabColors.success
+                        : context.afabColors.danger,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               )
             else if (subtitle != null)
@@ -949,13 +953,13 @@ class _InsightCard extends StatelessWidget {
                 },
               ),
               AfabStatusBadge(
-                label: l10n.pulseEvidenceStrength(
-                  switch (insight.evidenceStrength.toUpperCase()) {
-                    'HIGH' => l10n.pulseStrengthHigh,
-                    'LOW' => l10n.pulseStrengthLow,
-                    _ => l10n.pulseStrengthMedium,
-                  },
-                ),
+                label: l10n.pulseEvidenceStrength(switch (insight
+                    .evidenceStrength
+                    .toUpperCase()) {
+                  'HIGH' => l10n.pulseStrengthHigh,
+                  'LOW' => l10n.pulseStrengthLow,
+                  _ => l10n.pulseStrengthMedium,
+                }),
                 variant: AfabBadgeVariant.neutral,
               ),
               if (insight.periodIncomplete)
@@ -971,32 +975,24 @@ class _InsightCard extends StatelessWidget {
               textDirection: TextDirection.ltr,
               child: Text(
                 '${insight.periodFrom} → ${insight.periodTo}',
-                style: Theme.of(context)
-                    .textTheme
-                    .labelSmall
-                    ?.copyWith(color: colors.textMuted),
+                style: Theme.of(
+                  context,
+                ).textTheme.labelSmall?.copyWith(color: colors.textMuted),
               ),
             ),
           ],
           const SizedBox(height: 8),
-          Text(
-            insight.title,
-            style: Theme.of(context).textTheme.titleSmall,
-          ),
+          Text(insight.title, style: Theme.of(context).textTheme.titleSmall),
           const SizedBox(height: 4),
-          Text(
-            insight.summary,
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
+          Text(insight.summary, style: Theme.of(context).textTheme.bodySmall),
           if (insight.recommendedNextStep != null &&
               insight.recommendedNextStep!.isNotEmpty) ...[
             const SizedBox(height: 4),
             Text(
               insight.recommendedNextStep!,
-              style: Theme.of(context)
-                  .textTheme
-                  .labelSmall
-                  ?.copyWith(color: colors.primary),
+              style: Theme.of(
+                context,
+              ).textTheme.labelSmall?.copyWith(color: colors.primary),
             ),
           ],
           if (insight.memoryAnnotation != null &&
@@ -1013,9 +1009,9 @@ class _InsightCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       insight.memoryAnnotation!,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: colors.success,
-                          ),
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodySmall?.copyWith(color: colors.success),
                     ),
                   ),
                 ],
@@ -1081,10 +1077,9 @@ class _InsightCard extends StatelessWidget {
                 children: [
                   Text(
                     '${l10n.pulseCalculationMethod}: ${_localizedCalcMethod(context, insight.calculationMethod)}',
-                    style: Theme.of(context)
-                        .textTheme
-                        .labelSmall
-                        ?.copyWith(fontWeight: FontWeight.w700),
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                   if (insight.calculation.isNotEmpty) ...[
                     const SizedBox(height: 8),
@@ -1136,13 +1131,12 @@ class _InsightCard extends StatelessWidget {
                                 child: Text(
                                   MoneyFormatter.formatDecimal(
                                     ev.amount!,
-                                    currency: ev.currency ??
+                                    currency:
+                                        ev.currency ??
                                         insight.currency ??
                                         'USD',
                                   ),
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .labelSmall
+                                  style: Theme.of(context).textTheme.labelSmall
                                       ?.copyWith(fontWeight: FontWeight.w700),
                                 ),
                               ),
@@ -1206,9 +1200,9 @@ class _HealthDimensionCard extends StatelessWidget {
             child: Text(
               dimension.headlineValue,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: colors.primary,
-                    fontWeight: FontWeight.w800,
-                  ),
+                color: colors.primary,
+                fontWeight: FontWeight.w800,
+              ),
             ),
           ),
           const SizedBox(height: 6),
@@ -1218,9 +1212,9 @@ class _HealthDimensionCard extends StatelessWidget {
             Text(
               l10n.healthNoDataDistinct,
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: colors.textMuted,
-                    fontStyle: FontStyle.italic,
-                  ),
+                color: colors.textMuted,
+                fontStyle: FontStyle.italic,
+              ),
             ),
           ],
           const SizedBox(height: 10),
@@ -1238,14 +1232,14 @@ class _HealthDimensionCard extends StatelessWidget {
                   '${l10n.healthFormulaLabel}: ${dimension.formulaDescription}',
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
-                if (dimension.caveat != null && dimension.caveat!.isNotEmpty) ...[
+                if (dimension.caveat != null &&
+                    dimension.caveat!.isNotEmpty) ...[
                   const SizedBox(height: 4),
                   Text(
                     '${l10n.healthCaveatLabel}: ${dimension.caveat!}',
-                    style: Theme.of(context)
-                        .textTheme
-                        .bodySmall
-                        ?.copyWith(color: colors.warning),
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodySmall?.copyWith(color: colors.warning),
                   ),
                 ],
               ],
@@ -1255,10 +1249,10 @@ class _HealthDimensionCard extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               l10n.healthEvidenceLabel,
-              style: Theme.of(context)
-                  .textTheme
-                  .labelSmall
-                  ?.copyWith(color: colors.textMuted, fontWeight: FontWeight.w700),
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: colors.textMuted,
+                fontWeight: FontWeight.w700,
+              ),
             ),
             const SizedBox(height: 4),
             for (final ev in dimension.evidence.take(3))
@@ -1312,36 +1306,46 @@ class _HealthDimensionCard extends StatelessWidget {
 String _localizedCalcMethod(BuildContext context, String method) {
   final isAr = Localizations.localeOf(context).languageCode == 'ar';
   return switch (method) {
-    'mom_category_3mo_baseline' => isAr
-        ? 'الشهر الحالي مقابل متوسط آخر 3 أشهر للفئة'
-        : 'This month vs 3-month category average',
-    'mtd_vs_prior_month_same_days' => isAr
-        ? 'إيرادات الشهر حتى اليوم مقابل نفس الأيام من الشهر الماضي'
-        : 'Month-to-date vs prior month same days',
-    'category_median_outlier' => isAr
-        ? 'المعاملة مقابل الوسيط التاريخي للفئة'
-        : 'Transaction vs category historical median',
-    'exact_amount_desc_3d_window' => isAr
-        ? 'تطابق المبلغ والوصف خلال 3 أيام'
-        : 'Exact amount & description within 3 days',
-    'historical_merchant_category_mode' => isAr
-        ? 'نمط تصنيف التاجر تاريخياً'
-        : 'Merchant historical category pattern',
-    'unattached_expense_60d_ratio' => isAr
-        ? 'المصروفات بدون إيصالات خلال 60 يوماً'
-        : 'Expenses missing receipts over 60 days',
-    'uncategorized_ratio_90d' => isAr
-        ? 'نسبة المعاملات غير المصنفة خلال 90 يوماً'
-        : 'Uncategorized share over 90 days',
-    'budget_actual_vs_limit' => isAr
-        ? 'الإنفاق الفعلي مقابل حد الميزانية'
-        : 'Actual budget spend vs target limit',
-    'budget_daily_velocity' => isAr
-        ? 'الإنفاق المتوقع وفق وتيرة الصرف اليومية'
-        : 'Projected spend at current daily burn rate',
-    'overdue_invoices_aging' => isAr
-        ? 'أعمار الفواتير المتأخرة والرصيد غير المدفوع'
-        : 'Overdue invoices aging & unpaid balance',
+    'mom_category_3mo_baseline' =>
+      isAr
+          ? 'الشهر الحالي مقابل متوسط آخر 3 أشهر للفئة'
+          : 'This month vs 3-month category average',
+    'mtd_vs_prior_month_same_days' =>
+      isAr
+          ? 'إيرادات الشهر حتى اليوم مقابل نفس الأيام من الشهر الماضي'
+          : 'Month-to-date vs prior month same days',
+    'category_median_outlier' =>
+      isAr
+          ? 'المعاملة مقابل الوسيط التاريخي للفئة'
+          : 'Transaction vs category historical median',
+    'exact_amount_desc_3d_window' =>
+      isAr
+          ? 'تطابق المبلغ والوصف خلال 3 أيام'
+          : 'Exact amount & description within 3 days',
+    'historical_merchant_category_mode' =>
+      isAr
+          ? 'نمط تصنيف التاجر تاريخياً'
+          : 'Merchant historical category pattern',
+    'unattached_expense_60d_ratio' =>
+      isAr
+          ? 'المصروفات بدون إيصالات خلال 60 يوماً'
+          : 'Expenses missing receipts over 60 days',
+    'uncategorized_ratio_90d' =>
+      isAr
+          ? 'نسبة المعاملات غير المصنفة خلال 90 يوماً'
+          : 'Uncategorized share over 90 days',
+    'budget_actual_vs_limit' =>
+      isAr
+          ? 'الإنفاق الفعلي مقابل حد الميزانية'
+          : 'Actual budget spend vs target limit',
+    'budget_daily_velocity' =>
+      isAr
+          ? 'الإنفاق المتوقع وفق وتيرة الصرف اليومية'
+          : 'Projected spend at current daily burn rate',
+    'overdue_invoices_aging' =>
+      isAr
+          ? 'أعمار الفواتير المتأخرة والرصيد غير المدفوع'
+          : 'Overdue invoices aging & unpaid balance',
     _ => method,
   };
 }
@@ -1427,8 +1431,8 @@ class _AiSynthesisPanel extends StatelessWidget {
                 child: Text(
                   title,
                   style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
               if (model != null && model!.isNotEmpty) ...[
@@ -1458,9 +1462,9 @@ class _AiSynthesisPanel extends StatelessWidget {
                       Text(
                         refreshLabel,
                         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                              color: colors.primary,
-                              fontWeight: FontWeight.w700,
-                            ),
+                          color: colors.primary,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ],
                   ),
@@ -1489,10 +1493,9 @@ class _AiSynthesisPanel extends StatelessWidget {
                 Expanded(
                   child: Text(
                     generatingLabel,
-                    style: Theme.of(context)
-                        .textTheme
-                        .bodySmall
-                        ?.copyWith(color: colors.textMuted),
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodySmall?.copyWith(color: colors.textMuted),
                   ),
                 ),
               ],

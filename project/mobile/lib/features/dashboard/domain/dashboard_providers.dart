@@ -14,11 +14,12 @@ class DashboardPeriodNotifier extends Notifier<DashboardPeriod> {
 
 final dashboardPeriodProvider =
     NotifierProvider<DashboardPeriodNotifier, DashboardPeriod>(
-  DashboardPeriodNotifier.new,
-);
+      DashboardPeriodNotifier.new,
+    );
 
-final dashboardSummaryProvider =
-    FutureProvider<DashboardSummaryDto>((ref) async {
+final dashboardSummaryProvider = FutureProvider<DashboardSummaryDto>((
+  ref,
+) async {
   final session = ref.watch(authNotifierProvider);
   if (!session.isAuthenticated ||
       session.needsEmailVerification ||
@@ -47,8 +48,9 @@ final aiPulseProvider = FutureProvider<AiPulseDto?>((ref) async {
   }
 });
 
-final subscriptionSnapshotProvider =
-    FutureProvider<SubscriptionSnapshotDto?>((ref) async {
+final subscriptionSnapshotProvider = FutureProvider<SubscriptionSnapshotDto?>((
+  ref,
+) async {
   final session = ref.watch(authNotifierProvider);
   if (!session.isAuthenticated ||
       session.needsEmailVerification ||

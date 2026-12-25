@@ -10,7 +10,7 @@ import 'package:afab_mobile/features/business/domain/business_providers.dart';
 import 'package:afab_mobile/shared/widgets/afab_button.dart';
 import 'package:afab_mobile/shared/widgets/afab_card.dart';
 import 'package:afab_mobile/shared/widgets/afab_toast.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -46,8 +46,9 @@ Future<void> showGlobalCopilotSheet(BuildContext context, WidgetRef ref) async {
       ),
     );
   } else {
-    final sheetWidth =
-        width >= AfabBreakpoints.tabletRailExtendedMin ? 540.0 : 460.0;
+    final sheetWidth = width >= AfabBreakpoints.tabletRailExtendedMin
+        ? 540.0
+        : 460.0;
     await showGeneralDialog<void>(
       context: context,
       barrierDismissible: true,
@@ -80,9 +81,10 @@ Future<void> showGlobalCopilotSheet(BuildContext context, WidgetRef ref) async {
         final isRtl = Directionality.of(ctx) == TextDirection.rtl;
         final begin = Offset(isRtl ? -1.0 : 1.0, 0);
         return SlideTransition(
-          position: Tween<Offset>(begin: begin, end: Offset.zero).animate(
-            CurvedAnimation(parent: anim, curve: Curves.easeOutCubic),
-          ),
+          position: Tween<Offset>(
+            begin: begin,
+            end: Offset.zero,
+          ).animate(CurvedAnimation(parent: anim, curve: Curves.easeOutCubic)),
           child: child,
         );
       },
@@ -93,10 +95,7 @@ Future<void> showGlobalCopilotSheet(BuildContext context, WidgetRef ref) async {
 }
 
 class _GlobalCopilotSheetBody extends ConsumerStatefulWidget {
-  const _GlobalCopilotSheetBody({
-    required this.isPhone,
-    this.scrollController,
-  });
+  const _GlobalCopilotSheetBody({required this.isPhone, this.scrollController});
 
   final bool isPhone;
   final ScrollController? scrollController;
@@ -167,8 +166,9 @@ class _GlobalCopilotSheetBodyState
         );
       } else {
         _inputCtrl.text = prompt;
-        _inputCtrl.selection =
-            TextSelection.collapsed(offset: _inputCtrl.text.length);
+        _inputCtrl.selection = TextSelection.collapsed(
+          offset: _inputCtrl.text.length,
+        );
         _focusNode.requestFocus();
       }
     }
@@ -188,8 +188,9 @@ class _GlobalCopilotSheetBodyState
   }
 
   void _openFullView() {
-    final convId =
-        ref.read(globalCopilotSheetControllerProvider).activeConversationId;
+    final convId = ref
+        .read(globalCopilotSheetControllerProvider)
+        .activeConversationId;
     Navigator.of(context).pop();
     context.go(
       '/copilot',
@@ -224,8 +225,9 @@ class _GlobalCopilotSheetBodyState
       (_, restored) {
         if (restored != null && restored.isNotEmpty) {
           _inputCtrl.text = restored;
-          _inputCtrl.selection =
-              TextSelection.collapsed(offset: _inputCtrl.text.length);
+          _inputCtrl.selection = TextSelection.collapsed(
+            offset: _inputCtrl.text.length,
+          );
           ref
               .read(globalCopilotSheetControllerProvider.notifier)
               .clearRestoredInput();
@@ -234,7 +236,8 @@ class _GlobalCopilotSheetBodyState
     );
 
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
-    final contextLabel = chatState.pendingScreenContext['invoiceNumber'] ??
+    final contextLabel =
+        chatState.pendingScreenContext['invoiceNumber'] ??
         chatState.pendingScreenContext['budgetName'] ??
         chatState.pendingScreenContext['metric'] ??
         chatState.pendingScreenContext['page'];
@@ -330,9 +333,9 @@ class _GlobalCopilotSheetBodyState
               child: Text(
                 'Context: $contextLabel',
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: colors.primary,
-                      fontWeight: FontWeight.w700,
-                    ),
+                  color: colors.primary,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
 
@@ -343,23 +346,21 @@ class _GlobalCopilotSheetBodyState
               color: colors.dangerBg,
               child: Row(
                 children: [
-                  Icon(
-                    LucideIcons.circleAlert,
-                    size: 15,
-                    color: colors.danger,
-                  ),
+                  Icon(LucideIcons.circleAlert, size: 15, color: colors.danger),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       chatState.chatError!,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: colors.danger,
-                          ),
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodySmall?.copyWith(color: colors.danger),
                     ),
                   ),
                   IconButton(
-                    constraints:
-                        const BoxConstraints.tightFor(width: 28, height: 28),
+                    constraints: const BoxConstraints.tightFor(
+                      width: 28,
+                      height: 28,
+                    ),
                     padding: EdgeInsets.zero,
                     icon: const Icon(LucideIcons.x, size: 14),
                     onPressed: () => ref
@@ -410,8 +411,9 @@ class _GlobalCopilotSheetBodyState
                                   compact: true,
                                   onPressed: isReadOnly
                                       ? null
-                                      : () =>
-                                          _handleSend(l10n.aiMorningBriefPrompt),
+                                      : () => _handleSend(
+                                          l10n.aiMorningBriefPrompt,
+                                        ),
                                 ),
                                 AfabButton(
                                   label: l10n.aiPromptInvoicesTitle,
@@ -419,8 +421,9 @@ class _GlobalCopilotSheetBodyState
                                   compact: true,
                                   onPressed: isReadOnly
                                       ? null
-                                      : () =>
-                                          _handleSend(l10n.aiPromptInvoicesText),
+                                      : () => _handleSend(
+                                          l10n.aiPromptInvoicesText,
+                                        ),
                                 ),
                               ],
                             ),
@@ -443,7 +446,9 @@ class _GlobalCopilotSheetBodyState
                             message: chatState.messages[i],
                             isReadOnly: isReadOnly,
                             onDraftUpdated: (msgId, updated) => ref
-                                .read(globalCopilotSheetControllerProvider.notifier)
+                                .read(
+                                  globalCopilotSheetControllerProvider.notifier,
+                                )
                                 .updateDraftInMessage(msgId, updated),
                             onEvidenceNavigate: (route) {
                               Navigator.of(context).pop();
@@ -468,8 +473,9 @@ class _GlobalCopilotSheetBodyState
                               for (final f in chatState.suggestedFollowUps)
                                 ActionChip(
                                   label: Text(f),
-                                  onPressed:
-                                      isReadOnly ? null : () => _handleSend(f),
+                                  onPressed: isReadOnly
+                                      ? null
+                                      : () => _handleSend(f),
                                 ),
                             ],
                           ),
@@ -496,12 +502,8 @@ class _GlobalCopilotSheetBodyState
             onStop: () => ref
                 .read(globalCopilotSheetControllerProvider.notifier)
                 .stopStreaming(),
-            onStageAttachment: ({
-              required bytes,
-              required filename,
-              contentType,
-            }) =>
-                ref
+            onStageAttachment:
+                ({required bytes, required filename, contentType}) => ref
                     .read(globalCopilotSheetControllerProvider.notifier)
                     .stageAttachment(
                       bytes: bytes,

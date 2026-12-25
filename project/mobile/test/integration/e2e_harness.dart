@@ -20,7 +20,7 @@ import 'package:afab_mobile/shared/widgets/afab_button.dart';
 import 'package:cookie_jar/cookie_jar.dart';
 import 'package:dio/dio.dart';
 import 'package:dio_cookie_manager/dio_cookie_manager.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -38,8 +38,7 @@ class InMemorySecureStorage extends Fake implements FlutterSecureStorage {
     WebOptions? webOptions,
     AppleOptions? mOptions,
     WindowsOptions? wOptions,
-  }) async =>
-      Map<String, String>.from(_data);
+  }) async => Map<String, String>.from(_data);
 
   @override
   Future<String?> read({
@@ -50,8 +49,7 @@ class InMemorySecureStorage extends Fake implements FlutterSecureStorage {
     WebOptions? webOptions,
     AppleOptions? mOptions,
     WindowsOptions? wOptions,
-  }) async =>
-      _data[key];
+  }) async => _data[key];
 
   @override
   Future<void> write({
@@ -80,8 +78,7 @@ class InMemorySecureStorage extends Fake implements FlutterSecureStorage {
     WebOptions? webOptions,
     AppleOptions? mOptions,
     WindowsOptions? wOptions,
-  }) async =>
-      _data.remove(key);
+  }) async => _data.remove(key);
 }
 
 class StubBiometricService implements BiometricLockService {
@@ -106,8 +103,7 @@ class StubSpeechService implements SpeechDictationService {
     required void Function(String text, bool isFinal) onResult,
     required void Function(String status) onStatus,
     required void Function(String message, bool permissionDenied) onError,
-  }) async =>
-      true;
+  }) async => true;
   @override
   Future<void> stop() async {}
 }
@@ -141,7 +137,11 @@ class MockSpringBootAdapter implements HttpClientAdapter {
   ) async {
     final path = options.path;
 
-    ResponseBody jsonResp(Object body, {int status = 200, Map<String, List<String>>? headers}) {
+    ResponseBody jsonResp(
+      Object body, {
+      int status = 200,
+      Map<String, List<String>>? headers,
+    }) {
       return ResponseBody.fromString(
         jsonEncode(body),
         status,
@@ -249,10 +249,34 @@ class MockSpringBootAdapter implements HttpClientAdapter {
         'currency': 'TND',
         'businessName': 'Carthage Labs',
         'kpiData': {
-          'revenue': {'value': 'DT 12,450.000', 'change': '+12%', 'isPositive': true, 'rawValue': 12450, 'rawChange': 12},
-          'expenses': {'value': 'DT 3,200.000', 'change': '-4%', 'isPositive': false, 'rawValue': 3200, 'rawChange': -4},
-          'profit': {'value': 'DT 9,250.000', 'change': '+18%', 'isPositive': true, 'rawValue': 9250, 'rawChange': 18},
-          'cashFlow': {'value': 'DT 8,900.000', 'change': '+9%', 'isPositive': true, 'rawValue': 8900, 'rawChange': 9},
+          'revenue': {
+            'value': 'DT 12,450.000',
+            'change': '+12%',
+            'isPositive': true,
+            'rawValue': 12450,
+            'rawChange': 12,
+          },
+          'expenses': {
+            'value': 'DT 3,200.000',
+            'change': '-4%',
+            'isPositive': false,
+            'rawValue': 3200,
+            'rawChange': -4,
+          },
+          'profit': {
+            'value': 'DT 9,250.000',
+            'change': '+18%',
+            'isPositive': true,
+            'rawValue': 9250,
+            'rawChange': 18,
+          },
+          'cashFlow': {
+            'value': 'DT 8,900.000',
+            'change': '+9%',
+            'isPositive': true,
+            'rawValue': 8900,
+            'rawChange': 9,
+          },
         },
         'revenueData': [
           {'month': 'Nov', 'name': 'Nov', 'revenue': 12450, 'expenses': 3200},
@@ -455,12 +479,14 @@ class MockSpringBootAdapter implements HttpClientAdapter {
 }
 
 Future<
-    ({
-      GlobalEventBus bus,
-      MockSpringBootAdapter adapter,
-      ProviderContainer container,
-      Future<void> Function() dispose,
-    })> pumpAfabE2eApp(
+  ({
+    GlobalEventBus bus,
+    MockSpringBootAdapter adapter,
+    ProviderContainer container,
+    Future<void> Function() dispose,
+  })
+>
+pumpAfabE2eApp(
   WidgetTester tester, {
   bool withPersistedRefreshCookie = false,
 }) async {
@@ -481,7 +507,10 @@ Future<
     );
   }
   final cookieStorage = EncryptedCookieStorage(secureStorage: secure);
-  final cookieJar = PersistCookieJar(ignoreExpires: false, storage: cookieStorage);
+  final cookieJar = PersistCookieJar(
+    ignoreExpires: false,
+    storage: cookieStorage,
+  );
   final tokenHolder = SessionTokenHolder();
   final bus = GlobalEventBus();
   final adapter = MockSpringBootAdapter();
@@ -499,7 +528,11 @@ Future<
     ..interceptors.addAll([
       CookieManager(cookieJar),
       TenantInterceptor(bizHolder),
-      ErrorInterceptor(eventBus: bus, businessHolder: bizHolder, prefsStore: prefsStore),
+      ErrorInterceptor(
+        eventBus: bus,
+        businessHolder: bizHolder,
+        prefsStore: prefsStore,
+      ),
     ]);
   final authInterceptor = AuthInterceptor(
     retryDio: retryDio,
@@ -514,14 +547,22 @@ Future<
       CookieManager(cookieJar),
       authInterceptor,
       TenantInterceptor(bizHolder),
-      ErrorInterceptor(eventBus: bus, businessHolder: bizHolder, prefsStore: prefsStore),
+      ErrorInterceptor(
+        eventBus: bus,
+        businessHolder: bizHolder,
+        prefsStore: prefsStore,
+      ),
     ]);
   final sseDio = makeDio()
     ..interceptors.addAll([
       CookieManager(cookieJar),
       authInterceptor,
       TenantInterceptor(bizHolder),
-      ErrorInterceptor(eventBus: bus, businessHolder: bizHolder, prefsStore: prefsStore),
+      ErrorInterceptor(
+        eventBus: bus,
+        businessHolder: bizHolder,
+        prefsStore: prefsStore,
+      ),
     ]);
 
   final container = ProviderContainer(
@@ -562,10 +603,7 @@ Future<
   });
 
   await tester.pumpWidget(
-    UncontrolledProviderScope(
-      container: container,
-      child: const AfabApp(),
-    ),
+    UncontrolledProviderScope(container: container, child: const AfabApp()),
   );
   await tester.pumpAndSettle();
 

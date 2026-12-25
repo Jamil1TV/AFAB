@@ -1,19 +1,15 @@
 import 'dart:typed_data';
 
-enum ReceiptValidationError {
-  empty,
-  tooLarge,
-  unsupportedType,
-}
+enum ReceiptValidationError { empty, tooLarge, unsupportedType }
 
 class ReceiptValidationResult {
   const ReceiptValidationResult._({this.mimeType, this.error});
 
   const ReceiptValidationResult.valid(String mimeType)
-      : this._(mimeType: mimeType);
+    : this._(mimeType: mimeType);
 
   const ReceiptValidationResult.invalid(ReceiptValidationError error)
-      : this._(error: error);
+    : this._(error: error);
 
   final String? mimeType;
   final ReceiptValidationError? error;
@@ -28,7 +24,9 @@ abstract final class ReceiptValidator {
 
   static ReceiptValidationResult validateBytes(Uint8List bytes) {
     if (bytes.isEmpty) {
-      return const ReceiptValidationResult.invalid(ReceiptValidationError.empty);
+      return const ReceiptValidationResult.invalid(
+        ReceiptValidationError.empty,
+      );
     }
     if (bytes.length > maxFileSizeBytes) {
       return const ReceiptValidationResult.invalid(
@@ -85,7 +83,8 @@ abstract final class ReceiptValidator {
         bytes[8] == 0x57 && // W
         bytes[9] == 0x45 && // E
         bytes[10] == 0x42 && // B
-        bytes[11] == 0x50) { // P
+        bytes[11] == 0x50) {
+      // P
       return 'image/webp';
     }
 

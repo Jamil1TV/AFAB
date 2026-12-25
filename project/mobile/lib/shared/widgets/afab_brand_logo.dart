@@ -1,15 +1,11 @@
 import 'package:afab_mobile/core/theme/afab_colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Shared circular AFAB brand emblem that automatically picks the Light or Dark
 /// brand mark based on the active theme brightness.
 class AfabBrandLogo extends StatelessWidget {
-  const AfabBrandLogo({
-    super.key,
-    this.size = 84,
-    this.showGlowRing = true,
-  });
+  const AfabBrandLogo({super.key, this.size = 84, this.showGlowRing = true});
 
   final double size;
   final bool showGlowRing;

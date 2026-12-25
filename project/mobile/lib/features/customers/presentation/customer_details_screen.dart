@@ -17,7 +17,7 @@ import 'package:afab_mobile/shared/widgets/afab_status_badge.dart';
 import 'package:afab_mobile/shared/widgets/afab_toast.dart';
 import 'package:afab_mobile/shared/widgets/money_text.dart';
 import 'package:decimal/decimal.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -25,10 +25,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 /// Screen `BIZ-02`: Standalone phone route for Customer Details & Order History.
 class CustomerDetailsScreen extends StatelessWidget {
-  const CustomerDetailsScreen({
-    super.key,
-    required this.customerId,
-  });
+  const CustomerDetailsScreen({super.key, required this.customerId});
 
   final String customerId;
 
@@ -151,7 +148,8 @@ class CustomerDetailsPane extends ConsumerWidget {
         };
 
         return RefreshIndicator(
-          onRefresh: () => ref.refresh(customerDetailProvider(customerId).future),
+          onRefresh: () =>
+              ref.refresh(customerDetailProvider(customerId).future),
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
@@ -168,9 +166,7 @@ class CustomerDetailsPane extends ConsumerWidget {
                           backgroundColor: colors.secondaryBg,
                           child: Text(
                             customer.initials,
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleMedium
+                            style: Theme.of(context).textTheme.titleMedium
                                 ?.copyWith(
                                   color: colors.primary,
                                   fontWeight: FontWeight.w700,
@@ -287,7 +283,8 @@ class CustomerDetailsPane extends ConsumerWidget {
                       value: MoneyText(
                         amount: customer.totalRevenue,
                         currency: currency,
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(
                               color: colors.success,
                               fontWeight: FontWeight.w700,
                             ),
@@ -298,9 +295,8 @@ class CustomerDetailsPane extends ConsumerWidget {
                       value: MoneyText(
                         amount: customer.invoicedAmount,
                         currency: currency,
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w700),
                       ),
                     ),
                     _MiniMetricTile(
@@ -308,7 +304,8 @@ class CustomerDetailsPane extends ConsumerWidget {
                       value: MoneyText(
                         amount: customer.outstandingBalance,
                         currency: currency,
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(
                               color: customer.outstandingBalance > Decimal.zero
                                   ? colors.warning
                                   : colors.textMuted,
@@ -322,10 +319,8 @@ class CustomerDetailsPane extends ConsumerWidget {
                         textDirection: TextDirection.ltr,
                         child: Text(
                           '${customer.ordersCount}',
-                          style:
-                              Theme.of(context).textTheme.titleMedium?.copyWith(
-                                    fontWeight: FontWeight.w700,
-                                  ),
+                          style: Theme.of(context).textTheme.titleMedium
+                              ?.copyWith(fontWeight: FontWeight.w700),
                         ),
                       ),
                     ),
@@ -452,8 +447,9 @@ class CustomerDetailsPane extends ConsumerWidget {
                                   customer.orders[i].paymentMethod!,
                                 )
                               : null,
-                          onTap: () =>
-                              context.push('/invoices/${customer.orders[i].id}'),
+                          onTap: () => context.push(
+                            '/invoices/${customer.orders[i].id}',
+                          ),
                         ),
                         if (i < customer.orders.length - 1)
                           const SizedBox(height: 10),
@@ -586,8 +582,8 @@ class _CustomerOrderRow extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ),
@@ -625,9 +621,9 @@ class _CustomerOrderRow extends StatelessWidget {
                 MoneyText(
                   amount: order.amount,
                   currency: currency,
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
                 ),
               ],
             ),

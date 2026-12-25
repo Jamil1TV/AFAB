@@ -12,8 +12,8 @@ enum DictationLocaleOption {
 
   DictationLocaleOption next() {
     final idx = DictationLocaleOption.values.indexOf(this);
-    return DictationLocaleOption
-        .values[(idx + 1) % DictationLocaleOption.values.length];
+    return DictationLocaleOption.values[(idx + 1) %
+        DictationLocaleOption.values.length];
   }
 
   static DictationLocaleOption fromUiLocale(String uiLocale) {
@@ -63,7 +63,9 @@ class DeviceSpeechDictationService implements SpeechDictationService {
           return false;
         }
         final locales = await _speech.locales();
-        _availableLocaleIds = locales.map((l) => l.localeId.toLowerCase()).toSet();
+        _availableLocaleIds = locales
+            .map((l) => l.localeId.toLowerCase())
+            .toSet();
       }
 
       final resolvedLocale = _resolveLocaleId(locale);

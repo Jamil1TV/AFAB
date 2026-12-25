@@ -3,7 +3,7 @@ import 'package:afab_mobile/shared/widgets/afab_card.dart';
 import 'package:afab_mobile/shared/widgets/money_text.dart';
 import 'package:decimal/decimal.dart';
 import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class AfabKpiCard extends StatelessWidget {
@@ -38,7 +38,8 @@ class AfabKpiCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.afabColors;
     final deltaColor = isPositive ? colors.success : colors.danger;
-    final hasSeries = sparklineData.length >= 2 &&
+    final hasSeries =
+        sparklineData.length >= 2 &&
         sparklineData.any((element) => element != 0);
 
     return AfabCard(
@@ -90,8 +91,7 @@ class AfabKpiCard extends StatelessWidget {
                           width: 46,
                           height: 24,
                           child: _Sparkline(
-                            points:
-                                hasSeries ? sparklineData : const [0, 0, 0],
+                            points: hasSeries ? sparklineData : const [0, 0, 0],
                             color: hasSeries ? deltaColor : colors.textMuted,
                             dashed: !hasSeries,
                           ),
@@ -109,9 +109,9 @@ class AfabKpiCard extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: colors.textMuted,
-                  fontWeight: FontWeight.w600,
-                ),
+              color: colors.textMuted,
+              fontWeight: FontWeight.w600,
+            ),
           ),
           const SizedBox(height: 6),
           FittedBox(
@@ -120,9 +120,9 @@ class AfabKpiCard extends StatelessWidget {
             child: MoneyText(
               amount: amount,
               currency: currency,
-              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w700),
             ),
           ),
           const SizedBox(height: 10),
@@ -155,14 +155,14 @@ class AfabKpiCard extends StatelessWidget {
                           changeText,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style:
-                              Theme.of(context).textTheme.labelSmall?.copyWith(
-                                    color: deltaColor,
-                                    fontWeight: FontWeight.w700,
-                                    fontFeatures: const [
-                                      FontFeature.tabularFigures(),
-                                    ],
-                                  ),
+                          style: Theme.of(context).textTheme.labelSmall
+                              ?.copyWith(
+                                color: deltaColor,
+                                fontWeight: FontWeight.w700,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
                         ),
                       ),
                     ],

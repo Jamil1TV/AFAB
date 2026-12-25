@@ -13,7 +13,7 @@ import 'package:afab_mobile/shared/widgets/afab_card.dart';
 import 'package:afab_mobile/shared/widgets/afab_status_badge.dart';
 import 'package:afab_mobile/shared/widgets/afab_text_field.dart';
 import 'package:afab_mobile/shared/widgets/afab_toast.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -165,10 +165,9 @@ class _BusinessSwitcherBodyState extends ConsumerState<_BusinessSwitcherBody> {
                   if (errorMsg != null) ...[
                     Text(
                       errorMsg!,
-                      style: Theme.of(ctx)
-                          .textTheme
-                          .bodySmall
-                          ?.copyWith(color: colors.danger),
+                      style: Theme.of(
+                        ctx,
+                      ).textTheme.bodySmall?.copyWith(color: colors.danger),
                     ),
                     const SizedBox(height: 10),
                   ],
@@ -180,10 +179,9 @@ class _BusinessSwitcherBodyState extends ConsumerState<_BusinessSwitcherBody> {
                   const SizedBox(height: 14),
                   Text(
                     l10n.businessSwitcherCurrencyLabel,
-                    style: Theme.of(ctx)
-                        .textTheme
-                        .labelMedium
-                        ?.copyWith(fontWeight: FontWeight.w600),
+                    style: Theme.of(ctx).textTheme.labelMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                   const SizedBox(height: 6),
                   DropdownButtonFormField<String>(
@@ -213,9 +211,7 @@ class _BusinessSwitcherBodyState extends ConsumerState<_BusinessSwitcherBody> {
                     ? null
                     : () async {
                         if (nameCtrl.text.trim().isEmpty) {
-                          setDlgState(
-                            () => errorMsg = l10n.authFieldRequired,
-                          );
+                          setDlgState(() => errorMsg = l10n.authFieldRequired);
                           return;
                         }
                         setDlgState(() {
@@ -281,7 +277,8 @@ class _BusinessSwitcherBodyState extends ConsumerState<_BusinessSwitcherBody> {
         final ownedEditableCount = businesses
             .where((b) => b.isOwner && !b.isReadOnly)
             .length;
-        final limit = sub?.editableBusinessLimit ??
+        final limit =
+            sub?.editableBusinessLimit ??
             switch ((sub?.planSlug ?? 'free').toLowerCase()) {
               'pro' => 5,
               'plus' => 3,
@@ -330,9 +327,9 @@ class _BusinessSwitcherBodyState extends ConsumerState<_BusinessSwitcherBody> {
               onPressed: _switching
                   ? null
                   : () => _handleAddBusiness(
-                        ownedEditableCount: ownedEditableCount,
-                        limit: limit,
-                      ),
+                      ownedEditableCount: ownedEditableCount,
+                      limit: limit,
+                    ),
             ),
             const SizedBox(height: 8),
             AfabButton(
@@ -377,7 +374,9 @@ class _WorkspaceTile extends StatelessWidget {
     return AfabCard(
       padding: const EdgeInsets.all(14),
       borderColor: isSelected ? colors.primary : colors.border,
-      backgroundColor: isSelected ? colors.secondaryBg.withValues(alpha: 0.4) : null,
+      backgroundColor: isSelected
+          ? colors.secondaryBg.withValues(alpha: 0.4)
+          : null,
       onTap: onTap,
       child: Row(
         children: [

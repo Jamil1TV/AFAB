@@ -21,7 +21,7 @@ import 'package:afab_mobile/shared/widgets/afab_status_badge.dart';
 import 'package:afab_mobile/shared/widgets/afab_toast.dart';
 import 'package:afab_mobile/shared/widgets/money_text.dart';
 import 'package:decimal/decimal.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -44,7 +44,8 @@ class TransactionDetailsScreen extends ConsumerWidget {
     final l10n = context.l10n;
     final detailAsync = ref.watch(transactionDetailProvider(transactionId));
     final tx = detailAsync.value ?? initialPreview;
-    final isEditable = !(ref.watch(activeBusinessProvider)?.isReadOnly ?? false);
+    final isEditable =
+        !(ref.watch(activeBusinessProvider)?.isReadOnly ?? false);
 
     return Scaffold(
       appBar: AppBar(
@@ -59,15 +60,9 @@ class TransactionDetailsScreen extends ConsumerWidget {
             PopupMenuButton<String>(
               onSelected: (val) async {
                 if (val == 'duplicate') {
-                  context.push(
-                    '/transactions/${tx.id}/duplicate',
-                    extra: tx,
-                  );
+                  context.push('/transactions/${tx.id}/duplicate', extra: tx);
                 } else if (val == 'edit') {
-                  context.push(
-                    '/transactions/${tx.id}/edit',
-                    extra: tx,
-                  );
+                  context.push('/transactions/${tx.id}/edit', extra: tx);
                 } else if (val == 'delete') {
                   await _handleDelete(context, ref, tx, popAfter: true);
                 }
@@ -77,10 +72,7 @@ class TransactionDetailsScreen extends ConsumerWidget {
                   value: 'duplicate',
                   child: Text(l10n.txActionDuplicate),
                 ),
-                PopupMenuItem(
-                  value: 'edit',
-                  child: Text(l10n.commonEdit),
-                ),
+                PopupMenuItem(value: 'edit', child: Text(l10n.commonEdit)),
                 PopupMenuItem(
                   value: 'delete',
                   child: Text(
@@ -164,7 +156,9 @@ class TransactionDetailsPane extends ConsumerWidget {
 
     final detailAsync = ref.watch(transactionDetailProvider(transactionId));
     final receiptsAsync = ref.watch(transactionReceiptsProvider(transactionId));
-    final uploadState = ref.watch(receiptUploadControllerProvider(transactionId));
+    final uploadState = ref.watch(
+      receiptUploadControllerProvider(transactionId),
+    );
 
     if (detailAsync.hasError && initialPreview == null) {
       return Center(
@@ -219,7 +213,11 @@ class TransactionDetailsPane extends ConsumerWidget {
                     borderColor: colors.primary.withValues(alpha: 0.35),
                     child: Row(
                       children: [
-                        Icon(LucideIcons.layers, size: 18, color: colors.primary),
+                        Icon(
+                          LucideIcons.layers,
+                          size: 18,
+                          color: colors.primary,
+                        ),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
@@ -281,9 +279,7 @@ class TransactionDetailsPane extends ConsumerWidget {
                           amount: signedAmt,
                           currency: baseCurr,
                           showSign: isIncome,
-                          style: Theme.of(context)
-                              .textTheme
-                              .displaySmall
+                          style: Theme.of(context).textTheme.displaySmall
                               ?.copyWith(
                                 color: isIncome
                                     ? colors.success
@@ -315,9 +311,7 @@ class TransactionDetailsPane extends ConsumerWidget {
                                     tx.originalCurrency!,
                                     baseCurr,
                                   ),
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .bodySmall
+                                  style: Theme.of(context).textTheme.bodySmall
                                       ?.copyWith(
                                         color: colors.primary,
                                         fontWeight: FontWeight.w600,
@@ -356,9 +350,7 @@ class TransactionDetailsPane extends ConsumerWidget {
                             children: [
                               Text(
                                 l10n.txDetailsDuplicateAlertTitle,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .labelLarge
+                                style: Theme.of(context).textTheme.labelLarge
                                     ?.copyWith(color: colors.warning),
                               ),
                               const SizedBox(height: 2),
@@ -396,9 +388,7 @@ class TransactionDetailsPane extends ConsumerWidget {
                                 l10n.txDetailsPriceHikeTitle(
                                   tx.priceHikePercentage!.toStringAsFixed(0),
                                 ),
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .labelLarge
+                                style: Theme.of(context).textTheme.labelLarge
                                     ?.copyWith(color: colors.primary),
                               ),
                               const SizedBox(height: 2),
@@ -525,8 +515,9 @@ class TransactionDetailsPane extends ConsumerWidget {
                                     line.description!.isNotEmpty)
                                   Text(
                                     line.description!,
-                                    style:
-                                        Theme.of(context).textTheme.bodySmall,
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.bodySmall,
                                   ),
                               ],
                             ),
@@ -562,7 +553,11 @@ class TransactionDetailsPane extends ConsumerWidget {
                 // Private Receipts Section
                 Row(
                   children: [
-                    Icon(LucideIcons.paperclip, size: 16, color: colors.primary),
+                    Icon(
+                      LucideIcons.paperclip,
+                      size: 16,
+                      color: colors.primary,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
@@ -581,9 +576,9 @@ class TransactionDetailsPane extends ConsumerWidget {
                         onPressed: uploadState.isUploading
                             ? null
                             : () => showReceiptUploadSheet(
-                                  context,
-                                  transactionId: transactionId,
-                                ),
+                                context,
+                                transactionId: transactionId,
+                              ),
                       ),
                   ],
                 ),
@@ -684,9 +679,7 @@ class TransactionDetailsPane extends ConsumerWidget {
                           textDirection: TextDirection.ltr,
                           child: Text(
                             tx.id,
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodySmall
+                            style: Theme.of(context).textTheme.bodySmall
                                 ?.copyWith(color: colors.textMuted),
                           ),
                         ),
@@ -741,12 +734,8 @@ class TransactionDetailsPane extends ConsumerWidget {
                         color: colors.danger.withValues(alpha: 0.45),
                       ),
                     ),
-                    onPressed: () => _handleDelete(
-                      context,
-                      ref,
-                      tx,
-                      popAfter: popOnDelete,
-                    ),
+                    onPressed: () =>
+                        _handleDelete(context, ref, tx, popAfter: popOnDelete),
                     icon: Icon(
                       LucideIcons.trash2,
                       size: 18,
@@ -801,11 +790,7 @@ class TransactionDetailsPane extends ConsumerWidget {
 }
 
 class _MetaRow extends StatelessWidget {
-  const _MetaRow({
-    required this.label,
-    this.valueText,
-    this.valueWidget,
-  });
+  const _MetaRow({required this.label, this.valueText, this.valueWidget});
 
   final String label;
   final String? valueText;
@@ -824,7 +809,8 @@ class _MetaRow extends StatelessWidget {
           flex: 3,
           child: Align(
             alignment: AlignmentDirectional.centerEnd,
-            child: valueWidget ??
+            child:
+                valueWidget ??
                 Text(
                   valueText ?? '-',
                   textAlign: TextAlign.end,
@@ -864,8 +850,9 @@ class _ReceiptRow extends StatelessWidget {
             width: 36,
             height: 36,
             decoration: BoxDecoration(
-              color: (receipt.isPdf ? colors.danger : colors.info)
-                  .withValues(alpha: 0.14),
+              color: (receipt.isPdf ? colors.danger : colors.info).withValues(
+                alpha: 0.14,
+              ),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Icon(

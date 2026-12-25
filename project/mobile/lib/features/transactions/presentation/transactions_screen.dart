@@ -23,7 +23,7 @@ import 'package:afab_mobile/shared/widgets/afab_loader.dart';
 import 'package:afab_mobile/shared/widgets/afab_segmented_bar.dart';
 import 'package:afab_mobile/shared/widgets/afab_toast.dart';
 import 'package:decimal/decimal.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -90,7 +90,9 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     try {
       List<TransactionDto> rows = page.content;
       if (exportAll100) {
-        final fullPage = await ref.read(transactionRepositoryProvider).getTransactions(
+        final fullPage = await ref
+            .read(transactionRepositoryProvider)
+            .getTransactions(
               type: filter.type,
               categoryId: filter.categoryId,
               status: filter.status,
@@ -110,13 +112,16 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
       );
       await CsvExporter.shareCsv(
         csvContent: csv,
-        filename: 'afab_transactions_${DateTime.now().millisecondsSinceEpoch}.csv',
+        filename:
+            'afab_transactions_${DateTime.now().millisecondsSinceEpoch}.csv',
         subject: l10n.txTitle,
       );
     } on AppFailure catch (e) {
       if (mounted) AfabToast.showError(context, e.message);
     } catch (e) {
-      if (mounted) AfabToast.showError(context, '${l10n.errorGenericTitle}: $e');
+      if (mounted) {
+        AfabToast.showError(context, '${l10n.errorGenericTitle}: $e');
+      }
     } finally {
       if (mounted) setState(() => _exporting = false);
     }
@@ -150,7 +155,9 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     final list = List<TransactionDto>.from(items);
     list.sort((a, b) {
       final cmp = switch (filter.sortField) {
-        TransactionSortField.date => a.transactionDate.compareTo(b.transactionDate),
+        TransactionSortField.date => a.transactionDate.compareTo(
+          b.transactionDate,
+        ),
         TransactionSortField.amount => a.amount.compareTo(b.amount),
       };
       return filter.sortAscending ? cmp : -cmp;
@@ -242,7 +249,8 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                             icon: LucideIcons.layers,
                             variant: AfabButtonVariant.soft,
                             compact: true,
-                            onPressed: () => context.push('/transactions/split'),
+                            onPressed: () =>
+                                context.push('/transactions/split'),
                           ),
                         if (pageAsync.hasValue &&
                             pageAsync.value!.content.isNotEmpty)
@@ -266,9 +274,9 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                     child: Text(
                       l10n.commonReadOnlyNotice,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: colors.warning,
-                            fontWeight: FontWeight.w600,
-                          ),
+                        color: colors.warning,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ],
@@ -314,10 +322,11 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                     ),
                     if (pageAsync.hasValue)
                       Text(
-                        l10n.txFilteredResultsCount(pageAsync.value!.totalElements),
-                        style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                              color: colors.textMuted,
-                            ),
+                        l10n.txFilteredResultsCount(
+                          pageAsync.value!.totalElements,
+                        ),
+                        style: Theme.of(context).textTheme.labelMedium
+                            ?.copyWith(color: colors.textMuted),
                       ),
                   ],
                 ),
@@ -332,8 +341,9 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                     onRetry: () => ref.invalidate(transactionListProvider),
                   ),
                   data: (page) {
-                    final curr =
-                        page.currency.isNotEmpty ? page.currency : fallbackCurr;
+                    final curr = page.currency.isNotEmpty
+                        ? page.currency
+                        : fallbackCurr;
                     final rows = _sortedRows(page.content, filter);
 
                     return Column(
@@ -349,7 +359,8 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                               currency: curr,
                               changeText: '+',
                               isPositive: true,
-                              periodComparisonLabel: l10n.txAllTimeLedgerCaption,
+                              periodComparisonLabel:
+                                  l10n.txAllTimeLedgerCaption,
                               icon: LucideIcons.trendingUp,
                               topAccentColor: colors.success,
                             ),
@@ -359,7 +370,8 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                               currency: curr,
                               changeText: '-',
                               isPositive: false,
-                              periodComparisonLabel: l10n.txAllTimeLedgerCaption,
+                              periodComparisonLabel:
+                                  l10n.txAllTimeLedgerCaption,
                               icon: LucideIcons.arrowRightLeft,
                               topAccentColor: colors.primary,
                             ),
@@ -367,10 +379,12 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                               title: l10n.txKpiNetBalance,
                               amount: page.netBalance,
                               currency: curr,
-                              changeText:
-                                  page.netBalance >= Decimal.zero ? '+' : '-',
+                              changeText: page.netBalance >= Decimal.zero
+                                  ? '+'
+                                  : '-',
                               isPositive: page.netBalance >= Decimal.zero,
-                              periodComparisonLabel: l10n.txAllTimeLedgerCaption,
+                              periodComparisonLabel:
+                                  l10n.txAllTimeLedgerCaption,
                               icon: LucideIcons.dollarSign,
                               topAccentColor: page.netBalance >= Decimal.zero
                                   ? colors.success
@@ -382,9 +396,8 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                               currency: curr,
                               changeText: '${page.totalElements}',
                               isPositive: true,
-                              periodComparisonLabel: l10n.txFilteredResultsCount(
-                                page.totalElements,
-                              ),
+                              periodComparisonLabel: l10n
+                                  .txFilteredResultsCount(page.totalElements),
                               icon: LucideIcons.layers,
                               topAccentColor: colors.info,
                             ),
@@ -435,10 +448,10 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                                   Future<void> openFilters() async {
                                     final next =
                                         await showTransactionFilterSheet(
-                                      context,
-                                      current: filter,
-                                      categories: categories,
-                                    );
+                                          context,
+                                          current: filter,
+                                          categories: categories,
+                                        );
                                     if (next != null) {
                                       ref
                                           .read(
@@ -557,8 +570,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                             icon: LucideIcons.arrowRightLeft,
                             title: l10n.txEmptyTitle,
                             description: l10n.txEmptyDesc,
-                            actionLabel:
-                                isEditable ? l10n.txAddButton : null,
+                            actionLabel: isEditable ? l10n.txAddButton : null,
                             onAction: isEditable
                                 ? () => context.push('/transactions/new')
                                 : null,
@@ -595,18 +607,19 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                               },
                               onDuplicate: isEditable
                                   ? () => context.push(
-                                        '/transactions/${tx.id}/duplicate',
-                                        extra: tx,
-                                      )
+                                      '/transactions/${tx.id}/duplicate',
+                                      extra: tx,
+                                    )
                                   : null,
                               onEdit: isEditable
                                   ? () => context.push(
-                                        '/transactions/${tx.id}/edit',
-                                        extra: tx,
-                                      )
+                                      '/transactions/${tx.id}/edit',
+                                      extra: tx,
+                                    )
                                   : null,
-                              onDelete:
-                                  isEditable ? () => _deleteTx(tx, curr) : null,
+                              onDelete: isEditable
+                                  ? () => _deleteTx(tx, curr)
+                                  : null,
                             ),
                             const SizedBox(height: 10),
                           ],
@@ -670,10 +683,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
 }
 
 class _KpiWrapGrid extends StatelessWidget {
-  const _KpiWrapGrid({
-    required this.columns,
-    required this.children,
-  });
+  const _KpiWrapGrid({required this.columns, required this.children});
 
   final int columns;
   final List<Widget> children;
@@ -747,7 +757,9 @@ class _PaginationBar extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             IconButton(
-              onPressed: pageNumber > 0 ? () => onPageChanged(pageNumber - 1) : null,
+              onPressed: pageNumber > 0
+                  ? () => onPageChanged(pageNumber - 1)
+                  : null,
               icon: const Icon(Icons.chevron_left),
             ),
             Text(

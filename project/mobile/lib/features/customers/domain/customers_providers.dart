@@ -62,16 +62,16 @@ class CustomersFilterNotifier extends Notifier<CustomersFilterState> {
       state = state.copyWith(search: search, page: 0);
 
   void setStatus(String? status) => state = state.copyWith(
-        status: status,
-        clearStatus: status == null || status.isEmpty,
-        page: 0,
-      );
+    status: status,
+    clearStatus: status == null || status.isEmpty,
+    page: 0,
+  );
 
   void setGroup(String? group) => state = state.copyWith(
-        group: group,
-        clearGroup: group == null || group.isEmpty,
-        page: 0,
-      );
+    group: group,
+    clearGroup: group == null || group.isEmpty,
+    page: 0,
+  );
 
   void setSort(String sortBy) {
     if (state.sortBy == sortBy) {
@@ -93,8 +93,8 @@ class CustomersFilterNotifier extends Notifier<CustomersFilterState> {
 
 final customersFilterProvider =
     NotifierProvider<CustomersFilterNotifier, CustomersFilterState>(
-  CustomersFilterNotifier.new,
-);
+      CustomersFilterNotifier.new,
+    );
 
 final customerSummaryProvider = FutureProvider<CustomerSummaryDto>((ref) async {
   final session = ref.watch(authNotifierProvider);
@@ -123,7 +123,9 @@ final customersListProvider = FutureProvider<CustomerPageDto>((ref) async {
   final filter = ref.watch(customersFilterProvider);
   final cancelToken = CancelToken();
   ref.onDispose(cancelToken.cancel);
-  return ref.read(customersRepositoryProvider).listCustomers(
+  return ref
+      .read(customersRepositoryProvider)
+      .listCustomers(
         search: filter.search,
         status: filter.status,
         group: filter.group,
@@ -137,9 +139,9 @@ final customersListProvider = FutureProvider<CustomerPageDto>((ref) async {
 
 final customerDetailProvider = FutureProvider.autoDispose
     .family<CustomerDto, String>((ref, id) async {
-  ref.watch(activeBusinessIdProvider);
-  return ref.read(customersRepositoryProvider).getCustomerById(id);
-});
+      ref.watch(activeBusinessIdProvider);
+      return ref.read(customersRepositoryProvider).getCustomerById(id);
+    });
 
 class SelectedCustomerIdNotifier extends Notifier<String?> {
   @override
@@ -153,8 +155,8 @@ class SelectedCustomerIdNotifier extends Notifier<String?> {
 
 final selectedCustomerIdProvider =
     NotifierProvider<SelectedCustomerIdNotifier, String?>(
-  SelectedCustomerIdNotifier.new,
-);
+      SelectedCustomerIdNotifier.new,
+    );
 
 void invalidateCustomerProviders(WidgetRef ref, {String? customerId}) {
   ref.invalidate(customersListProvider);

@@ -141,79 +141,83 @@ void main() {
       eventBus.dispose();
     });
 
-    test('coalesces parallel 401 responses into a single /auth/refresh call',
-        () async {
-      tokenHolder.setTokens(
-        accessToken: 'expired-jwt',
-        csrfToken: 'csrf-secret-value',
-      );
-
-      var refreshCalls = 0;
-      String? capturedCsrf;
-      bool refreshHadOrigin = true;
-
-      refreshDio.httpClientAdapter = _StubAdapter((options) async {
-        refreshCalls++;
-        capturedCsrf = options.headers['X-CSRF-Token']?.toString();
-        refreshHadOrigin = options.headers.containsKey('Origin');
-        await Future<void>.delayed(const Duration(milliseconds: 25));
-        return _jsonBody(
-          {'accessToken': 'fresh-jwt', 'csrfToken': 'next-csrf'},
-          200,
+    test(
+      'coalesces parallel 401 responses into a single /auth/refresh call',
+      () async {
+        tokenHolder.setTokens(
+          accessToken: 'expired-jwt',
+          csrfToken: 'csrf-secret-value',
         );
-      });
 
-      mainDio.httpClientAdapter = _StubAdapter((options) async {
-        return _jsonBody({'code': 'UNAUTHORIZED'}, 401);
-      });
+        var refreshCalls = 0;
+        String? capturedCsrf;
+        bool refreshHadOrigin = true;
 
-      final retriedTokens = <String?>[];
-      retryDio.httpClientAdapter = _StubAdapter((options) async {
-        retriedTokens.add(options.headers['Authorization']?.toString());
-        return _jsonBody({'ok': true, 'path': options.path}, 200);
-      });
+        refreshDio.httpClientAdapter = _StubAdapter((options) async {
+          refreshCalls++;
+          capturedCsrf = options.headers['X-CSRF-Token']?.toString();
+          refreshHadOrigin = options.headers.containsKey('Origin');
+          await Future<void>.delayed(const Duration(milliseconds: 25));
+          return _jsonBody({
+            'accessToken': 'fresh-jwt',
+            'csrfToken': 'next-csrf',
+          }, 200);
+        });
 
-      final responses = await Future.wait([
-        mainDio.get<dynamic>('/dashboard/summary'),
-        mainDio.get<dynamic>('/notifications'),
-      ]);
+        mainDio.httpClientAdapter = _StubAdapter((options) async {
+          return _jsonBody({'code': 'UNAUTHORIZED'}, 401);
+        });
 
-      expect(refreshCalls, 1);
-      expect(capturedCsrf, 'csrf-secret-value');
-      expect(refreshHadOrigin, isFalse);
-      expect(tokenHolder.accessToken, 'fresh-jwt');
-      expect(retriedTokens, ['Bearer fresh-jwt', 'Bearer fresh-jwt']);
-      expect(responses[0].data['ok'], isTrue);
-      expect(responses[1].data['ok'], isTrue);
-    });
+        final retriedTokens = <String?>[];
+        retryDio.httpClientAdapter = _StubAdapter((options) async {
+          retriedTokens.add(options.headers['Authorization']?.toString());
+          return _jsonBody({'ok': true, 'path': options.path}, 200);
+        });
 
-    test('clears session and emits SessionExpiredEvent when refresh returns 401',
-        () async {
-      tokenHolder.setTokens(
-        accessToken: 'stale-jwt',
-        csrfToken: 'csrf-secret-value',
-      );
+        final responses = await Future.wait([
+          mainDio.get<dynamic>('/dashboard/summary'),
+          mainDio.get<dynamic>('/notifications'),
+        ]);
 
-      final emitted = <GlobalApiEvent>[];
-      final sub = eventBus.stream.listen(emitted.add);
+        expect(refreshCalls, 1);
+        expect(capturedCsrf, 'csrf-secret-value');
+        expect(refreshHadOrigin, isFalse);
+        expect(tokenHolder.accessToken, 'fresh-jwt');
+        expect(retriedTokens, ['Bearer fresh-jwt', 'Bearer fresh-jwt']);
+        expect(responses[0].data['ok'], isTrue);
+        expect(responses[1].data['ok'], isTrue);
+      },
+    );
 
-      refreshDio.httpClientAdapter = _StubAdapter((_) async {
-        return _jsonBody({'code': 'REFRESH_TOKEN_REUSE'}, 401);
-      });
-      mainDio.httpClientAdapter = _StubAdapter((_) async {
-        return _jsonBody({'code': 'UNAUTHORIZED'}, 401);
-      });
+    test(
+      'clears session and emits SessionExpiredEvent when refresh returns 401',
+      () async {
+        tokenHolder.setTokens(
+          accessToken: 'stale-jwt',
+          csrfToken: 'csrf-secret-value',
+        );
 
-      await expectLater(
-        mainDio.get<dynamic>('/transactions'),
-        throwsA(isA<DioException>()),
-      );
+        final emitted = <GlobalApiEvent>[];
+        final sub = eventBus.stream.listen(emitted.add);
 
-      await Future<void>.delayed(Duration.zero);
-      expect(tokenHolder.hasAccessToken, isFalse);
-      expect(emitted.whereType<SessionExpiredEvent>().length, 1);
-      await sub.cancel();
-    });
+        refreshDio.httpClientAdapter = _StubAdapter((_) async {
+          return _jsonBody({'code': 'REFRESH_TOKEN_REUSE'}, 401);
+        });
+        mainDio.httpClientAdapter = _StubAdapter((_) async {
+          return _jsonBody({'code': 'UNAUTHORIZED'}, 401);
+        });
+
+        await expectLater(
+          mainDio.get<dynamic>('/transactions'),
+          throwsA(isA<DioException>()),
+        );
+
+        await Future<void>.delayed(Duration.zero);
+        expect(tokenHolder.hasAccessToken, isFalse);
+        expect(emitted.whereType<SessionExpiredEvent>().length, 1);
+        await sub.cancel();
+      },
+    );
 
     test('proactively refreshes missing access token on request', () async {
       var refreshCalls = 0;
@@ -222,10 +226,7 @@ void main() {
         return _jsonBody({'accessToken': 'bootstrapped-jwt'}, 200);
       });
       mainDio.httpClientAdapter = _StubAdapter((options) async {
-        return _jsonBody(
-          {'authHeader': options.headers['Authorization']},
-          200,
-        );
+        return _jsonBody({'authHeader': options.headers['Authorization']}, 200);
       });
 
       final res = await mainDio.get<dynamic>('/user/me');

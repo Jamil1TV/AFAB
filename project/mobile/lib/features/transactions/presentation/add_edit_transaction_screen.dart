@@ -23,7 +23,7 @@ import 'package:afab_mobile/shared/widgets/afab_segmented_bar.dart';
 import 'package:afab_mobile/shared/widgets/afab_toast.dart';
 import 'package:decimal/decimal.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' as intl;
@@ -93,7 +93,8 @@ class _AddEditTransactionScreenState
     super.initState();
     _type = widget.initialType;
     final seedDate = widget.initialDate?.trim();
-    _transactionDate = (seedDate != null &&
+    _transactionDate =
+        (seedDate != null &&
             seedDate.isNotEmpty &&
             DateTime.tryParse(seedDate) != null)
         ? seedDate
@@ -115,8 +116,9 @@ class _AddEditTransactionScreenState
 
   Future<void> _fetchSeedById(String id) async {
     try {
-      final tx =
-          await ref.read(transactionRepositoryProvider).getTransactionById(id);
+      final tx = await ref
+          .read(transactionRepositoryProvider)
+          .getTransactionById(id);
       if (!mounted) return;
       _applySeed(tx);
     } catch (_) {
@@ -127,18 +129,18 @@ class _AddEditTransactionScreenState
   void _applySeed(TransactionDto seed) {
     if (_hydratedFromSeed) return;
     _hydratedFromSeed = true;
-    final bizCurr = ref.read(activeBusinessProvider)?.currency ??
-        seed.resolvedBaseCurrency;
+    final bizCurr =
+        ref.read(activeBusinessProvider)?.currency ?? seed.resolvedBaseCurrency;
 
     final seedAmount = (seed.hasForeignFx && seed.originalAmount != null)
         ? seed.originalAmount!
         : seed.amount;
-    final seedCurrency = (seed.originalCurrency != null &&
-            seed.originalCurrency!.isNotEmpty)
+    final seedCurrency =
+        (seed.originalCurrency != null && seed.originalCurrency!.isNotEmpty)
         ? seed.originalCurrency!.toUpperCase()
         : (seed.resolvedBaseCurrency.isNotEmpty
-            ? seed.resolvedBaseCurrency.toUpperCase()
-            : bizCurr.toUpperCase());
+              ? seed.resolvedBaseCurrency.toUpperCase()
+              : bizCurr.toUpperCase());
 
     setState(() {
       _loadedEditTx = seed;
@@ -191,7 +193,9 @@ class _AddEditTransactionScreenState
       final token = CancelToken();
       _suggestCancel = token;
       try {
-        final res = await ref.read(aiRepositoryProvider).suggestTransaction(
+        final res = await ref
+            .read(aiRepositoryProvider)
+            .suggestTransaction(
               type: _type.apiValue,
               description: desc,
               amount: double.tryParse(_amountCtrl.text.trim()),
@@ -212,8 +216,8 @@ class _AddEditTransactionScreenState
     _fxDebounce?.cancel();
     _fxCancelToken?.cancel();
 
-    final baseCurr =
-        (ref.read(activeBusinessProvider)?.currency ?? 'USD').toUpperCase();
+    final baseCurr = (ref.read(activeBusinessProvider)?.currency ?? 'USD')
+        .toUpperCase();
     final parsedAmt = Decimal.tryParse(_amountCtrl.text.trim());
     if (_currency.toUpperCase() == baseCurr ||
         parsedAmt == null ||
@@ -300,8 +304,8 @@ class _AddEditTransactionScreenState
     }
 
     Decimal? customRate;
-    final baseCurr =
-        (ref.read(activeBusinessProvider)?.currency ?? 'USD').toUpperCase();
+    final baseCurr = (ref.read(activeBusinessProvider)?.currency ?? 'USD')
+        .toUpperCase();
     if (!_isEditing &&
         _showCustomRate &&
         _currency.toUpperCase() != baseCurr &&
@@ -319,7 +323,9 @@ class _AddEditTransactionScreenState
     try {
       TransactionDto saved;
       if (_isEditing && widget.transactionId != null) {
-        saved = await ref.read(transactionRepositoryProvider).updateTransaction(
+        saved = await ref
+            .read(transactionRepositoryProvider)
+            .updateTransaction(
               widget.transactionId!,
               UpdateTransactionPayload(
                 type: _type,
@@ -335,7 +341,9 @@ class _AddEditTransactionScreenState
               ),
             );
       } else {
-        saved = await ref.read(transactionRepositoryProvider).createTransaction(
+        saved = await ref
+            .read(transactionRepositoryProvider)
+            .createTransaction(
               CreateTransactionPayload(
                 type: _type,
                 amount: parsedAmount,
@@ -401,8 +409,9 @@ class _AddEditTransactionScreenState
         .where((c) => c.type.toUpperCase() == _type.apiValue)
         .toList();
 
-    final effectiveCategoryId =
-        matchingCats.any((c) => c.id == _categoryId) ? _categoryId : null;
+    final effectiveCategoryId = matchingCats.any((c) => c.id == _categoryId)
+        ? _categoryId
+        : null;
 
     final title = switch (widget.mode) {
       TransactionFormMode.create => l10n.txFormAddTitle,
@@ -443,9 +452,7 @@ class _AddEditTransactionScreenState
                             borderColor: colors.danger.withValues(alpha: 0.45),
                             child: Text(
                               _serverError!,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .bodySmall
+                              style: Theme.of(context).textTheme.bodySmall
                                   ?.copyWith(
                                     color: colors.danger,
                                     fontWeight: FontWeight.w600,
@@ -521,8 +528,9 @@ class _AddEditTransactionScreenState
                                 children: [
                                   Text(
                                     l10n.txFormAmountLabel,
-                                    style:
-                                        Theme.of(context).textTheme.labelLarge,
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.labelLarge,
                                   ),
                                   const SizedBox(height: 6),
                                   Directionality(
@@ -531,8 +539,8 @@ class _AddEditTransactionScreenState
                                       controller: _amountCtrl,
                                       keyboardType:
                                           const TextInputType.numberWithOptions(
-                                        decimal: true,
-                                      ),
+                                            decimal: true,
+                                          ),
                                       decoration: InputDecoration(
                                         hintText: '0.00',
                                         errorText: _fieldErrors['amount'],
@@ -543,8 +551,9 @@ class _AddEditTransactionScreenState
                                         _scheduleAiSuggest();
                                       },
                                       validator: (v) {
-                                        final dec =
-                                            Decimal.tryParse((v ?? '').trim());
+                                        final dec = Decimal.tryParse(
+                                          (v ?? '').trim(),
+                                        );
                                         if (dec == null ||
                                             dec < Decimal.parse('0.0001')) {
                                           return l10n.txFormAmountInvalid;
@@ -564,8 +573,9 @@ class _AddEditTransactionScreenState
                                 children: [
                                   Text(
                                     l10n.txFormCurrencyLabel,
-                                    style:
-                                        Theme.of(context).textTheme.labelLarge,
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.labelLarge,
                                   ),
                                   const SizedBox(height: 6),
                                   DropdownButtonFormField<String>(
@@ -622,8 +632,9 @@ class _AddEditTransactionScreenState
                                 Expanded(
                                   child: Text(
                                     l10n.txFormFxLockedNotice,
-                                    style:
-                                        Theme.of(context).textTheme.bodySmall,
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.bodySmall,
                                   ),
                                 ),
                               ],
@@ -652,16 +663,17 @@ class _AddEditTransactionScreenState
                                   ),
                                   error: (_, _) => Text(
                                     l10n.txFormFxOfflineHint,
-                                    style:
-                                        Theme.of(context).textTheme.bodySmall,
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.bodySmall,
                                   ),
                                   data: (quote) {
                                     if (quote == null) {
                                       return Text(
                                         '$_currency → $baseCurr',
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .bodySmall,
+                                        style: Theme.of(
+                                          context,
+                                        ).textTheme.bodySmall,
                                       );
                                     }
                                     return Directionality(
@@ -700,11 +712,12 @@ class _AddEditTransactionScreenState
                                       controller: _customRateCtrl,
                                       keyboardType:
                                           const TextInputType.numberWithOptions(
-                                        decimal: true,
-                                      ),
+                                            decimal: true,
+                                          ),
                                       decoration: InputDecoration(
-                                        labelText:
-                                            l10n.txFormCustomRateLabel(baseCurr),
+                                        labelText: l10n.txFormCustomRateLabel(
+                                          baseCurr,
+                                        ),
                                         isDense: true,
                                         errorText: _fieldErrors['exchangeRate'],
                                       ),
@@ -726,8 +739,9 @@ class _AddEditTransactionScreenState
                                 children: [
                                   Text(
                                     l10n.txFormDateLabel,
-                                    style:
-                                        Theme.of(context).textTheme.labelLarge,
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.labelLarge,
                                   ),
                                   const SizedBox(height: 6),
                                   InkWell(
@@ -759,8 +773,9 @@ class _AddEditTransactionScreenState
                                 children: [
                                   Text(
                                     l10n.txFilterStatus,
-                                    style:
-                                        Theme.of(context).textTheme.labelLarge,
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.labelLarge,
                                   ),
                                   const SizedBox(height: 6),
                                   DropdownButtonFormField<TransactionStatus>(
@@ -810,9 +825,7 @@ class _AddEditTransactionScreenState
                                       ?_aiSuggest!.duplicateWarning,
                                       ?_aiSuggest!.outlierWarning,
                                     ].join(' · '),
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .bodySmall
+                                    style: Theme.of(context).textTheme.bodySmall
                                         ?.copyWith(color: colors.warning),
                                   ),
                                 ),
@@ -835,8 +848,9 @@ class _AddEditTransactionScreenState
                               _dirty = true;
                             }),
                             child: AfabInsetPanel(
-                              borderColor:
-                                  colors.primary.withValues(alpha: 0.35),
+                              borderColor: colors.primary.withValues(
+                                alpha: 0.35,
+                              ),
                               child: Row(
                                 children: [
                                   Icon(
@@ -991,9 +1005,9 @@ class _AddEditTransactionScreenState
                                       Expanded(
                                         child: Text(
                                           l10n.txFormTaxSwitch,
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .bodyMedium,
+                                          style: Theme.of(
+                                            context,
+                                          ).textTheme.bodyMedium,
                                         ),
                                       ),
                                       const SizedBox(width: 8),
@@ -1016,8 +1030,8 @@ class _AddEditTransactionScreenState
                                     controller: _taxRateCtrl,
                                     keyboardType:
                                         const TextInputType.numberWithOptions(
-                                      decimal: true,
-                                    ),
+                                          decimal: true,
+                                        ),
                                     decoration: InputDecoration(
                                       labelText: l10n.txFormTaxRateLabel,
                                       hintText: '19.0',

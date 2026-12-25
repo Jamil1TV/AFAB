@@ -16,7 +16,7 @@ import 'package:afab_mobile/shared/widgets/afab_empty_state.dart';
 import 'package:afab_mobile/shared/widgets/afab_kpi_card.dart';
 import 'package:afab_mobile/shared/widgets/afab_loader.dart';
 import 'package:afab_mobile/shared/widgets/afab_segmented_bar.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -123,10 +123,12 @@ class DashboardScreen extends ConsumerWidget {
                   onRetry: () => ref.invalidate(dashboardSummaryProvider),
                 ),
                 data: (data) {
-                  final revSeries =
-                      data.revenueData.map((p) => p.revenue).toList();
-                  final expSeries =
-                      data.revenueData.map((p) => p.expenses).toList();
+                  final revSeries = data.revenueData
+                      .map((p) => p.revenue)
+                      .toList();
+                  final expSeries = data.revenueData
+                      .map((p) => p.expenses)
+                      .toList();
                   final netSeries = data.revenueData
                       .map((p) => p.revenue - p.expenses)
                       .toList();
@@ -254,8 +256,9 @@ class DashboardScreen extends ConsumerWidget {
                     customers: data.customers,
                     currency: data.currency,
                   );
-                  final upgradeBanner =
-                      UpgradeBanner(subscription: subAsync.value);
+                  final upgradeBanner = UpgradeBanner(
+                    subscription: subAsync.value,
+                  );
 
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,

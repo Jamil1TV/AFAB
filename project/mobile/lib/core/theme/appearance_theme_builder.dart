@@ -1,6 +1,6 @@
 import 'package:afab_mobile/core/theme/afab_colors.dart';
 import 'package:afab_mobile/core/theme/appearance_settings.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 abstract final class AppearanceThemeBuilder {
@@ -17,7 +17,8 @@ abstract final class AppearanceThemeBuilder {
       darkSecondary,
       darkSecondaryFg,
       glowColor,
-    ) = settings.resolveAccent();
+    ) = settings
+        .resolveAccent();
 
     final colors = isDark
         ? AfabColors.dark(
@@ -43,8 +44,9 @@ abstract final class AppearanceThemeBuilder {
     final isCompact = settings.density == AfabDensity.compact;
     final scale = settings.fontSize.scale * (isCompact ? 0.92 : 1.0);
 
-    final baseTextTheme =
-        isDark ? ThemeData.dark().textTheme : ThemeData.light().textTheme;
+    final baseTextTheme = isDark
+        ? ThemeData.dark().textTheme
+        : ThemeData.light().textTheme;
     final themedText = _buildTypography(
       baseTextTheme: baseTextTheme,
       fontFamily: settings.fontFamily,
@@ -199,61 +201,141 @@ abstract final class AppearanceThemeBuilder {
     required double scale,
   }) {
     final isAr = locale.languageCode == 'ar';
-    TextTheme bodyTheme;
-    TextTheme headingTheme;
+    TextStyle Function({TextStyle? textStyle})? bodyFont;
+    TextStyle Function({TextStyle? textStyle})? headingFont;
 
     switch (fontFamily) {
       case AfabFontFamilyPreset.inter:
-        bodyTheme = isAr
-            ? GoogleFonts.cairoTextTheme(baseTextTheme)
-            : GoogleFonts.interTextTheme(baseTextTheme);
-        headingTheme = isAr
-            ? GoogleFonts.cairoTextTheme(baseTextTheme)
-            : GoogleFonts.poppinsTextTheme(baseTextTheme);
+        bodyFont = isAr ? GoogleFonts.cairo : GoogleFonts.inter;
+        headingFont = isAr ? GoogleFonts.cairo : GoogleFonts.poppins;
       case AfabFontFamilyPreset.serif:
-        bodyTheme = isAr
-            ? GoogleFonts.amiriTextTheme(baseTextTheme)
-            : GoogleFonts.playfairDisplayTextTheme(baseTextTheme);
-        headingTheme = bodyTheme;
+        bodyFont = isAr ? GoogleFonts.amiri : GoogleFonts.playfairDisplay;
+        headingFont = bodyFont;
       case AfabFontFamilyPreset.mono:
-        bodyTheme = GoogleFonts.jetBrainsMonoTextTheme(baseTextTheme);
-        headingTheme = bodyTheme;
+        bodyFont = GoogleFonts.jetBrainsMono;
+        headingFont = bodyFont;
       case AfabFontFamilyPreset.geometric:
-        bodyTheme = isAr
-            ? GoogleFonts.cairoTextTheme(baseTextTheme)
-            : GoogleFonts.montserratTextTheme(baseTextTheme);
-        headingTheme = bodyTheme;
+        bodyFont = isAr ? GoogleFonts.cairo : GoogleFonts.montserrat;
+        headingFont = bodyFont;
       case AfabFontFamilyPreset.kufi:
-        bodyTheme = isAr
-            ? GoogleFonts.reemKufiTextTheme(baseTextTheme)
-            : GoogleFonts.cinzelTextTheme(baseTextTheme);
-        headingTheme = bodyTheme;
+        bodyFont = isAr ? GoogleFonts.reemKufi : GoogleFonts.cinzel;
+        headingFont = bodyFont;
       case AfabFontFamilyPreset.system:
-        bodyTheme = baseTextTheme;
-        headingTheme = baseTextTheme;
+        bodyFont = null;
+        headingFont = null;
     }
 
-    TextStyle style(TextStyle? s, double size, FontWeight weight, Color color) {
-      return (s ?? const TextStyle()).copyWith(
+    TextStyle? applyFont(
+      TextStyle? s,
+      TextStyle Function({TextStyle? textStyle})? fontBuilder,
+    ) {
+      if (fontBuilder == null) return s;
+      return fontBuilder(textStyle: s);
+    }
+
+    TextStyle style(
+      TextStyle? s,
+      TextStyle Function({TextStyle? textStyle})? fontBuilder,
+      double size,
+      FontWeight weight,
+      Color color,
+    ) {
+      final base = applyFont(s, fontBuilder) ?? const TextStyle();
+      return base.copyWith(
         fontSize: size * scale,
         fontWeight: weight,
         color: color,
       );
     }
 
-    return bodyTheme.copyWith(
-      displayLarge: style(headingTheme.displayLarge, 32, FontWeight.w700, textPrimary),
-      headlineLarge: style(headingTheme.headlineLarge, 26, FontWeight.w700, textPrimary),
-      headlineMedium: style(headingTheme.headlineMedium, 22, FontWeight.w600, textPrimary),
-      titleLarge: style(headingTheme.titleLarge, 18, FontWeight.w700, textPrimary),
-      titleMedium: style(headingTheme.titleMedium, 16, FontWeight.w600, textPrimary),
-      titleSmall: style(bodyTheme.titleSmall, 14, FontWeight.w600, textPrimary),
-      bodyLarge: style(bodyTheme.bodyLarge, 16, FontWeight.w400, textPrimary),
-      bodyMedium: style(bodyTheme.bodyMedium, 14, FontWeight.w400, textPrimary),
-      bodySmall: style(bodyTheme.bodySmall, 12, FontWeight.w400, textMuted),
-      labelLarge: style(bodyTheme.labelLarge, 14, FontWeight.w600, textPrimary),
-      labelMedium: style(bodyTheme.labelMedium, 12, FontWeight.w500, textMuted),
-      labelSmall: style(bodyTheme.labelSmall, 11, FontWeight.w600, textMuted),
+    return baseTextTheme.copyWith(
+      displayLarge: style(
+        baseTextTheme.displayLarge,
+        headingFont,
+        32,
+        FontWeight.w700,
+        textPrimary,
+      ),
+      displayMedium: applyFont(baseTextTheme.displayMedium, bodyFont),
+      displaySmall: applyFont(baseTextTheme.displaySmall, bodyFont),
+      headlineLarge: style(
+        baseTextTheme.headlineLarge,
+        headingFont,
+        26,
+        FontWeight.w700,
+        textPrimary,
+      ),
+      headlineMedium: style(
+        baseTextTheme.headlineMedium,
+        headingFont,
+        22,
+        FontWeight.w600,
+        textPrimary,
+      ),
+      headlineSmall: applyFont(baseTextTheme.headlineSmall, bodyFont),
+      titleLarge: style(
+        baseTextTheme.titleLarge,
+        headingFont,
+        18,
+        FontWeight.w700,
+        textPrimary,
+      ),
+      titleMedium: style(
+        baseTextTheme.titleMedium,
+        headingFont,
+        16,
+        FontWeight.w600,
+        textPrimary,
+      ),
+      titleSmall: style(
+        baseTextTheme.titleSmall,
+        bodyFont,
+        14,
+        FontWeight.w600,
+        textPrimary,
+      ),
+      bodyLarge: style(
+        baseTextTheme.bodyLarge,
+        bodyFont,
+        16,
+        FontWeight.w400,
+        textPrimary,
+      ),
+      bodyMedium: style(
+        baseTextTheme.bodyMedium,
+        bodyFont,
+        14,
+        FontWeight.w400,
+        textPrimary,
+      ),
+      bodySmall: style(
+        baseTextTheme.bodySmall,
+        bodyFont,
+        12,
+        FontWeight.w400,
+        textMuted,
+      ),
+      labelLarge: style(
+        baseTextTheme.labelLarge,
+        bodyFont,
+        14,
+        FontWeight.w600,
+        textPrimary,
+      ),
+      labelMedium: style(
+        baseTextTheme.labelMedium,
+        bodyFont,
+        12,
+        FontWeight.w500,
+        textMuted,
+      ),
+      labelSmall: style(
+        baseTextTheme.labelSmall,
+        bodyFont,
+        11,
+        FontWeight.w600,
+        textMuted,
+      ),
     );
   }
 }

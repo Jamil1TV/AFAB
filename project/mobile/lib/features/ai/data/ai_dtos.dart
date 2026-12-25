@@ -284,8 +284,7 @@ class AiChartSpecDto {
       series: rawSeries
           .whereType<Map<dynamic, dynamic>>()
           .map(
-            (e) =>
-                AiChartSeriesSpecDto.fromJson(Map<String, dynamic>.from(e)),
+            (e) => AiChartSeriesSpecDto.fromJson(Map<String, dynamic>.from(e)),
           )
           .toList(),
       data: rawData
@@ -389,25 +388,25 @@ class AiAttachmentDto {
       contentType.toLowerCase().startsWith('image/');
 
   AiAttachmentDto withLocalBytes(Uint8List bytes) => AiAttachmentDto(
-        id: id,
-        kind: kind,
-        originalFilename: originalFilename,
-        contentType: contentType,
-        fileSizeBytes: fileSizeBytes,
-        hasExtractedText: hasExtractedText,
-        extractedPreview: extractedPreview,
-        status: status,
-        createdAt: createdAt,
-        localBytes: bytes,
-      );
+    id: id,
+    kind: kind,
+    originalFilename: originalFilename,
+    contentType: contentType,
+    fileSizeBytes: fileSizeBytes,
+    hasExtractedText: hasExtractedText,
+    extractedPreview: extractedPreview,
+    status: status,
+    createdAt: createdAt,
+    localBytes: bytes,
+  );
 
   factory AiAttachmentDto.fromJson(Map<String, dynamic> json) {
     return AiAttachmentDto(
       id: (json['id'] ?? '').toString(),
       kind: (json['kind'] ?? 'DOCUMENT').toString(),
       originalFilename: (json['originalFilename'] ?? 'file').toString(),
-      contentType:
-          (json['contentType'] ?? 'application/octet-stream').toString(),
+      contentType: (json['contentType'] ?? 'application/octet-stream')
+          .toString(),
       fileSizeBytes: (json['fileSizeBytes'] as num?)?.toInt() ?? 0,
       hasExtractedText: json['hasExtractedText'] as bool? ?? false,
       extractedPreview: json['extractedPreview']?.toString(),
@@ -509,9 +508,7 @@ class AiMessageDto {
       thinkingContent: json['thinkingContent']?.toString(),
       evidence: rawEv
           .whereType<Map<dynamic, dynamic>>()
-          .map(
-            (e) => AiEvidenceItemDto.fromJson(Map<String, dynamic>.from(e)),
-          )
+          .map((e) => AiEvidenceItemDto.fromJson(Map<String, dynamic>.from(e)))
           .toList(),
       toolsUsed: rawTools.map((e) => e.toString()).toList(),
       charts: rawCharts
@@ -520,15 +517,11 @@ class AiMessageDto {
           .toList(),
       actionDrafts: rawDrafts
           .whereType<Map<dynamic, dynamic>>()
-          .map(
-            (e) => AiActionDraftDto.fromJson(Map<String, dynamic>.from(e)),
-          )
+          .map((e) => AiActionDraftDto.fromJson(Map<String, dynamic>.from(e)))
           .toList(),
       attachments: rawAttachments
           .whereType<Map<dynamic, dynamic>>()
-          .map(
-            (e) => AiAttachmentDto.fromJson(Map<String, dynamic>.from(e)),
-          )
+          .map((e) => AiAttachmentDto.fromJson(Map<String, dynamic>.from(e)))
           .toList(),
       dataCoverage: json['dataCoverage']?.toString(),
       modelId: json['modelId']?.toString(),
@@ -588,25 +581,25 @@ class AiChatResponseDto {
   final DateTime? createdAt;
 
   AiMessageDto toAssistantMessage() => AiMessageDto(
-        id: messageId,
-        role: 'assistant',
-        content: content,
-        thinkingContent: thinkingContent,
-        evidence: evidence,
-        toolsUsed: toolsUsed,
-        charts: charts,
-        actionDrafts: actionDrafts,
-        attachments: attachments,
-        dataCoverage: dataCoverage,
-        modelId: modelId,
-        reasoningMode: reasoningMode,
-        responseLanguage: responseLanguage,
-        promptTokens: tokenUsage.promptTokens,
-        completionTokens: tokenUsage.completionTokens,
-        totalTokens: tokenUsage.totalTokens,
-        latencyMs: latencyMs,
-        createdAt: createdAt ?? DateTime.now(),
-      );
+    id: messageId,
+    role: 'assistant',
+    content: content,
+    thinkingContent: thinkingContent,
+    evidence: evidence,
+    toolsUsed: toolsUsed,
+    charts: charts,
+    actionDrafts: actionDrafts,
+    attachments: attachments,
+    dataCoverage: dataCoverage,
+    modelId: modelId,
+    reasoningMode: reasoningMode,
+    responseLanguage: responseLanguage,
+    promptTokens: tokenUsage.promptTokens,
+    completionTokens: tokenUsage.completionTokens,
+    totalTokens: tokenUsage.totalTokens,
+    latencyMs: latencyMs,
+    createdAt: createdAt ?? DateTime.now(),
+  );
 
   factory AiChatResponseDto.fromJson(Map<String, dynamic> json) {
     final rawEv = json['evidence'] as List<dynamic>? ?? const [];
@@ -625,9 +618,7 @@ class AiChatResponseDto {
       thinkingContent: json['thinkingContent']?.toString(),
       evidence: rawEv
           .whereType<Map<dynamic, dynamic>>()
-          .map(
-            (e) => AiEvidenceItemDto.fromJson(Map<String, dynamic>.from(e)),
-          )
+          .map((e) => AiEvidenceItemDto.fromJson(Map<String, dynamic>.from(e)))
           .toList(),
       toolsUsed: rawTools.map((e) => e.toString()).toList(),
       charts: rawCharts
@@ -636,15 +627,11 @@ class AiChatResponseDto {
           .toList(),
       actionDrafts: rawDrafts
           .whereType<Map<dynamic, dynamic>>()
-          .map(
-            (e) => AiActionDraftDto.fromJson(Map<String, dynamic>.from(e)),
-          )
+          .map((e) => AiActionDraftDto.fromJson(Map<String, dynamic>.from(e)))
           .toList(),
       attachments: rawAttachments
           .whereType<Map<dynamic, dynamic>>()
-          .map(
-            (e) => AiAttachmentDto.fromJson(Map<String, dynamic>.from(e)),
-          )
+          .map((e) => AiAttachmentDto.fromJson(Map<String, dynamic>.from(e)))
           .toList(),
       dataCoverage: (json['dataCoverage'] ?? 'PARTIAL_LEDGER').toString(),
       modelId: (json['modelId'] ?? 'gemma4:e4b').toString(),
@@ -808,18 +795,18 @@ class BusinessMemoryDto {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'memoryType': memoryType.apiValue,
-        'title': title,
-        'content': content,
-        'sourceType': sourceType,
-        'status': status,
-        'visibility': visibility,
-        'hasVector': hasVector,
-        if (expiresAt != null) 'expiresAt': expiresAt!.toUtc().toIso8601String(),
-        if (createdAt != null) 'createdAt': createdAt!.toUtc().toIso8601String(),
-        if (updatedAt != null) 'updatedAt': updatedAt!.toUtc().toIso8601String(),
-      };
+    'id': id,
+    'memoryType': memoryType.apiValue,
+    'title': title,
+    'content': content,
+    'sourceType': sourceType,
+    'status': status,
+    'visibility': visibility,
+    'hasVector': hasVector,
+    if (expiresAt != null) 'expiresAt': expiresAt!.toUtc().toIso8601String(),
+    if (createdAt != null) 'createdAt': createdAt!.toUtc().toIso8601String(),
+    if (updatedAt != null) 'updatedAt': updatedAt!.toUtc().toIso8601String(),
+  };
 }
 
 @immutable
@@ -1008,9 +995,7 @@ class AiInsightDto {
           : const {},
       evidence: rawEv
           .whereType<Map<dynamic, dynamic>>()
-          .map(
-            (e) => AiEvidenceItemDto.fromJson(Map<String, dynamic>.from(e)),
-          )
+          .map((e) => AiEvidenceItemDto.fromJson(Map<String, dynamic>.from(e)))
           .toList(),
       evidenceStrength: (json['evidenceStrength'] ?? 'MEDIUM').toString(),
       dataCoverage: (json['dataCoverage'] ?? 'FULL_LEDGER').toString(),
@@ -1155,8 +1140,9 @@ class AiWeeklyBriefingDto {
           .toList(),
       aiNarrative: json['aiNarrative']?.toString(),
       aiNarrativeModel: json['aiNarrativeModel']?.toString(),
-      aiNarrativeStatus:
-          (json['aiNarrativeStatus'] ?? 'UNAVAILABLE').toString().toUpperCase(),
+      aiNarrativeStatus: (json['aiNarrativeStatus'] ?? 'UNAVAILABLE')
+          .toString()
+          .toUpperCase(),
     );
   }
 }
@@ -1209,9 +1195,7 @@ class AiHealthDimensionDto {
           : const {},
       evidence: rawEv
           .whereType<Map<dynamic, dynamic>>()
-          .map(
-            (e) => AiEvidenceItemDto.fromJson(Map<String, dynamic>.from(e)),
-          )
+          .map((e) => AiEvidenceItemDto.fromJson(Map<String, dynamic>.from(e)))
           .toList(),
       copilotPrompt: (json['copilotPrompt'] ?? '').toString(),
     );
@@ -1259,31 +1243,30 @@ class AiHealthGuardianDto {
     return AiHealthGuardianDto(
       currency: (json['currency'] ?? 'USD').toString(),
       generatedAt: DateTime.tryParse((json['generatedAt'] ?? '').toString()),
-      analysisVersion:
-          (json['analysisVersion'] ?? 'guardian-v1.0').toString(),
-      overallStatus:
-          (json['overallStatus'] ?? 'INSUFFICIENT_DATA').toString().toUpperCase(),
+      analysisVersion: (json['analysisVersion'] ?? 'guardian-v1.0').toString(),
+      overallStatus: (json['overallStatus'] ?? 'INSUFFICIENT_DATA')
+          .toString()
+          .toUpperCase(),
       coveredDimensionsCount:
           (json['coveredDimensionsCount'] as num?)?.toInt() ?? 0,
       totalDimensionsCount:
           (json['totalDimensionsCount'] as num?)?.toInt() ?? 6,
       stableCount: (json['stableCount'] as num?)?.toInt() ?? 0,
       watchCount: (json['watchCount'] as num?)?.toInt() ?? 0,
-      needsAttentionCount:
-          (json['needsAttentionCount'] as num?)?.toInt() ?? 0,
+      needsAttentionCount: (json['needsAttentionCount'] as num?)?.toInt() ?? 0,
       noDataCount: (json['noDataCount'] as num?)?.toInt() ?? 0,
       disclaimer: (json['disclaimer'] ?? '').toString(),
       dimensions: rawDims
           .whereType<Map<dynamic, dynamic>>()
           .map(
-            (e) =>
-                AiHealthDimensionDto.fromJson(Map<String, dynamic>.from(e)),
+            (e) => AiHealthDimensionDto.fromJson(Map<String, dynamic>.from(e)),
           )
           .toList(),
       aiDiagnosis: json['aiDiagnosis']?.toString(),
       aiDiagnosisModel: json['aiDiagnosisModel']?.toString(),
-      aiDiagnosisStatus:
-          (json['aiDiagnosisStatus'] ?? 'UNAVAILABLE').toString().toUpperCase(),
+      aiDiagnosisStatus: (json['aiDiagnosisStatus'] ?? 'UNAVAILABLE')
+          .toString()
+          .toUpperCase(),
     );
   }
 }
@@ -1312,8 +1295,9 @@ class ScenarioCustomerOptionDto {
     return ScenarioCustomerOptionDto(
       id: (json['id'] ?? '').toString(),
       name: (json['name'] ?? '').toString(),
-      estimatedMonthlyRevenue:
-          MoneyFormatter.parseDecimal(json['estimatedMonthlyRevenue']),
+      estimatedMonthlyRevenue: MoneyFormatter.parseDecimal(
+        json['estimatedMonthlyRevenue'],
+      ),
       openReceivables: MoneyFormatter.parseDecimal(json['openReceivables']),
       primaryCurrency: (json['primaryCurrency'] ?? 'USD').toString(),
     );
@@ -1338,10 +1322,12 @@ class ScenarioCurrencyOptionDto {
     return ScenarioCurrencyOptionDto(
       currency: (json['currency'] ?? 'USD').toString(),
       spotRateToBase: MoneyFormatter.parseDecimal(json['spotRateToBase']),
-      openReceivablesBase:
-          MoneyFormatter.parseDecimal(json['openReceivablesBase']),
-      recurringAnnualNetBase:
-          MoneyFormatter.parseDecimal(json['recurringAnnualNetBase']),
+      openReceivablesBase: MoneyFormatter.parseDecimal(
+        json['openReceivablesBase'],
+      ),
+      recurringAnnualNetBase: MoneyFormatter.parseDecimal(
+        json['recurringAnnualNetBase'],
+      ),
     );
   }
 }
@@ -1375,27 +1361,33 @@ class DecisionLabContextDto {
     final rawCurrs = json['exposedCurrencies'] as List<dynamic>? ?? const [];
     return DecisionLabContextDto(
       baseCurrency: (json['baseCurrency'] ?? 'USD').toString(),
-      baselineMonthlyRevenueAvg:
-          MoneyFormatter.parseDecimal(json['baselineMonthlyRevenueAvg']),
-      baselineMonthlyExpenseAvg:
-          MoneyFormatter.parseDecimal(json['baselineMonthlyExpenseAvg']),
-      totalOpenReceivables:
-          MoneyFormatter.parseDecimal(json['totalOpenReceivables']),
-      historicalRevenueSigma:
-          MoneyFormatter.parseDecimal(json['historicalRevenueSigma']),
+      baselineMonthlyRevenueAvg: MoneyFormatter.parseDecimal(
+        json['baselineMonthlyRevenueAvg'],
+      ),
+      baselineMonthlyExpenseAvg: MoneyFormatter.parseDecimal(
+        json['baselineMonthlyExpenseAvg'],
+      ),
+      totalOpenReceivables: MoneyFormatter.parseDecimal(
+        json['totalOpenReceivables'],
+      ),
+      historicalRevenueSigma: MoneyFormatter.parseDecimal(
+        json['historicalRevenueSigma'],
+      ),
       sigmaSource: (json['sigmaSource'] ?? 'FALLBACK_CV_12PCT').toString(),
       customers: rawCust
           .whereType<Map<dynamic, dynamic>>()
           .map(
-            (e) =>
-                ScenarioCustomerOptionDto.fromJson(Map<String, dynamic>.from(e)),
+            (e) => ScenarioCustomerOptionDto.fromJson(
+              Map<String, dynamic>.from(e),
+            ),
           )
           .toList(),
       exposedCurrencies: rawCurrs
           .whereType<Map<dynamic, dynamic>>()
           .map(
-            (e) =>
-                ScenarioCurrencyOptionDto.fromJson(Map<String, dynamic>.from(e)),
+            (e) => ScenarioCurrencyOptionDto.fromJson(
+              Map<String, dynamic>.from(e),
+            ),
           )
           .toList(),
       dataCoverageNote: (json['dataCoverageNote'] ?? '').toString(),
@@ -1569,8 +1561,9 @@ class DecisionLabSimulationResultDto {
           (json['deficitProbabilityPct'] as num?)?.toDouble() ?? 0.0,
       valueAtRiskP10: MoneyFormatter.parseDecimal(json['valueAtRiskP10']),
       breakevenMonth: (json['breakevenMonth'] as num?)?.toInt(),
-      requiredMonthlyRevenueUplift:
-          MoneyFormatter.parseDecimal(json['requiredMonthlyRevenueUplift']),
+      requiredMonthlyRevenueUplift: MoneyFormatter.parseDecimal(
+        json['requiredMonthlyRevenueUplift'],
+      ),
       runwayMonths: (json['runwayMonths'] as num?)?.toDouble(),
       aiBrief: json['aiBrief']?.toString(),
       aiModel: json['aiModel']?.toString(),
@@ -1580,7 +1573,8 @@ class DecisionLabSimulationResultDto {
       monthlyProjections: rawRows
           .whereType<Map<dynamic, dynamic>>()
           .map(
-            (e) => MonthlyProjectionRowDto.fromJson(Map<String, dynamic>.from(e)),
+            (e) =>
+                MonthlyProjectionRowDto.fromJson(Map<String, dynamic>.from(e)),
           )
           .toList(),
       sensitivityDrivers: rawDrivers
@@ -1592,7 +1586,8 @@ class DecisionLabSimulationResultDto {
       forecastVsActual: rawFva
           .whereType<Map<dynamic, dynamic>>()
           .map(
-            (e) => ForecastVsActualRowDto.fromJson(Map<String, dynamic>.from(e)),
+            (e) =>
+                ForecastVsActualRowDto.fromJson(Map<String, dynamic>.from(e)),
           )
           .toList(),
       normalizedAssumptions: rawAssump is Map
@@ -1674,9 +1669,7 @@ class CompareScenariosResponseDto {
       baseCurrency: (json['baseCurrency'] ?? 'USD').toString(),
       scenarios: rawSc
           .whereType<Map<dynamic, dynamic>>()
-          .map(
-            (e) => ScenarioSummaryDto.fromJson(Map<String, dynamic>.from(e)),
-          )
+          .map((e) => ScenarioSummaryDto.fromJson(Map<String, dynamic>.from(e)))
           .toList(),
       comparisonChart: rawChart
           .whereType<Map<dynamic, dynamic>>()

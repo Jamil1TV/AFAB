@@ -3,7 +3,7 @@ import 'dart:typed_data';
 import 'package:afab_mobile/core/theme/afab_colors.dart';
 import 'package:afab_mobile/features/ai/data/ai_dtos.dart';
 import 'package:afab_mobile/features/ai/data/ai_repository.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -124,18 +124,18 @@ class _AttachmentPreviewChipState extends ConsumerState<AttachmentPreviewChip> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: colors.textPrimary,
-                      ),
+                    fontWeight: FontWeight.w600,
+                    color: colors.textPrimary,
+                  ),
                 ),
                 Directionality(
                   textDirection: TextDirection.ltr,
                   child: Text(
                     _formatSize(widget.attachment.fileSizeBytes),
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          fontSize: 10,
-                          color: colors.textMuted,
-                        ),
+                      fontSize: 10,
+                      color: colors.textMuted,
+                    ),
                   ),
                 ),
               ],

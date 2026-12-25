@@ -186,20 +186,14 @@ class CurrencyPairDto {
       change24h: (json['change24h'] as num?)?.toDouble() ?? 0.0,
       high24h: MoneyFormatter.parseDecimal(json['high24h']),
       low24h: MoneyFormatter.parseDecimal(json['low24h']),
-      sparkline: rawSpark
-          .whereType<num>()
-          .map((e) => e.toDouble())
-          .toList(),
+      sparkline: rawSpark.whereType<num>().map((e) => e.toDouble()).toList(),
     );
   }
 }
 
 @immutable
 class HistoricalRatePointDto {
-  const HistoricalRatePointDto({
-    required this.date,
-    required this.rate,
-  });
+  const HistoricalRatePointDto({required this.date, required this.rate});
 
   final String date;
   final double rate;
@@ -349,15 +343,15 @@ class FxRateAlert {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'pair': pair,
-        'base': base,
-        'target': target,
-        'condition': condition,
-        'targetRate': targetRate.toString(),
-        'active': active,
-        'createdAt': createdAt,
-      };
+    'id': id,
+    'pair': pair,
+    'base': base,
+    'target': target,
+    'condition': condition,
+    'targetRate': targetRate.toString(),
+    'active': active,
+    'createdAt': createdAt,
+  };
 
   factory FxRateAlert.fromJson(Map<String, dynamic> json) {
     return FxRateAlert(
@@ -399,7 +393,9 @@ abstract final class FxRiskCalculator {
     final spotValue = (foreignAmount * spotRate).round(scale: 4);
     final termScale = paymentTermsDays >= 90
         ? 1.5
-        : (paymentTermsDays >= 60 ? 1.25 : (paymentTermsDays <= 15 ? 0.7 : 1.0));
+        : (paymentTermsDays >= 60
+              ? 1.25
+              : (paymentTermsDays <= 15 ? 0.7 : 1.0));
 
     return [
       for (final baseShift in defaultShiftsPct)
@@ -420,7 +416,9 @@ abstract final class FxRiskCalculator {
     required Decimal spotRate,
     required Decimal spotValue,
   }) {
-    final multiplier = Decimal.parse((1.0 + shiftPct / 100.0).toStringAsFixed(6));
+    final multiplier = Decimal.parse(
+      (1.0 + shiftPct / 100.0).toStringAsFixed(6),
+    );
     final effRate = (spotRate * multiplier).round(scale: 6);
     final projected = (foreignAmount * effRate).round(scale: 4);
     final delta = (projected - spotValue).round(scale: 4);
@@ -502,14 +500,18 @@ class FxShockPointDto {
       shockLabel: (json['shockLabel'] ?? '').toString(),
       shockPercent: (json['shockPercent'] as num?)?.toDouble() ?? 0.0,
       shockedRate: MoneyFormatter.parseDecimal(json['shockedRate']),
-      openReceivablesImpactBase:
-          MoneyFormatter.parseDecimal(json['openReceivablesImpactBase']),
-      annualRecurringNetImpactBase:
-          MoneyFormatter.parseDecimal(json['annualRecurringNetImpactBase']),
-      totalForwardImpactBase:
-          MoneyFormatter.parseDecimal(json['totalForwardImpactBase']),
-      settledReferenceDeltaBase:
-          MoneyFormatter.parseDecimal(json['settledReferenceDeltaBase']),
+      openReceivablesImpactBase: MoneyFormatter.parseDecimal(
+        json['openReceivablesImpactBase'],
+      ),
+      annualRecurringNetImpactBase: MoneyFormatter.parseDecimal(
+        json['annualRecurringNetImpactBase'],
+      ),
+      totalForwardImpactBase: MoneyFormatter.parseDecimal(
+        json['totalForwardImpactBase'],
+      ),
+      settledReferenceDeltaBase: MoneyFormatter.parseDecimal(
+        json['settledReferenceDeltaBase'],
+      ),
     );
   }
 }
@@ -561,8 +563,9 @@ class CurrencyExposureItemDto {
       openInvoiceCount: (json['openInvoiceCount'] as num?)?.toInt() ?? 0,
       overdueInvoiceCount: (json['overdueInvoiceCount'] as num?)?.toInt() ?? 0,
       openInvoicesBase: MoneyFormatter.parseDecimal(json['openInvoicesBase']),
-      recurringAnnualNetBase:
-          MoneyFormatter.parseDecimal(json['recurringAnnualNetBase']),
+      recurringAnnualNetBase: MoneyFormatter.parseDecimal(
+        json['recurringAnnualNetBase'],
+      ),
       shockMatrix: rawShocks
           .whereType<Map<dynamic, dynamic>>()
           .map((e) => FxShockPointDto.fromJson(Map<String, dynamic>.from(e)))
@@ -611,11 +614,13 @@ class RecentFxTransactionDto {
       originalCurrency: (json['originalCurrency'] ?? '').toString(),
       convertedAmount: MoneyFormatter.parseDecimal(json['convertedAmount']),
       baseCurrency: (json['baseCurrency'] ?? 'USD').toString(),
-      bookedExchangeRate:
-          MoneyFormatter.parseDecimal(json['bookedExchangeRate']),
+      bookedExchangeRate: MoneyFormatter.parseDecimal(
+        json['bookedExchangeRate'],
+      ),
       fxRateSource: (json['fxRateSource'] ?? 'LEGACY_UNKNOWN').toString(),
-      revaluationDeltaBase:
-          MoneyFormatter.parseDecimal(json['revaluationDeltaBase']),
+      revaluationDeltaBase: MoneyFormatter.parseDecimal(
+        json['revaluationDeltaBase'],
+      ),
       pctDiffVsSpot: (json['pctDiffVsSpot'] as num?)?.toDouble() ?? 0.0,
     );
   }
@@ -673,22 +678,26 @@ class CurrencyIntelligenceDto {
     return CurrencyIntelligenceDto(
       baseCurrency: (json['baseCurrency'] ?? 'USD').toString(),
       overallRiskLevel: (json['overallRiskLevel'] ?? 'LOW').toString(),
-      settledTotalBaseVolume:
-          MoneyFormatter.parseDecimal(json['settledTotalBaseVolume']),
-      settledForeignBaseVolume:
-          MoneyFormatter.parseDecimal(json['settledForeignBaseVolume']),
+      settledTotalBaseVolume: MoneyFormatter.parseDecimal(
+        json['settledTotalBaseVolume'],
+      ),
+      settledForeignBaseVolume: MoneyFormatter.parseDecimal(
+        json['settledForeignBaseVolume'],
+      ),
       settledForeignSharePct:
           (json['settledForeignSharePct'] as num?)?.toDouble() ?? 0.0,
       liveFeedTxCount: (json['liveFeedTxCount'] as num?)?.toInt() ?? 0,
       manualRateTxCount: (json['manualRateTxCount'] as num?)?.toInt() ?? 0,
       legacyUnknownTxCount:
           (json['legacyUnknownTxCount'] as num?)?.toInt() ?? 0,
-      totalOpenForeignReceivablesBase:
-          MoneyFormatter.parseDecimal(json['totalOpenForeignReceivablesBase']),
+      totalOpenForeignReceivablesBase: MoneyFormatter.parseDecimal(
+        json['totalOpenForeignReceivablesBase'],
+      ),
       openForeignInvoicesCount:
           (json['openForeignInvoicesCount'] as num?)?.toInt() ?? 0,
-      totalSettledRevaluationDeltaBase:
-          MoneyFormatter.parseDecimal(json['totalSettledRevaluationDeltaBase']),
+      totalSettledRevaluationDeltaBase: MoneyFormatter.parseDecimal(
+        json['totalSettledRevaluationDeltaBase'],
+      ),
       portfolioWeightedVolatilityPct:
           (json['portfolioWeightedVolatilityPct'] as num?)?.toDouble() ?? 0.0,
       exposures: rawExp
@@ -740,14 +749,18 @@ class FxStressTestResponseDto {
     return FxStressTestResponseDto(
       baseCurrency: (json['baseCurrency'] ?? 'USD').toString(),
       horizonMonths: (json['horizonMonths'] as num?)?.toInt() ?? 12,
-      totalForwardImpactBase:
-          MoneyFormatter.parseDecimal(json['totalForwardImpactBase']),
-      openReceivablesImpactBase:
-          MoneyFormatter.parseDecimal(json['openReceivablesImpactBase']),
-      recurringHorizonImpactBase:
-          MoneyFormatter.parseDecimal(json['recurringHorizonImpactBase']),
-      marginImpactVs30dProfitPct:
-          MoneyFormatter.parseDecimal(json['marginImpactVs30dProfitPct']),
+      totalForwardImpactBase: MoneyFormatter.parseDecimal(
+        json['totalForwardImpactBase'],
+      ),
+      openReceivablesImpactBase: MoneyFormatter.parseDecimal(
+        json['openReceivablesImpactBase'],
+      ),
+      recurringHorizonImpactBase: MoneyFormatter.parseDecimal(
+        json['recurringHorizonImpactBase'],
+      ),
+      marginImpactVs30dProfitPct: MoneyFormatter.parseDecimal(
+        json['marginImpactVs30dProfitPct'],
+      ),
       severity: (json['severity'] ?? 'WATCH').toString(),
       summary: (json['summary'] ?? '').toString(),
     );
@@ -796,16 +809,20 @@ class TransactionFxExplanationDto {
       originalAmount: MoneyFormatter.parseDecimal(json['originalAmount']),
       originalCurrency: (json['originalCurrency'] ?? '').toString(),
       baseCurrency: (json['baseCurrency'] ?? 'USD').toString(),
-      bookedExchangeRate:
-          MoneyFormatter.parseDecimal(json['bookedExchangeRate']),
-      bookedConvertedAmount:
-          MoneyFormatter.parseDecimal(json['bookedConvertedAmount']),
+      bookedExchangeRate: MoneyFormatter.parseDecimal(
+        json['bookedExchangeRate'],
+      ),
+      bookedConvertedAmount: MoneyFormatter.parseDecimal(
+        json['bookedConvertedAmount'],
+      ),
       fxRateSource: (json['fxRateSource'] ?? '').toString(),
       currentSpotRate: MoneyFormatter.parseDecimal(json['currentSpotRate']),
-      currentSpotEquivalent:
-          MoneyFormatter.parseDecimal(json['currentSpotEquivalent']),
-      revaluationDeltaBase:
-          MoneyFormatter.parseDecimal(json['revaluationDeltaBase']),
+      currentSpotEquivalent: MoneyFormatter.parseDecimal(
+        json['currentSpotEquivalent'],
+      ),
+      revaluationDeltaBase: MoneyFormatter.parseDecimal(
+        json['revaluationDeltaBase'],
+      ),
       pctDiffVsSpot: (json['pctDiffVsSpot'] as num?)?.toDouble() ?? 0.0,
       explanation: (json['explanation'] ?? '').toString(),
     );
@@ -846,8 +863,9 @@ class CloudFxAlertDto {
       targetCurrency: (json['targetCurrency'] ?? 'EUR').toString(),
       alertType: (json['alertType'] ?? 'TARGET_ABOVE').toString(),
       thresholdValue: MoneyFormatter.parseDecimal(json['thresholdValue']),
-      currentObservedValue:
-          MoneyFormatter.parseDecimal(json['currentObservedValue']),
+      currentObservedValue: MoneyFormatter.parseDecimal(
+        json['currentObservedValue'],
+      ),
       notifyEmail: json['notifyEmail'] as bool? ?? true,
       active: json['active'] as bool? ?? true,
       notes: json['notes']?.toString(),

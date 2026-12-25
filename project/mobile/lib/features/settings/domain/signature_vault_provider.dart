@@ -10,8 +10,9 @@ import 'package:path_provider/path_provider.dart';
 /// Directory resolver overridable in unit/widget tests to avoid platform channels.
 typedef SignatureStorageDirResolver = Future<Directory> Function();
 
-final signatureStorageDirProvider =
-    Provider<SignatureStorageDirResolver>((ref) {
+final signatureStorageDirProvider = Provider<SignatureStorageDirResolver>((
+  ref,
+) {
   return getApplicationDocumentsDirectory;
 });
 
@@ -24,8 +25,9 @@ class SignatureVaultNotifier extends Notifier<SignatureRegistry> {
 
   @override
   SignatureRegistry build() {
-    final raw =
-        ref.read(prefsStoreProvider).getSignatureRegistryJson(_scopeKey);
+    final raw = ref
+        .read(prefsStoreProvider)
+        .getSignatureRegistryJson(_scopeKey);
     if (raw != null && raw.isNotEmpty) {
       try {
         final decoded = jsonDecode(raw);
@@ -33,9 +35,7 @@ class SignatureVaultNotifier extends Notifier<SignatureRegistry> {
           return SignatureRegistry.fromJson(decoded);
         }
         if (decoded is Map) {
-          return SignatureRegistry.fromJson(
-            Map<String, dynamic>.from(decoded),
-          );
+          return SignatureRegistry.fromJson(Map<String, dynamic>.from(decoded));
         }
       } catch (_) {}
     }
@@ -74,8 +74,7 @@ class SignatureVaultNotifier extends Notifier<SignatureRegistry> {
     final file = File('${dir.path}/$id.png');
     file.writeAsBytesSync(pngBytes);
 
-    final existingIdx =
-        state.signatures.indexWhere((s) => s.id == editingId);
+    final existingIdx = state.signatures.indexWhere((s) => s.id == editingId);
     final createdAt = existingIdx >= 0
         ? state.signatures[existingIdx].createdAt
         : now;
@@ -100,9 +99,8 @@ class SignatureVaultNotifier extends Notifier<SignatureRegistry> {
       nextList.add(updatedItem);
     }
 
-    final targetActiveId = (makeActive ||
-            state.activeId == null ||
-            state.signatures.isEmpty)
+    final targetActiveId =
+        (makeActive || state.activeId == null || state.signatures.isEmpty)
         ? id
         : state.activeId;
 
@@ -167,7 +165,7 @@ class SignatureVaultNotifier extends Notifier<SignatureRegistry> {
   }
 }
 
-final signatureVaultProvider = NotifierProvider.family<SignatureVaultNotifier,
-    SignatureRegistry, String>(
-  SignatureVaultNotifier.new,
-);
+final signatureVaultProvider =
+    NotifierProvider.family<SignatureVaultNotifier, SignatureRegistry, String>(
+      SignatureVaultNotifier.new,
+    );

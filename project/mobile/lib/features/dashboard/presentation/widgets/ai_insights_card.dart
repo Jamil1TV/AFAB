@@ -6,16 +6,13 @@ import 'package:afab_mobile/shared/widgets/afab_button.dart';
 import 'package:afab_mobile/shared/widgets/afab_card.dart';
 import 'package:afab_mobile/shared/widgets/afab_empty_state.dart';
 import 'package:afab_mobile/shared/widgets/afab_status_badge.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class AiInsightsCard extends ConsumerWidget {
-  const AiInsightsCard({
-    super.key,
-    required this.pulse,
-  });
+  const AiInsightsCard({super.key, required this.pulse});
 
   final AiPulseDto? pulse;
 

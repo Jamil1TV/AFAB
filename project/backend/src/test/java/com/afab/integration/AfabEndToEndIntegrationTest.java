@@ -92,7 +92,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Full-stack integration verification against real PostgreSQL 16 (Flyway V1..V23),
+ * Full-stack integration verification against real PostgreSQL 16 (Flyway V1..V34),
  * Redis 7, and MinIO S3-compatible private object storage.
  * Enabled when RUN_INTEGRATION_TESTS=true.
  */
@@ -151,15 +151,20 @@ class AfabEndToEndIntegrationTest {
 
     @Test
     @Order(1)
-    void flywayMigrationsV1ThroughV27AppliedCleanly() {
+    void flywayMigrationsV1ThroughV34AppliedCleanly() {
+        Integer failedCount = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM flyway_schema_history WHERE success = false", Integer.class);
+        assertThat(failedCount).isNotNull().isZero();
+
         Integer appliedCount = jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM flyway_schema_history WHERE success = true", Integer.class);
-        assertThat(appliedCount).isNotNull().isGreaterThanOrEqualTo(27);
+                "SELECT COUNT(*) FROM flyway_schema_history WHERE success = true AND version IS NOT NULL",
+                Integer.class);
+        assertThat(appliedCount).isEqualTo(34);
 
         String latestVersion = jdbcTemplate.queryForObject(
-                "SELECT version FROM flyway_schema_history WHERE success = true ORDER BY installed_rank DESC LIMIT 1",
+                "SELECT version FROM flyway_schema_history WHERE success = true AND version IS NOT NULL ORDER BY installed_rank DESC LIMIT 1",
                 String.class);
-        assertThat(latestVersion).isEqualTo("27");
+        assertThat(latestVersion).isEqualTo("34");
     }
 
     @Test

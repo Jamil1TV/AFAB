@@ -19,51 +19,53 @@ import 'package:afab_mobile/features/recurring/data/recurring_repository.dart';
 import 'package:afab_mobile/features/recurring/domain/recurring_providers.dart';
 import 'package:afab_mobile/features/recurring/presentation/recurring_transactions_screen.dart';
 import 'package:afab_mobile/features/recurring/presentation/widgets/create_edit_recurring_sheet.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:decimal/decimal.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../helpers/widget_test_fonts.dart';
 
 class _AuthStub extends AuthNotifier {
   @override
   SessionState build() => const SessionState(
-        status: SessionStatus.authenticated,
-        user: UserProfile(
-          id: 'u-1',
-          firstName: 'Youssef',
-          lastName: 'Trabelsi',
-          email: 'youssef@carthage.tn',
-          emailVerified: true,
-          onboardingComplete: true,
-          businessId: 'biz-1',
-          businessName: 'Carthage Labs',
-          currency: 'TND',
-        ),
-      );
+    status: SessionStatus.authenticated,
+    user: UserProfile(
+      id: 'u-1',
+      firstName: 'Youssef',
+      lastName: 'Trabelsi',
+      email: 'youssef@carthage.tn',
+      emailVerified: true,
+      onboardingComplete: true,
+      businessId: 'biz-1',
+      businessName: 'Carthage Labs',
+      currency: 'TND',
+    ),
+  );
 }
 
 class _CategoryStub extends CategoryListNotifier {
   @override
   Future<List<CategoryDto>> build() async => const [
-        CategoryDto(
-          id: 'cat-exp-1',
-          businessId: 'biz-1',
-          name: 'Cloud Hosting',
-          type: 'EXPENSE',
-          systemDefault: false,
-        ),
-        CategoryDto(
-          id: 'cat-inc-1',
-          businessId: 'biz-1',
-          name: 'SaaS Retainers',
-          type: 'INCOME',
-          systemDefault: false,
-        ),
-      ];
+    CategoryDto(
+      id: 'cat-exp-1',
+      businessId: 'biz-1',
+      name: 'Cloud Hosting',
+      type: 'EXPENSE',
+      systemDefault: false,
+    ),
+    CategoryDto(
+      id: 'cat-inc-1',
+      businessId: 'biz-1',
+      name: 'SaaS Retainers',
+      type: 'INCOME',
+      systemDefault: false,
+    ),
+  ];
 }
 
 class _FakeBudgetsRepo extends BudgetsRepository {
@@ -211,7 +213,9 @@ Widget _wrap({
       ),
       budgetListProvider.overrideWith((ref) async => [sampleBudget]),
       recurringRepositoryProvider.overrideWithValue(recurringRepo),
-      recurringListProvider.overrideWith((ref) async => [activeRule, pausedRule]),
+      recurringListProvider.overrideWith(
+        (ref) async => [activeRule, pausedRule],
+      ),
     ],
     child: MaterialApp(
       locale: locale,
@@ -233,8 +237,8 @@ Widget _wrap({
 }
 
 void main() {
-  setUpAll(() {
-    GoogleFonts.config.allowRuntimeFetching = false;
+  setUpAll(() async {
+    await configureWidgetTestFonts();
   });
 
   group('Budgets & Recurring screens widget tests', () {
@@ -246,132 +250,136 @@ void main() {
     });
 
     testWidgets(
-        'BudgetsScreen requires archive confirmation dialog and renders Dark AR tablet cleanly',
-        (tester) async {
-      final bRepo = _FakeBudgetsRepo();
-      final rRepo = _FakeRecurringRepo();
-      _setViewport(tester, const Size(390, 844));
+      'BudgetsScreen requires archive confirmation dialog and renders Dark AR tablet cleanly',
+      (tester) async {
+        final bRepo = _FakeBudgetsRepo();
+        final rRepo = _FakeRecurringRepo();
+        _setViewport(tester, const Size(390, 844));
 
-      await tester.pumpWidget(
-        _wrap(
-          prefs: prefs,
-          budgetsRepo: bRepo,
-          recurringRepo: rRepo,
-          child: const BudgetsScreen(),
-        ),
-      );
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          _wrap(
+            prefs: prefs,
+            budgetsRepo: bRepo,
+            recurringRepo: rRepo,
+            child: const BudgetsScreen(),
+          ),
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.text('Cloud Spend Cap'), findsOneWidget);
-      await tester.tap(find.byTooltip('Archive'));
-      await tester.pumpAndSettle();
+        expect(find.text('Cloud Spend Cap'), findsOneWidget);
+        await tester.tap(find.byTooltip('Archive'));
+        await tester.pumpAndSettle();
 
-      expect(find.text('Archive budget?'), findsOneWidget);
-      await tester.tap(find.text('Cancel'));
-      await tester.pumpAndSettle();
-      expect(bRepo.archiveCalls, 0);
+        expect(find.text('Archive budget?'), findsOneWidget);
+        await tester.tap(find.text('Cancel'));
+        await tester.pumpAndSettle();
+        expect(bRepo.archiveCalls, 0);
 
-      await tester.tap(find.byTooltip('Archive'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Archive'));
-      await tester.pumpAndSettle();
-      expect(bRepo.archiveCalls, 1);
+        await tester.tap(find.byTooltip('Archive'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Archive'));
+        await tester.pumpAndSettle();
+        expect(bRepo.archiveCalls, 1);
 
-      _setViewport(tester, const Size(1024, 768));
-      await tester.pumpWidget(
-        _wrap(
-          prefs: prefs,
-          budgetsRepo: bRepo,
-          recurringRepo: rRepo,
-          locale: const Locale('ar'),
-          brightness: Brightness.dark,
-          child: const BudgetsScreen(),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull);
-    });
+        _setViewport(tester, const Size(1024, 768));
+        await tester.pumpWidget(
+          _wrap(
+            prefs: prefs,
+            budgetsRepo: bRepo,
+            recurringRepo: rRepo,
+            locale: const Locale('ar'),
+            brightness: Brightness.dark,
+            child: const BudgetsScreen(),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      },
+    );
 
     testWidgets(
-        'CreateEditBudgetSheet requires CUSTOM start & end dates before submit',
-        (tester) async {
-      final bRepo = _FakeBudgetsRepo();
-      final rRepo = _FakeRecurringRepo();
-      _setViewport(tester, const Size(390, 844));
+      'CreateEditBudgetSheet requires CUSTOM start & end dates before submit',
+      (tester) async {
+        final bRepo = _FakeBudgetsRepo();
+        final rRepo = _FakeRecurringRepo();
+        _setViewport(tester, const Size(390, 844));
 
-      await tester.pumpWidget(
-        _wrap(
-          prefs: prefs,
-          budgetsRepo: bRepo,
-          recurringRepo: rRepo,
-          child: Builder(
-            builder: (ctx) => Scaffold(
-              body: ElevatedButton(
-                onPressed: () => showCreateEditBudgetSheet(ctx),
-                child: const Text('New Budget Sheet'),
+        await tester.pumpWidget(
+          _wrap(
+            prefs: prefs,
+            budgetsRepo: bRepo,
+            recurringRepo: rRepo,
+            child: Builder(
+              builder: (ctx) => Scaffold(
+                body: ElevatedButton(
+                  onPressed: () => showCreateEditBudgetSheet(ctx),
+                  child: const Text('New Budget Sheet'),
+                ),
               ),
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('New Budget Sheet'));
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('New Budget Sheet'));
+        await tester.pumpAndSettle();
 
-      final fields = find.byType(TextFormField);
-      await tester.enterText(fields.at(0), 'Q4 Promo');
-      await tester.enterText(fields.at(1), '500');
+        final fields = find.byType(TextFormField);
+        await tester.enterText(fields.at(0), 'Q4 Promo');
+        await tester.enterText(fields.at(1), '500');
 
-      await tester.tap(find.text('Monthly'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Custom').last);
-      await tester.pumpAndSettle();
+        await tester.tap(find.text('Monthly'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Custom').last);
+        await tester.pumpAndSettle();
 
-      final saveBtn = find.text('Save');
-      await tester.ensureVisible(saveBtn);
-      await tester.tap(saveBtn);
-      await tester.pumpAndSettle();
+        final saveBtn = find.text('Save');
+        await tester.ensureVisible(saveBtn);
+        await tester.tap(saveBtn);
+        await tester.pumpAndSettle();
 
-      expect(
-        find.text('Start date and end date are required for custom budgets.'),
-        findsOneWidget,
-      );
-      expect(tester.takeException(), isNull);
-    });
+        expect(
+          find.text('Start date and end date are required for custom budgets.'),
+          findsOneWidget,
+        );
+        expect(tester.takeException(), isNull);
+      },
+    );
 
     testWidgets(
-        'RecurringTransactionsScreen disables Run Due on paused rule & confirms Deactivate-vs-Delete',
-        (tester) async {
-      final bRepo = _FakeBudgetsRepo();
-      final rRepo = _FakeRecurringRepo();
-      _setViewport(tester, const Size(390, 844));
+      'RecurringTransactionsScreen disables Run Due on paused rule & confirms Deactivate-vs-Delete',
+      (tester) async {
+        final bRepo = _FakeBudgetsRepo();
+        final rRepo = _FakeRecurringRepo();
+        _setViewport(tester, const Size(390, 844));
 
-      await tester.pumpWidget(
-        _wrap(
-          prefs: prefs,
-          budgetsRepo: bRepo,
-          recurringRepo: rRepo,
-          child: const RecurringTransactionsScreen(),
-        ),
-      );
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(
+          _wrap(
+            prefs: prefs,
+            budgetsRepo: bRepo,
+            recurringRepo: rRepo,
+            child: const RecurringTransactionsScreen(),
+          ),
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.text('AWS Hosting'), findsOneWidget);
-      expect(find.text('Paused Retainer'), findsOneWidget);
+        expect(find.text('AWS Hosting'), findsOneWidget);
+        expect(find.text('Paused Retainer'), findsOneWidget);
 
-      await tester.tap(find.byTooltip('Delete').first);
-      await tester.pumpAndSettle();
-      expect(find.text('Delete or deactivate schedule?'), findsOneWidget);
-      expect(find.textContaining('deactivated (paused)'), findsOneWidget);
-      await tester.tap(find.text('Delete').last);
-      await tester.pumpAndSettle();
-      expect(rRepo.deleteCalls, 1);
+        await tester.tap(find.byTooltip('Delete').first);
+        await tester.pumpAndSettle();
+        expect(find.text('Delete or deactivate schedule?'), findsOneWidget);
+        expect(find.textContaining('deactivated (paused)'), findsOneWidget);
+        await tester.tap(find.text('Delete').last);
+        await tester.pumpAndSettle();
+        expect(rRepo.deleteCalls, 1);
 
-      expect(tester.takeException(), isNull);
-    });
+        expect(tester.takeException(), isNull);
+      },
+    );
 
-    testWidgets('CreateEditRecurringSheet clears categoryId when type flips',
-        (tester) async {
+    testWidgets('CreateEditRecurringSheet clears categoryId when type flips', (
+      tester,
+    ) async {
       final bRepo = _FakeBudgetsRepo();
       final rRepo = _FakeRecurringRepo();
       _setViewport(tester, const Size(390, 844));

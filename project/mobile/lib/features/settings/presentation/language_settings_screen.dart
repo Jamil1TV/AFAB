@@ -8,7 +8,7 @@ import 'package:afab_mobile/shared/widgets/afab_card.dart';
 import 'package:afab_mobile/shared/widgets/afab_status_badge.dart';
 import 'package:afab_mobile/shared/widgets/afab_toast.dart';
 import 'package:decimal/decimal.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -106,7 +106,9 @@ class LanguageSettingsBody extends ConsumerWidget {
                           ),
                         ),
                         AfabStatusBadge(
-                          label: activeLocale.languageCode == 'ar' ? 'RTL' : 'LTR',
+                          label: activeLocale.languageCode == 'ar'
+                              ? 'RTL'
+                              : 'LTR',
                           variant: AfabBadgeVariant.primary,
                         ),
                       ],
@@ -141,9 +143,7 @@ class LanguageSettingsBody extends ConsumerWidget {
                                 currency: curr,
                                 numberFormat: numFmt,
                               ),
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleMedium
+                              style: Theme.of(context).textTheme.titleMedium
                                   ?.copyWith(
                                     color: colors.primary,
                                     fontFeatures: const [
@@ -166,11 +166,7 @@ class LanguageSettingsBody extends ConsumerWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(
-                      LucideIcons.sparkles,
-                      size: 18,
-                      color: colors.primary,
-                    ),
+                    Icon(LucideIcons.sparkles, size: 18, color: colors.primary),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
@@ -211,7 +207,9 @@ class _LanguageOptionCard extends StatelessWidget {
       selected: selected,
       button: true,
       child: Material(
-        color: selected ? colors.primary.withValues(alpha: 0.08) : colors.surface,
+        color: selected
+            ? colors.primary.withValues(alpha: 0.08)
+            : colors.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
           side: BorderSide(
@@ -241,9 +239,7 @@ class _LanguageOptionCard extends StatelessWidget {
                     child: emblem != null
                         ? Text(
                             emblem!,
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleSmall
+                            style: Theme.of(context).textTheme.titleSmall
                                 ?.copyWith(
                                   color: selected
                                       ? colors.primary

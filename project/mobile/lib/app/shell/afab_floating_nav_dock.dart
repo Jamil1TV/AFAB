@@ -1,5 +1,5 @@
 import 'package:afab_mobile/core/theme/afab_colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Descriptor for a single item inside [AfabFloatingNavDock].
 class AfabNavDockItem {
@@ -140,10 +140,7 @@ class _DockItemButton extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [
-              colors.primary,
-              const Color(0xFF0EA5E9),
-            ],
+            colors: [colors.primary, const Color(0xFF0EA5E9)],
           ),
           borderRadius: BorderRadius.circular(22),
           boxShadow: [
@@ -206,13 +203,13 @@ class _DockItemButton extends StatelessWidget {
                       maxLines: 1,
                       softWrap: false,
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            fontSize: 10.5,
-                            fontWeight: (selected || isAccent)
-                                ? FontWeight.w700
-                                : FontWeight.w500,
-                            color: labelColor,
-                            height: 1.1,
-                          ),
+                        fontSize: 10.5,
+                        fontWeight: (selected || isAccent)
+                            ? FontWeight.w700
+                            : FontWeight.w500,
+                        color: labelColor,
+                        height: 1.1,
+                      ),
                     ),
                   ),
                 ),

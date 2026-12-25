@@ -35,8 +35,7 @@ class TransactionRepository {
         'taxDeductible': ?taxDeductible,
         if (startDate != null && startDate.isNotEmpty) 'startDate': startDate,
         if (endDate != null && endDate.isNotEmpty) 'endDate': endDate,
-        if (search != null && search.trim().isNotEmpty)
-          'search': search.trim(),
+        if (search != null && search.trim().isNotEmpty) 'search': search.trim(),
       };
       final res = await dio.get<Map<String, dynamic>>(
         '/transactions',

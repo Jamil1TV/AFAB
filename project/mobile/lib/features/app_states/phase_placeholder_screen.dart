@@ -1,7 +1,7 @@
 import 'package:afab_mobile/core/l10n/l10n_extension.dart';
 import 'package:afab_mobile/shared/widgets/afab_card.dart';
 import 'package:afab_mobile/shared/widgets/afab_empty_state.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// Clean localized module entry placeholder for Phases 3–6 routes wired into
@@ -22,10 +22,7 @@ class PhasePlaceholderScreen extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
-        Text(
-          title,
-          style: Theme.of(context).textTheme.headlineMedium,
-        ),
+        Text(title, style: Theme.of(context).textTheme.headlineMedium),
         const SizedBox(height: 16),
         AfabCard(
           child: AfabEmptyState(

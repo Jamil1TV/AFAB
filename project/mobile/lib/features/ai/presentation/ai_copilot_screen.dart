@@ -21,7 +21,7 @@ import 'package:afab_mobile/shared/widgets/afab_button.dart';
 import 'package:afab_mobile/shared/widgets/afab_loader.dart';
 import 'package:afab_mobile/shared/widgets/afab_status_badge.dart';
 import 'package:afab_mobile/shared/widgets/afab_toast.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -105,9 +105,14 @@ class _AiCopilotScreenState extends ConsumerState<AiCopilotScreen>
   void didChangeMetrics() {
     super.didChangeMetrics();
     final bottomInset =
-        WidgetsBinding.instance.platformDispatcher.views.firstOrNull?.viewInsets
-                .bottom ??
-            0.0;
+        WidgetsBinding
+            .instance
+            .platformDispatcher
+            .views
+            .firstOrNull
+            ?.viewInsets
+            .bottom ??
+        0.0;
     if (bottomInset > _lastKeyboardInset && _scrollCtrl.hasClients) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _scrollToBottom(immediate: true);
@@ -142,8 +147,10 @@ class _AiCopilotScreenState extends ConsumerState<AiCopilotScreen>
   }
 
   void _consumeRouteExtras() {
-    final convId = widget.initialConversationId ??
-        widget.initialPromptRequest?.screenContext['conversationId']?.toString();
+    final convId =
+        widget.initialConversationId ??
+        widget.initialPromptRequest?.screenContext['conversationId']
+            ?.toString();
     if (convId != null &&
         convId.isNotEmpty &&
         convId != _lastLoadedConvId &&
@@ -170,16 +177,21 @@ class _AiCopilotScreenState extends ConsumerState<AiCopilotScreen>
         return;
       }
       final uiLocale = Localizations.localeOf(context).languageCode;
-      ref.read(aiStudioControllerProvider.notifier).sendMessage(
+      ref
+          .read(aiStudioControllerProvider.notifier)
+          .sendMessage(
             rawPrompt: prompt,
             uiLocale: uiLocale,
             screenContextOverride: ctxMap,
           );
     } else {
-      ref.read(aiStudioControllerProvider.notifier).setPendingScreenContext(ctxMap);
+      ref
+          .read(aiStudioControllerProvider.notifier)
+          .setPendingScreenContext(ctxMap);
       _inputCtrl.text = prompt;
-      _inputCtrl.selection =
-          TextSelection.collapsed(offset: _inputCtrl.text.length);
+      _inputCtrl.selection = TextSelection.collapsed(
+        offset: _inputCtrl.text.length,
+      );
       _focusNode.requestFocus();
     }
   }
@@ -462,7 +474,11 @@ class _AiCopilotScreenState extends ConsumerState<AiCopilotScreen>
           ),
           ListTile(
             contentPadding: EdgeInsets.zero,
-            leading: Icon(LucideIcons.languages, size: 19, color: colors.primary),
+            leading: Icon(
+              LucideIcons.languages,
+              size: 19,
+              color: colors.primary,
+            ),
             title: Text(l10n.aiLanguageSwitchTitle),
             trailing: langLabel.isNotEmpty
                 ? AfabStatusBadge(
@@ -551,22 +567,23 @@ class _AiCopilotScreenState extends ConsumerState<AiCopilotScreen>
     final chatState = ref.watch(aiStudioControllerProvider);
     final statusAsync = ref.watch(aiStatusProvider);
     final memoriesCount = statusAsync.value?.approvedMemories ?? 0;
-    final pendingMemoriesCount = ref
+    final pendingMemoriesCount =
+        ref
             .watch(aiMemoryProvider('PROPOSED'))
             .whenOrNull(data: (items) => items.length) ??
         statusAsync.value?.pendingMemories ??
         0;
     final indexedCount = statusAsync.value?.indexedChunks ?? 0;
-    final langLabel =
-        localizedAiLanguageLabel(l10n, chatState.activeLanguage);
+    final langLabel = localizedAiLanguageLabel(l10n, chatState.activeLanguage);
 
     ref.listen<String?>(
       aiStudioControllerProvider.select((s) => s.restoredDraftInput),
       (_, restored) {
         if (restored != null && restored.isNotEmpty) {
           _inputCtrl.text = restored;
-          _inputCtrl.selection =
-              TextSelection.collapsed(offset: _inputCtrl.text.length);
+          _inputCtrl.selection = TextSelection.collapsed(
+            offset: _inputCtrl.text.length,
+          );
           ref.read(aiStudioControllerProvider.notifier).clearRestoredInput();
         }
       },
@@ -593,7 +610,8 @@ class _AiCopilotScreenState extends ConsumerState<AiCopilotScreen>
         final width = constraints.maxWidth;
         final isExpandedSidebar = AfabBreakpoints.isExpandedTablet(width);
         final canDockMemory = width >= 1024;
-        final mainWidth = width -
+        final mainWidth =
+            width -
             ((isExpandedSidebar && _sidebarOpen) ? 280.0 : 0.0) -
             ((canDockMemory && _memoryPaneOpen) ? 390.0 : 0.0);
         final wideHeader = mainWidth >= 860;
@@ -625,8 +643,8 @@ class _AiCopilotScreenState extends ConsumerState<AiCopilotScreen>
 
         final followUpsCount =
             (!chatState.sending && chatState.suggestedFollowUps.isNotEmpty)
-                ? 1
-                : 0;
+            ? 1
+            : 0;
         final thinkingCount = chatState.sending ? 1 : 0;
         final listItemCount =
             chatState.messages.length + thinkingCount + followUpsCount;
@@ -642,9 +660,7 @@ class _AiCopilotScreenState extends ConsumerState<AiCopilotScreen>
             decoration: BoxDecoration(
               color: colors.surface.withValues(alpha: 0.72),
               border: Border(
-                bottom: BorderSide(
-                  color: colors.border.withValues(alpha: 0.7),
-                ),
+                bottom: BorderSide(color: colors.border.withValues(alpha: 0.7)),
               ),
             ),
             child: Row(
@@ -659,8 +675,8 @@ class _AiCopilotScreenState extends ConsumerState<AiCopilotScreen>
                   icon: Icon(
                     isExpandedSidebar
                         ? (_sidebarOpen
-                            ? LucideIcons.panelLeftClose
-                            : LucideIcons.panelLeftOpen)
+                              ? LucideIcons.panelLeftClose
+                              : LucideIcons.panelLeftOpen)
                         : LucideIcons.menu,
                     size: 19,
                   ),
@@ -681,11 +697,11 @@ class _AiCopilotScreenState extends ConsumerState<AiCopilotScreen>
                           chatState.activeConversationTitle ?? l10n.aiTitle,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style:
-                              Theme.of(context).textTheme.titleSmall?.copyWith(
-                                    fontSize: 15.5,
-                                    fontWeight: FontWeight.w700,
-                                  ),
+                          style: Theme.of(context).textTheme.titleSmall
+                              ?.copyWith(
+                                fontSize: 15.5,
+                                fontWeight: FontWeight.w700,
+                              ),
                         ),
                       ),
                       const SizedBox(width: 6),
@@ -723,8 +739,7 @@ class _AiCopilotScreenState extends ConsumerState<AiCopilotScreen>
                         .startNewConversation(),
                   ),
                 TextButton.icon(
-                  onPressed:
-                      (isReadOnly || _syncingIndex) ? null : _syncIndex,
+                  onPressed: (isReadOnly || _syncingIndex) ? null : _syncIndex,
                   icon: _syncingIndex
                       ? SizedBox(
                           width: 13,
@@ -782,8 +797,8 @@ class _AiCopilotScreenState extends ConsumerState<AiCopilotScreen>
                     icon: Icon(
                       isExpandedSidebar
                           ? (_sidebarOpen
-                              ? LucideIcons.panelLeftClose
-                              : LucideIcons.panelLeftOpen)
+                                ? LucideIcons.panelLeftClose
+                                : LucideIcons.panelLeftOpen)
                           : LucideIcons.equal,
                       size: 19,
                       color: colors.textPrimary,
@@ -823,9 +838,7 @@ class _AiCopilotScreenState extends ConsumerState<AiCopilotScreen>
                                   l10n.appTitle,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .titleMedium
+                                  style: Theme.of(context).textTheme.titleMedium
                                       ?.copyWith(
                                         fontSize: 16,
                                         fontWeight: FontWeight.w700,
@@ -838,9 +851,7 @@ class _AiCopilotScreenState extends ConsumerState<AiCopilotScreen>
                                   modeLabel,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .titleMedium
+                                  style: Theme.of(context).textTheme.titleMedium
                                       ?.copyWith(
                                         fontSize: 15.5,
                                         fontWeight: FontWeight.w500,
@@ -865,9 +876,7 @@ class _AiCopilotScreenState extends ConsumerState<AiCopilotScreen>
                               chatState.activeConversationTitle ?? biz!.name,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .labelSmall
+                              style: Theme.of(context).textTheme.labelSmall
                                   ?.copyWith(
                                     fontSize: 11.5,
                                     color: colors.textMuted,
@@ -935,9 +944,7 @@ class _AiCopilotScreenState extends ConsumerState<AiCopilotScreen>
           fit: StackFit.expand,
           children: [
             DecoratedBox(decoration: BoxDecoration(color: colors.background)),
-            const Positioned.fill(
-              child: _CopilotAuroraLayer(),
-            ),
+            const Positioned.fill(child: _CopilotAuroraLayer()),
             SafeArea(
               top: AfabBreakpoints.isPhone(width) || !hasParentScaffold,
               bottom: false,
@@ -945,485 +952,516 @@ class _AiCopilotScreenState extends ConsumerState<AiCopilotScreen>
                 children: [
                   headerBar,
 
-            // Conditional Banners (isolated from root health polling)
-            const _CopilotOfflineBanner(),
+                  // Conditional Banners (isolated from root health polling)
+                  const _CopilotOfflineBanner(),
 
-            if (chatState.quotaExhaustedMsg != null)
-              Container(
-                width: double.infinity,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                color: colors.dangerBg,
-                child: Row(
-                  children: [
-                    Icon(LucideIcons.zap, size: 16, color: colors.danger),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        '${l10n.aiQuotaExhaustedTitle} · ${chatState.quotaExhaustedMsg}',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: colors.danger,
-                              fontWeight: FontWeight.w600,
+                  if (chatState.quotaExhaustedMsg != null)
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 10,
+                      ),
+                      color: colors.dangerBg,
+                      child: Row(
+                        children: [
+                          Icon(LucideIcons.zap, size: 16, color: colors.danger),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              '${l10n.aiQuotaExhaustedTitle} · ${chatState.quotaExhaustedMsg}',
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(
+                                    color: colors.danger,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                             ),
+                          ),
+                          const SizedBox(width: 8),
+                          AfabButton(
+                            label: l10n.aiUpgradeCta,
+                            compact: true,
+                            onPressed: () => context.push('/plans'),
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    AfabButton(
-                      label: l10n.aiUpgradeCta,
-                      compact: true,
-                      onPressed: () => context.push('/plans'),
-                    ),
-                  ],
-                ),
-              ),
 
-            if (chatState.chatError != null)
-              Container(
-                width: double.infinity,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                color: colors.dangerBg,
-                child: Row(
-                  children: [
-                    Icon(
-                      LucideIcons.circleAlert,
-                      size: 16,
-                      color: colors.danger,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        chatState.chatError!,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: colors.danger,
+                  if (chatState.chatError != null)
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 8,
+                      ),
+                      color: colors.dangerBg,
+                      child: Row(
+                        children: [
+                          Icon(
+                            LucideIcons.circleAlert,
+                            size: 16,
+                            color: colors.danger,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              chatState.chatError!,
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(color: colors.danger),
                             ),
+                          ),
+                          IconButton(
+                            tooltip: l10n.aiDismissError,
+                            constraints: const BoxConstraints.tightFor(
+                              width: 30,
+                              height: 30,
+                            ),
+                            padding: EdgeInsets.zero,
+                            icon: const Icon(LucideIcons.x, size: 15),
+                            onPressed: () => ref
+                                .read(aiStudioControllerProvider.notifier)
+                                .clearError(),
+                          ),
+                        ],
                       ),
                     ),
-                    IconButton(
-                      tooltip: l10n.aiDismissError,
-                      constraints:
-                          const BoxConstraints.tightFor(width: 30, height: 30),
-                      padding: EdgeInsets.zero,
-                      icon: const Icon(LucideIcons.x, size: 15),
-                      onPressed: () => ref
-                          .read(aiStudioControllerProvider.notifier)
-                          .clearError(),
-                    ),
-                  ],
-                ),
-              ),
 
-            // Conversation Canvas
-            Expanded(
-              child: Stack(
-                children: [
-                  if (chatState.loadingConversation)
-                    Center(
-                      child: AfabLoader(size: 54, label: l10n.aiLoading),
-                    )
-                  else if (chatState.messages.isEmpty && !chatState.sending)
-                    CopilotWelcome(
-                      disabled: isReadOnly,
-                      onSendPrompt: (prompt) => _handleSend(prompt),
-                      onPrefillPrompt: (prefix) {
-                        _inputCtrl.text = prefix;
-                        _inputCtrl.selection = TextSelection.collapsed(
-                          offset: _inputCtrl.text.length,
-                        );
-                        _focusNode.requestFocus();
-                      },
-                      onOpenAttachmentPicker: () =>
-                          CopilotComposer.showAttachmentSourceSheet(
-                        context,
-                        currentCount: chatState.stagedAttachments.length,
-                        onStage: ({
-                          required bytes,
-                          required filename,
-                          contentType,
-                        }) =>
-                            ref
-                                .read(aiStudioControllerProvider.notifier)
-                                .stageAttachment(
-                                  bytes: bytes,
-                                  filename: filename,
-                                  contentType: contentType,
-                                ),
-                      ),
-                    )
-                  else
-                    ListView.builder(
-                      controller: _scrollCtrl,
-                      keyboardDismissBehavior:
-                          ScrollViewKeyboardDismissBehavior.onDrag,
-                      padding: const EdgeInsets.fromLTRB(14, 12, 14, 16),
-                      itemCount: listItemCount,
-                      itemBuilder: (context, index) {
-                        late final Widget itemChild;
-                        if (index < chatState.messages.length) {
-                          final msg = chatState.messages[index];
-                          itemChild = CopilotMessageBubble(
-                            key: ValueKey(msg.id),
-                            message: msg,
-                            isReadOnly: isReadOnly,
-                            isLatestAssistant:
-                                index == chatState.messages.length - 1 &&
-                                    msg.isAssistant,
-                            canRegenerate: !chatState.sending && !isReadOnly,
-                            onRegenerate: () => ref
-                                .read(aiStudioControllerProvider.notifier)
-                                .regenerateLastResponse(
-                                  uiLocale: Localizations.localeOf(context)
-                                      .languageCode,
-                                ),
-                            onDraftUpdated: (msgId, updated) => ref
-                                .read(aiStudioControllerProvider.notifier)
-                                .updateDraftInMessage(msgId, updated),
-                            onFeedback: msg.isAssistant && !isReadOnly
-                                ? (rating, reason) async {
-                                    try {
-                                      await ref
+                  // Conversation Canvas
+                  Expanded(
+                    child: Stack(
+                      children: [
+                        if (chatState.loadingConversation)
+                          Center(
+                            child: AfabLoader(size: 54, label: l10n.aiLoading),
+                          )
+                        else if (chatState.messages.isEmpty &&
+                            !chatState.sending)
+                          CopilotWelcome(
+                            disabled: isReadOnly,
+                            onSendPrompt: (prompt) => _handleSend(prompt),
+                            onPrefillPrompt: (prefix) {
+                              _inputCtrl.text = prefix;
+                              _inputCtrl.selection = TextSelection.collapsed(
+                                offset: _inputCtrl.text.length,
+                              );
+                              _focusNode.requestFocus();
+                            },
+                            onOpenAttachmentPicker: () =>
+                                CopilotComposer.showAttachmentSourceSheet(
+                                  context,
+                                  currentCount:
+                                      chatState.stagedAttachments.length,
+                                  onStage:
+                                      ({
+                                        required bytes,
+                                        required filename,
+                                        contentType,
+                                      }) => ref
                                           .read(
                                             aiStudioControllerProvider.notifier,
                                           )
-                                          .submitMessageFeedback(
-                                            messageId: msg.id,
-                                            rating: rating,
-                                            reason: reason,
-                                          );
-                                      if (mounted) {
-                                        AfabToast.showSuccess(
-                                          this.context,
-                                          l10n.aiFeedbackThanks,
-                                        );
-                                      }
-                                    } on AppFailure catch (e) {
-                                      if (mounted) {
-                                        AfabToast.showError(
-                                          this.context,
-                                          e.message,
-                                        );
-                                      }
-                                    }
-                                  }
-                                : null,
-                          );
-                        } else if (chatState.sending &&
-                            index == chatState.messages.length) {
-                          itemChild = CopilotThinkingCard(
-                            streamPhase: chatState.streamPhase,
-                            streamingText: chatState.streamingText,
-                            thinkingText: chatState.thinkingText,
-                            activeTools: chatState.activeTools,
-                            completedTools: chatState.completedTools,
-                          );
-                        } else {
-                          itemChild = Padding(
-                            padding: const EdgeInsets.only(top: 6),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                Text(
-                                  l10n.aiFollowUpsLabel,
-                                  style: Theme.of(context).textTheme.labelSmall,
+                                          .stageAttachment(
+                                            bytes: bytes,
+                                            filename: filename,
+                                            contentType: contentType,
+                                          ),
                                 ),
-                                const SizedBox(height: 6),
-                                Wrap(
-                                  spacing: 8,
-                                  runSpacing: 6,
-                                  children: [
-                                    for (final f
-                                        in chatState.suggestedFollowUps)
-                                      ActionChip(
-                                        label: Text(f),
-                                        onPressed: isReadOnly
-                                            ? null
-                                            : () => _handleSend(f),
+                          )
+                        else
+                          ListView.builder(
+                            controller: _scrollCtrl,
+                            keyboardDismissBehavior:
+                                ScrollViewKeyboardDismissBehavior.onDrag,
+                            padding: const EdgeInsets.fromLTRB(14, 12, 14, 16),
+                            itemCount: listItemCount,
+                            itemBuilder: (context, index) {
+                              late final Widget itemChild;
+                              if (index < chatState.messages.length) {
+                                final msg = chatState.messages[index];
+                                itemChild = CopilotMessageBubble(
+                                  key: ValueKey(msg.id),
+                                  message: msg,
+                                  isReadOnly: isReadOnly,
+                                  isLatestAssistant:
+                                      index == chatState.messages.length - 1 &&
+                                      msg.isAssistant,
+                                  canRegenerate:
+                                      !chatState.sending && !isReadOnly,
+                                  onRegenerate: () => ref
+                                      .read(aiStudioControllerProvider.notifier)
+                                      .regenerateLastResponse(
+                                        uiLocale: Localizations.localeOf(
+                                          context,
+                                        ).languageCode,
                                       ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                          );
-                        }
+                                  onDraftUpdated: (msgId, updated) => ref
+                                      .read(aiStudioControllerProvider.notifier)
+                                      .updateDraftInMessage(msgId, updated),
+                                  onFeedback: msg.isAssistant && !isReadOnly
+                                      ? (rating, reason) async {
+                                          try {
+                                            await ref
+                                                .read(
+                                                  aiStudioControllerProvider
+                                                      .notifier,
+                                                )
+                                                .submitMessageFeedback(
+                                                  messageId: msg.id,
+                                                  rating: rating,
+                                                  reason: reason,
+                                                );
+                                            if (mounted) {
+                                              AfabToast.showSuccess(
+                                                this.context,
+                                                l10n.aiFeedbackThanks,
+                                              );
+                                            }
+                                          } on AppFailure catch (e) {
+                                            if (mounted) {
+                                              AfabToast.showError(
+                                                this.context,
+                                                e.message,
+                                              );
+                                            }
+                                          }
+                                        }
+                                      : null,
+                                );
+                              } else if (chatState.sending &&
+                                  index == chatState.messages.length) {
+                                itemChild = CopilotThinkingCard(
+                                  streamPhase: chatState.streamPhase,
+                                  streamingText: chatState.streamingText,
+                                  thinkingText: chatState.thinkingText,
+                                  activeTools: chatState.activeTools,
+                                  completedTools: chatState.completedTools,
+                                );
+                              } else {
+                                itemChild = Padding(
+                                  padding: const EdgeInsets.only(top: 6),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      Text(
+                                        l10n.aiFollowUpsLabel,
+                                        style: Theme.of(
+                                          context,
+                                        ).textTheme.labelSmall,
+                                      ),
+                                      const SizedBox(height: 6),
+                                      Wrap(
+                                        spacing: 8,
+                                        runSpacing: 6,
+                                        children: [
+                                          for (final f
+                                              in chatState.suggestedFollowUps)
+                                            ActionChip(
+                                              label: Text(f),
+                                              onPressed: isReadOnly
+                                                  ? null
+                                                  : () => _handleSend(f),
+                                            ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              }
 
-                        return RepaintBoundary(
-                          child: Center(
-                            child: ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 768),
-                              child: SizedBox(
-                                width: double.infinity,
-                                child: itemChild,
+                              return RepaintBoundary(
+                                child: Center(
+                                  child: ConstrainedBox(
+                                    constraints: const BoxConstraints(
+                                      maxWidth: 768,
+                                    ),
+                                    child: SizedBox(
+                                      width: double.infinity,
+                                      child: itemChild,
+                                    ),
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        if (_showJumpToBottom &&
+                            chatState.messages.isNotEmpty &&
+                            !chatState.loadingConversation)
+                          PositionedDirectional(
+                            end: 16,
+                            bottom: 12,
+                            child: FloatingActionButton.small(
+                              heroTag: 'ai_jump_latest',
+                              tooltip: l10n.aiScrollToBottom,
+                              onPressed: () => _scrollToBottom(),
+                              child: const Icon(
+                                LucideIcons.arrowDown,
+                                size: 18,
                               ),
                             ),
                           ),
-                        );
-                      },
+                      ],
                     ),
-                  if (_showJumpToBottom &&
-                      chatState.messages.isNotEmpty &&
-                      !chatState.loadingConversation)
-                    PositionedDirectional(
-                      end: 16,
-                      bottom: 12,
-                      child: FloatingActionButton.small(
-                        heroTag: 'ai_jump_latest',
-                        tooltip: l10n.aiScrollToBottom,
-                        onPressed: () => _scrollToBottom(),
-                        child: const Icon(LucideIcons.arrowDown, size: 18),
-                      ),
-                    ),
-                ],
-              ),
-            ),
+                  ),
 
-            if (chatState.sending)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 4),
-                child: _FloatingGlassPill(
-                  colors: colors,
-                  child: InkWell(
-                    onTap: () => ref
-                        .read(aiStudioControllerProvider.notifier)
-                        .stopStreaming(),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 8,
+                  if (chatState.sending)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 4),
+                      child: _FloatingGlassPill(
+                        colors: colors,
+                        child: InkWell(
+                          onTap: () => ref
+                              .read(aiStudioControllerProvider.notifier)
+                              .stopStreaming(),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 8,
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  LucideIcons.square,
+                                  size: 12,
+                                  color: colors.textMuted,
+                                ),
+                                const SizedBox(width: 7),
+                                Text(
+                                  l10n.aiStop,
+                                  style: Theme.of(context).textTheme.labelMedium
+                                      ?.copyWith(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
                       ),
-                      child: Row(
+                    ),
+
+                  // Single-Row Floating Pill Composer + `/` Slash Command Palette
+                  Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 768),
+                      child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(
-                            LucideIcons.square,
-                            size: 12,
-                            color: colors.textMuted,
-                          ),
-                          const SizedBox(width: 7),
-                          Text(
-                            l10n.aiStop,
-                            style: Theme.of(context)
-                                .textTheme
-                                .labelMedium
-                                ?.copyWith(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
+                          ValueListenableBuilder<TextEditingValue>(
+                            valueListenable: _inputCtrl,
+                            builder: (context, value, _) {
+                              final trimmed = value.text.trimLeft();
+                              if (!trimmed.startsWith('/') ||
+                                  chatState.sending ||
+                                  isReadOnly) {
+                                return const SizedBox.shrink();
+                              }
+                              final query = trimmed.toLowerCase();
+                              final cmds =
+                                  [
+                                        (
+                                          cmd: '/brief',
+                                          title: l10n.aiSlashCmdBriefTitle,
+                                          desc: l10n.aiSlashCmdBriefDesc,
+                                          icon: LucideIcons.sparkles,
+                                          prompt:
+                                              'Give me my Morning CFO Brief: revenue, expenses, cashflow, overdue invoices, and alerts.',
+                                          autoSend: true,
+                                        ),
+                                        (
+                                          cmd: '/log',
+                                          title: l10n.aiSlashCmdLogTitle,
+                                          desc: l10n.aiSlashCmdLogDesc,
+                                          icon: LucideIcons.plusCircle,
+                                          prompt: 'Paid ',
+                                          autoSend: false,
+                                        ),
+                                        (
+                                          cmd: '/invoice',
+                                          title: l10n.aiSlashCmdInvoiceTitle,
+                                          desc: l10n.aiSlashCmdInvoiceDesc,
+                                          icon: LucideIcons.fileText,
+                                          prompt: 'Create an invoice for ',
+                                          autoSend: false,
+                                        ),
+                                        (
+                                          cmd: '/forecast',
+                                          title: l10n.aiSlashCmdForecastTitle,
+                                          desc: l10n.aiSlashCmdForecastDesc,
+                                          icon: LucideIcons.trendingUp,
+                                          prompt:
+                                              'Run a 90-day deterministic cashflow forecast and highlight my lowest cash point.',
+                                          autoSend: true,
+                                        ),
+                                        (
+                                          cmd: '/overdue',
+                                          title: l10n.aiSlashCmdOverdueTitle,
+                                          desc: l10n.aiSlashCmdOverdueDesc,
+                                          icon: LucideIcons.bellRing,
+                                          prompt:
+                                              'List all overdue customer invoices and prepare payment reminders.',
+                                          autoSend: true,
+                                        ),
+                                        (
+                                          cmd: '/scan',
+                                          title: l10n.aiSlashCmdScanTitle,
+                                          desc: l10n.aiSlashCmdScanDesc,
+                                          icon: LucideIcons.camera,
+                                          prompt: '',
+                                          autoSend: false,
+                                        ),
+                                        (
+                                          cmd: '/memory',
+                                          title: l10n.aiSlashCmdMemoryTitle,
+                                          desc: l10n.aiSlashCmdMemoryDesc,
+                                          icon: LucideIcons.brain,
+                                          prompt: '',
+                                          autoSend: false,
+                                        ),
+                                      ]
+                                      .where(
+                                        (c) =>
+                                            c.cmd.startsWith(query) ||
+                                            c.title.toLowerCase().contains(
+                                              query.replaceFirst('/', ''),
+                                            ),
+                                      )
+                                      .toList();
+                              if (cmds.isEmpty) return const SizedBox.shrink();
+                              return Container(
+                                margin: const EdgeInsets.fromLTRB(14, 0, 14, 4),
+                                constraints: const BoxConstraints(
+                                  maxHeight: 220,
                                 ),
+                                decoration: BoxDecoration(
+                                  color: colors.surface,
+                                  borderRadius: BorderRadius.circular(18),
+                                  border: Border.all(color: colors.border),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withValues(
+                                        alpha: 0.14,
+                                      ),
+                                      blurRadius: 16,
+                                      offset: const Offset(0, 4),
+                                    ),
+                                  ],
+                                ),
+                                child: ListView.separated(
+                                  shrinkWrap: true,
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 6,
+                                  ),
+                                  itemCount: cmds.length,
+                                  separatorBuilder: (_, _) =>
+                                      Divider(height: 1, color: colors.border),
+                                  itemBuilder: (_, i) {
+                                    final item = cmds[i];
+                                    return ListTile(
+                                      dense: true,
+                                      leading: Icon(
+                                        item.icon,
+                                        size: 17,
+                                        color: colors.primary,
+                                      ),
+                                      title: Text(
+                                        '${item.cmd} · ${item.title}',
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .labelMedium
+                                            ?.copyWith(
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                      ),
+                                      subtitle: Text(
+                                        item.desc,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                      onTap: () {
+                                        if (item.cmd == '/scan') {
+                                          _inputCtrl.clear();
+                                          CopilotComposer.showAttachmentSourceSheet(
+                                            context,
+                                            currentCount: chatState
+                                                .stagedAttachments
+                                                .length,
+                                            onStage:
+                                                ({
+                                                  required bytes,
+                                                  required filename,
+                                                  contentType,
+                                                }) => ref
+                                                    .read(
+                                                      aiStudioControllerProvider
+                                                          .notifier,
+                                                    )
+                                                    .stageAttachment(
+                                                      bytes: bytes,
+                                                      filename: filename,
+                                                      contentType: contentType,
+                                                    ),
+                                          );
+                                        } else if (item.cmd == '/memory') {
+                                          _inputCtrl.clear();
+                                          _openMemory(
+                                            canDockPane: canDockMemory,
+                                          );
+                                        } else if (item.autoSend) {
+                                          _inputCtrl.clear();
+                                          _handleSend(item.prompt);
+                                        } else {
+                                          _inputCtrl.text = item.prompt;
+                                          _inputCtrl.selection =
+                                              TextSelection.collapsed(
+                                                offset: _inputCtrl.text.length,
+                                              );
+                                          _focusNode.requestFocus();
+                                        }
+                                      },
+                                    );
+                                  },
+                                ),
+                              );
+                            },
+                          ),
+                          CopilotComposer(
+                            controller: _inputCtrl,
+                            focusNode: _focusNode,
+                            stagedAttachments: chatState.stagedAttachments,
+                            reasoningMode: chatState.reasoningMode,
+                            sending: chatState.sending,
+                            uploadingAttachment: chatState.uploadingAttachment,
+                            isReadOnly: isReadOnly,
+                            onReasoningModeChanged: (m) => ref
+                                .read(aiStudioControllerProvider.notifier)
+                                .setReasoningMode(m),
+                            onSend: _handleSend,
+                            onStop: () => ref
+                                .read(aiStudioControllerProvider.notifier)
+                                .stopStreaming(),
+                            onStageAttachment:
+                                ({
+                                  required bytes,
+                                  required filename,
+                                  contentType,
+                                }) => ref
+                                    .read(aiStudioControllerProvider.notifier)
+                                    .stageAttachment(
+                                      bytes: bytes,
+                                      filename: filename,
+                                      contentType: contentType,
+                                    ),
+                            onRemoveAttachment: (id) => ref
+                                .read(aiStudioControllerProvider.notifier)
+                                .removeStagedAttachment(id),
                           ),
                         ],
                       ),
                     ),
                   ),
-                ),
-              ),
-
-            // Single-Row Floating Pill Composer + `/` Slash Command Palette
-            Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 768),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    ValueListenableBuilder<TextEditingValue>(
-                      valueListenable: _inputCtrl,
-                      builder: (context, value, _) {
-                        final trimmed = value.text.trimLeft();
-                        if (!trimmed.startsWith('/') ||
-                            chatState.sending ||
-                            isReadOnly) {
-                          return const SizedBox.shrink();
-                        }
-                        final query = trimmed.toLowerCase();
-                        final cmds = [
-                          (
-                            cmd: '/brief',
-                            title: l10n.aiSlashCmdBriefTitle,
-                            desc: l10n.aiSlashCmdBriefDesc,
-                            icon: LucideIcons.sparkles,
-                            prompt:
-                                'Give me my Morning CFO Brief: revenue, expenses, cashflow, overdue invoices, and alerts.',
-                            autoSend: true,
-                          ),
-                          (
-                            cmd: '/log',
-                            title: l10n.aiSlashCmdLogTitle,
-                            desc: l10n.aiSlashCmdLogDesc,
-                            icon: LucideIcons.plusCircle,
-                            prompt: 'Paid ',
-                            autoSend: false,
-                          ),
-                          (
-                            cmd: '/invoice',
-                            title: l10n.aiSlashCmdInvoiceTitle,
-                            desc: l10n.aiSlashCmdInvoiceDesc,
-                            icon: LucideIcons.fileText,
-                            prompt: 'Create an invoice for ',
-                            autoSend: false,
-                          ),
-                          (
-                            cmd: '/forecast',
-                            title: l10n.aiSlashCmdForecastTitle,
-                            desc: l10n.aiSlashCmdForecastDesc,
-                            icon: LucideIcons.trendingUp,
-                            prompt:
-                                'Run a 90-day deterministic cashflow forecast and highlight my lowest cash point.',
-                            autoSend: true,
-                          ),
-                          (
-                            cmd: '/overdue',
-                            title: l10n.aiSlashCmdOverdueTitle,
-                            desc: l10n.aiSlashCmdOverdueDesc,
-                            icon: LucideIcons.bellRing,
-                            prompt:
-                                'List all overdue customer invoices and prepare payment reminders.',
-                            autoSend: true,
-                          ),
-                          (
-                            cmd: '/scan',
-                            title: l10n.aiSlashCmdScanTitle,
-                            desc: l10n.aiSlashCmdScanDesc,
-                            icon: LucideIcons.camera,
-                            prompt: '',
-                            autoSend: false,
-                          ),
-                          (
-                            cmd: '/memory',
-                            title: l10n.aiSlashCmdMemoryTitle,
-                            desc: l10n.aiSlashCmdMemoryDesc,
-                            icon: LucideIcons.brain,
-                            prompt: '',
-                            autoSend: false,
-                          ),
-                        ]
-                            .where(
-                              (c) =>
-                                  c.cmd.startsWith(query) ||
-                                  c.title.toLowerCase().contains(
-                                        query.replaceFirst('/', ''),
-                                      ),
-                            )
-                            .toList();
-                        if (cmds.isEmpty) return const SizedBox.shrink();
-                        return Container(
-                          margin: const EdgeInsets.fromLTRB(14, 0, 14, 4),
-                          constraints: const BoxConstraints(maxHeight: 220),
-                          decoration: BoxDecoration(
-                            color: colors.surface,
-                            borderRadius: BorderRadius.circular(18),
-                            border: Border.all(color: colors.border),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.14),
-                                blurRadius: 16,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
-                          ),
-                          child: ListView.separated(
-                            shrinkWrap: true,
-                            padding: const EdgeInsets.symmetric(vertical: 6),
-                            itemCount: cmds.length,
-                            separatorBuilder: (_, _) =>
-                                Divider(height: 1, color: colors.border),
-                            itemBuilder: (_, i) {
-                              final item = cmds[i];
-                              return ListTile(
-                                dense: true,
-                                leading: Icon(
-                                  item.icon,
-                                  size: 17,
-                                  color: colors.primary,
-                                ),
-                                title: Text(
-                                  '${item.cmd} · ${item.title}',
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .labelMedium
-                                      ?.copyWith(fontWeight: FontWeight.w700),
-                                ),
-                                subtitle: Text(
-                                  item.desc,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                onTap: () {
-                                  if (item.cmd == '/scan') {
-                                    _inputCtrl.clear();
-                                    CopilotComposer.showAttachmentSourceSheet(
-                                      context,
-                                      currentCount:
-                                          chatState.stagedAttachments.length,
-                                      onStage: ({
-                                        required bytes,
-                                        required filename,
-                                        contentType,
-                                      }) =>
-                                          ref
-                                              .read(
-                                                aiStudioControllerProvider
-                                                    .notifier,
-                                              )
-                                              .stageAttachment(
-                                                bytes: bytes,
-                                                filename: filename,
-                                                contentType: contentType,
-                                              ),
-                                    );
-                                  } else if (item.cmd == '/memory') {
-                                    _inputCtrl.clear();
-                                    _openMemory(canDockPane: canDockMemory);
-                                  } else if (item.autoSend) {
-                                    _inputCtrl.clear();
-                                    _handleSend(item.prompt);
-                                  } else {
-                                    _inputCtrl.text = item.prompt;
-                                    _inputCtrl.selection =
-                                        TextSelection.collapsed(
-                                      offset: _inputCtrl.text.length,
-                                    );
-                                    _focusNode.requestFocus();
-                                  }
-                                },
-                              );
-                            },
-                          ),
-                        );
-                      },
-                    ),
-                    CopilotComposer(
-                      controller: _inputCtrl,
-                      focusNode: _focusNode,
-                      stagedAttachments: chatState.stagedAttachments,
-                      reasoningMode: chatState.reasoningMode,
-                      sending: chatState.sending,
-                      uploadingAttachment: chatState.uploadingAttachment,
-                      isReadOnly: isReadOnly,
-                      onReasoningModeChanged: (m) => ref
-                          .read(aiStudioControllerProvider.notifier)
-                          .setReasoningMode(m),
-                      onSend: _handleSend,
-                      onStop: () => ref
-                          .read(aiStudioControllerProvider.notifier)
-                          .stopStreaming(),
-                      onStageAttachment: ({
-                        required bytes,
-                        required filename,
-                        contentType,
-                      }) =>
-                          ref
-                              .read(aiStudioControllerProvider.notifier)
-                              .stageAttachment(
-                                bytes: bytes,
-                                filename: filename,
-                                contentType: contentType,
-                              ),
-                      onRemoveAttachment: (id) => ref
-                          .read(aiStudioControllerProvider.notifier)
-                          .removeStagedAttachment(id),
-                    ),
-                  ],
-                ),
-              ),
-            ),
                 ],
               ),
             ),
@@ -1464,8 +1502,7 @@ class _AiCopilotScreenState extends ConsumerState<AiCopilotScreen>
                   ),
                   child: BusinessMemoryBody(
                     isSidePane: true,
-                    onClosePane: () =>
-                        setState(() => _memoryPaneOpen = false),
+                    onClosePane: () => setState(() => _memoryPaneOpen = false),
                   ),
                 ),
             ],
@@ -1494,10 +1531,7 @@ class _CopilotAuroraLayer extends ConsumerWidget {
 }
 
 class _FloatingGlassPill extends StatelessWidget {
-  const _FloatingGlassPill({
-    required this.colors,
-    required this.child,
-  });
+  const _FloatingGlassPill({required this.colors, required this.child});
 
   final AfabColors colors;
   final Widget child;
@@ -1552,10 +1586,7 @@ class _CopilotLiveStatusDot extends ConsumerWidget {
         child: Container(
           width: 9,
           height: 9,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: dotColor,
-          ),
+          decoration: BoxDecoration(shape: BoxShape.circle, color: dotColor),
         ),
       ),
     );
@@ -1583,28 +1614,21 @@ class _CopilotOfflineBanner extends ConsumerWidget {
         runSpacing: 6,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          Icon(
-            LucideIcons.triangleAlert,
-            size: 16,
-            color: colors.warning,
-          ),
+          Icon(LucideIcons.triangleAlert, size: 16, color: colors.warning),
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 460),
             child: Text(
               '${l10n.aiOfflineTitle}: ${l10n.aiOfflineDescription}',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: colors.warning,
-                    fontWeight: FontWeight.w600,
-                  ),
+                color: colors.warning,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
           Directionality(
             textDirection: TextDirection.ltr,
             child: Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 8,
-                vertical: 4,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
                 color: colors.surface,
                 borderRadius: BorderRadius.circular(8),
@@ -1612,10 +1636,7 @@ class _CopilotOfflineBanner extends ConsumerWidget {
               ),
               child: Text(
                 'ollama pull ${h.chatModel} && ollama pull ${h.embedModel}',
-                style: const TextStyle(
-                  fontFamily: 'monospace',
-                  fontSize: 11,
-                ),
+                style: const TextStyle(fontFamily: 'monospace', fontSize: 11),
               ),
             ),
           ),

@@ -23,7 +23,7 @@ import 'package:afab_mobile/shared/widgets/afab_status_badge.dart';
 import 'package:afab_mobile/shared/widgets/afab_toast.dart';
 import 'package:afab_mobile/shared/widgets/money_text.dart';
 import 'package:decimal/decimal.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -106,7 +106,8 @@ class _DataExportSettingsBodyState
   @override
   void initState() {
     super.initState();
-    _currency = (ref.read(activeBusinessProvider)?.currency ?? 'USD').toUpperCase();
+    _currency = (ref.read(activeBusinessProvider)?.currency ?? 'USD')
+        .toUpperCase();
     _fetchAll();
   }
 
@@ -148,7 +149,8 @@ class _DataExportSettingsBodyState
       }
 
       if (!mounted) return;
-      final truncated = txTotal > txs.length ||
+      final truncated =
+          txTotal > txs.length ||
           custTotal > custs.length ||
           invTotal > invs.length;
       setState(() {
@@ -184,18 +186,18 @@ class _DataExportSettingsBodyState
       'all' => (null, null),
       'this_month' => (DateTime(now.year, now.month, 1), today),
       'last_month' => (
-          DateTime(now.year, now.month - 1, 1),
-          DateTime(now.year, now.month, 0),
-        ),
+        DateTime(now.year, now.month - 1, 1),
+        DateTime(now.year, now.month, 0),
+      ),
       'this_quarter' => () {
-          final qStartMonth = ((now.month - 1) ~/ 3) * 3 + 1;
-          return (DateTime(now.year, qStartMonth, 1), today);
-        }(),
+        final qStartMonth = ((now.month - 1) ~/ 3) * 3 + 1;
+        return (DateTime(now.year, qStartMonth, 1), today);
+      }(),
       'this_year' => (DateTime(now.year, 1, 1), today),
       'last_year' => (
-          DateTime(now.year - 1, 1, 1),
-          DateTime(now.year - 1, 12, 31),
-        ),
+        DateTime(now.year - 1, 1, 1),
+        DateTime(now.year - 1, 12, 31),
+      ),
       'last_30_days' => (today.subtract(const Duration(days: 30)), today),
       'last_90_days' => (today.subtract(const Duration(days: 90)), today),
       'custom' => (_customStart, _customEnd),
@@ -208,7 +210,8 @@ class _DataExportSettingsBodyState
     final dt = DateTime.tryParse(isoDate);
     if (dt == null) return true;
     final d = DateTime(dt.year, dt.month, dt.day);
-    if (start != null && d.isBefore(DateTime(start.year, start.month, start.day))) {
+    if (start != null &&
+        d.isBefore(DateTime(start.year, start.month, start.day))) {
       return false;
     }
     if (end != null && d.isAfter(DateTime(end.year, end.month, end.day))) {
@@ -249,14 +252,18 @@ class _DataExportSettingsBodyState
       final bizId = biz?.id ?? 'default';
       final locale = Localizations.localeOf(context).languageCode;
       final dir = await getTemporaryDirectory();
-      final slug = '${kind.name}-${DateFormat('yyyyMMdd', 'en_US').format(DateTime.now())}';
+      final slug =
+          '${kind.name}-${DateFormat('yyyyMMdd', 'en_US').format(DateTime.now())}';
 
       if (isPdf) {
         final sigBytes = config.branding.includeSignature
-            ? await ref.read(signatureVaultProvider(bizId).notifier).readActiveBytes()
+            ? await ref
+                  .read(signatureVaultProvider(bizId).notifier)
+                  .readActiveBytes()
             : null;
-        final activeSig =
-            ref.read(signatureVaultProvider(bizId)).activeSignature;
+        final activeSig = ref
+            .read(signatureVaultProvider(bizId))
+            .activeSignature;
         final pdfBytes = await ExportGenerators.buildPdfBytes(
           kind: kind,
           locale: locale,
@@ -500,8 +507,7 @@ class _DataExportSettingsBodyState
                                   onPressed: () async {
                                     final picked = await showDatePicker(
                                       context: context,
-                                      initialDate:
-                                          _customEnd ?? DateTime.now(),
+                                      initialDate: _customEnd ?? DateTime.now(),
                                       firstDate: DateTime(2000),
                                       lastDate: DateTime(2100),
                                     );
@@ -572,9 +578,9 @@ class _DataExportSettingsBodyState
                                   child: MoneyText(
                                     amount: netFlow,
                                     currency: _currency,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .titleMedium,
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.titleMedium,
                                   ),
                                 ),
                               ),
@@ -614,9 +620,9 @@ class _DataExportSettingsBodyState
                                 onPressed: _generating
                                     ? null
                                     : () => _exportClient(
-                                          kind: ExportDatasetKind.master,
-                                          isPdf: false,
-                                        ),
+                                        kind: ExportDatasetKind.master,
+                                        isPdf: false,
+                                      ),
                               ),
                               AfabButton(
                                 label: l10n.dataExportAllPdf,
@@ -626,9 +632,9 @@ class _DataExportSettingsBodyState
                                 onPressed: _generating
                                     ? null
                                     : () => _exportClient(
-                                          kind: ExportDatasetKind.master,
-                                          isPdf: true,
-                                        ),
+                                        kind: ExportDatasetKind.master,
+                                        isPdf: true,
+                                      ),
                               ),
                               AfabButton(
                                 label: l10n.dataExportPrintPreview,
@@ -638,9 +644,9 @@ class _DataExportSettingsBodyState
                                 onPressed: _generating
                                     ? null
                                     : () => _exportClient(
-                                          kind: ExportDatasetKind.master,
-                                          isPdf: true,
-                                        ),
+                                        kind: ExportDatasetKind.master,
+                                        isPdf: true,
+                                      ),
                               ),
                             ],
                           ),

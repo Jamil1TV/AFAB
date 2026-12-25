@@ -12,7 +12,7 @@ import 'package:afab_mobile/shared/widgets/afab_button.dart';
 import 'package:afab_mobile/shared/widgets/afab_card.dart';
 import 'package:afab_mobile/shared/widgets/afab_status_badge.dart';
 import 'package:afab_mobile/shared/widgets/afab_toast.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -112,7 +112,8 @@ class _BusinessAllocationBodyState
   late List<String> _selectedIds;
   bool _submitting = false;
 
-  int get _requiredCount => math.min(widget.businesses.length, widget.maxAllowed);
+  int get _requiredCount =>
+      math.min(widget.businesses.length, widget.maxAllowed);
 
   bool get _isExactSelectionRequired =>
       widget.mode == BusinessAllocationMode.downgrade ||
@@ -178,9 +179,9 @@ class _BusinessAllocationBodyState
     try {
       switch (widget.mode) {
         case BusinessAllocationMode.manage:
-          await ref.read(businessRepositoryProvider).updateAllocations(
-                selectedBusinessIds: _selectedIds,
-              );
+          await ref
+              .read(businessRepositoryProvider)
+              .updateAllocations(selectedBusinessIds: _selectedIds);
           await ensureEditableActiveBusinessIfNeeded(ref, _selectedIds);
           await refreshAllBillingData(ref);
           if (mounted) {
@@ -188,7 +189,9 @@ class _BusinessAllocationBodyState
             Navigator.of(context).pop(true);
           }
         case BusinessAllocationMode.pendingEdit:
-          await ref.read(businessRepositoryProvider).savePendingAllocations(
+          await ref
+              .read(businessRepositoryProvider)
+              .savePendingAllocations(
                 targetPlanSlug: widget.targetPlanSlug ?? 'free',
                 selectedBusinessIds: _selectedIds,
               );
@@ -200,12 +203,13 @@ class _BusinessAllocationBodyState
         case BusinessAllocationMode.downgrade:
           final targetSlug = widget.targetPlanSlug ?? 'plus';
           final targetName = widget.targetPlanName ?? targetSlug.toUpperCase();
-          final updated =
-              await ref.read(plansRepositoryProvider).scheduleDowngrade(
-                    targetPlanSlug: targetSlug,
-                    billingInterval: widget.billingInterval,
-                    selectedBusinessIds: _selectedIds,
-                  );
+          final updated = await ref
+              .read(plansRepositoryProvider)
+              .scheduleDowngrade(
+                targetPlanSlug: targetSlug,
+                billingInterval: widget.billingInterval,
+                selectedBusinessIds: _selectedIds,
+              );
           final isImmediate = updated.planSlug.toLowerCase() == targetSlug;
           if (isImmediate) {
             await ensureEditableActiveBusinessIfNeeded(ref, _selectedIds);
@@ -232,14 +236,17 @@ class _BusinessAllocationBodyState
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final colors = context.afabColors;
-    final targetName = widget.targetPlanName ??
+    final targetName =
+        widget.targetPlanName ??
         (widget.targetPlanSlug?.toUpperCase() ?? 'Plus');
 
     final title = switch (widget.mode) {
-      BusinessAllocationMode.downgrade =>
-        l10n.allocationTitleDowngrade(targetName),
-      BusinessAllocationMode.pendingEdit =>
-        l10n.allocationTitlePending(targetName),
+      BusinessAllocationMode.downgrade => l10n.allocationTitleDowngrade(
+        targetName,
+      ),
+      BusinessAllocationMode.pendingEdit => l10n.allocationTitlePending(
+        targetName,
+      ),
       BusinessAllocationMode.manage => l10n.allocationTitleManage,
     };
 
@@ -316,7 +323,8 @@ class _BusinessAllocationBodyState
               itemBuilder: (ctx, idx) {
                 final biz = widget.businesses[idx];
                 final isSelected = _selectedIds.contains(biz.id);
-                final capReached = widget.maxAllowed > 1 &&
+                final capReached =
+                    widget.maxAllowed > 1 &&
                     !isSelected &&
                     _selectedIds.length >= widget.maxAllowed;
 
@@ -345,11 +353,11 @@ class _BusinessAllocationBodyState
                             Icon(
                               widget.maxAllowed == 1
                                   ? (isSelected
-                                      ? Icons.radio_button_checked
-                                      : Icons.radio_button_off)
+                                        ? Icons.radio_button_checked
+                                        : Icons.radio_button_off)
                                   : (isSelected
-                                      ? Icons.check_box
-                                      : Icons.check_box_outline_blank),
+                                        ? Icons.check_box
+                                        : Icons.check_box_outline_blank),
                               color: isSelected
                                   ? colors.primary
                                   : colors.textMuted,
@@ -367,9 +375,9 @@ class _BusinessAllocationBodyState
                                     children: [
                                       Text(
                                         biz.name,
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .titleSmall,
+                                        style: Theme.of(
+                                          context,
+                                        ).textTheme.titleSmall,
                                       ),
                                       if (biz.primary)
                                         AfabStatusBadge(
@@ -394,8 +402,9 @@ class _BusinessAllocationBodyState
                                           ? l10n.allocationCurrentUnlocked
                                           : l10n.allocationCurrentLocked,
                                     ].join(' · '),
-                                    style:
-                                        Theme.of(context).textTheme.bodySmall,
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.bodySmall,
                                   ),
                                 ],
                               ),
@@ -440,8 +449,8 @@ class _BusinessAllocationBodyState
                     child: Text(
                       '${l10n.allocationOutcomeActive} ${activeNames.isEmpty ? '—' : activeNames.join(', ')}',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: colors.textPrimary,
-                          ),
+                        color: colors.textPrimary,
+                      ),
                     ),
                   ),
                 ],
@@ -476,9 +485,9 @@ class _BusinessAllocationBodyState
                       child: Text(
                         l10n.allocationExactError(_requiredCount),
                         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                              color: colors.warning,
-                              fontWeight: FontWeight.w600,
-                            ),
+                          color: colors.warning,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ],
@@ -498,8 +507,9 @@ class _BusinessAllocationBodyState
             AfabButton(
               label: l10n.commonCancel,
               variant: AfabButtonVariant.secondary,
-              onPressed:
-                  _submitting ? null : () => Navigator.of(context).pop(false),
+              onPressed: _submitting
+                  ? null
+                  : () => Navigator.of(context).pop(false),
             ),
             AfabButton(
               label: submitLabel,

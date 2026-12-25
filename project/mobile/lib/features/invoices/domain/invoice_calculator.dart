@@ -67,17 +67,18 @@ abstract final class InvoiceCalculator {
     final rawTax = parseNormalized(input.taxRate) ?? Decimal.zero;
 
     final qty = rawQty > Decimal.zero ? rawQty.round(scale: 4) : Decimal.zero;
-    final unit =
-        rawUnit >= Decimal.zero ? rawUnit.round(scale: 4) : Decimal.zero;
+    final unit = rawUnit >= Decimal.zero
+        ? rawUnit.round(scale: 4)
+        : Decimal.zero;
     final taxRate = (rawTax >= Decimal.zero && rawTax <= maxTaxRate)
         ? rawTax.round(scale: 2)
         : Decimal.zero;
 
     final lineSub = (qty * unit).round(scale: 4);
     final lineTaxRatio = (lineSub * taxRate) / _hundred;
-    final lineTax = lineTaxRatio.toDecimal(scaleOnInfinitePrecision: 8).round(
-          scale: 4,
-        );
+    final lineTax = lineTaxRatio
+        .toDecimal(scaleOnInfinitePrecision: 8)
+        .round(scale: 4);
     final lineTotal = (lineSub + lineTax).round(scale: 4);
 
     return ComputedInvoiceLine(
@@ -106,12 +107,15 @@ abstract final class InvoiceCalculator {
     taxAmount = taxAmount.round(scale: 4);
 
     final parsedDiscount = parseNormalized(discountRaw) ?? Decimal.zero;
-    final discount =
-        parsedDiscount >= Decimal.zero ? parsedDiscount.round(scale: 4) : Decimal.zero;
+    final discount = parsedDiscount >= Decimal.zero
+        ? parsedDiscount.round(scale: 4)
+        : Decimal.zero;
 
     final gross = (subtotal + taxAmount).round(scale: 4);
     final discountExceeds = discount > gross;
-    final net = discountExceeds ? Decimal.zero : (gross - discount).round(scale: 4);
+    final net = discountExceeds
+        ? Decimal.zero
+        : (gross - discount).round(scale: 4);
 
     return InvoiceTotalsPreview(
       lines: computed,

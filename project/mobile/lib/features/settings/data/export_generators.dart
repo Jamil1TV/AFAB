@@ -79,7 +79,10 @@ abstract final class ExportGenerators {
       overview.appendRow([
         TextCellValue('Net Flow ($displayCurrency)'),
         TextCellValue(
-          MoneyFormatter.formatDecimal(periodNetFlow, currency: displayCurrency),
+          MoneyFormatter.formatDecimal(
+            periodNetFlow,
+            currency: displayCurrency,
+          ),
         ),
       ]);
     }
@@ -213,7 +216,10 @@ abstract final class ExportGenerators {
         theme: pw.ThemeData.withFont(base: regFont, bold: boldFont),
         build: (ctx) {
           final widgets = <pw.Widget>[
-            pw.Text(businessName.isEmpty ? 'AFAB' : businessName, style: titleStyle),
+            pw.Text(
+              businessName.isEmpty ? 'AFAB' : businessName,
+              style: titleStyle,
+            ),
             pw.SizedBox(height: 4),
             pw.Text(
               '${kind.name.toUpperCase()} · $periodLabel · ${AfabDateFormatter.formatDateTime(DateTime.now())}',
@@ -246,7 +252,13 @@ abstract final class ExportGenerators {
               pw.TableHelper.fromTextArray(
                 headerStyle: boldStyle,
                 cellStyle: baseStyle,
-                headers: const ['Date', 'Type', 'Description', 'Amount', 'Status'],
+                headers: const [
+                  'Date',
+                  'Type',
+                  'Description',
+                  'Amount',
+                  'Status',
+                ],
                 data: [
                   for (final tx in transactions.take(250))
                     [
@@ -299,7 +311,13 @@ abstract final class ExportGenerators {
               pw.TableHelper.fromTextArray(
                 headerStyle: boldStyle,
                 cellStyle: baseStyle,
-                headers: const ['Number', 'Customer', 'Due Date', 'Total', 'Status'],
+                headers: const [
+                  'Number',
+                  'Customer',
+                  'Due Date',
+                  'Total',
+                  'Status',
+                ],
                 data: [
                   for (final inv in invoices.take(250))
                     [

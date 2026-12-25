@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Adaptive screen breakpoints aligned with `09_RESPONSIVE_AND_ADAPTIVE_DESIGN.md`.
 abstract final class AfabBreakpoints {

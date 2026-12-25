@@ -103,7 +103,8 @@ class RecentTransactionItemDto {
       type: (json['type'] ?? 'EXPENSE').toString(),
       status: (json['status'] ?? 'COMPLETED').toString(),
       initials: (json['initials'] ?? 'TX').toString(),
-      isCredit: (json['isCredit'] as bool?) ??
+      isCredit:
+          (json['isCredit'] as bool?) ??
           (json['credit'] as bool?) ??
           ((json['type'] ?? '').toString().toUpperCase() == 'INCOME'),
     );
@@ -314,10 +315,7 @@ class DashboardSummaryDto {
       );
     }
 
-    List<T> parseList<T>(
-      dynamic raw,
-      T Function(Map<String, dynamic>) mapper,
-    ) {
+    List<T> parseList<T>(dynamic raw, T Function(Map<String, dynamic>) mapper) {
       if (raw is! List) return const [];
       return raw
           .whereType<Map<dynamic, dynamic>>()
@@ -332,8 +330,10 @@ class DashboardSummaryDto {
       profit: parseKpi('profit'),
       cashFlow: parseKpi('cashFlow'),
       revenueData: parseList(json['revenueData'], RevenueDataPointDto.fromJson),
-      transactions:
-          parseList(json['transactions'], RecentTransactionItemDto.fromJson),
+      transactions: parseList(
+        json['transactions'],
+        RecentTransactionItemDto.fromJson,
+      ),
       expenseCategories: parseList(
         json['expenseCategories'],
         ExpenseCategorySliceDto.fromJson,
@@ -543,8 +543,7 @@ class SubscriptionSnapshotDto {
   bool get isPlus => planSlug.toLowerCase() == 'plus';
   bool get isFree => planSlug.toLowerCase() == 'free';
 
-  bool get isTrialActive =>
-      isTrial || status.toUpperCase() == 'TRIALING';
+  bool get isTrialActive => isTrial || status.toUpperCase() == 'TRIALING';
 
   bool get isPlusTrialEligible =>
       trialEligible || (!trialUsed && !hasActiveStripeSubscription);
@@ -615,8 +614,8 @@ class SubscriptionSnapshotDto {
       trialEnd: parseDt(json['trialEnd']),
       billingInterval:
           (json['billingInterval'] as String?)?.toLowerCase() == 'yearly'
-              ? 'yearly'
-              : 'monthly',
+          ? 'yearly'
+          : 'monthly',
       cancelAtPeriodEnd: json['cancelAtPeriodEnd'] as bool? ?? false,
       canceledAt: parseDt(json['canceledAt']),
       effectiveCancelAt: parseDt(json['effectiveCancelAt']),
@@ -626,8 +625,8 @@ class SubscriptionSnapshotDto {
       pendingChangeEffectiveAt: parseDt(json['pendingChangeEffectiveAt']),
       firstPaymentFailureAt: parseDt(json['firstPaymentFailureAt']),
       gracePeriodEndsAt: parseDt(json['gracePeriodEndsAt']),
-      gracePeriodHoursRemaining:
-          (json['gracePeriodHoursRemaining'] as num?)?.toInt(),
+      gracePeriodHoursRemaining: (json['gracePeriodHoursRemaining'] as num?)
+          ?.toInt(),
       lastPaymentFailureReason: json['lastPaymentFailureReason']?.toString(),
       trialUsed: json['trialUsed'] as bool? ?? false,
       trialEligible: json['trialEligible'] as bool? ?? false,

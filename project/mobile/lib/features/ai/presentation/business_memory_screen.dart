@@ -15,7 +15,7 @@ import 'package:afab_mobile/shared/widgets/afab_empty_state.dart';
 import 'package:afab_mobile/shared/widgets/afab_segmented_bar.dart';
 import 'package:afab_mobile/shared/widgets/afab_status_badge.dart';
 import 'package:afab_mobile/shared/widgets/afab_toast.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart' show DateFormat;
@@ -45,8 +45,9 @@ class BusinessMemoryScreen extends ConsumerWidget {
               tooltip: l10n.aiMemoryExportJson,
               icon: const Icon(LucideIcons.download),
               onPressed: () {
-                final jsonStr = const JsonEncoder.withIndent('  ')
-                    .convert([for (final m in items) m.toJson()]);
+                final jsonStr = const JsonEncoder.withIndent(
+                  '  ',
+                ).convert([for (final m in items) m.toJson()]);
                 SharePlus.instance.share(
                   ShareParams(text: jsonStr, subject: l10n.aiMemoryTitle),
                 );
@@ -69,10 +70,10 @@ class BusinessMemoryScreen extends ConsumerWidget {
         onOpenCreateSheet: isReadOnly
             ? null
             : () => _openMemoryFormSheet(
-                  context,
-                  ref,
-                  statusFilter: statusFilter,
-                ),
+                context,
+                ref,
+                statusFilter: statusFilter,
+              ),
       ),
     );
   }
@@ -130,7 +131,9 @@ class _BusinessMemoryBodyState extends ConsumerState<BusinessMemoryBody> {
     if (title.isEmpty || content.isEmpty || _inlineSaving) return;
     setState(() => _inlineSaving = true);
     try {
-      await ref.read(aiMemoryProvider(currentFilter).notifier).createMemory(
+      await ref
+          .read(aiMemoryProvider(currentFilter).notifier)
+          .createMemory(
             memoryType: _inlineType,
             title: title,
             content: content,
@@ -151,7 +154,10 @@ class _BusinessMemoryBodyState extends ConsumerState<BusinessMemoryBody> {
     }
   }
 
-  Future<void> _approveItem(String currentFilter, BusinessMemoryDto item) async {
+  Future<void> _approveItem(
+    String currentFilter,
+    BusinessMemoryDto item,
+  ) async {
     if (_busyItemId != null) return;
     setState(() => _busyItemId = item.id);
     try {
@@ -234,9 +240,9 @@ class _BusinessMemoryBodyState extends ConsumerState<BusinessMemoryBody> {
                     tooltip: l10n.aiMemoryExportJson,
                     icon: const Icon(LucideIcons.download, size: 17),
                     onPressed: () {
-                      final jsonStr = const JsonEncoder.withIndent('  ').convert(
-                        [for (final m in memAsync.value!) m.toJson()],
-                      );
+                      final jsonStr = const JsonEncoder.withIndent(
+                        '  ',
+                      ).convert([for (final m in memAsync.value!) m.toJson()]);
                       SharePlus.instance.share(
                         ShareParams(text: jsonStr, subject: l10n.aiMemoryTitle),
                       );
@@ -284,9 +290,9 @@ class _BusinessMemoryBodyState extends ConsumerState<BusinessMemoryBody> {
                     child: Text(
                       l10n.planReadOnlyTitle,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: colors.warning,
-                            fontWeight: FontWeight.w600,
-                          ),
+                        color: colors.warning,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                   TextButton(
@@ -360,8 +366,9 @@ class _BusinessMemoryBodyState extends ConsumerState<BusinessMemoryBody> {
                   ),
                   const SizedBox(height: 10),
                   AfabButton(
-                    label:
-                        _inlineSaving ? l10n.aiMemorySaving : l10n.aiMemorySaveButton,
+                    label: _inlineSaving
+                        ? l10n.aiMemorySaving
+                        : l10n.aiMemorySaveButton,
                     isLoading: _inlineSaving,
                     expand: true,
                     onPressed: _inlineSaving
@@ -435,12 +442,12 @@ class _BusinessMemoryBodyState extends ConsumerState<BusinessMemoryBody> {
                       : (statusFilter != 'ALL' ? l10n.aiMemoryFilterAll : null),
                   onAction: statusFilter == 'ALL' && !isReadOnly
                       ? (widget.onOpenCreateSheet ??
-                          () => setState(() => _showInlineAddForm = true))
+                            () => setState(() => _showInlineAddForm = true))
                       : (statusFilter != 'ALL'
-                          ? () => ref
-                              .read(aiMemoryFilterProvider.notifier)
-                              .setStatus('ALL')
-                          : null),
+                            ? () => ref
+                                  .read(aiMemoryFilterProvider.notifier)
+                                  .setStatus('ALL')
+                            : null),
                 );
               }
               return Column(
@@ -533,8 +540,9 @@ class _BusinessMemoryCard extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           Directionality(
-            textDirection:
-                MessageDirectionResolver.resolveForMessage(item.title),
+            textDirection: MessageDirectionResolver.resolveForMessage(
+              item.title,
+            ),
             child: Text(
               item.title,
               style: Theme.of(context).textTheme.titleSmall,
@@ -542,14 +550,15 @@ class _BusinessMemoryCard extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Directionality(
-            textDirection:
-                MessageDirectionResolver.resolveForMessage(item.content),
+            textDirection: MessageDirectionResolver.resolveForMessage(
+              item.content,
+            ),
             child: SelectableText(
               item.content,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: colors.textMuted,
-                    height: 1.45,
-                  ),
+                color: colors.textMuted,
+                height: 1.45,
+              ),
             ),
           ),
           const SizedBox(height: 10),
@@ -560,9 +569,9 @@ class _BusinessMemoryCard extends StatelessWidget {
                   '${item.sourceType}${updatedStr.isNotEmpty ? ' · $updatedStr' : ''}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: colors.textMuted,
-                      ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.labelSmall?.copyWith(color: colors.textMuted),
                 ),
               ),
               if (!isReadOnly) ...[
@@ -638,10 +647,7 @@ Future<void> _openMemoryFormSheet(
 }
 
 class _MemoryFormBody extends ConsumerStatefulWidget {
-  const _MemoryFormBody({
-    required this.statusFilter,
-    this.existing,
-  });
+  const _MemoryFormBody({required this.statusFilter, this.existing});
 
   final String statusFilter;
   final BusinessMemoryDto? existing;
@@ -661,8 +667,7 @@ class _MemoryFormBodyState extends ConsumerState<_MemoryFormBody> {
   @override
   void initState() {
     super.initState();
-    _type =
-        widget.existing?.memoryType ?? BusinessMemoryType.supplierPattern;
+    _type = widget.existing?.memoryType ?? BusinessMemoryType.supplierPattern;
     _status = widget.existing?.status ?? 'APPROVED';
     if (!const ['APPROVED', 'PROPOSED', 'EXPIRED'].contains(_status)) {
       _status = 'APPROVED';
@@ -697,8 +702,7 @@ class _MemoryFormBodyState extends ConsumerState<_MemoryFormBody> {
     if (!(_formKey.currentState?.validate() ?? false) || _saving) return;
     setState(() => _saving = true);
     try {
-      final notifier =
-          ref.read(aiMemoryProvider(widget.statusFilter).notifier);
+      final notifier = ref.read(aiMemoryProvider(widget.statusFilter).notifier);
       if (widget.existing == null) {
         await notifier.createMemory(
           memoryType: _type,
@@ -757,8 +761,9 @@ class _MemoryFormBodyState extends ConsumerState<_MemoryFormBody> {
               labelText: l10n.aiMemoryTitleLabel,
               hintText: l10n.aiMemoryTitlePlaceholder,
             ),
-            validator: (v) =>
-                (v == null || v.trim().isEmpty) ? l10n.aiMemoryTitleLabel : null,
+            validator: (v) => (v == null || v.trim().isEmpty)
+                ? l10n.aiMemoryTitleLabel
+                : null,
           ),
           const SizedBox(height: 12),
           TextFormField(
@@ -807,8 +812,8 @@ class _MemoryFormBodyState extends ConsumerState<_MemoryFormBody> {
             label: _saving
                 ? l10n.aiMemorySaving
                 : (widget.existing == null
-                    ? l10n.aiMemorySaveButton
-                    : l10n.aiMemorySaveChanges),
+                      ? l10n.aiMemorySaveButton
+                      : l10n.aiMemorySaveChanges),
             isLoading: _saving,
             expand: true,
             onPressed: _saving ? null : _submit,

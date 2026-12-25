@@ -173,8 +173,8 @@ class AuthResponseDto {
       user: userRaw is Map<String, dynamic>
           ? UserProfile.fromJson(userRaw)
           : (userRaw is Map
-              ? UserProfile.fromJson(Map<String, dynamic>.from(userRaw))
-              : null),
+                ? UserProfile.fromJson(Map<String, dynamic>.from(userRaw))
+                : null),
       requiresTwoFactor: json['requiresTwoFactor'] as bool? ?? false,
       twoFactorToken: json['twoFactorToken']?.toString(),
       devOtp: json['devOtp']?.toString(),

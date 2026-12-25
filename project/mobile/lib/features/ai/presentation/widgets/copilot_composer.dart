@@ -10,17 +10,18 @@ import 'package:afab_mobile/features/ai/presentation/widgets/voice_dictation_but
 import 'package:afab_mobile/shared/widgets/afab_bottom_sheet.dart';
 import 'package:afab_mobile/shared/widgets/afab_toast.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-typedef StageAttachmentCallback = Future<bool> Function({
-  required Uint8List bytes,
-  required String filename,
-  String? contentType,
-});
+typedef StageAttachmentCallback =
+    Future<bool> Function({
+      required Uint8List bytes,
+      required String filename,
+      String? contentType,
+    });
 
 class CopilotComposer extends ConsumerStatefulWidget {
   const CopilotComposer({
@@ -193,8 +194,10 @@ class _CopilotComposerState extends ConsumerState<CopilotComposer> {
             ],
             if (_interimVoice.isNotEmpty) ...[
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: colors.dangerBg,
                   borderRadius: BorderRadius.circular(14),
@@ -209,9 +212,9 @@ class _CopilotComposerState extends ConsumerState<CopilotComposer> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: colors.danger,
-                              fontWeight: FontWeight.w600,
-                            ),
+                          color: colors.danger,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ],
@@ -222,16 +225,14 @@ class _CopilotComposerState extends ConsumerState<CopilotComposer> {
             Container(
               constraints: const BoxConstraints(minHeight: 56),
               decoration: BoxDecoration(
-                color: colors.isDark
-                    ? const Color(0xFF141821)
-                    : Colors.white,
+                color: colors.isDark ? const Color(0xFF141821) : Colors.white,
                 borderRadius: BorderRadius.circular(28),
                 border: Border.all(
                   color: _isFocused
                       ? colors.primary.withValues(alpha: 0.50)
                       : (colors.isDark
-                          ? Colors.white.withValues(alpha: 0.09)
-                          : colors.border),
+                            ? Colors.white.withValues(alpha: 0.09)
+                            : colors.border),
                 ),
                 boxShadow: [
                   BoxShadow(
@@ -258,15 +259,16 @@ class _CopilotComposerState extends ConsumerState<CopilotComposer> {
                       shape: const CircleBorder(),
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
-                    onPressed: (disabled ||
+                    onPressed:
+                        (disabled ||
                             widget.sending ||
                             widget.uploadingAttachment)
                         ? null
                         : () => CopilotComposer.showAttachmentSourceSheet(
-                              context,
-                              currentCount: widget.stagedAttachments.length,
-                              onStage: widget.onStageAttachment,
-                            ),
+                            context,
+                            currentCount: widget.stagedAttachments.length,
+                            onStage: widget.onStageAttachment,
+                          ),
                     icon: widget.uploadingAttachment
                         ? SizedBox(
                             width: 17,
@@ -295,19 +297,17 @@ class _CopilotComposerState extends ConsumerState<CopilotComposer> {
                       textInputAction: TextInputAction.newline,
                       scrollPadding: const EdgeInsets.only(bottom: 24),
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            fontSize: 16,
-                            height: 1.38,
-                          ),
+                        fontSize: 16,
+                        height: 1.38,
+                      ),
                       decoration: InputDecoration(
                         hintText: disabled
                             ? (widget.isReadOnly
-                                ? l10n.planReadOnlyTitle
-                                : l10n.commonOfflineBanner)
+                                  ? l10n.planReadOnlyTitle
+                                  : l10n.commonOfflineBanner)
                             : l10n.aiPlaceholder,
                         hintMaxLines: 1,
-                        hintStyle: Theme.of(context)
-                            .textTheme
-                            .bodyMedium
+                        hintStyle: Theme.of(context).textTheme.bodyMedium
                             ?.copyWith(
                               color: colors.textMuted,
                               fontSize: 15.5,
@@ -340,8 +340,9 @@ class _CopilotComposerState extends ConsumerState<CopilotComposer> {
                         backgroundColor: colors.isDark
                             ? Colors.white.withValues(alpha: 0.10)
                             : colors.dangerBg,
-                        foregroundColor:
-                            colors.isDark ? Colors.white : colors.danger,
+                        foregroundColor: colors.isDark
+                            ? Colors.white
+                            : colors.danger,
                         shape: const CircleBorder(),
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
@@ -373,10 +374,10 @@ class _CopilotComposerState extends ConsumerState<CopilotComposer> {
                       },
                       onFinalTranscript: (transcript) {
                         final prev = widget.controller.text.trimRight();
-                        widget.controller.text =
-                            prev.isEmpty ? transcript : '$prev $transcript';
-                        widget.controller.selection =
-                            TextSelection.collapsed(
+                        widget.controller.text = prev.isEmpty
+                            ? transcript
+                            : '$prev $transcript';
+                        widget.controller.selection = TextSelection.collapsed(
                           offset: widget.controller.text.length,
                         );
                       },
@@ -402,8 +403,7 @@ class _KeyboardAwareBottomInset extends StatelessWidget {
     final safeBottom = MediaQuery.paddingOf(context).bottom;
     return Padding(
       padding: EdgeInsets.only(
-        bottom:
-            keyboardOpen ? 4.0 : (safeBottom > 0 ? safeBottom + 6.0 : 0.0),
+        bottom: keyboardOpen ? 4.0 : (safeBottom > 0 ? safeBottom + 6.0 : 0.0),
       ),
       child: child,
     );

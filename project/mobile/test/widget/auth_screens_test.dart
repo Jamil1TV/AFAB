@@ -14,12 +14,14 @@ import 'package:afab_mobile/features/auth/presentation/reset_password_screen.dar
 import 'package:afab_mobile/features/auth/presentation/signup_screen.dart';
 import 'package:afab_mobile/features/auth/presentation/two_factor_challenge_screen.dart';
 import 'package:afab_mobile/shared/widgets/afab_button.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../helpers/widget_test_fonts.dart';
 
 class _FakeAuthRepository extends Fake implements AuthRepository {
   @override
@@ -56,7 +58,9 @@ Widget _wrapScreen({
     overrides: [
       sharedPreferencesProvider.overrideWithValue(prefs),
       authRepositoryProvider.overrideWithValue(_FakeAuthRepository()),
-      authNotifierProvider.overrideWith(() => _StubAuthNotifier(initialSession)),
+      authNotifierProvider.overrideWith(
+        () => _StubAuthNotifier(initialSession),
+      ),
     ],
     child: MaterialApp(
       locale: locale,
@@ -78,8 +82,8 @@ Widget _wrapScreen({
 }
 
 void main() {
-  setUpAll(() {
-    GoogleFonts.config.allowRuntimeFetching = false;
+  setUpAll(() async {
+    await configureWidgetTestFonts();
   });
 
   group('Phase 1 Auth & Onboarding widget tests', () {
@@ -90,26 +94,29 @@ void main() {
       prefs = await SharedPreferences.getInstance();
     });
 
-    testWidgets('LoginScreen renders and validates empty submission in Light EN',
-        (tester) async {
-      _setViewport(tester, const Size(390, 844));
-      await tester.pumpWidget(
-        _wrapScreen(prefs: prefs, child: const LoginScreen()),
-      );
-      await tester.pumpAndSettle();
+    testWidgets(
+      'LoginScreen renders and validates empty submission in Light EN',
+      (tester) async {
+        _setViewport(tester, const Size(390, 844));
+        await tester.pumpWidget(
+          _wrapScreen(prefs: prefs, child: const LoginScreen()),
+        );
+        await tester.pumpAndSettle();
 
-      final logInButtons = find.widgetWithText(AfabButton, 'Log In');
-      expect(logInButtons, findsOneWidget);
-      await tester.ensureVisible(logInButtons);
-      await tester.tap(logInButtons);
-      await tester.pumpAndSettle();
+        final logInButtons = find.widgetWithText(AfabButton, 'Log In');
+        expect(logInButtons, findsOneWidget);
+        await tester.ensureVisible(logInButtons);
+        await tester.tap(logInButtons);
+        await tester.pumpAndSettle();
 
-      expect(find.text('Email address is required.'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    });
+        expect(find.text('Email address is required.'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
 
-    testWidgets('LoginScreen renders cleanly in Arabic RTL Dark Mode',
-        (tester) async {
+    testWidgets('LoginScreen renders cleanly in Arabic RTL Dark Mode', (
+      tester,
+    ) async {
       _setViewport(tester, const Size(390, 844));
       await tester.pumpWidget(
         _wrapScreen(
@@ -125,8 +132,9 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('TwoFactorChallengeScreen toggles TOTP and backup code mode',
-        (tester) async {
+    testWidgets('TwoFactorChallengeScreen toggles TOTP and backup code mode', (
+      tester,
+    ) async {
       _setViewport(tester, const Size(390, 844));
       await tester.pumpWidget(
         _wrapScreen(
@@ -148,8 +156,9 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('SignUpScreen renders live 5-rule password checklist',
-        (tester) async {
+    testWidgets('SignUpScreen renders live 5-rule password checklist', (
+      tester,
+    ) async {
       _setViewport(tester, const Size(390, 844));
       await tester.pumpWidget(
         _wrapScreen(prefs: prefs, child: const SignUpScreen()),
@@ -165,49 +174,50 @@ void main() {
     });
 
     testWidgets(
-        'EmailVerificationScreen, ForgotPasswordScreen, ResetPasswordScreen render',
-        (tester) async {
-      _setViewport(tester, const Size(390, 844));
-      const unverifiedUser = UserProfile(
-        id: 'u1',
-        firstName: 'Youssef',
-        lastName: 'Ben',
-        email: 'youssef@afab.ai',
-        emailVerified: false,
-        onboardingComplete: false,
-      );
+      'EmailVerificationScreen, ForgotPasswordScreen, ResetPasswordScreen render',
+      (tester) async {
+        _setViewport(tester, const Size(390, 844));
+        const unverifiedUser = UserProfile(
+          id: 'u1',
+          firstName: 'Youssef',
+          lastName: 'Ben',
+          email: 'youssef@afab.ai',
+          emailVerified: false,
+          onboardingComplete: false,
+        );
 
-      await tester.pumpWidget(
-        _wrapScreen(
-          prefs: prefs,
-          initialSession: const SessionState(
-            status: SessionStatus.authenticated,
-            user: unverifiedUser,
-            devOtp: '123456',
+        await tester.pumpWidget(
+          _wrapScreen(
+            prefs: prefs,
+            initialSession: const SessionState(
+              status: SessionStatus.authenticated,
+              user: unverifiedUser,
+              devOtp: '123456',
+            ),
+            child: const EmailVerificationScreen(),
           ),
-          child: const EmailVerificationScreen(),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(find.textContaining('123456'), findsOneWidget);
-      expect(tester.takeException(), isNull);
+        );
+        await tester.pumpAndSettle();
+        expect(find.textContaining('123456'), findsOneWidget);
+        expect(tester.takeException(), isNull);
 
-      await tester.pumpWidget(
-        _wrapScreen(prefs: prefs, child: const ForgotPasswordScreen()),
-      );
-      await tester.pumpAndSettle();
-      expect(find.text('Forgot your password?'), findsOneWidget);
-      expect(tester.takeException(), isNull);
+        await tester.pumpWidget(
+          _wrapScreen(prefs: prefs, child: const ForgotPasswordScreen()),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Forgot your password?'), findsOneWidget);
+        expect(tester.takeException(), isNull);
 
-      await tester.pumpWidget(
-        _wrapScreen(
-          prefs: prefs,
-          child: const ResetPasswordScreen(initialToken: 'abc_123-XYZ'),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull);
-    });
+        await tester.pumpWidget(
+          _wrapScreen(
+            prefs: prefs,
+            child: const ResetPasswordScreen(initialToken: 'abc_123-XYZ'),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      },
+    );
 
     testWidgets('OnboardingScreen renders cleanly', (tester) async {
       _setViewport(tester, const Size(390, 844));
@@ -238,25 +248,26 @@ void main() {
     });
 
     testWidgets(
-        'LoginScreen renders without RenderFlex overflow on wide short landscape (860x320) & split panel (860x530)',
-        (tester) async {
-      _setViewport(tester, const Size(860, 320));
-      await tester.pumpWidget(
-        _wrapScreen(prefs: prefs, child: const LoginScreen()),
-      );
-      await tester.pumpAndSettle();
+      'LoginScreen renders without RenderFlex overflow on wide short landscape (860x320) & split panel (860x530)',
+      (tester) async {
+        _setViewport(tester, const Size(860, 320));
+        await tester.pumpWidget(
+          _wrapScreen(prefs: prefs, child: const LoginScreen()),
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.byType(LoginScreen), findsOneWidget);
-      expect(tester.takeException(), isNull);
+        expect(find.byType(LoginScreen), findsOneWidget);
+        expect(tester.takeException(), isNull);
 
-      _setViewport(tester, const Size(860, 530));
-      await tester.pumpWidget(
-        _wrapScreen(prefs: prefs, child: const LoginScreen()),
-      );
-      await tester.pumpAndSettle();
+        _setViewport(tester, const Size(860, 530));
+        await tester.pumpWidget(
+          _wrapScreen(prefs: prefs, child: const LoginScreen()),
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.byType(LoginScreen), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    });
+        expect(find.byType(LoginScreen), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 }

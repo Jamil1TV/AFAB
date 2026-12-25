@@ -107,8 +107,9 @@ class AiHealthNotifier extends Notifier<AiHealthState> {
   }
 }
 
-final aiHealthProvider =
-    NotifierProvider<AiHealthNotifier, AiHealthState>(AiHealthNotifier.new);
+final aiHealthProvider = NotifierProvider<AiHealthNotifier, AiHealthState>(
+  AiHealthNotifier.new,
+);
 
 class AiStatusNotifier extends AsyncNotifier<AiStatusDto> {
   @override
@@ -137,8 +138,9 @@ class AiStatusNotifier extends AsyncNotifier<AiStatusDto> {
   }
 }
 
-final aiStatusProvider =
-    AsyncNotifierProvider<AiStatusNotifier, AiStatusDto>(AiStatusNotifier.new);
+final aiStatusProvider = AsyncNotifierProvider<AiStatusNotifier, AiStatusDto>(
+  AiStatusNotifier.new,
+);
 
 // ---------------------------------------------------------------------------
 // Conversations Provider
@@ -153,8 +155,8 @@ class AiConversationSearchNotifier extends Notifier<String> {
 
 final aiConversationSearchQueryProvider =
     NotifierProvider<AiConversationSearchNotifier, String>(
-  AiConversationSearchNotifier.new,
-);
+      AiConversationSearchNotifier.new,
+    );
 
 class AiConversationsNotifier
     extends AsyncNotifier<List<AiConversationSummaryDto>> {
@@ -182,16 +184,17 @@ class AiConversationsNotifier
     bool? pinned,
     String? activeLanguage,
   }) async {
-    final updated = await ref.read(aiRepositoryProvider).updateConversation(
+    final updated = await ref
+        .read(aiRepositoryProvider)
+        .updateConversation(
           id,
           title: title,
           pinned: pinned,
           activeLanguage: activeLanguage,
         );
     final current = state.value ?? const <AiConversationSummaryDto>[];
-    final next = [
-      for (final c in current) c.id == id ? updated : c,
-    ]..sort((a, b) {
+    final next = [for (final c in current) c.id == id ? updated : c]
+      ..sort((a, b) {
         if (a.pinned != b.pinned) return a.pinned ? -1 : 1;
         final aDt = a.updatedAt ?? a.createdAt;
         final bDt = b.updatedAt ?? b.createdAt;
@@ -205,10 +208,11 @@ class AiConversationsNotifier
   }
 }
 
-final aiConversationsProvider = AsyncNotifierProvider<AiConversationsNotifier,
-    List<AiConversationSummaryDto>>(
-  AiConversationsNotifier.new,
-);
+final aiConversationsProvider =
+    AsyncNotifierProvider<
+      AiConversationsNotifier,
+      List<AiConversationSummaryDto>
+    >(AiConversationsNotifier.new);
 
 // ---------------------------------------------------------------------------
 // Business Memory Providers
@@ -221,8 +225,7 @@ class AiMemoryFilterNotifier extends Notifier<String> {
   void setStatus(String status) => state = status;
 }
 
-final aiMemoryFilterProvider =
-    NotifierProvider<AiMemoryFilterNotifier, String>(
+final aiMemoryFilterProvider = NotifierProvider<AiMemoryFilterNotifier, String>(
   AiMemoryFilterNotifier.new,
 );
 
@@ -247,11 +250,9 @@ class AiMemoryNotifier extends AsyncNotifier<List<BusinessMemoryDto>> {
     required String title,
     required String content,
   }) async {
-    await ref.read(aiRepositoryProvider).createMemory(
-          memoryType: memoryType,
-          title: title,
-          content: content,
-        );
+    await ref
+        .read(aiRepositoryProvider)
+        .createMemory(memoryType: memoryType, title: title, content: content);
     _invalidateAllBuckets();
   }
 
@@ -262,7 +263,9 @@ class AiMemoryNotifier extends AsyncNotifier<List<BusinessMemoryDto>> {
     String? content,
     String? status,
   }) async {
-    await ref.read(aiRepositoryProvider).updateMemory(
+    await ref
+        .read(aiRepositoryProvider)
+        .updateMemory(
           id: id,
           memoryType: memoryType,
           title: title,
@@ -290,14 +293,17 @@ class AiMemoryNotifier extends AsyncNotifier<List<BusinessMemoryDto>> {
   }
 }
 
-final aiMemoryProvider = AsyncNotifierProvider.family<AiMemoryNotifier,
-    List<BusinessMemoryDto>, String>(
-  AiMemoryNotifier.new,
-);
+final aiMemoryProvider =
+    AsyncNotifierProvider.family<
+      AiMemoryNotifier,
+      List<BusinessMemoryDto>,
+      String
+    >(AiMemoryNotifier.new);
 
 /// Dropdown helper for CREATE_INVOICE action draft cards.
-final aiCustomersDropdownProvider =
-    FutureProvider<List<CustomerDto>>((ref) async {
+final aiCustomersDropdownProvider = FutureProvider<List<CustomerDto>>((
+  ref,
+) async {
   ref.watch(activeBusinessIdProvider);
   try {
     final page = await ref
@@ -332,10 +338,7 @@ class CopilotLaunchRequest {
 
 @immutable
 class CopilotLauncherState {
-  const CopilotLauncherState({
-    this.isOpen = false,
-    this.pendingRequest,
-  });
+  const CopilotLauncherState({this.isOpen = false, this.pendingRequest});
 
   final bool isOpen;
   final CopilotLaunchRequest? pendingRequest;
@@ -385,8 +388,8 @@ class CopilotLauncherNotifier extends Notifier<CopilotLauncherState> {
 
 final copilotLauncherProvider =
     NotifierProvider<CopilotLauncherNotifier, CopilotLauncherState>(
-  CopilotLauncherNotifier.new,
-);
+      CopilotLauncherNotifier.new,
+    );
 
 // ---------------------------------------------------------------------------
 // Active Chat Controller (Shared logic for `AI-01` Studio & `AI-02` Sheet)
@@ -547,7 +550,9 @@ class AiChatController extends Notifier<AiChatState> {
     String? reason,
     String? note,
   }) async {
-    final updated = await ref.read(aiRepositoryProvider).submitMessageFeedback(
+    final updated = await ref
+        .read(aiRepositoryProvider)
+        .submitMessageFeedback(
           messageId,
           rating: rating,
           reason: reason,
@@ -611,7 +616,9 @@ class AiChatController extends Notifier<AiChatState> {
   }) async {
     state = state.copyWith(uploadingAttachment: true, clearChatError: true);
     try {
-      final staged = await ref.read(aiRepositoryProvider).stageAttachment(
+      final staged = await ref
+          .read(aiRepositoryProvider)
+          .stageAttachment(
             bytes: bytes,
             filename: filename,
             contentType: contentType,
@@ -624,10 +631,7 @@ class AiChatController extends Notifier<AiChatState> {
       return true;
     } on AppFailure catch (e) {
       if (_disposed) return false;
-      state = state.copyWith(
-        uploadingAttachment: false,
-        chatError: e.message,
-      );
+      state = state.copyWith(uploadingAttachment: false, chatError: e.message);
       return false;
     } catch (e) {
       if (_disposed) return false;
@@ -641,8 +645,9 @@ class AiChatController extends Notifier<AiChatState> {
 
   void removeStagedAttachment(String id) {
     state = state.copyWith(
-      stagedAttachments:
-          state.stagedAttachments.where((a) => a.id != id).toList(),
+      stagedAttachments: state.stagedAttachments
+          .where((a) => a.id != id)
+          .toList(),
     );
   }
 
@@ -715,7 +720,9 @@ class AiChatController extends Notifier<AiChatState> {
     );
 
     try {
-      final stream = ref.read(aiRepositoryProvider).streamChat(
+      final stream = ref
+          .read(aiRepositoryProvider)
+          .streamChat(
             message: trimmed,
             conversationId: state.activeConversationId,
             locale: uiLocale,
@@ -733,7 +740,8 @@ class AiChatController extends Notifier<AiChatState> {
           case SseStatusEvent():
             state = state.copyWith(
               streamPhase: ev.phase,
-              activeConversationId: ev.conversationId ?? state.activeConversationId,
+              activeConversationId:
+                  ev.conversationId ?? state.activeConversationId,
               activeLanguage: ev.activeLanguage ?? state.activeLanguage,
             );
           case SseThoughtEvent():
@@ -754,8 +762,9 @@ class AiChatController extends Notifier<AiChatState> {
             }
           case SseToolDoneEvent():
             state = state.copyWith(
-              activeTools:
-                  state.activeTools.where((t) => t != ev.tool).toList(),
+              activeTools: state.activeTools
+                  .where((t) => t != ev.tool)
+                  .toList(),
               completedTools: [
                 ...state.completedTools,
                 (tool: ev.tool, evidenceCount: ev.evidenceCount),
@@ -765,10 +774,7 @@ class AiChatController extends Notifier<AiChatState> {
             _flushBufferedChunksNow();
             final res = ev.response;
             final assistantMsg = res.toAssistantMessage();
-            final updatedMessages = [
-              ...state.messages,
-              assistantMsg,
-            ];
+            final updatedMessages = [...state.messages, assistantMsg];
             state = state.copyWith(
               activeConversationId: res.conversationId,
               activeConversationTitle: res.conversationTitle,
@@ -956,8 +962,8 @@ class AiInsightsFilterNotifier extends Notifier<String> {
 
 final aiInsightsFilterProvider =
     NotifierProvider<AiInsightsFilterNotifier, String>(
-  AiInsightsFilterNotifier.new,
-);
+      AiInsightsFilterNotifier.new,
+    );
 
 class AiInsightsNotifier extends AsyncNotifier<List<AiInsightDto>> {
   AiInsightsNotifier(this.statusFilter);
@@ -986,8 +992,9 @@ class AiInsightsNotifier extends AsyncNotifier<List<AiInsightDto>> {
 
   Future<void> refreshScan() async {
     final lang = _resolveLang();
-    final fresh =
-        await ref.read(aiRepositoryProvider).refreshInsights(lang: lang);
+    final fresh = await ref
+        .read(aiRepositoryProvider)
+        .refreshInsights(lang: lang);
     if (statusFilter == 'ACTIVE') {
       state = AsyncValue.data(fresh);
     } else {
@@ -1006,7 +1013,9 @@ class AiInsightsNotifier extends AsyncNotifier<List<AiInsightDto>> {
     int? snoozeDays,
     bool saveToMemory = false,
   }) async {
-    await ref.read(aiRepositoryProvider).submitInsightFeedback(
+    await ref
+        .read(aiRepositoryProvider)
+        .submitInsightFeedback(
           insightId,
           feedbackType: feedbackType,
           note: note,
@@ -1028,7 +1037,9 @@ class AiInsightsNotifier extends AsyncNotifier<List<AiInsightDto>> {
     required String status,
     int? snoozeDays,
   }) async {
-    await ref.read(aiRepositoryProvider).updateInsightStatus(
+    await ref
+        .read(aiRepositoryProvider)
+        .updateInsightStatus(
           insightId,
           status: status,
           snoozeDays: snoozeDays,
@@ -1039,13 +1050,16 @@ class AiInsightsNotifier extends AsyncNotifier<List<AiInsightDto>> {
   }
 }
 
-final aiInsightsProvider = AsyncNotifierProvider.family<AiInsightsNotifier,
-    List<AiInsightDto>, String>(
-  AiInsightsNotifier.new,
-);
+final aiInsightsProvider =
+    AsyncNotifierProvider.family<
+      AiInsightsNotifier,
+      List<AiInsightDto>,
+      String
+    >(AiInsightsNotifier.new);
 
-final aiWeeklyBriefingProvider =
-    FutureProvider<AiWeeklyBriefingDto>((ref) async {
+final aiWeeklyBriefingProvider = FutureProvider<AiWeeklyBriefingDto>((
+  ref,
+) async {
   final session = ref.watch(authNotifierProvider);
   final lang = ref.watch(localeNotifierProvider.select((l) => l.languageCode));
   if (!session.isAuthenticated ||
@@ -1057,8 +1071,9 @@ final aiWeeklyBriefingProvider =
   return ref.read(aiRepositoryProvider).getWeeklyBriefing(lang: lang);
 });
 
-final aiHealthGuardianProvider =
-    FutureProvider<AiHealthGuardianDto>((ref) async {
+final aiHealthGuardianProvider = FutureProvider<AiHealthGuardianDto>((
+  ref,
+) async {
   final session = ref.watch(authNotifierProvider);
   final lang = ref.watch(localeNotifierProvider.select((l) => l.languageCode));
   if (!session.isAuthenticated ||

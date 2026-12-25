@@ -4,7 +4,7 @@ import 'package:afab_mobile/features/dashboard/data/dashboard_dtos.dart';
 import 'package:afab_mobile/shared/widgets/afab_card.dart';
 import 'package:afab_mobile/shared/widgets/afab_empty_state.dart';
 import 'package:afab_mobile/shared/widgets/afab_status_badge.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -12,10 +12,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 /// Fixes Web `ReminderCard.tsx` dead "View All" button and maps actual backend
 /// types (`"budget"`, `"invoice"`).
 class ReminderCard extends StatelessWidget {
-  const ReminderCard({
-    super.key,
-    required this.reminders,
-  });
+  const ReminderCard({super.key, required this.reminders});
 
   final List<ReminderItemDto> reminders;
 
@@ -103,10 +100,7 @@ class _ReminderTile extends StatelessWidget {
                     style: Theme.of(context).textTheme.titleSmall,
                   ),
                   const SizedBox(height: 2),
-                  Text(
-                    item.date,
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
+                  Text(item.date, style: Theme.of(context).textTheme.bodySmall),
                 ],
               ),
             ),

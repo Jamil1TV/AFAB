@@ -91,7 +91,8 @@ class AuthInterceptor extends Interceptor {
     final status = err.response?.statusCode;
     final options = err.requestOptions;
     final requiresAuth = options.extra['requireAuth'] as bool? ?? true;
-    final alreadyRetried = options.extra['_retriedAfterRefresh'] as bool? ?? false;
+    final alreadyRetried =
+        options.extra['_retriedAfterRefresh'] as bool? ?? false;
 
     if (status == 401 &&
         requiresAuth &&
@@ -145,19 +146,14 @@ class AuthInterceptor extends Interceptor {
 
     try {
       final csrf = await resolveCsrfToken();
-      final headers = <String, dynamic>{
-        'Content-Type': 'application/json',
-      };
+      final headers = <String, dynamic>{'Content-Type': 'application/json'};
       if (csrf != null && csrf.isNotEmpty) {
         headers['X-CSRF-Token'] = csrf;
       }
 
       final response = await refreshDio.post<dynamic>(
         '/auth/refresh',
-        options: Options(
-          headers: headers,
-          extra: const {'requireAuth': false},
-        ),
+        options: Options(headers: headers, extra: const {'requireAuth': false}),
       );
 
       final data = response.data;
@@ -165,10 +161,7 @@ class AuthInterceptor extends Interceptor {
         final accessToken = data['accessToken']?.toString();
         final csrfToken = data['csrfToken']?.toString();
         if (accessToken != null && accessToken.isNotEmpty) {
-          tokenHolder.setTokens(
-            accessToken: accessToken,
-            csrfToken: csrfToken,
-          );
+          tokenHolder.setTokens(accessToken: accessToken, csrfToken: csrfToken);
           completer.complete(true);
           return true;
         }

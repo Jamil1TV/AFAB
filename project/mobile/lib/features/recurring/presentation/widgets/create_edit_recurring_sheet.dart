@@ -13,7 +13,7 @@ import 'package:afab_mobile/shared/widgets/afab_bottom_sheet.dart';
 import 'package:afab_mobile/shared/widgets/afab_button.dart';
 import 'package:afab_mobile/shared/widgets/afab_text_field.dart';
 import 'package:afab_mobile/shared/widgets/afab_toast.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -120,10 +120,11 @@ class _CreateEditRecurringFormState
     _currency =
         r?.currency ?? ref.read(activeBusinessProvider)?.currency ?? 'USD';
     _categoryId = r?.categoryId;
-    _paymentMethod =
-        _methods.contains(r?.paymentMethod) ? r!.paymentMethod : 'BANK_TRANSFER';
-    _startDate = (r != null ? DateTime.tryParse(r.startDate) : null) ??
-        DateTime.now();
+    _paymentMethod = _methods.contains(r?.paymentMethod)
+        ? r!.paymentMethod
+        : 'BANK_TRANSFER';
+    _startDate =
+        (r != null ? DateTime.tryParse(r.startDate) : null) ?? DateTime.now();
     _endDate = r?.endDate != null ? DateTime.tryParse(r!.endDate!) : null;
   }
 
@@ -136,9 +137,7 @@ class _CreateEditRecurringFormState
   }
 
   Future<void> _pickDate({required bool isStart}) async {
-    final initial = isStart
-        ? _startDate
-        : (_endDate ?? _startDate);
+    final initial = isStart ? _startDate : (_endDate ?? _startDate);
     final picked = await showDatePicker(
       context: context,
       initialDate: initial,
@@ -218,8 +217,9 @@ class _CreateEditRecurringFormState
     final categories = _type == 'INCOME'
         ? ref.watch(incomeCategoriesProvider)
         : ref.watch(expenseCategoriesProvider);
-    final validCat =
-        categories.any((c) => c.id == _categoryId) ? _categoryId : null;
+    final validCat = categories.any((c) => c.id == _categoryId)
+        ? _categoryId
+        : null;
 
     final currencies = {
       _currency.toUpperCase(),
@@ -228,19 +228,19 @@ class _CreateEditRecurringFormState
     }.toList();
 
     String freqLabel(String f) => switch (f) {
-          'WEEKLY' => l10n.recurringFreqWeekly,
-          'QUARTERLY' => l10n.recurringFreqQuarterly,
-          'YEARLY' => l10n.recurringFreqYearly,
-          _ => l10n.recurringFreqMonthly,
-        };
+      'WEEKLY' => l10n.recurringFreqWeekly,
+      'QUARTERLY' => l10n.recurringFreqQuarterly,
+      'YEARLY' => l10n.recurringFreqYearly,
+      _ => l10n.recurringFreqMonthly,
+    };
 
     String methodLabel(String m) => switch (m) {
-          'CARD' => l10n.txMethodCard,
-          'CREDIT_CARD' => l10n.txMethodCreditCard,
-          'CASH' => l10n.txMethodCash,
-          'OTHER' => l10n.txMethodOther,
-          _ => l10n.txMethodBankTransfer,
-        };
+      'CARD' => l10n.txMethodCard,
+      'CREDIT_CARD' => l10n.txMethodCreditCard,
+      'CASH' => l10n.txMethodCash,
+      'OTHER' => l10n.txMethodOther,
+      _ => l10n.txMethodBankTransfer,
+    };
 
     return Form(
       key: _formKey,
@@ -277,10 +277,9 @@ class _CreateEditRecurringFormState
               ),
               child: Text(
                 _serverError!,
-                style: Theme.of(context)
-                    .textTheme
-                    .bodySmall
-                    ?.copyWith(color: colors.danger),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: colors.danger),
               ),
             ),
             const SizedBox(height: 12),
@@ -358,8 +357,9 @@ class _CreateEditRecurringFormState
                   label: '${l10n.txFormAmountLabel} *',
                   controller: _amountCtrl,
                   forceLtr: true,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                   validator: (v) {
                     final d = InvoiceCalculator.parseNormalized(v ?? '');
                     if (d == null || d < InvoiceCalculator.minPositive) {
@@ -504,8 +504,9 @@ class _CreateEditRecurringFormState
                 child: AfabButton(
                   label: l10n.commonCancel,
                   variant: AfabButtonVariant.secondary,
-                  onPressed:
-                      _submitting ? null : () => Navigator.of(context).pop(),
+                  onPressed: _submitting
+                      ? null
+                      : () => Navigator.of(context).pop(),
                 ),
               ),
               const SizedBox(width: 12),

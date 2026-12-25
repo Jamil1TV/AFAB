@@ -10,7 +10,7 @@ import 'package:afab_mobile/shared/widgets/afab_button.dart';
 import 'package:afab_mobile/shared/widgets/afab_card.dart';
 import 'package:afab_mobile/shared/widgets/afab_text_field.dart';
 import 'package:afab_mobile/shared/widgets/afab_toast.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -108,14 +108,18 @@ class _CategoryEditorBodyState extends ConsumerState<_CategoryEditorBody> {
     try {
       CategoryDto saved;
       if (widget.categoryToEdit != null) {
-        saved = await ref.read(categoryListProvider.notifier).updateCategory(
+        saved = await ref
+            .read(categoryListProvider.notifier)
+            .updateCategory(
               id: widget.categoryToEdit!.id,
               name: trimmed,
               icon: _selectedIcon,
               color: _selectedColorHex,
             );
       } else {
-        saved = await ref.read(categoryListProvider.notifier).createCategory(
+        saved = await ref
+            .read(categoryListProvider.notifier)
+            .createCategory(
               name: trimmed,
               type: targetType,
               icon: _selectedIcon,
@@ -160,9 +164,9 @@ class _CategoryEditorBodyState extends ConsumerState<_CategoryEditorBody> {
               child: Text(
                 _errorText!,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: colors.danger,
-                      fontWeight: FontWeight.w600,
-                    ),
+                  color: colors.danger,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
             const SizedBox(height: 12),
@@ -172,9 +176,8 @@ class _CategoryEditorBodyState extends ConsumerState<_CategoryEditorBody> {
             controller: _nameCtrl,
             hintText: l10n.txCatNameHint,
             maxLength: 100,
-            validator: (v) => (v == null || v.trim().isEmpty)
-                ? l10n.authFieldRequired
-                : null,
+            validator: (v) =>
+                (v == null || v.trim().isEmpty) ? l10n.authFieldRequired : null,
           ),
           const SizedBox(height: 16),
           Text(
@@ -189,7 +192,8 @@ class _CategoryEditorBodyState extends ConsumerState<_CategoryEditorBody> {
               for (final swatch in CategoryIconMapper.pickerColorSwatches)
                 Semantics(
                   label: swatch.semanticName,
-                  selected: _selectedColorHex.toUpperCase() ==
+                  selected:
+                      _selectedColorHex.toUpperCase() ==
                       swatch.hex.toUpperCase(),
                   button: true,
                   child: InkWell(
@@ -201,12 +205,14 @@ class _CategoryEditorBodyState extends ConsumerState<_CategoryEditorBody> {
                       decoration: BoxDecoration(
                         color: ColorParser.parseHex(swatch.hex, colors.primary),
                         shape: BoxShape.circle,
-                        border: _selectedColorHex.toUpperCase() ==
+                        border:
+                            _selectedColorHex.toUpperCase() ==
                                 swatch.hex.toUpperCase()
                             ? Border.all(color: colors.textPrimary, width: 2.5)
                             : null,
                       ),
-                      child: _selectedColorHex.toUpperCase() ==
+                      child:
+                          _selectedColorHex.toUpperCase() ==
                               swatch.hex.toUpperCase()
                           ? const Icon(
                               LucideIcons.check,

@@ -8,7 +8,7 @@ import 'package:afab_mobile/shared/widgets/afab_card.dart';
 import 'package:afab_mobile/shared/widgets/afab_loader.dart';
 import 'package:afab_mobile/shared/widgets/afab_status_badge.dart';
 import 'package:afab_mobile/shared/widgets/afab_toast.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -38,8 +38,9 @@ class _StudioWorkspaceTabState extends ConsumerState<StudioWorkspaceTab> {
   NodeCatalogResponseDto? _catalog;
   List<StudioSummaryDto> _studios = const [];
   StudioDetailDto? _detail;
-  StudioGraphDocumentDto _graph =
-      const StudioGraphDocumentDto(name: 'AFAB Flow');
+  StudioGraphDocumentDto _graph = const StudioGraphDocumentDto(
+    name: 'AFAB Flow',
+  );
   GraphValidationReportDto? _validation;
   StudioRunDto? _activeRun;
   List<StudioNodeTraceDto> _traces = const [];
@@ -54,7 +55,8 @@ class _StudioWorkspaceTabState extends ConsumerState<StudioWorkspaceTab> {
   bool _saving = false;
   bool _aiLoading = false;
   bool _dirty = false;
-  bool _outlineMode = false; // Toggle between Canvas and accessible Outline mode
+  bool _outlineMode =
+      false; // Toggle between Canvas and accessible Outline mode
   String? _selectedNodeId;
   String _activeVariantId = 'base';
   VoidCallback? _fullscreenRefresh;
@@ -82,12 +84,13 @@ class _StudioWorkspaceTabState extends ConsumerState<StudioWorkspaceTab> {
   }
 
   Map<String, NodeTypeDescriptorDto> get _descriptorMap => {
-        for (final d in _catalog?.nodes ?? const <NodeTypeDescriptorDto>[])
-          d.type: d,
-      };
+    for (final d in _catalog?.nodes ?? const <NodeTypeDescriptorDto>[])
+      d.type: d,
+  };
 
-  Map<String, StudioNodeTraceDto> get _traceByNodeId =>
-      {for (final t in _traces) t.nodeId: t};
+  Map<String, StudioNodeTraceDto> get _traceByNodeId => {
+    for (final t in _traces) t.nodeId: t,
+  };
 
   Future<void> _bootstrap() async {
     setState(() => _loading = true);
@@ -164,10 +167,7 @@ class _StudioWorkspaceTabState extends ConsumerState<StudioWorkspaceTab> {
     }
   }
 
-  void _commitGraph(
-    StudioGraphDocumentDto next, {
-    bool pushUndo = true,
-  }) {
+  void _commitGraph(StudioGraphDocumentDto next, {bool pushUndo = true}) {
     if (pushUndo) {
       _undoStack.add(_graph);
       if (_undoStack.length > 30) _undoStack.removeAt(0);
@@ -322,7 +322,9 @@ class _StudioWorkspaceTabState extends ConsumerState<StudioWorkspaceTab> {
     if (det == null) return;
     setState(() => _aiLoading = true);
     try {
-      final p = await ref.read(aiRepositoryProvider).aiSuggestStudio(
+      final p = await ref
+          .read(aiRepositoryProvider)
+          .aiSuggestStudio(
             det.id,
             goal: goal,
             runId: _activeRun?.id,
@@ -398,10 +400,8 @@ class _StudioWorkspaceTabState extends ConsumerState<StudioWorkspaceTab> {
       context: context,
       isArabic: widget.isArabic,
       onLaunchTestLab: () => _launchShowcaseBuild('simulation-test-lab'),
-      onLaunchBadLab: () => _launchShowcaseBuild(
-        'bad-deficit-stress-lab',
-        autoDiagnose: true,
-      ),
+      onLaunchBadLab: () =>
+          _launchShowcaseBuild('bad-deficit-stress-lab', autoDiagnose: true),
     );
   }
 
@@ -652,7 +652,9 @@ class _StudioWorkspaceTabState extends ConsumerState<StudioWorkspaceTab> {
     );
     AfabToast.showSuccess(
       context,
-      widget.isArabic ? 'تم ترتيب العقد تلقائياً' : 'Nodes neatly auto-arranged',
+      widget.isArabic
+          ? 'تم ترتيب العقد تلقائياً'
+          : 'Nodes neatly auto-arranged',
     );
   }
 
@@ -702,143 +704,162 @@ class _StudioWorkspaceTabState extends ConsumerState<StudioWorkspaceTab> {
   }
 
   void _openFullscreenCanvas() {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        fullscreenDialog: true,
-        builder: (routeCtx) => StatefulBuilder(
-          builder: (ctx, overlaySetState) {
-            _fullscreenRefresh = () {
-              if (ctx.mounted) overlaySetState(() {});
-            };
-            final isAr = widget.isArabic;
-            final colors = ctx.afabColors;
-            final effective = _graph.applyVariant(_activeVariantId);
-            return Scaffold(
-              appBar: AppBar(
-                title: Text(
-                  _graph.name,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
-                ),
-                leading: IconButton(
-                  tooltip: isAr ? 'إغلاق ملء الشاشة' : 'Exit Fullscreen',
-                  icon: const Icon(LucideIcons.circleX),
-                  onPressed: () {
-                    _fullscreenRefresh = null;
-                    Navigator.pop(routeCtx);
-                  },
-                ),
-                actions: [
-                  if (_catalog != null)
-                    IconButton(
-                      tooltip: isAr ? 'إضافة عقدة' : 'Add Block',
-                      icon: const Icon(LucideIcons.plus),
-                      onPressed: () => showStudioPaletteAndTemplatesSheet(
-                        context: ctx,
-                        catalog: _catalog!,
-                        isArabic: isAr,
-                        onAddNode: _addNode,
-                        onLoadTemplate: (key) => _createStudio(
-                          sourceType: 'TEMPLATE',
-                          templateKey: key,
-                        ),
-                        onCreateBlank: () => _createStudio(sourceType: 'BLANK'),
+    Navigator.of(context)
+        .push(
+          MaterialPageRoute<void>(
+            fullscreenDialog: true,
+            builder: (routeCtx) => StatefulBuilder(
+              builder: (ctx, overlaySetState) {
+                _fullscreenRefresh = () {
+                  if (ctx.mounted) overlaySetState(() {});
+                };
+                final isAr = widget.isArabic;
+                final colors = ctx.afabColors;
+                final effective = _graph.applyVariant(_activeVariantId);
+                return Scaffold(
+                  appBar: AppBar(
+                    title: Text(
+                      _graph.name,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
-                  IconButton(
-                    tooltip: isAr ? 'الأهداف' : 'Goal Seek',
-                    icon: Icon(Icons.track_changes_rounded, color: colors.primary),
-                    onPressed: _openGoalSeekSheet,
-                  ),
-                  IconButton(
-                    tooltip: isAr ? 'تشغيل المحاكاة' : 'Run Simulation',
-                    icon: _running
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : Icon(LucideIcons.play, color: colors.primary),
-                    onPressed: _running ? null : _runSimulation,
-                  ),
-                ],
-              ),
-              body: SafeArea(
-                child: Column(
-                  children: [
-                    if (_validation != null && !_validation!.valid)
-                      Container(
-                        width: double.infinity,
-                        color: colors.dangerBg,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 8,
+                    leading: IconButton(
+                      tooltip: isAr ? 'إغلاق ملء الشاشة' : 'Exit Fullscreen',
+                      icon: const Icon(LucideIcons.circleX),
+                      onPressed: () {
+                        _fullscreenRefresh = null;
+                        Navigator.pop(routeCtx);
+                      },
+                    ),
+                    actions: [
+                      if (_catalog != null)
+                        IconButton(
+                          tooltip: isAr ? 'إضافة عقدة' : 'Add Block',
+                          icon: const Icon(LucideIcons.plus),
+                          onPressed: () => showStudioPaletteAndTemplatesSheet(
+                            context: ctx,
+                            catalog: _catalog!,
+                            isArabic: isAr,
+                            onAddNode: _addNode,
+                            onLoadTemplate: (key) => _createStudio(
+                              sourceType: 'TEMPLATE',
+                              templateKey: key,
+                            ),
+                            onCreateBlank: () =>
+                                _createStudio(sourceType: 'BLANK'),
+                          ),
                         ),
-                        child: Row(
-                          children: [
-                            Icon(LucideIcons.circleX,
-                                size: 16, color: colors.danger),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                isAr
-                                    ? '${_validation!.errorCount} خطأ ربط'
-                                    : '${_validation!.errorCount} validation error(s)',
-                                style: TextStyle(
-                                  color: colors.danger,
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 12,
+                      IconButton(
+                        tooltip: isAr ? 'الأهداف' : 'Goal Seek',
+                        icon: Icon(
+                          Icons.track_changes_rounded,
+                          color: colors.primary,
+                        ),
+                        onPressed: _openGoalSeekSheet,
+                      ),
+                      IconButton(
+                        tooltip: isAr ? 'تشغيل المحاكاة' : 'Run Simulation',
+                        icon: _running
+                            ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
                                 ),
-                              ),
+                              )
+                            : Icon(LucideIcons.play, color: colors.primary),
+                        onPressed: _running ? null : _runSimulation,
+                      ),
+                    ],
+                  ),
+                  body: SafeArea(
+                    child: Column(
+                      children: [
+                        if (_validation != null && !_validation!.valid)
+                          Container(
+                            width: double.infinity,
+                            color: colors.dangerBg,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 8,
                             ),
-                            TextButton.icon(
-                              onPressed: () => _diagnoseAndOpenAiSheet(
-                                goal: isAr
-                                    ? 'إصلاح أخطاء التحقق والربط تلقائياً'
-                                    : 'Auto-wire missing inputs and fix structural validation errors',
-                              ),
-                              icon: const Icon(LucideIcons.sparkles, size: 14),
-                              label: Text(isAr ? 'إصلاح AI' : 'Fix with AI'),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  LucideIcons.circleX,
+                                  size: 16,
+                                  color: colors.danger,
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    isAr
+                                        ? '${_validation!.errorCount} خطأ ربط'
+                                        : '${_validation!.errorCount} validation error(s)',
+                                    style: TextStyle(
+                                      color: colors.danger,
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ),
+                                TextButton.icon(
+                                  onPressed: () => _diagnoseAndOpenAiSheet(
+                                    goal: isAr
+                                        ? 'إصلاح أخطاء التحقق والربط تلقائياً'
+                                        : 'Auto-wire missing inputs and fix structural validation errors',
+                                  ),
+                                  icon: const Icon(
+                                    LucideIcons.sparkles,
+                                    size: 14,
+                                  ),
+                                  label: Text(
+                                    isAr ? 'إصلاح AI' : 'Fix with AI',
+                                  ),
+                                ),
+                              ],
                             ),
-                          ],
+                          ),
+                        Expanded(
+                          child: StudioCanvasWidget(
+                            graph: effective,
+                            descriptors: _descriptorMap,
+                            selectedNodeId: _selectedNodeId,
+                            tracesByNodeId: _traceByNodeId,
+                            validation: _validation,
+                            isArabic: isAr,
+                            isFullscreen: true,
+                            onSelectNode: (id) =>
+                                _refreshViews(() => _selectedNodeId = id),
+                            onMoveNode: _handleCanvasMoveNode,
+                            onMoveEnd: () => _refreshViews(() => _dirty = true),
+                            onInspectNode: _openInspector,
+                            onConnectPorts: _connectPorts,
+                            onDeleteEdge: _deleteEdge,
+                            onOpenPortPicker: _openPortPicker,
+                            onDuplicateNode: _duplicateNode,
+                            onToggleBypass: _toggleBypass,
+                            onDeleteNode: _deleteNode,
+                            onAskAiExplainNode: _triggerAiExplain,
+                            onAutoArrange: _autoArrangeLayout,
+                            onToggleFullscreen: () {
+                              _fullscreenRefresh = null;
+                              Navigator.pop(routeCtx);
+                            },
+                          ),
                         ),
-                      ),
-                    Expanded(
-                      child: StudioCanvasWidget(
-                        graph: effective,
-                        descriptors: _descriptorMap,
-                        selectedNodeId: _selectedNodeId,
-                        tracesByNodeId: _traceByNodeId,
-                        validation: _validation,
-                        isArabic: isAr,
-                        isFullscreen: true,
-                        onSelectNode: (id) =>
-                            _refreshViews(() => _selectedNodeId = id),
-                        onMoveNode: _handleCanvasMoveNode,
-                        onMoveEnd: () => _refreshViews(() => _dirty = true),
-                        onInspectNode: _openInspector,
-                        onConnectPorts: _connectPorts,
-                        onDeleteEdge: _deleteEdge,
-                        onOpenPortPicker: _openPortPicker,
-                        onDuplicateNode: _duplicateNode,
-                        onToggleBypass: _toggleBypass,
-                        onDeleteNode: _deleteNode,
-                        onAskAiExplainNode: _triggerAiExplain,
-                        onAutoArrange: _autoArrangeLayout,
-                        onToggleFullscreen: () {
-                          _fullscreenRefresh = null;
-                          Navigator.pop(routeCtx);
-                        },
-                      ),
+                      ],
                     ),
-                  ],
-                ),
-              ),
-            );
-          },
-        ),
-      ),
-    ).whenComplete(() => _fullscreenRefresh = null);
+                  ),
+                );
+              },
+            ),
+          ),
+        )
+        .whenComplete(() => _fullscreenRefresh = null);
   }
 
   void _handleCanvasMoveNode(String id, double nx, double ny) {
@@ -887,11 +908,9 @@ class _StudioWorkspaceTabState extends ConsumerState<StudioWorkspaceTab> {
         compareRes: _compareRes,
         isArabic: widget.isArabic,
         onRunCompare: (ids) async {
-          final res = await ref.read(aiRepositoryProvider).compareStudioRuns(
-                det.id,
-                runIds: ids,
-                lang: widget.langCode,
-              );
+          final res = await ref
+              .read(aiRepositoryProvider)
+              .compareStudioRuns(det.id, runIds: ids, lang: widget.langCode);
           if (!mounted) return;
           setState(() => _compareRes = res);
           _openCompareSheet();
@@ -907,7 +926,9 @@ class _StudioWorkspaceTabState extends ConsumerState<StudioWorkspaceTab> {
     if (det == null) return;
     setState(() => _aiLoading = true);
     try {
-      final prop = await ref.read(aiRepositoryProvider).aiExplainStudio(
+      final prop = await ref
+          .read(aiRepositoryProvider)
+          .aiExplainStudio(
             det.id,
             nodeId: nodeId ?? _selectedNodeId,
             runId: _activeRun?.id,
@@ -1057,20 +1078,18 @@ class _StudioWorkspaceTabState extends ConsumerState<StudioWorkspaceTab> {
                   isAr
                       ? 'مرحباً في استوديو التدفقات المالية'
                       : 'AFAB Visual Decision Flow Studio',
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleMedium
-                      ?.copyWith(fontWeight: FontWeight.w800),
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   isAr
                       ? 'اختر قالباً محاسبياً حتمياً للبدء فوراً أو أنشئ نموذجاً فارغاً.'
                       : 'Pick a validated financial flow template to inspect, tweak parameters, or build custom DAGs.',
-                  style: Theme.of(context)
-                      .textTheme
-                      .bodySmall
-                      ?.copyWith(color: colors.textMuted),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodySmall?.copyWith(color: colors.textMuted),
                 ),
                 const SizedBox(height: 12),
                 Wrap(
@@ -1078,17 +1097,24 @@ class _StudioWorkspaceTabState extends ConsumerState<StudioWorkspaceTab> {
                   runSpacing: 8,
                   children: [
                     AfabButton(
-                      label: isAr ? 'اختبار جاهز (14 عقدة)' : 'Run Test Lab (14n)',
+                      label: isAr
+                          ? 'اختبار جاهز (14 عقدة)'
+                          : 'Run Test Lab (14n)',
                       compact: true,
                       icon: LucideIcons.play,
-                      onPressed: () => _launchShowcaseBuild('simulation-test-lab'),
+                      onPressed: () =>
+                          _launchShowcaseBuild('simulation-test-lab'),
                     ),
                     OutlinedButton.icon(
                       onPressed: () => _launchShowcaseBuild(
                         'bad-deficit-stress-lab',
                         autoDiagnose: true,
                       ),
-                      icon: Icon(LucideIcons.sparkles, size: 15, color: colors.danger),
+                      icon: Icon(
+                        LucideIcons.sparkles,
+                        size: 15,
+                        color: colors.danger,
+                      ),
                       label: Text(
                         isAr ? 'نموذج أزمة + إصلاح AI' : 'Bad Lab + AI Fix',
                       ),
@@ -1112,14 +1138,13 @@ class _StudioWorkspaceTabState extends ConsumerState<StudioWorkspaceTab> {
             ),
           ),
           const SizedBox(height: 12),
-          for (final tpl in _catalog?.templates ?? const <StudioTemplateDescriptorDto>[])
+          for (final tpl
+              in _catalog?.templates ?? const <StudioTemplateDescriptorDto>[])
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: AfabCard(
-                onTap: () => _createStudio(
-                  sourceType: 'TEMPLATE',
-                  templateKey: tpl.key,
-                ),
+                onTap: () =>
+                    _createStudio(sourceType: 'TEMPLATE', templateKey: tpl.key),
                 padding: const EdgeInsets.all(14),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1129,9 +1154,7 @@ class _StudioWorkspaceTabState extends ConsumerState<StudioWorkspaceTab> {
                         Expanded(
                           child: Text(
                             isAr ? tpl.titleAr : tpl.titleEn,
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleSmall
+                            style: Theme.of(context).textTheme.titleSmall
                                 ?.copyWith(fontWeight: FontWeight.w700),
                           ),
                         ),
@@ -1143,10 +1166,9 @@ class _StudioWorkspaceTabState extends ConsumerState<StudioWorkspaceTab> {
                     ),
                     Text(
                       isAr ? tpl.descriptionAr : tpl.descriptionEn,
-                      style: Theme.of(context)
-                          .textTheme
-                          .bodySmall
-                          ?.copyWith(color: colors.textMuted),
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodySmall?.copyWith(color: colors.textMuted),
                     ),
                   ],
                 ),
@@ -1232,21 +1254,21 @@ class _StudioWorkspaceTabState extends ConsumerState<StudioWorkspaceTab> {
                         onPressed: _catalog == null
                             ? null
                             : () => showStudioPaletteAndTemplatesSheet(
-                                  context: context,
-                                  catalog: _catalog!,
-                                  isArabic: isAr,
-                                  onAddNode: _addNode,
-                                  onLoadTemplate: (key) => _createStudio(
-                                    sourceType: 'TEMPLATE',
-                                    templateKey: key,
-                                  ),
-                                  onCreateBlank: () => _createStudio(
-                                    sourceType: 'BLANK',
-                                    name: isAr
-                                        ? 'نموذج مالي جديد'
-                                        : 'New Decision Flow',
-                                  ),
+                                context: context,
+                                catalog: _catalog!,
+                                isArabic: isAr,
+                                onAddNode: _addNode,
+                                onLoadTemplate: (key) => _createStudio(
+                                  sourceType: 'TEMPLATE',
+                                  templateKey: key,
                                 ),
+                                onCreateBlank: () => _createStudio(
+                                  sourceType: 'BLANK',
+                                  name: isAr
+                                      ? 'نموذج مالي جديد'
+                                      : 'New Decision Flow',
+                                ),
+                              ),
                         icon: const Icon(LucideIcons.plus, size: 15),
                         label: Text(isAr ? 'عقد/قوالب' : 'Add / Tpl'),
                       ),
@@ -1274,7 +1296,9 @@ class _StudioWorkspaceTabState extends ConsumerState<StudioWorkspaceTab> {
                         label: Text(isAr ? 'دليل' : 'Guide'),
                       ),
                       PopupMenuButton<String>(
-                        tooltip: isAr ? 'مختبرات الاختبار السريعة' : 'Quick Test Labs',
+                        tooltip: isAr
+                            ? 'مختبرات الاختبار السريعة'
+                            : 'Quick Test Labs',
                         icon: const Icon(LucideIcons.wandSparkles, size: 17),
                         onSelected: (key) {
                           if (key == 'test') {
@@ -1353,14 +1377,13 @@ class _StudioWorkspaceTabState extends ConsumerState<StudioWorkspaceTab> {
                           ),
                           for (final v in _graph.variants)
                             if (v.id != 'base' && v.id != 'var-base')
-                              PopupMenuItem(
-                                value: v.id,
-                                child: Text(v.name),
-                              ),
+                              PopupMenuItem(value: v.id, child: Text(v.name)),
                           PopupMenuItem(
                             value: '__NEW__',
                             child: Text(
-                              isAr ? '+ إضافة فرع سيناريو' : '+ Add What-If Branch',
+                              isAr
+                                  ? '+ إضافة فرع سيناريو'
+                                  : '+ Add What-If Branch',
                               style: TextStyle(
                                 color: colors.primary,
                                 fontWeight: FontWeight.w700,
@@ -1376,10 +1399,12 @@ class _StudioWorkspaceTabState extends ConsumerState<StudioWorkspaceTab> {
                                     _activeVariantId == 'var-base'
                                 ? (isAr ? 'الأساس' : 'Base Case')
                                 : (_graph.variants
-                                        .where((v) => v.id == _activeVariantId)
-                                        .firstOrNull
-                                        ?.name ??
-                                    _activeVariantId),
+                                          .where(
+                                            (v) => v.id == _activeVariantId,
+                                          )
+                                          .firstOrNull
+                                          ?.name ??
+                                      _activeVariantId),
                           ),
                         ),
                       ),
@@ -1401,8 +1426,9 @@ class _StudioWorkspaceTabState extends ConsumerState<StudioWorkspaceTab> {
                         tooltip: isAr ? 'إعادة' : 'Redo',
                       ),
                       IconButton(
-                        onPressed:
-                            _saving ? null : () => _saveDraft(snapshot: true),
+                        onPressed: _saving
+                            ? null
+                            : () => _saveDraft(snapshot: true),
                         icon: Icon(
                           LucideIcons.save,
                           size: 16,
@@ -1420,8 +1446,10 @@ class _StudioWorkspaceTabState extends ConsumerState<StudioWorkspaceTab> {
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: AfabCard(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
                   child: Row(
                     children: [
                       Icon(LucideIcons.circleX, size: 18, color: colors.danger),
@@ -1459,17 +1487,22 @@ class _StudioWorkspaceTabState extends ConsumerState<StudioWorkspaceTab> {
                 padding: const EdgeInsets.only(bottom: 10),
                 child: AfabCard(
                   onTap: () => _openResultsSheet(_activeRun!, _traces),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
                   child: Row(
                     children: [
                       AfabStatusBadge(
-                        label: _formatVerdict(_activeRun!.result!.verdict, isAr),
+                        label: _formatVerdict(
+                          _activeRun!.result!.verdict,
+                          isAr,
+                        ),
                         variant: _activeRun!.result!.verdict == 'DEFICIT_RISK'
                             ? AfabBadgeVariant.danger
                             : _activeRun!.result!.verdict == 'TIGHT'
-                                ? AfabBadgeVariant.warning
-                                : AfabBadgeVariant.success,
+                            ? AfabBadgeVariant.warning
+                            : AfabBadgeVariant.success,
                       ),
                       const SizedBox(width: 10),
                       Expanded(
@@ -1485,8 +1518,11 @@ class _StudioWorkspaceTabState extends ConsumerState<StudioWorkspaceTab> {
                           ),
                         ),
                       ),
-                      Icon(LucideIcons.chevronRight,
-                          size: 16, color: colors.textMuted),
+                      Icon(
+                        LucideIcons.chevronRight,
+                        size: 16,
+                        color: colors.textMuted,
+                      ),
                     ],
                   ),
                 ),
@@ -1539,7 +1575,8 @@ class _StudioWorkspaceTabState extends ConsumerState<StudioWorkspaceTab> {
                           onAskAiExplainNode: _triggerAiExplain,
                           onAutoArrange: _autoArrangeLayout,
                           onToggleFullscreen: _openFullscreenCanvas,
-                          onInteractionLockChanged: widget.onCanvasInteractionLock,
+                          onInteractionLockChanged:
+                              widget.onCanvasInteractionLock,
                         ),
                 ),
               ),

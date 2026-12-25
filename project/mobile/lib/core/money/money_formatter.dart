@@ -84,7 +84,11 @@ abstract final class MoneyFormatter {
       final val = (abs.toDouble() / 1000.0).toStringAsFixed(1);
       return '$sign$prefix${val}K';
     }
-    return formatDecimal(amount, currency: currency, numberFormat: numberFormat);
+    return formatDecimal(
+      amount,
+      currency: currency,
+      numberFormat: numberFormat,
+    );
   }
 
   static String _applyNumberStyle({
@@ -101,7 +105,9 @@ abstract final class MoneyFormatter {
       _ => (',', '.'),
     };
 
-    final groupedInt = groupSep.isEmpty ? intPart : _groupThousands(intPart, groupSep);
+    final groupedInt = groupSep.isEmpty
+        ? intPart
+        : _groupThousands(intPart, groupSep);
     if (fracPart.isEmpty) {
       return groupedInt;
     }

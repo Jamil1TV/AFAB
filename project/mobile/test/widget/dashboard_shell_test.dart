@@ -15,28 +15,28 @@ import 'package:afab_mobile/features/dashboard/domain/dashboard_providers.dart';
 import 'package:afab_mobile/features/notifications/data/notification_dto.dart';
 import 'package:afab_mobile/features/notifications/domain/notifications_provider.dart';
 import 'package:decimal/decimal.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../helpers/widget_test_fonts.dart';
 
 class _TestAuthNotifier extends AuthNotifier {
   @override
   SessionState build() => const SessionState(
-        status: SessionStatus.authenticated,
-        user: UserProfile(
-          id: 'user-1',
-          firstName: 'Youssef',
-          lastName: 'Trabelsi',
-          email: 'youssef@carthage.tn',
-          emailVerified: true,
-          onboardingComplete: true,
-          businessId: 'biz-1',
-          businessName: 'Carthage Labs',
-          currency: 'USD',
-        ),
-      );
+    status: SessionStatus.authenticated,
+    user: UserProfile(
+      id: 'user-1',
+      firstName: 'Youssef',
+      lastName: 'Trabelsi',
+      email: 'youssef@carthage.tn',
+      emailVerified: true,
+      onboardingComplete: true,
+      businessId: 'biz-1',
+      businessName: 'Carthage Labs',
+      currency: 'USD',
+    ),
+  );
 }
 
 class _TestNotificationsNotifier extends NotificationsNotifier {
@@ -88,12 +88,42 @@ DashboardSummaryDto _sampleSummary() {
       rawChange: Decimal.parse('9.5'),
     ),
     revenueData: const [
-      RevenueDataPointDto(month: 'Jun', name: 'Jun', revenue: 4200, expenses: 1100),
-      RevenueDataPointDto(month: 'Jul', name: 'Jul', revenue: 5100, expenses: 1300),
-      RevenueDataPointDto(month: 'Aug', name: 'Aug', revenue: 6800, expenses: 1600),
-      RevenueDataPointDto(month: 'Sep', name: 'Sep', revenue: 7900, expenses: 1850),
-      RevenueDataPointDto(month: 'Oct', name: 'Oct', revenue: 9400, expenses: 2400),
-      RevenueDataPointDto(month: 'Nov', name: 'Nov', revenue: 12450, expenses: 3250),
+      RevenueDataPointDto(
+        month: 'Jun',
+        name: 'Jun',
+        revenue: 4200,
+        expenses: 1100,
+      ),
+      RevenueDataPointDto(
+        month: 'Jul',
+        name: 'Jul',
+        revenue: 5100,
+        expenses: 1300,
+      ),
+      RevenueDataPointDto(
+        month: 'Aug',
+        name: 'Aug',
+        revenue: 6800,
+        expenses: 1600,
+      ),
+      RevenueDataPointDto(
+        month: 'Sep',
+        name: 'Sep',
+        revenue: 7900,
+        expenses: 1850,
+      ),
+      RevenueDataPointDto(
+        month: 'Oct',
+        name: 'Oct',
+        revenue: 9400,
+        expenses: 2400,
+      ),
+      RevenueDataPointDto(
+        month: 'Nov',
+        name: 'Nov',
+        revenue: 12450,
+        expenses: 3250,
+      ),
     ],
     transactions: [
       RecentTransactionItemDto(
@@ -236,56 +266,59 @@ void _setViewport(WidgetTester tester, Size size) {
 }
 
 void main() {
-  setUpAll(() {
-    GoogleFonts.config.allowRuntimeFetching = false;
+  setUpAll(() async {
+    await configureWidgetTestFonts();
   });
 
   group('Phase 2 Adaptive Shell & Dashboard widget tests', () {
     testWidgets(
-        'Phone 390x844 Light EN renders NavigationBar, Dashboard cards, and BusinessSwitcherSheet',
-        (tester) async {
-      _setViewport(tester, const Size(390, 844));
-      SharedPreferences.setMockInitialValues({});
-      final prefs = await SharedPreferences.getInstance();
+      'Phone 390x844 Light EN renders NavigationBar, Dashboard cards, and BusinessSwitcherSheet',
+      (tester) async {
+        _setViewport(tester, const Size(390, 844));
+        SharedPreferences.setMockInitialValues({});
+        final prefs = await SharedPreferences.getInstance();
 
-      await tester.pumpWidget(_buildTestApp(prefs));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(_buildTestApp(prefs));
+        await tester.pumpAndSettle();
 
-      // Adaptive phone floating dock
-      expect(find.byType(AfabFloatingNavDock), findsOneWidget);
-      expect(find.byType(NavigationRail), findsNothing);
+        // Adaptive phone floating dock
+        expect(find.byType(AfabFloatingNavDock), findsOneWidget);
+        expect(find.byType(NavigationRail), findsNothing);
 
-      // Non-zero ExpenseCategories total fixes Web's $0.00 bug
-      expect(find.text(r'$3,250.00'), findsWidgets);
-      expect(find.text('Carthage Labs'), findsWidgets);
+        // Non-zero ExpenseCategories total fixes Web's $0.00 bug
+        expect(find.text(r'$3,250.00'), findsWidgets);
+        expect(find.text('Carthage Labs'), findsWidgets);
 
-      // Open BusinessSwitcherSheet via ShellAppBar switcher pill
-      await tester.tap(find.text('Carthage Labs').first);
-      await tester.pumpAndSettle();
+        // Open BusinessSwitcherSheet via ShellAppBar switcher pill
+        await tester.tap(find.text('Carthage Labs').first);
+        await tester.pumpAndSettle();
 
-      expect(find.text('Workspaces'), findsOneWidget);
-      expect(find.text('Sahara Studio'), findsOneWidget);
-      expect(find.text('Locked'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    });
+        expect(find.text('Workspaces'), findsOneWidget);
+        expect(find.text('Sahara Studio'), findsOneWidget);
+        expect(find.text('Locked'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
 
-    testWidgets('Tablet 1024x768 Dark AR RTL renders NavigationRail without overflow',
-        (tester) async {
-      _setViewport(tester, const Size(1024, 768));
-      SharedPreferences.setMockInitialValues({
-        'afab_locale': 'ar',
-        'afab_appearance_settings': jsonEncode(
-          const AppearanceSettings(themeMode: ThemeMode.dark).toJson(),
-        ),
-      });
-      final prefs = await SharedPreferences.getInstance();
+    testWidgets(
+      'Tablet 1024x768 Dark AR RTL renders NavigationRail without overflow',
+      (tester) async {
+        _setViewport(tester, const Size(1024, 768));
+        SharedPreferences.setMockInitialValues({
+          'afab_locale': 'ar',
+          'afab_appearance_settings': jsonEncode(
+            const AppearanceSettings(themeMode: ThemeMode.dark).toJson(),
+          ),
+        });
+        final prefs = await SharedPreferences.getInstance();
 
-      await tester.pumpWidget(_buildTestApp(prefs));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(_buildTestApp(prefs));
+        await tester.pumpAndSettle();
 
-      expect(find.byType(NavigationRail), findsOneWidget);
-      expect(find.byType(AfabFloatingNavDock), findsNothing);
-      expect(tester.takeException(), isNull);
-    });
+        expect(find.byType(NavigationRail), findsOneWidget);
+        expect(find.byType(AfabFloatingNavDock), findsNothing);
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 }

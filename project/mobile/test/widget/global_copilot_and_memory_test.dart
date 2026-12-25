@@ -16,30 +16,32 @@ import 'package:afab_mobile/features/auth/domain/auth_notifier.dart';
 import 'package:afab_mobile/features/auth/domain/session_state.dart';
 import 'package:afab_mobile/features/business/data/business_dto.dart';
 import 'package:afab_mobile/features/business/domain/business_providers.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../helpers/widget_test_fonts.dart';
 
 class _AuthStub extends AuthNotifier {
   @override
   SessionState build() => const SessionState(
-        status: SessionStatus.authenticated,
-        user: UserProfile(
-          id: 'u-1',
-          firstName: 'Youssef',
-          lastName: 'Trabelsi',
-          email: 'youssef@carthage.tn',
-          emailVerified: true,
-          onboardingComplete: true,
-          businessId: 'biz-1',
-          businessName: 'Carthage Labs',
-          currency: 'TND',
-        ),
-      );
+    status: SessionStatus.authenticated,
+    user: UserProfile(
+      id: 'u-1',
+      firstName: 'Youssef',
+      lastName: 'Trabelsi',
+      email: 'youssef@carthage.tn',
+      emailVerified: true,
+      onboardingComplete: true,
+      businessId: 'biz-1',
+      businessName: 'Carthage Labs',
+      currency: 'TND',
+    ),
+  );
 }
 
 class _FakeSpeech implements SpeechDictationService {
@@ -52,16 +54,14 @@ class _FakeSpeech implements SpeechDictationService {
     required void Function(String text, bool isFinal) onResult,
     required void Function(String status) onStatus,
     required void Function(String message, bool permissionDenied) onError,
-  }) async =>
-      true;
+  }) async => true;
 
   @override
   Future<void> stop() async {}
 }
 
 class _FakeAiRepo extends AiRepository {
-  _FakeAiRepo()
-      : super(dio: Dio(), sseDio: Dio(), eventBus: GlobalEventBus());
+  _FakeAiRepo() : super(dio: Dio(), sseDio: Dio(), eventBus: GlobalEventBus());
 
   final List<String> requestedStatuses = [];
   String? approvedId;
@@ -225,8 +225,8 @@ Widget _wrap({
 }
 
 void main() {
-  setUpAll(() {
-    GoogleFonts.config.allowRuntimeFetching = false;
+  setUpAll(() async {
+    await configureWidgetTestFonts();
   });
 
   group('GlobalCopilotSheet (`AI-02`) & BusinessMemoryScreen (`AI-03`)', () {
@@ -305,7 +305,9 @@ void main() {
                 body: Center(
                   child: ElevatedButton(
                     onPressed: () {
-                      ref.read(copilotLauncherProvider.notifier).openCopilot(
+                      ref
+                          .read(copilotLauncherProvider.notifier)
+                          .openCopilot(
                             prompt: 'Draft reminder for INV-2026-01',
                             autoSend: true,
                             screenContext: const {

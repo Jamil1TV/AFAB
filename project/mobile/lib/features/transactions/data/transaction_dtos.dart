@@ -213,8 +213,7 @@ class TransactionDto {
       taxRate: json['taxRate'] != null
           ? MoneyFormatter.parseDecimal(json['taxRate'])
           : null,
-      isSplit:
-          (json['isSplit'] as bool?) ?? (json['split'] as bool?) ?? false,
+      isSplit: (json['isSplit'] as bool?) ?? (json['split'] as bool?) ?? false,
       parentTransactionId: json['parentTransactionId']?.toString(),
       potentialDuplicate: json['potentialDuplicate'] as bool? ?? false,
       priceHikePercentage: json['priceHikePercentage'] != null
@@ -317,11 +316,11 @@ class SplitLinePayload {
   final String? description;
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'categoryId': categoryId,
-        'amount': amount.toString(),
-        if (description != null && description!.trim().isNotEmpty)
-          'description': description!.trim(),
-      };
+    'categoryId': categoryId,
+    'amount': amount.toString(),
+    if (description != null && description!.trim().isNotEmpty)
+      'description': description!.trim(),
+  };
 }
 
 @immutable
@@ -357,23 +356,22 @@ class CreateTransactionPayload {
   final List<SplitLinePayload> splitItems;
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'type': type.apiValue,
-        'amount': amount.toString(),
-        if (originalCurrency != null && originalCurrency!.isNotEmpty)
-          'originalCurrency': originalCurrency!.toUpperCase(),
-        if (exchangeRate != null) 'exchangeRate': exchangeRate.toString(),
-        'description': description.trim(),
-        'transactionDate': transactionDate,
-        if (categoryId != null && categoryId!.isNotEmpty)
-          'categoryId': categoryId,
-        'paymentMethod': paymentMethod.apiValue,
-        'status': status.apiValue,
-        if (notes != null && notes!.trim().isNotEmpty) 'notes': notes!.trim(),
-        'taxDeductible': taxDeductible,
-        if (taxDeductible && taxRate != null) 'taxRate': taxRate.toString(),
-        if (splitItems.isNotEmpty)
-          'splitItems': splitItems.map((e) => e.toJson()).toList(),
-      };
+    'type': type.apiValue,
+    'amount': amount.toString(),
+    if (originalCurrency != null && originalCurrency!.isNotEmpty)
+      'originalCurrency': originalCurrency!.toUpperCase(),
+    if (exchangeRate != null) 'exchangeRate': exchangeRate.toString(),
+    'description': description.trim(),
+    'transactionDate': transactionDate,
+    if (categoryId != null && categoryId!.isNotEmpty) 'categoryId': categoryId,
+    'paymentMethod': paymentMethod.apiValue,
+    'status': status.apiValue,
+    if (notes != null && notes!.trim().isNotEmpty) 'notes': notes!.trim(),
+    'taxDeductible': taxDeductible,
+    if (taxDeductible && taxRate != null) 'taxRate': taxRate.toString(),
+    if (splitItems.isNotEmpty)
+      'splitItems': splitItems.map((e) => e.toJson()).toList(),
+  };
 }
 
 @immutable
@@ -405,20 +403,17 @@ class UpdateTransactionPayload {
   /// Intentionally omits `originalCurrency` & `exchangeRate` per backend
   /// historical FX immutability contract (`TransactionService.java:330-343`).
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'type': type.apiValue,
-        'amount': amount.toString(),
-        'description': description.trim(),
-        'transactionDate': transactionDate,
-        'categoryId':
-            (categoryId != null && categoryId!.isNotEmpty) ? categoryId : null,
-        'paymentMethod': paymentMethod.apiValue,
-        'status': status.apiValue,
-        'notes': (notes != null && notes!.trim().isNotEmpty)
-            ? notes!.trim()
-            : null,
-        'taxDeductible': taxDeductible,
-        'taxRate': (taxDeductible && taxRate != null)
-            ? taxRate.toString()
-            : null,
-      };
+    'type': type.apiValue,
+    'amount': amount.toString(),
+    'description': description.trim(),
+    'transactionDate': transactionDate,
+    'categoryId': (categoryId != null && categoryId!.isNotEmpty)
+        ? categoryId
+        : null,
+    'paymentMethod': paymentMethod.apiValue,
+    'status': status.apiValue,
+    'notes': (notes != null && notes!.trim().isNotEmpty) ? notes!.trim() : null,
+    'taxDeductible': taxDeductible,
+    'taxRate': (taxDeductible && taxRate != null) ? taxRate.toString() : null,
+  };
 }

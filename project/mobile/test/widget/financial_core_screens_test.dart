@@ -21,63 +21,65 @@ import 'package:afab_mobile/features/transactions/domain/transaction_providers.d
 import 'package:afab_mobile/features/transactions/presentation/add_edit_transaction_screen.dart';
 import 'package:afab_mobile/features/transactions/presentation/split_transaction_screen.dart';
 import 'package:afab_mobile/features/transactions/presentation/transactions_screen.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:decimal/decimal.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../helpers/widget_test_fonts.dart';
 
 class _AuthStub extends AuthNotifier {
   @override
   SessionState build() => const SessionState(
-        status: SessionStatus.authenticated,
-        user: UserProfile(
-          id: 'u-1',
-          firstName: 'Youssef',
-          lastName: 'Trabelsi',
-          email: 'youssef@carthage.tn',
-          emailVerified: true,
-          onboardingComplete: true,
-          businessId: 'biz-1',
-          businessName: 'Carthage Labs',
-          currency: 'TND',
-        ),
-      );
+    status: SessionStatus.authenticated,
+    user: UserProfile(
+      id: 'u-1',
+      firstName: 'Youssef',
+      lastName: 'Trabelsi',
+      email: 'youssef@carthage.tn',
+      emailVerified: true,
+      onboardingComplete: true,
+      businessId: 'biz-1',
+      businessName: 'Carthage Labs',
+      currency: 'TND',
+    ),
+  );
 }
 
 class _CategoryStub extends CategoryListNotifier {
   @override
   Future<List<CategoryDto>> build() async => const [
-        CategoryDto(
-          id: 'cat-1',
-          businessId: null,
-          name: 'Software',
-          type: 'EXPENSE',
-          icon: 'Laptop',
-          color: 'var(--primary)',
-          systemDefault: true,
-        ),
-        CategoryDto(
-          id: 'cat-2',
-          businessId: 'biz-1',
-          name: 'Cloud Hosting',
-          type: 'EXPENSE',
-          icon: 'Building',
-          color: '#10B981',
-          systemDefault: false,
-        ),
-        CategoryDto(
-          id: 'cat-3',
-          businessId: 'biz-1',
-          name: 'SaaS Sales',
-          type: 'INCOME',
-          icon: 'DollarSign',
-          color: '#10B981',
-          systemDefault: false,
-        ),
-      ];
+    CategoryDto(
+      id: 'cat-1',
+      businessId: null,
+      name: 'Software',
+      type: 'EXPENSE',
+      icon: 'Laptop',
+      color: 'var(--primary)',
+      systemDefault: true,
+    ),
+    CategoryDto(
+      id: 'cat-2',
+      businessId: 'biz-1',
+      name: 'Cloud Hosting',
+      type: 'EXPENSE',
+      icon: 'Building',
+      color: '#10B981',
+      systemDefault: false,
+    ),
+    CategoryDto(
+      id: 'cat-3',
+      businessId: 'biz-1',
+      name: 'SaaS Sales',
+      type: 'INCOME',
+      icon: 'DollarSign',
+      color: '#10B981',
+      systemDefault: false,
+    ),
+  ];
 }
 
 void _setViewport(WidgetTester tester, Size size) {
@@ -88,44 +90,44 @@ void _setViewport(WidgetTester tester, Size size) {
 }
 
 TransactionPageDto _samplePage() => TransactionPageDto(
-      content: [
-        TransactionDto(
-          id: 'tx-1',
-          type: TransactionType.expense,
-          amount: Decimal.parse('450.500'),
-          currency: 'TND',
-          description: 'AWS Hosting',
-          transactionDate: '2026-11-22',
-          paymentMethod: PaymentMethod.creditCard,
-          status: TransactionStatus.completed,
-          categoryId: 'cat-2',
-          categoryName: 'Cloud Hosting',
-          taxDeductible: true,
-          taxRate: Decimal.fromInt(19),
-          potentialDuplicate: true,
-        ),
-        TransactionDto(
-          id: 'tx-2',
-          type: TransactionType.income,
-          amount: Decimal.parse('2500.000'),
-          currency: 'TND',
-          description: 'Enterprise Retainer',
-          transactionDate: '2026-11-21',
-          paymentMethod: PaymentMethod.bankTransfer,
-          status: TransactionStatus.pending,
-          categoryId: 'cat-3',
-          categoryName: 'SaaS Sales',
-        ),
-      ],
-      pageNumber: 0,
-      pageSize: 15,
-      totalElements: 2,
-      totalPages: 1,
-      totalInflow: Decimal.parse('2500.000'),
-      totalOutflow: Decimal.parse('450.500'),
-      netBalance: Decimal.parse('2049.500'),
+  content: [
+    TransactionDto(
+      id: 'tx-1',
+      type: TransactionType.expense,
+      amount: Decimal.parse('450.500'),
       currency: 'TND',
-    );
+      description: 'AWS Hosting',
+      transactionDate: '2026-11-22',
+      paymentMethod: PaymentMethod.creditCard,
+      status: TransactionStatus.completed,
+      categoryId: 'cat-2',
+      categoryName: 'Cloud Hosting',
+      taxDeductible: true,
+      taxRate: Decimal.fromInt(19),
+      potentialDuplicate: true,
+    ),
+    TransactionDto(
+      id: 'tx-2',
+      type: TransactionType.income,
+      amount: Decimal.parse('2500.000'),
+      currency: 'TND',
+      description: 'Enterprise Retainer',
+      transactionDate: '2026-11-21',
+      paymentMethod: PaymentMethod.bankTransfer,
+      status: TransactionStatus.pending,
+      categoryId: 'cat-3',
+      categoryName: 'SaaS Sales',
+    ),
+  ],
+  pageNumber: 0,
+  pageSize: 15,
+  totalElements: 2,
+  totalPages: 1,
+  totalInflow: Decimal.parse('2500.000'),
+  totalOutflow: Decimal.parse('450.500'),
+  netBalance: Decimal.parse('2049.500'),
+  currency: 'TND',
+);
 
 Widget _wrap({
   required SharedPreferences prefs,
@@ -228,8 +230,8 @@ Widget _wrap({
 }
 
 void main() {
-  setUpAll(() {
-    GoogleFonts.config.allowRuntimeFetching = false;
+  setUpAll(() async {
+    await configureWidgetTestFonts();
   });
 
   group('Phase 3 Financial Core widget tests', () {
@@ -241,108 +243,113 @@ void main() {
     });
 
     testWidgets(
-        'TransactionsScreen renders on 390x844 phone Light EN & 1024x768 Dark AR RTL Master-Detail',
-        (tester) async {
-      _setViewport(tester, const Size(390, 844));
-      await tester.pumpWidget(
-        _wrap(prefs: prefs, child: const TransactionsScreen()),
-      );
-      await tester.pumpAndSettle();
+      'TransactionsScreen renders on 390x844 phone Light EN & 1024x768 Dark AR RTL Master-Detail',
+      (tester) async {
+        _setViewport(tester, const Size(390, 844));
+        await tester.pumpWidget(
+          _wrap(prefs: prefs, child: const TransactionsScreen()),
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.text('Magic Quick-Add'), findsOneWidget);
-      expect(find.text('AWS Hosting'), findsOneWidget);
-      expect(find.text('DT 2,500.000'), findsWidgets);
-      expect(tester.takeException(), isNull);
+        expect(find.text('Magic Quick-Add'), findsOneWidget);
+        expect(find.text('AWS Hosting'), findsOneWidget);
+        expect(find.text('DT 2,500.000'), findsWidgets);
+        expect(tester.takeException(), isNull);
 
-      _setViewport(tester, const Size(1024, 768));
-      await tester.pumpWidget(
-        _wrap(
-          prefs: prefs,
-          locale: const Locale('ar'),
-          brightness: Brightness.dark,
-          child: const TransactionsScreen(),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.text('AWS Hosting'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets(
-        'ManageCategoriesScreen distinguishes System Default lock from Custom Edit/Delete',
-        (tester) async {
-      _setViewport(tester, const Size(390, 844));
-      await tester.pumpWidget(
-        _wrap(prefs: prefs, child: const ManageCategoriesScreen()),
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.text('Software'), findsOneWidget);
-      expect(find.text('System Default'), findsOneWidget);
-      expect(find.text('Cloud Hosting'), findsOneWidget);
-      expect(find.text('Custom'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets(
-        'AddEditTransactionScreen supports create & locked-currency edit without overflow',
-        (tester) async {
-      _setViewport(tester, const Size(390, 844));
-      await tester.pumpWidget(
-        _wrap(
-          prefs: prefs,
-          child: const AddEditTransactionScreen(
-            mode: TransactionFormMode.create,
-            initialType: TransactionType.income,
+        _setViewport(tester, const Size(1024, 768));
+        await tester.pumpWidget(
+          _wrap(
+            prefs: prefs,
+            locale: const Locale('ar'),
+            brightness: Brightness.dark,
+            child: const TransactionsScreen(),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      expect(find.text('Add Transaction'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets(
-        'SplitTransactionScreen validates exact TND 3-decimal Fill balance',
-        (tester) async {
-      _setViewport(tester, const Size(390, 844));
-      await tester.pumpWidget(
-        _wrap(prefs: prefs, child: const SplitTransactionScreen()),
-      );
-      await tester.pumpAndSettle();
-
-      final totalField = find.byType(TextFormField).first;
-      await tester.enterText(totalField, '100.000');
-      await tester.pumpAndSettle();
-
-      expect(find.text('Fill'), findsWidgets);
-      expect(tester.takeException(), isNull);
-    });
+        expect(find.text('AWS Hosting'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
 
     testWidgets(
-        'ExpensesScreen & RevenueScreen handle single-point & empty charts cleanly in EN + AR Dark',
-        (tester) async {
-      _setViewport(tester, const Size(390, 844));
-      await tester.pumpWidget(
-        _wrap(prefs: prefs, child: const ExpensesScreen()),
-      );
-      await tester.pumpAndSettle();
-      expect(find.text('Manage Recurring Rules'), findsOneWidget);
-      expect(tester.takeException(), isNull);
+      'ManageCategoriesScreen distinguishes System Default lock from Custom Edit/Delete',
+      (tester) async {
+        _setViewport(tester, const Size(390, 844));
+        await tester.pumpWidget(
+          _wrap(prefs: prefs, child: const ManageCategoriesScreen()),
+        );
+        await tester.pumpAndSettle();
 
-      _setViewport(tester, const Size(1024, 768));
-      await tester.pumpWidget(
-        _wrap(
-          prefs: prefs,
-          locale: const Locale('ar'),
-          brightness: Brightness.dark,
-          child: const RevenueScreen(),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull);
-    });
+        expect(find.text('Software'), findsOneWidget);
+        expect(find.text('System Default'), findsOneWidget);
+        expect(find.text('Cloud Hosting'), findsOneWidget);
+        expect(find.text('Custom'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'AddEditTransactionScreen supports create & locked-currency edit without overflow',
+      (tester) async {
+        _setViewport(tester, const Size(390, 844));
+        await tester.pumpWidget(
+          _wrap(
+            prefs: prefs,
+            child: const AddEditTransactionScreen(
+              mode: TransactionFormMode.create,
+              initialType: TransactionType.income,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('Add Transaction'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'SplitTransactionScreen validates exact TND 3-decimal Fill balance',
+      (tester) async {
+        _setViewport(tester, const Size(390, 844));
+        await tester.pumpWidget(
+          _wrap(prefs: prefs, child: const SplitTransactionScreen()),
+        );
+        await tester.pumpAndSettle();
+
+        final totalField = find.byType(TextFormField).first;
+        await tester.enterText(totalField, '100.000');
+        await tester.pumpAndSettle();
+
+        expect(find.text('Fill'), findsWidgets);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'ExpensesScreen & RevenueScreen handle single-point & empty charts cleanly in EN + AR Dark',
+      (tester) async {
+        _setViewport(tester, const Size(390, 844));
+        await tester.pumpWidget(
+          _wrap(prefs: prefs, child: const ExpensesScreen()),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Manage Recurring Rules'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+
+        _setViewport(tester, const Size(1024, 768));
+        await tester.pumpWidget(
+          _wrap(
+            prefs: prefs,
+            locale: const Locale('ar'),
+            brightness: Brightness.dark,
+            child: const RevenueScreen(),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 }

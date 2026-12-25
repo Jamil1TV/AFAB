@@ -36,8 +36,7 @@ class InvoicesRepository {
         if (customerId != null && customerId.isNotEmpty)
           'customerId': customerId,
         if (status != null) 'status': status.apiValue,
-        if (search != null && search.trim().isNotEmpty)
-          'search': search.trim(),
+        if (search != null && search.trim().isNotEmpty) 'search': search.trim(),
       };
       final res = await dio.get<Map<String, dynamic>>(
         '/invoices',

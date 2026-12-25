@@ -1,7 +1,7 @@
 import 'package:afab_mobile/core/money/money_formatter.dart';
 import 'package:afab_mobile/core/network/dio_client.dart';
 import 'package:decimal/decimal.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Displays formatted financial amounts with:
@@ -42,20 +42,15 @@ class MoneyText extends ConsumerWidget {
             showSign: showSign,
           );
 
-    final baseStyle = (style ?? Theme.of(context).textTheme.titleMedium)?.copyWith(
-      fontFeatures: const [FontFeature.tabularFigures()],
-    );
+    final baseStyle = (style ?? Theme.of(context).textTheme.titleMedium)
+        ?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
 
     return FittedBox(
       fit: BoxFit.scaleDown,
       alignment: alignment,
       child: Directionality(
         textDirection: TextDirection.ltr,
-        child: Text(
-          formatted,
-          maxLines: 1,
-          style: baseStyle,
-        ),
+        child: Text(formatted, maxLines: 1, style: baseStyle),
       ),
     );
   }

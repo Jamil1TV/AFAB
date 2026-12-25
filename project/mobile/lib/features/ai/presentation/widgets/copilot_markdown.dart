@@ -1,7 +1,7 @@
 import 'package:afab_mobile/core/l10n/l10n_extension.dart';
 import 'package:afab_mobile/core/theme/afab_colors.dart';
 import 'package:afab_mobile/shared/widgets/afab_toast.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -48,10 +48,10 @@ class CopilotMarkdown extends StatelessWidget {
   }) {
     final colors = context.afabColors;
     final bodyStyle = Theme.of(context).textTheme.bodyMedium?.copyWith(
-          fontSize: 15.5,
-          height: 1.6,
-          color: colors.textPrimary,
-        );
+      fontSize: 15.5,
+      height: 1.6,
+      color: colors.textPrimary,
+    );
 
     switch (block) {
       case _CodeBlock():
@@ -129,9 +129,7 @@ class CopilotMarkdown extends StatelessWidget {
                         ),
                         child: Text(
                           h,
-                          style: Theme.of(context)
-                              .textTheme
-                              .labelMedium
+                          style: Theme.of(context).textTheme.labelMedium
                               ?.copyWith(fontWeight: FontWeight.w700),
                         ),
                       ),
@@ -227,7 +225,9 @@ class CopilotMarkdown extends StatelessWidget {
     var last = 0;
     for (final m in regex.allMatches(text)) {
       if (m.start > last) {
-        spans.add(TextSpan(text: text.substring(last, m.start), style: baseStyle));
+        spans.add(
+          TextSpan(text: text.substring(last, m.start), style: baseStyle),
+        );
       }
       final tok = m.group(0)!;
       if (tok.startsWith('**') && tok.endsWith('**')) {
@@ -361,8 +361,9 @@ class CopilotMarkdown extends StatelessWidget {
       i++;
       while (i < lines.length &&
           lines[i].trim().isNotEmpty &&
-          !RegExp(r'^(#{1,3}\s+|[-*•]\s+|\d+\.\s+|```|>\s?|(-{3,}|\*{3,})$)')
-              .hasMatch(lines[i].trim()) &&
+          !RegExp(
+            r'^(#{1,3}\s+|[-*•]\s+|\d+\.\s+|```|>\s?|(-{3,}|\*{3,})$)',
+          ).hasMatch(lines[i].trim()) &&
           !(lines[i].trim().contains('|') &&
               i + 1 < lines.length &&
               _isTableSep(lines[i + 1]))) {
@@ -376,10 +377,10 @@ class CopilotMarkdown extends StatelessWidget {
   }
 
   List<String> _splitRow(String line) {
-    final clean = line.trim().replaceFirst(RegExp(r'^\|'), '').replaceFirst(
-          RegExp(r'\|$'),
-          '',
-        );
+    final clean = line
+        .trim()
+        .replaceFirst(RegExp(r'^\|'), '')
+        .replaceFirst(RegExp(r'\|$'), '');
     return clean.split('|').map((c) => c.trim()).toList();
   }
 

@@ -12,7 +12,7 @@ import 'package:afab_mobile/shared/widgets/afab_loader.dart';
 import 'package:afab_mobile/shared/widgets/afab_status_badge.dart';
 import 'package:afab_mobile/shared/widgets/afab_toast.dart';
 import 'package:decimal/decimal.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -56,11 +56,9 @@ class _CurrencyIntelligenceTabState
         for (final exp in intel.exposures)
           exp.currency: _customShocks[exp.currency] ?? _selectedShockPct,
       };
-      final res = await ref.read(currenciesRepositoryProvider).stressTest(
-            currencyShocksPct: map,
-            horizonMonths: 12,
-            lang: lang,
-          );
+      final res = await ref
+          .read(currenciesRepositoryProvider)
+          .stressTest(currencyShocksPct: map, horizonMonths: 12, lang: lang);
       if (mounted) setState(() => _stressRes = res);
     } catch (e) {
       if (mounted) AfabToast.showError(context, e.toString());
@@ -145,7 +143,9 @@ class _CurrencyIntelligenceTabState
   @override
   Widget build(BuildContext context) {
     final colors = context.afabColors;
-    final lang = ref.watch(localeNotifierProvider.select((l) => l.languageCode));
+    final lang = ref.watch(
+      localeNotifierProvider.select((l) => l.languageCode),
+    );
     final isAr = lang.startsWith('ar');
     final intelAsync = ref.watch(currencyIntelligenceProvider);
     final intel = _overrideIntel ?? intelAsync.value;
@@ -160,7 +160,9 @@ class _CurrencyIntelligenceTabState
       return AfabCard(
         child: Text(
           intelAsync.error?.toString() ??
-              (isAr ? 'تعذر تحميل تحليلات العملات' : 'Failed to load FX intelligence'),
+              (isAr
+                  ? 'تعذر تحميل تحليلات العملات'
+                  : 'Failed to load FX intelligence'),
         ),
       );
     }
@@ -186,7 +188,9 @@ class _CurrencyIntelligenceTabState
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    isAr ? 'ملخص التعرض للعملات الأجنبية' : 'FX Exposure Overview',
+                    isAr
+                        ? 'ملخص التعرض للعملات الأجنبية'
+                        : 'FX Exposure Overview',
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   AfabStatusBadge(
@@ -201,13 +205,16 @@ class _CurrencyIntelligenceTabState
                   Expanded(
                     child: _MiniMetricTile(
                       label: isAr ? 'حصة العملات الأجنبية' : 'FX Volume Share',
-                      value: '${intel.settledForeignSharePct.toStringAsFixed(1)}%',
+                      value:
+                          '${intel.settledForeignSharePct.toStringAsFixed(1)}%',
                     ),
                   ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: _MiniMetricTile(
-                      label: isAr ? 'فواتير مفتوحة غير محوطة' : 'Open Foreign AR',
+                      label: isAr
+                          ? 'فواتير مفتوحة غير محوطة'
+                          : 'Open Foreign AR',
                       value:
                           '${intel.totalOpenForeignReceivablesBase.toDouble().toStringAsFixed(2)} $baseCurr',
                     ),
@@ -219,7 +226,9 @@ class _CurrencyIntelligenceTabState
                 children: [
                   Expanded(
                     child: _MiniMetricTile(
-                      label: isAr ? 'إعادة التقييم التاريخي' : 'Settled Mark-to-Spot',
+                      label: isAr
+                          ? 'إعادة التقييم التاريخي'
+                          : 'Settled Mark-to-Spot',
                       value:
                           '${intel.totalSettledRevaluationDeltaBase >= Decimal.zero ? '+' : ''}${intel.totalSettledRevaluationDeltaBase.toDouble().toStringAsFixed(2)} $baseCurr',
                     ),
@@ -254,10 +263,16 @@ class _CurrencyIntelligenceTabState
                 children: [
                   Row(
                     children: [
-                      Icon(LucideIcons.sparkles, size: 17, color: colors.primary),
+                      Icon(
+                        LucideIcons.sparkles,
+                        size: 17,
+                        color: colors.primary,
+                      ),
                       const SizedBox(width: 8),
                       Text(
-                        isAr ? 'مستشار العملات (Gemma 4)' : 'AI FX Strategy Advisor',
+                        isAr
+                            ? 'مستشار العملات (Gemma 4)'
+                            : 'AI FX Strategy Advisor',
                         style: Theme.of(context).textTheme.titleSmall,
                       ),
                     ],
@@ -279,8 +294,8 @@ class _CurrencyIntelligenceTabState
                 intel.aiBrief ??
                     (intel.aiBriefStatus == 'GENERATING'
                         ? (isAr
-                            ? 'يقوم Gemma 4 بتحليل التعرض...'
-                            : 'Gemma 4 is synthesizing FX controls...')
+                              ? 'يقوم Gemma 4 بتحليل التعرض...'
+                              : 'Gemma 4 is synthesizing FX controls...')
                         : intel.disclaimer),
                 style: Theme.of(context).textTheme.bodySmall,
               ),
@@ -310,7 +325,9 @@ class _CurrencyIntelligenceTabState
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  isAr ? 'صدمات الأسعار والتعرض المفتوح' : 'Exposure & Shock Matrix',
+                  isAr
+                      ? 'صدمات الأسعار والتعرض المفتوح'
+                      : 'Exposure & Shock Matrix',
                   style: Theme.of(context).textTheme.titleSmall,
                 ),
                 const SizedBox(height: 8),
@@ -320,7 +337,9 @@ class _CurrencyIntelligenceTabState
                   children: [
                     for (final pct in const [-10.0, -5.0, -1.0, 1.0, 5.0, 10.0])
                       ChoiceChip(
-                        label: Text(pct > 0 ? '+${pct.toInt()}%' : '${pct.toInt()}%'),
+                        label: Text(
+                          pct > 0 ? '+${pct.toInt()}%' : '${pct.toInt()}%',
+                        ),
                         selected: _selectedShockPct == pct,
                         onSelected: (_) =>
                             setState(() => _selectedShockPct = pct),
@@ -350,9 +369,7 @@ class _CurrencyIntelligenceTabState
                               children: [
                                 Text(
                                   '${exp.currency} → $baseCurr (${exp.spotRateToBase.toDouble().toStringAsFixed(4)})',
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .titleSmall
+                                  style: Theme.of(context).textTheme.titleSmall
                                       ?.copyWith(fontWeight: FontWeight.w700),
                                 ),
                                 AfabStatusBadge(
@@ -370,11 +387,11 @@ class _CurrencyIntelligenceTabState
                             const SizedBox(height: 4),
                             Text(
                               '${isAr ? 'أثر الصدمة:' : 'Shock Impact:'} ${shock.totalForwardImpactBase} $baseCurr (${shock.shockLabel})',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .labelMedium
+                              style: Theme.of(context).textTheme.labelMedium
                                   ?.copyWith(
-                                    color: shock.totalForwardImpactBase >= Decimal.zero
+                                    color:
+                                        shock.totalForwardImpactBase >=
+                                            Decimal.zero
                                         ? colors.success
                                         : colors.danger,
                                     fontWeight: FontWeight.w700,
@@ -421,8 +438,8 @@ class _CurrencyIntelligenceTabState
                   Text(
                     _stressRes!.summary,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ],
               ],
@@ -438,7 +455,9 @@ class _CurrencyIntelligenceTabState
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  isAr ? 'تدقيق معاملات العملات الأجنبية' : 'Recent Foreign FX Ledger',
+                  isAr
+                      ? 'تدقيق معاملات العملات الأجنبية'
+                      : 'Recent Foreign FX Ledger',
                   style: Theme.of(context).textTheme.titleSmall,
                 ),
                 const SizedBox(height: 8),
@@ -506,9 +525,9 @@ class _MiniMetricTile extends StatelessWidget {
               value,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
             ),
           ),
         ],

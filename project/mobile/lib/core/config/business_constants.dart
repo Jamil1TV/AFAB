@@ -48,7 +48,11 @@ class CurrencyOption {
 /// `CHF`, and `TRY` used across backend FX & onboarding flows.
 abstract final class BusinessConstants {
   static const List<CountryOption> countries = [
-    CountryOption(code: 'US', nameEn: 'United States', nameAr: 'الولايات المتحدة'),
+    CountryOption(
+      code: 'US',
+      nameEn: 'United States',
+      nameAr: 'الولايات المتحدة',
+    ),
     CountryOption(
       code: 'AE',
       nameEn: 'United Arab Emirates',
@@ -69,7 +73,11 @@ abstract final class BusinessConstants {
     CountryOption(code: 'MA', nameEn: 'Morocco', nameAr: 'المغرب'),
     CountryOption(code: 'JO', nameEn: 'Jordan', nameAr: 'الأردن'),
     CountryOption(code: 'LB', nameEn: 'Lebanon', nameAr: 'لبنان'),
-    CountryOption(code: 'GB', nameEn: 'United Kingdom', nameAr: 'المملكة المتحدة'),
+    CountryOption(
+      code: 'GB',
+      nameEn: 'United Kingdom',
+      nameAr: 'المملكة المتحدة',
+    ),
     CountryOption(code: 'CA', nameEn: 'Canada', nameAr: 'كندا'),
     CountryOption(code: 'DE', nameEn: 'Germany', nameAr: 'ألمانيا'),
     CountryOption(code: 'FR', nameEn: 'France', nameAr: 'فرنسا'),
@@ -163,34 +171,149 @@ abstract final class BusinessConstants {
   ];
 
   static const List<CurrencyOption> currencies = [
-    CurrencyOption(code: 'USD', symbol: r'$', nameEn: 'US Dollar', nameAr: 'دولار أمريكي'),
+    CurrencyOption(
+      code: 'USD',
+      symbol: r'$',
+      nameEn: 'US Dollar',
+      nameAr: 'دولار أمريكي',
+    ),
     CurrencyOption(code: 'EUR', symbol: '€', nameEn: 'Euro', nameAr: 'يورو'),
-    CurrencyOption(code: 'AED', symbol: 'AED', nameEn: 'UAE Dirham', nameAr: 'درهم إماراتي'),
-    CurrencyOption(code: 'SAR', symbol: 'SAR', nameEn: 'Saudi Riyal', nameAr: 'ريال سعودي'),
-    CurrencyOption(code: 'QAR', symbol: 'QAR', nameEn: 'Qatari Riyal', nameAr: 'ريال قطري'),
-    CurrencyOption(code: 'KWD', symbol: 'KWD', nameEn: 'Kuwaiti Dinar', nameAr: 'دينار كويتي'),
-    CurrencyOption(code: 'BHD', symbol: 'BHD', nameEn: 'Bahraini Dinar', nameAr: 'دينار بحريني'),
-    CurrencyOption(code: 'OMR', symbol: 'OMR', nameEn: 'Omani Rial', nameAr: 'ريال عماني'),
-    CurrencyOption(code: 'TND', symbol: 'DT', nameEn: 'Tunisian Dinar', nameAr: 'دينار تونسي'),
-    CurrencyOption(code: 'EGP', symbol: 'EGP', nameEn: 'Egyptian Pound', nameAr: 'جنيه مصري'),
-    CurrencyOption(code: 'DZD', symbol: 'DZD', nameEn: 'Algerian Dinar', nameAr: 'دينار جزائري'),
-    CurrencyOption(code: 'MAD', symbol: 'MAD', nameEn: 'Moroccan Dirham', nameAr: 'درهم مغربي'),
-    CurrencyOption(code: 'GBP', symbol: '£', nameEn: 'British Pound', nameAr: 'جنيه إسترليني'),
-    CurrencyOption(code: 'CAD', symbol: r'CA$', nameEn: 'Canadian Dollar', nameAr: 'دولار كندي'),
-    CurrencyOption(code: 'AUD', symbol: r'A$', nameEn: 'Australian Dollar', nameAr: 'دولار أسترالي'),
-    CurrencyOption(code: 'CHF', symbol: 'CHF', nameEn: 'Swiss Franc', nameAr: 'فرنك سويسري'),
-    CurrencyOption(code: 'JPY', symbol: '¥', nameEn: 'Japanese Yen', nameAr: 'ين ياباني'),
-    CurrencyOption(code: 'TRY', symbol: '₺', nameEn: 'Turkish Lira', nameAr: 'ليرة تركية'),
+    CurrencyOption(
+      code: 'AED',
+      symbol: 'AED',
+      nameEn: 'UAE Dirham',
+      nameAr: 'درهم إماراتي',
+    ),
+    CurrencyOption(
+      code: 'SAR',
+      symbol: 'SAR',
+      nameEn: 'Saudi Riyal',
+      nameAr: 'ريال سعودي',
+    ),
+    CurrencyOption(
+      code: 'QAR',
+      symbol: 'QAR',
+      nameEn: 'Qatari Riyal',
+      nameAr: 'ريال قطري',
+    ),
+    CurrencyOption(
+      code: 'KWD',
+      symbol: 'KWD',
+      nameEn: 'Kuwaiti Dinar',
+      nameAr: 'دينار كويتي',
+    ),
+    CurrencyOption(
+      code: 'BHD',
+      symbol: 'BHD',
+      nameEn: 'Bahraini Dinar',
+      nameAr: 'دينار بحريني',
+    ),
+    CurrencyOption(
+      code: 'OMR',
+      symbol: 'OMR',
+      nameEn: 'Omani Rial',
+      nameAr: 'ريال عماني',
+    ),
+    CurrencyOption(
+      code: 'TND',
+      symbol: 'DT',
+      nameEn: 'Tunisian Dinar',
+      nameAr: 'دينار تونسي',
+    ),
+    CurrencyOption(
+      code: 'EGP',
+      symbol: 'EGP',
+      nameEn: 'Egyptian Pound',
+      nameAr: 'جنيه مصري',
+    ),
+    CurrencyOption(
+      code: 'DZD',
+      symbol: 'DZD',
+      nameEn: 'Algerian Dinar',
+      nameAr: 'دينار جزائري',
+    ),
+    CurrencyOption(
+      code: 'MAD',
+      symbol: 'MAD',
+      nameEn: 'Moroccan Dirham',
+      nameAr: 'درهم مغربي',
+    ),
+    CurrencyOption(
+      code: 'GBP',
+      symbol: '£',
+      nameEn: 'British Pound',
+      nameAr: 'جنيه إسترليني',
+    ),
+    CurrencyOption(
+      code: 'CAD',
+      symbol: r'CA$',
+      nameEn: 'Canadian Dollar',
+      nameAr: 'دولار كندي',
+    ),
+    CurrencyOption(
+      code: 'AUD',
+      symbol: r'A$',
+      nameEn: 'Australian Dollar',
+      nameAr: 'دولار أسترالي',
+    ),
+    CurrencyOption(
+      code: 'CHF',
+      symbol: 'CHF',
+      nameEn: 'Swiss Franc',
+      nameAr: 'فرنك سويسري',
+    ),
+    CurrencyOption(
+      code: 'JPY',
+      symbol: '¥',
+      nameEn: 'Japanese Yen',
+      nameAr: 'ين ياباني',
+    ),
+    CurrencyOption(
+      code: 'TRY',
+      symbol: '₺',
+      nameEn: 'Turkish Lira',
+      nameAr: 'ليرة تركية',
+    ),
   ];
 
   static const List<CurrencyOption> switcherCurrencies = [
-    CurrencyOption(code: 'USD', symbol: r'$', nameEn: 'US Dollar', nameAr: 'دولار أمريكي'),
+    CurrencyOption(
+      code: 'USD',
+      symbol: r'$',
+      nameEn: 'US Dollar',
+      nameAr: 'دولار أمريكي',
+    ),
     CurrencyOption(code: 'EUR', symbol: '€', nameEn: 'Euro', nameAr: 'يورو'),
-    CurrencyOption(code: 'AED', symbol: 'AED', nameEn: 'UAE Dirham', nameAr: 'درهم إماراتي'),
-    CurrencyOption(code: 'SAR', symbol: 'SAR', nameEn: 'Saudi Riyal', nameAr: 'ريال سعودي'),
-    CurrencyOption(code: 'QAR', symbol: 'QAR', nameEn: 'Qatari Riyal', nameAr: 'ريال قطري'),
-    CurrencyOption(code: 'GBP', symbol: '£', nameEn: 'British Pound', nameAr: 'جنيه إسترليني'),
-    CurrencyOption(code: 'TND', symbol: 'DT', nameEn: 'Tunisian Dinar', nameAr: 'دينار تونسي'),
+    CurrencyOption(
+      code: 'AED',
+      symbol: 'AED',
+      nameEn: 'UAE Dirham',
+      nameAr: 'درهم إماراتي',
+    ),
+    CurrencyOption(
+      code: 'SAR',
+      symbol: 'SAR',
+      nameEn: 'Saudi Riyal',
+      nameAr: 'ريال سعودي',
+    ),
+    CurrencyOption(
+      code: 'QAR',
+      symbol: 'QAR',
+      nameEn: 'Qatari Riyal',
+      nameAr: 'ريال قطري',
+    ),
+    CurrencyOption(
+      code: 'GBP',
+      symbol: '£',
+      nameEn: 'British Pound',
+      nameAr: 'جنيه إسترليني',
+    ),
+    CurrencyOption(
+      code: 'TND',
+      symbol: 'DT',
+      nameEn: 'Tunisian Dinar',
+      nameAr: 'دينار تونسي',
+    ),
   ];
 
   static const List<LocalizedKeyOption> timezones = [
