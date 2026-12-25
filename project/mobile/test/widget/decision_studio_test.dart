@@ -696,5 +696,54 @@ void main() {
         expect(repo.applyCalled, isTrue);
       },
     );
+
+    testWidgets(
+      'supports canvas node drag, selected node action dock, guided port connector, Tidy layout, and full-screen mode',
+      (tester) async {
+        _setViewport(tester, const Size(430, 900));
+        final repo = _FakeStudioAiRepo();
+
+        await tester.pumpWidget(_wrapStudio(prefs: prefs, repo: repo));
+        await tester.pumpAndSettle();
+
+        // 1. Tap a node on canvas to select it and reveal floating Selected Node Action Dock
+        await tester.tap(find.text('Ledger Snapshot').first);
+        await tester.pumpAndSettle();
+        expect(find.text('Connect'), findsOneWidget);
+
+        // 2. Drag selected node header cleanly by +60px (must move without ListView/InteractiveViewer stealing!)
+        final beforePos = tester.getTopLeft(find.text('Ledger Snapshot').first);
+        await tester.drag(find.text('Ledger Snapshot').first, const Offset(60, 40));
+        await tester.pumpAndSettle();
+        final afterPos = tester.getTopLeft(find.text('Ledger Snapshot').first);
+        expect(afterPos.dx, greaterThan(beforePos.dx + 15));
+
+        // 3. Open Guided Port Connector sheet from floating dock Connect button
+        await tester.ensureVisible(find.text('Connect'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Connect'));
+        await tester.pumpAndSettle();
+        expect(find.textContaining('Connect Ports'), findsOneWidget);
+        Navigator.of(tester.element(find.textContaining('Connect Ports'))).pop();
+        await tester.pumpAndSettle();
+
+        // 4. Tap Tidy Auto-Arrange
+        await tester.ensureVisible(find.text('Tidy'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Tidy'));
+        await tester.pumpAndSettle();
+        expect(find.textContaining('auto-arranged'), findsOneWidget);
+
+        // 5. Open Full-Screen Canvas and verify unobstructed workbench renders cleanly
+        await tester.ensureVisible(find.text('Full Screen'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Full Screen'));
+        await tester.pumpAndSettle();
+        expect(find.byTooltip('Exit Fullscreen'), findsOneWidget);
+        await tester.tap(find.byTooltip('Exit Fullscreen'));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 }

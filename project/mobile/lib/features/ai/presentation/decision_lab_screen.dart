@@ -29,6 +29,7 @@ class _DecisionLabScreenState extends ConsumerState<DecisionLabScreen> {
   int _tab = 0; // 0: Visual Studio, 1: Quick Builder, 2: Vault & Compare
   String? _activeStudioId;
   bool _convertingStudio = false;
+  bool _canvasTouchLocked = false;
   DecisionLabContextDto? _context;
   DecisionLabSimulationResultDto? _result;
   List<ScenarioSummaryDto> _saved = const [];
@@ -258,6 +259,9 @@ class _DecisionLabScreenState extends ConsumerState<DecisionLabScreen> {
       body: _loading
           ? const Center(child: AfabLoader())
           : ListView(
+              physics: _tab == 0 && _canvasTouchLocked
+                  ? const NeverScrollableScrollPhysics()
+                  : null,
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 36),
               children: [
                 Text(
@@ -281,7 +285,10 @@ class _DecisionLabScreenState extends ConsumerState<DecisionLabScreen> {
                     ),
                   ],
                   selectedValue: _tab,
-                  onSelected: (v) => setState(() => _tab = v),
+                  onSelected: (v) => setState(() {
+                    _tab = v;
+                    if (v != 0) _canvasTouchLocked = false;
+                  }),
                 ),
                 const SizedBox(height: 14),
                 if (_tab == 0)
@@ -289,6 +296,11 @@ class _DecisionLabScreenState extends ConsumerState<DecisionLabScreen> {
                     isArabic: isAr,
                     langCode: localeCode,
                     initialStudioId: _activeStudioId,
+                    onCanvasInteractionLock: (locked) {
+                      if (_canvasTouchLocked != locked && mounted) {
+                        setState(() => _canvasTouchLocked = locked);
+                      }
+                    },
                   )
                 else if (_tab == 1)
                   _buildSimulatorTab(context, colors, isAr)

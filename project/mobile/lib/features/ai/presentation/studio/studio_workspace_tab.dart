@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:afab_mobile/core/theme/afab_colors.dart';
 import 'package:afab_mobile/features/ai/data/ai_repository.dart';
 import 'package:afab_mobile/features/ai/data/decision_studio_dtos.dart';
@@ -20,11 +22,13 @@ class StudioWorkspaceTab extends ConsumerStatefulWidget {
     required this.isArabic,
     required this.langCode,
     this.initialStudioId,
+    this.onCanvasInteractionLock,
   });
 
   final bool isArabic;
   final String langCode;
   final String? initialStudioId;
+  final ValueChanged<bool>? onCanvasInteractionLock;
 
   @override
   ConsumerState<StudioWorkspaceTab> createState() => _StudioWorkspaceTabState();
@@ -53,6 +57,13 @@ class _StudioWorkspaceTabState extends ConsumerState<StudioWorkspaceTab> {
   bool _outlineMode = false; // Toggle between Canvas and accessible Outline mode
   String? _selectedNodeId;
   String _activeVariantId = 'base';
+  VoidCallback? _fullscreenRefresh;
+
+  void _refreshViews([VoidCallback? mutate]) {
+    if (!mounted) return;
+    setState(mutate ?? () {});
+    _fullscreenRefresh?.call();
+  }
 
   @override
   void initState() {
@@ -115,7 +126,7 @@ class _StudioWorkspaceTabState extends ConsumerState<StudioWorkspaceTab> {
       } catch (_) {}
     }
     if (!mounted) return;
-    setState(() {
+    _refreshViews(() {
       _detail = detail;
       _graph = detail.graph;
       _validation = detail.validation;
@@ -162,7 +173,7 @@ class _StudioWorkspaceTabState extends ConsumerState<StudioWorkspaceTab> {
       if (_undoStack.length > 30) _undoStack.removeAt(0);
       _redoStack.clear();
     }
-    setState(() {
+    _refreshViews(() {
       _graph = next;
       _dirty = true;
     });
@@ -172,7 +183,7 @@ class _StudioWorkspaceTabState extends ConsumerState<StudioWorkspaceTab> {
     if (_undoStack.isEmpty) return;
     _redoStack.insert(0, _graph);
     final prev = _undoStack.removeLast();
-    setState(() {
+    _refreshViews(() {
       _graph = prev;
       _dirty = true;
     });
@@ -182,7 +193,7 @@ class _StudioWorkspaceTabState extends ConsumerState<StudioWorkspaceTab> {
     if (_redoStack.isEmpty) return;
     _undoStack.add(_graph);
     final next = _redoStack.removeAt(0);
-    setState(() {
+    _refreshViews(() {
       _graph = next;
       _dirty = true;
     });
@@ -224,7 +235,7 @@ class _StudioWorkspaceTabState extends ConsumerState<StudioWorkspaceTab> {
   Future<void> _runSimulation({bool openResults = true}) async {
     final det = _detail;
     if (det == null) return;
-    setState(() => _running = true);
+    _refreshViews(() => _running = true);
     try {
       if (_dirty) await _saveDraft();
       final repo = ref.read(aiRepositoryProvider);
@@ -238,7 +249,7 @@ class _StudioWorkspaceTabState extends ConsumerState<StudioWorkspaceTab> {
       final traces = await repo.getStudioRunTrace(det.id, run.id);
       final list = await repo.listStudios();
       if (!mounted) return;
-      setState(() {
+      _refreshViews(() {
         _activeRun = run;
         _traces = traces;
         _studios = list;
@@ -251,7 +262,7 @@ class _StudioWorkspaceTabState extends ConsumerState<StudioWorkspaceTab> {
     } catch (e) {
       if (mounted) AfabToast.showError(context, e.toString());
     } finally {
-      if (mounted) setState(() => _running = false);
+      if (mounted) _refreshViews(() => _running = false);
     }
   }
 
@@ -517,6 +528,28 @@ class _StudioWorkspaceTabState extends ConsumerState<StudioWorkspaceTab> {
         );
       },
       onParamChanged: (key, val) {
+        if (_activeVariantId != 'base' && _activeVariantId != 'var-base') {
+          _commitGraph(
+            _graph.copyWith(
+              variants: _graph.variants.map((v) {
+                if (v.id != _activeVariantId) return v;
+                final nextOv = Map<String, Map<String, dynamic>>.from(
+                  v.nodeParameterOverrides,
+                );
+                nextOv[node.id] = {...(nextOv[node.id] ?? const {}), key: val};
+                return StudioVariantDto(
+                  id: v.id,
+                  name: v.name,
+                  kind: v.kind,
+                  description: v.description,
+                  nodeParameterOverrides: nextOv,
+                );
+              }).toList(),
+            ),
+            pushUndo: false,
+          );
+          return;
+        }
         _commitGraph(
           _graph.copyWith(
             nodes: _graph.nodes
@@ -534,6 +567,297 @@ class _StudioWorkspaceTabState extends ConsumerState<StudioWorkspaceTab> {
       onDuplicate: () => _duplicateNode(node.id),
       onDelete: () => _deleteNode(node.id),
       onAskAiExplain: () => _triggerAiExplain(node.id),
+    );
+  }
+
+  void _openPortPicker(
+    StudioNodeDto node, {
+    NodePortSpecDto? focusPort,
+    bool focusIsInput = false,
+  }) {
+    showStudioPortConnectorSheet(
+      context: context,
+      graph: _graph.applyVariant(_activeVariantId),
+      descriptors: _descriptorMap,
+      anchorNode: node,
+      focusPort: focusPort,
+      focusIsInput: focusIsInput,
+      isArabic: widget.isArabic,
+      onConnectPorts: _connectPorts,
+      onDeleteEdge: _deleteEdge,
+    );
+  }
+
+  void _autoArrangeLayout() {
+    if (_graph.nodes.isEmpty) return;
+    int catLayer(String type) {
+      switch (_descriptorMap[type]?.category) {
+        case 'DATA_SOURCE':
+          return 0;
+        case 'ASSUMPTION':
+          return 1;
+        case 'FORMULA':
+          return 2;
+        case 'CALCULATION':
+          return 3;
+        case 'SIMULATION':
+        case 'AI':
+          return 4;
+        case 'OUTPUT':
+          return 5;
+        default:
+          return 2;
+      }
+    }
+
+    final layers = <String, int>{
+      for (final n in _graph.nodes) n.id: catLayer(n.type),
+    };
+    for (int pass = 0; pass < _graph.nodes.length; pass++) {
+      bool changed = false;
+      for (final e in _graph.edges) {
+        final sLayer = layers[e.sourceNodeId] ?? 0;
+        final tLayer = layers[e.targetNodeId] ?? 0;
+        if (tLayer <= sLayer) {
+          layers[e.targetNodeId] = math.min(7, sLayer + 1);
+          changed = true;
+        }
+      }
+      if (!changed) break;
+    }
+
+    final byLayer = <int, List<StudioNodeDto>>{};
+    for (final n in _graph.nodes) {
+      byLayer.putIfAbsent(layers[n.id] ?? 0, () => []).add(n);
+    }
+
+    final arrangedPos = <String, StudioPositionDto>{};
+    for (final entry in byLayer.entries) {
+      final colX = 48.0 + entry.key * 288.0;
+      entry.value.sort((a, b) => a.position.y.compareTo(b.position.y));
+      for (int row = 0; row < entry.value.length; row++) {
+        arrangedPos[entry.value[row].id] = StudioPositionDto(
+          x: colX.clamp(24.0, 2120.0),
+          y: (48.0 + row * 176.0).clamp(24.0, 1400.0),
+        );
+      }
+    }
+
+    _commitGraph(
+      _graph.copyWith(
+        nodes: _graph.nodes
+            .map((n) => n.copyWith(position: arrangedPos[n.id] ?? n.position))
+            .toList(),
+      ),
+    );
+    AfabToast.showSuccess(
+      context,
+      widget.isArabic ? 'تم ترتيب العقد تلقائياً' : 'Nodes neatly auto-arranged',
+    );
+  }
+
+  Future<void> _addCustomVariantBranch() async {
+    final isAr = widget.isArabic;
+    final ctrl = TextEditingController(
+      text: isAr
+          ? 'سيناريو بديل ${_graph.variants.length + 1}'
+          : 'What-If Branch ${_graph.variants.length + 1}',
+    );
+    final createdName = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(isAr ? 'فرع سيناريو جديد' : 'New What-If Variant'),
+        content: TextField(
+          controller: ctrl,
+          autofocus: true,
+          decoration: InputDecoration(
+            labelText: isAr ? 'اسم الفرع' : 'Branch Name',
+            border: const OutlineInputBorder(),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(isAr ? 'إلغاء' : 'Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
+            child: Text(isAr ? 'إنشاء' : 'Create'),
+          ),
+        ],
+      ),
+    );
+    ctrl.dispose();
+    if (createdName == null || createdName.isEmpty || !mounted) return;
+    final newId = 'var-${DateTime.now().millisecondsSinceEpoch % 100000}';
+    final nextVariant = StudioVariantDto(
+      id: newId,
+      name: createdName,
+      kind: 'CUSTOM',
+      description: 'Mobile branch',
+      nodeParameterOverrides: const {},
+    );
+    _commitGraph(_graph.copyWith(variants: [..._graph.variants, nextVariant]));
+    _refreshViews(() => _activeVariantId = newId);
+  }
+
+  void _openFullscreenCanvas() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        fullscreenDialog: true,
+        builder: (routeCtx) => StatefulBuilder(
+          builder: (ctx, overlaySetState) {
+            _fullscreenRefresh = () {
+              if (ctx.mounted) overlaySetState(() {});
+            };
+            final isAr = widget.isArabic;
+            final colors = ctx.afabColors;
+            final effective = _graph.applyVariant(_activeVariantId);
+            return Scaffold(
+              appBar: AppBar(
+                title: Text(
+                  _graph.name,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+                ),
+                leading: IconButton(
+                  tooltip: isAr ? 'إغلاق ملء الشاشة' : 'Exit Fullscreen',
+                  icon: const Icon(LucideIcons.circleX),
+                  onPressed: () {
+                    _fullscreenRefresh = null;
+                    Navigator.pop(routeCtx);
+                  },
+                ),
+                actions: [
+                  if (_catalog != null)
+                    IconButton(
+                      tooltip: isAr ? 'إضافة عقدة' : 'Add Block',
+                      icon: const Icon(LucideIcons.plus),
+                      onPressed: () => showStudioPaletteAndTemplatesSheet(
+                        context: ctx,
+                        catalog: _catalog!,
+                        isArabic: isAr,
+                        onAddNode: _addNode,
+                        onLoadTemplate: (key) => _createStudio(
+                          sourceType: 'TEMPLATE',
+                          templateKey: key,
+                        ),
+                        onCreateBlank: () => _createStudio(sourceType: 'BLANK'),
+                      ),
+                    ),
+                  IconButton(
+                    tooltip: isAr ? 'الأهداف' : 'Goal Seek',
+                    icon: Icon(Icons.track_changes_rounded, color: colors.primary),
+                    onPressed: _openGoalSeekSheet,
+                  ),
+                  IconButton(
+                    tooltip: isAr ? 'تشغيل المحاكاة' : 'Run Simulation',
+                    icon: _running
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : Icon(LucideIcons.play, color: colors.primary),
+                    onPressed: _running ? null : _runSimulation,
+                  ),
+                ],
+              ),
+              body: SafeArea(
+                child: Column(
+                  children: [
+                    if (_validation != null && !_validation!.valid)
+                      Container(
+                        width: double.infinity,
+                        color: colors.dangerBg,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(LucideIcons.circleX,
+                                size: 16, color: colors.danger),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                isAr
+                                    ? '${_validation!.errorCount} خطأ ربط'
+                                    : '${_validation!.errorCount} validation error(s)',
+                                style: TextStyle(
+                                  color: colors.danger,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ),
+                            TextButton.icon(
+                              onPressed: () => _diagnoseAndOpenAiSheet(
+                                goal: isAr
+                                    ? 'إصلاح أخطاء التحقق والربط تلقائياً'
+                                    : 'Auto-wire missing inputs and fix structural validation errors',
+                              ),
+                              icon: const Icon(LucideIcons.sparkles, size: 14),
+                              label: Text(isAr ? 'إصلاح AI' : 'Fix with AI'),
+                            ),
+                          ],
+                        ),
+                      ),
+                    Expanded(
+                      child: StudioCanvasWidget(
+                        graph: effective,
+                        descriptors: _descriptorMap,
+                        selectedNodeId: _selectedNodeId,
+                        tracesByNodeId: _traceByNodeId,
+                        validation: _validation,
+                        isArabic: isAr,
+                        isFullscreen: true,
+                        onSelectNode: (id) =>
+                            _refreshViews(() => _selectedNodeId = id),
+                        onMoveNode: _handleCanvasMoveNode,
+                        onMoveEnd: () => _refreshViews(() => _dirty = true),
+                        onInspectNode: _openInspector,
+                        onConnectPorts: _connectPorts,
+                        onDeleteEdge: _deleteEdge,
+                        onOpenPortPicker: _openPortPicker,
+                        onDuplicateNode: _duplicateNode,
+                        onToggleBypass: _toggleBypass,
+                        onDeleteNode: _deleteNode,
+                        onAskAiExplainNode: _triggerAiExplain,
+                        onAutoArrange: _autoArrangeLayout,
+                        onToggleFullscreen: () {
+                          _fullscreenRefresh = null;
+                          Navigator.pop(routeCtx);
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    ).whenComplete(() => _fullscreenRefresh = null);
+  }
+
+  void _handleCanvasMoveNode(String id, double nx, double ny) {
+    _commitGraph(
+      _graph.copyWith(
+        nodes: _graph.nodes
+            .map(
+              (n) => n.id == id
+                  ? n.copyWith(
+                      position: StudioPositionDto(
+                        x: nx.clamp(12, 2140),
+                        y: ny.clamp(12, 1450),
+                      ),
+                    )
+                  : n,
+            )
+            .toList(),
+      ),
+      pushUndo: false,
     );
   }
 
@@ -838,7 +1162,7 @@ class _StudioWorkspaceTabState extends ConsumerState<StudioWorkspaceTab> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final isTablet = constraints.maxWidth >= 820;
-        final canvasHeight = isTablet ? 640.0 : 500.0;
+        final canvasHeight = isTablet ? 640.0 : 420.0;
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -981,6 +1305,84 @@ class _StudioWorkspaceTabState extends ConsumerState<StudioWorkspaceTab> {
                           ),
                         ],
                       ),
+                      OutlinedButton.icon(
+                        onPressed: _autoArrangeLayout,
+                        icon: const Icon(LucideIcons.wandSparkles, size: 15),
+                        label: Text(isAr ? 'ترتيب' : 'Tidy'),
+                      ),
+                      if (!_outlineMode)
+                        OutlinedButton.icon(
+                          onPressed: _openFullscreenCanvas,
+                          icon: const Icon(LucideIcons.maximize2, size: 15),
+                          label: Text(isAr ? 'ملء الشاشة' : 'Full Screen'),
+                        ),
+                      PopupMenuButton<int>(
+                        tooltip: isAr ? 'أفق المحاكاة' : 'Time Horizon',
+                        onSelected: (months) => _commitGraph(
+                          _graph.copyWith(
+                            timeHorizon: StudioTimeHorizonDto(
+                              unit: 'MONTH',
+                              count: months,
+                            ),
+                          ),
+                        ),
+                        itemBuilder: (_) => const [
+                          PopupMenuItem(value: 6, child: Text('6M')),
+                          PopupMenuItem(value: 12, child: Text('12M')),
+                          PopupMenuItem(value: 18, child: Text('18M')),
+                          PopupMenuItem(value: 24, child: Text('24M')),
+                        ],
+                        child: Chip(
+                          visualDensity: VisualDensity.compact,
+                          label: Text('${_graph.timeHorizon.count}M'),
+                        ),
+                      ),
+                      PopupMenuButton<String>(
+                        tooltip: isAr ? 'فروع What-If' : 'What-If Variants',
+                        onSelected: (val) {
+                          if (val == '__NEW__') {
+                            _addCustomVariantBranch();
+                          } else {
+                            _refreshViews(() => _activeVariantId = val);
+                          }
+                        },
+                        itemBuilder: (_) => [
+                          PopupMenuItem(
+                            value: 'base',
+                            child: Text(isAr ? 'الحالة الأساسية' : 'Base Case'),
+                          ),
+                          for (final v in _graph.variants)
+                            if (v.id != 'base' && v.id != 'var-base')
+                              PopupMenuItem(
+                                value: v.id,
+                                child: Text(v.name),
+                              ),
+                          PopupMenuItem(
+                            value: '__NEW__',
+                            child: Text(
+                              isAr ? '+ إضافة فرع سيناريو' : '+ Add What-If Branch',
+                              style: TextStyle(
+                                color: colors.primary,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ],
+                        child: Chip(
+                          visualDensity: VisualDensity.compact,
+                          avatar: const Icon(LucideIcons.gitBranch, size: 14),
+                          label: Text(
+                            _activeVariantId == 'base' ||
+                                    _activeVariantId == 'var-base'
+                                ? (isAr ? 'الأساس' : 'Base Case')
+                                : (_graph.variants
+                                        .where((v) => v.id == _activeVariantId)
+                                        .firstOrNull
+                                        ?.name ??
+                                    _activeVariantId),
+                          ),
+                        ),
+                      ),
                       if (_activeRun != null)
                         OutlinedButton.icon(
                           onPressed: () =>
@@ -1121,33 +1523,23 @@ class _StudioWorkspaceTabState extends ConsumerState<StudioWorkspaceTab> {
                           validation: _validation,
                           isArabic: isAr,
                           onSelectNode: (id) =>
-                              setState(() => _selectedNodeId = id),
-                          onMoveNode: (id, nx, ny) {
-                            _commitGraph(
-                              _graph.copyWith(
-                                nodes: _graph.nodes
-                                    .map(
-                                      (n) => n.id == id
-                                          ? n.copyWith(
-                                              position: StudioPositionDto(
-                                                x: nx.clamp(12, 2160),
-                                                y: ny.clamp(12, 1450),
-                                              ),
-                                            )
-                                          : n,
-                                    )
-                                    .toList(),
-                              ),
-                              pushUndo: false,
-                            );
-                          },
+                              _refreshViews(() => _selectedNodeId = id),
+                          onMoveNode: _handleCanvasMoveNode,
                           onMoveEnd: () {
                             // Snapshot post-drag state into dirty draft
-                            setState(() => _dirty = true);
+                            _refreshViews(() => _dirty = true);
                           },
                           onInspectNode: _openInspector,
                           onConnectPorts: _connectPorts,
                           onDeleteEdge: _deleteEdge,
+                          onOpenPortPicker: _openPortPicker,
+                          onDuplicateNode: _duplicateNode,
+                          onToggleBypass: _toggleBypass,
+                          onDeleteNode: _deleteNode,
+                          onAskAiExplainNode: _triggerAiExplain,
+                          onAutoArrange: _autoArrangeLayout,
+                          onToggleFullscreen: _openFullscreenCanvas,
+                          onInteractionLockChanged: widget.onCanvasInteractionLock,
                         ),
                 ),
               ),

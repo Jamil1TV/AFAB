@@ -1725,3 +1725,413 @@ class _StudioQuickGuideSheetState extends State<_StudioQuickGuideSheet> {
     );
   }
 }
+
+Future<void> showStudioPortConnectorSheet({
+  required BuildContext context,
+  required StudioGraphDocumentDto graph,
+  required Map<String, NodeTypeDescriptorDto> descriptors,
+  required StudioNodeDto anchorNode,
+  NodePortSpecDto? focusPort,
+  bool focusIsInput = false,
+  required bool isArabic,
+  required void Function(
+    String srcNodeId,
+    String srcPortId,
+    String dstNodeId,
+    String dstPortId,
+  ) onConnectPorts,
+  required ValueChanged<String> onDeleteEdge,
+}) {
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    builder: (ctx) => _StudioPortConnectorSheet(
+      graph: graph,
+      descriptors: descriptors,
+      anchorNode: anchorNode,
+      focusPort: focusPort,
+      focusIsInput: focusIsInput,
+      isArabic: isArabic,
+      onConnectPorts: onConnectPorts,
+      onDeleteEdge: onDeleteEdge,
+    ),
+  );
+}
+
+class _StudioPortConnectorSheet extends StatefulWidget {
+  const _StudioPortConnectorSheet({
+    required this.graph,
+    required this.descriptors,
+    required this.anchorNode,
+    this.focusPort,
+    this.focusIsInput = false,
+    required this.isArabic,
+    required this.onConnectPorts,
+    required this.onDeleteEdge,
+  });
+
+  final StudioGraphDocumentDto graph;
+  final Map<String, NodeTypeDescriptorDto> descriptors;
+  final StudioNodeDto anchorNode;
+  final NodePortSpecDto? focusPort;
+  final bool focusIsInput;
+  final bool isArabic;
+  final void Function(
+    String srcNodeId,
+    String srcPortId,
+    String dstNodeId,
+    String dstPortId,
+  ) onConnectPorts;
+  final ValueChanged<String> onDeleteEdge;
+
+  @override
+  State<_StudioPortConnectorSheet> createState() =>
+      _StudioPortConnectorSheetState();
+}
+
+class _StudioPortConnectorSheetState extends State<_StudioPortConnectorSheet> {
+  late bool _wireInputsMode;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.focusPort != null) {
+      _wireInputsMode = widget.focusIsInput;
+    } else {
+      final desc = widget.descriptors[widget.anchorNode.type];
+      final hasMissingReqInput = (desc?.inputs ?? const <NodePortSpecDto>[])
+          .any(
+            (inp) =>
+                inp.required &&
+                !widget.graph.edges.any(
+                  (e) =>
+                      e.targetNodeId == widget.anchorNode.id &&
+                      e.targetPortId == inp.id,
+                ),
+          );
+      _wireInputsMode = hasMissingReqInput ||
+          ((desc?.outputs ?? const <NodePortSpecDto>[]).isEmpty);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isAr = widget.isArabic;
+    final colors = context.afabColors;
+    final anchor = widget.anchorNode;
+    final desc = widget.descriptors[anchor.type];
+    final nodeMap = {for (final n in widget.graph.nodes) n.id: n};
+
+    final existingIncoming = widget.graph.edges
+        .where(
+          (e) =>
+              e.targetNodeId == anchor.id &&
+              (widget.focusPort == null ||
+                  !widget.focusIsInput ||
+                  e.targetPortId == widget.focusPort!.id),
+        )
+        .toList();
+
+    final existingOutgoing = widget.graph.edges
+        .where(
+          (e) =>
+              e.sourceNodeId == anchor.id &&
+              (widget.focusPort == null ||
+                  widget.focusIsInput ||
+                  e.sourcePortId == widget.focusPort!.id),
+        )
+        .toList();
+
+    final inputCandidates = <({
+      StudioNodeDto srcNode,
+      NodePortSpecDto srcPort,
+      NodePortSpecDto dstPort,
+      StudioEdgeDto? replacingEdge,
+    })>[];
+
+    final inputPortsToMatch = widget.focusPort != null && widget.focusIsInput
+        ? [widget.focusPort!]
+        : (desc?.inputs ?? const <NodePortSpecDto>[]);
+
+    for (final dp in inputPortsToMatch) {
+      final currentEdge = widget.graph.edges
+          .where((e) => e.targetNodeId == anchor.id && e.targetPortId == dp.id)
+          .firstOrNull;
+      for (final cand in widget.graph.nodes) {
+        if (cand.id == anchor.id) continue;
+        if (wouldStudioEdgeCreateCycle(widget.graph.edges, cand.id, anchor.id)) {
+          continue;
+        }
+        final cDesc = widget.descriptors[cand.type];
+        if (cDesc == null) continue;
+        for (final sp in cDesc.outputs) {
+          if (!areStudioPortsCompatible(
+            sp.portType,
+            dp.portType,
+            dp.acceptedTypes,
+          )) {
+            continue;
+          }
+          final dupExact = widget.graph.edges.any(
+            (e) =>
+                e.sourceNodeId == cand.id &&
+                e.sourcePortId == sp.id &&
+                e.targetNodeId == anchor.id &&
+                e.targetPortId == dp.id,
+          );
+          if (dupExact) continue;
+          inputCandidates.add((
+            srcNode: cand,
+            srcPort: sp,
+            dstPort: dp,
+            replacingEdge: !dp.allowMultiple ? currentEdge : null,
+          ));
+        }
+      }
+    }
+
+    final outputCandidates = <({
+      NodePortSpecDto srcPort,
+      StudioNodeDto dstNode,
+      NodePortSpecDto dstPort,
+    })>[];
+
+    final outputPortsToMatch = widget.focusPort != null && !widget.focusIsInput
+        ? [widget.focusPort!]
+        : (desc?.outputs ?? const <NodePortSpecDto>[]);
+
+    for (final sp in outputPortsToMatch) {
+      for (final cand in widget.graph.nodes) {
+        if (cand.id == anchor.id) continue;
+        if (wouldStudioEdgeCreateCycle(widget.graph.edges, anchor.id, cand.id)) {
+          continue;
+        }
+        final cDesc = widget.descriptors[cand.type];
+        if (cDesc == null) continue;
+        for (final dp in cDesc.inputs) {
+          if (!areStudioPortsCompatible(
+            sp.portType,
+            dp.portType,
+            dp.acceptedTypes,
+          )) {
+            continue;
+          }
+          final alreadyConnected = widget.graph.edges.any(
+            (e) => e.targetNodeId == cand.id && e.targetPortId == dp.id,
+          );
+          if (!dp.allowMultiple && alreadyConnected) continue;
+          outputCandidates.add((srcPort: sp, dstNode: cand, dstPort: dp));
+        }
+      }
+    }
+
+    return Directionality(
+      textDirection: isAr ? TextDirection.rtl : TextDirection.ltr,
+      child: DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.72,
+        maxChildSize: 0.92,
+        builder: (ctx, scrollCtrl) => ListView(
+          controller: scrollCtrl,
+          padding: const EdgeInsets.all(16),
+          children: [
+            Row(
+              children: [
+                Icon(LucideIcons.link2, size: 18, color: colors.primary),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    widget.focusPort != null
+                        ? '${anchor.label} · ${isAr ? widget.focusPort!.labelAr : widget.focusPort!.labelEn}'
+                        : (isAr
+                            ? 'توصيل منافذ «${anchor.label}»'
+                            : 'Connect Ports · ${anchor.label}'),
+                    style: Theme.of(context)
+                        .textTheme
+                        .titleMedium
+                        ?.copyWith(fontWeight: FontWeight.w800),
+                  ),
+                ),
+              ],
+            ),
+            if (widget.focusPort == null) ...[
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                children: [
+                  ChoiceChip(
+                    selected: _wireInputsMode,
+                    label: Text(isAr ? 'استقبال مدخلات <-' : 'Wire Inputs <-'),
+                    onSelected: (_) => setState(() => _wireInputsMode = true),
+                  ),
+                  ChoiceChip(
+                    selected: !_wireInputsMode,
+                    label: Text(isAr ? 'إرسال مخرجات ->' : 'Connect Outputs ->'),
+                    onSelected: (_) => setState(() => _wireInputsMode = false),
+                  ),
+                ],
+              ),
+            ],
+            const SizedBox(height: 12),
+            if (_wireInputsMode) ...[
+              if (existingIncoming.isNotEmpty) ...[
+                Text(
+                  isAr ? 'الروابط الحالية (اضغط لفك الرابط)' : 'Connected Inputs',
+                  style: Theme.of(context)
+                      .textTheme
+                      .labelLarge
+                      ?.copyWith(fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 6),
+                for (final edge in existingIncoming)
+                  Card(
+                    child: ListTile(
+                      dense: true,
+                      leading: Icon(
+                        LucideIcons.gitCommitHorizontal,
+                        color: colors.success,
+                      ),
+                      title: Text(
+                        '${nodeMap[edge.sourceNodeId]?.label ?? edge.sourceNodeId}.${edge.sourcePortId}',
+                      ),
+                      subtitle: Text('-> ${edge.targetPortId}'),
+                      trailing: IconButton(
+                        tooltip: isAr ? 'فك الرابط' : 'Disconnect',
+                        icon: Icon(LucideIcons.trash2,
+                            size: 17, color: colors.danger),
+                        onPressed: () {
+                          Navigator.pop(context);
+                          widget.onDeleteEdge(edge.id);
+                        },
+                      ),
+                    ),
+                  ),
+                const SizedBox(height: 10),
+              ],
+              Text(
+                isAr ? 'مصادر متوافقة للربط' : 'Available Upstream Sources',
+                style: Theme.of(context)
+                    .textTheme
+                    .labelLarge
+                    ?.copyWith(fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 6),
+              if (inputCandidates.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  child: Text(
+                    isAr
+                        ? 'لا توجد عقد مصدر متوافقة حالياً في هذا المسار.'
+                        : 'No compatible upstream outputs available in this graph.',
+                    style: TextStyle(color: colors.textMuted),
+                  ),
+                )
+              else
+                for (final c in inputCandidates)
+                  ListTile(
+                    leading: Icon(
+                      LucideIcons.circleCheck,
+                      color: studioPortColor(c.srcPort.portType),
+                      size: 18,
+                    ),
+                    title: Text(c.srcNode.label),
+                    subtitle: Text(
+                      '${isAr ? c.srcPort.labelAr : c.srcPort.labelEn} -> ${isAr ? c.dstPort.labelAr : c.dstPort.labelEn} (${c.dstPort.portType})'
+                      '${c.replacingEdge != null ? (isAr ? " · يستبدل الحالي" : " · replaces existing") : ""}',
+                    ),
+                    onTap: () {
+                      Navigator.pop(context);
+                      if (c.replacingEdge != null) {
+                        widget.onDeleteEdge(c.replacingEdge!.id);
+                      }
+                      widget.onConnectPorts(
+                        c.srcNode.id,
+                        c.srcPort.id,
+                        anchor.id,
+                        c.dstPort.id,
+                      );
+                    },
+                  ),
+            ] else ...[
+              if (existingOutgoing.isNotEmpty) ...[
+                Text(
+                  isAr ? 'المخرجات المتصلة حالياً' : 'Connected Outputs',
+                  style: Theme.of(context)
+                      .textTheme
+                      .labelLarge
+                      ?.copyWith(fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 6),
+                for (final edge in existingOutgoing)
+                  Card(
+                    child: ListTile(
+                      dense: true,
+                      leading: Icon(
+                        LucideIcons.gitCommitHorizontal,
+                        color: colors.primary,
+                      ),
+                      title: Text(
+                        '-> ${nodeMap[edge.targetNodeId]?.label ?? edge.targetNodeId}.${edge.targetPortId}',
+                      ),
+                      subtitle: Text(edge.sourcePortId),
+                      trailing: IconButton(
+                        tooltip: isAr ? 'فك الرابط' : 'Disconnect',
+                        icon: Icon(LucideIcons.trash2,
+                            size: 17, color: colors.danger),
+                        onPressed: () {
+                          Navigator.pop(context);
+                          widget.onDeleteEdge(edge.id);
+                        },
+                      ),
+                    ),
+                  ),
+                const SizedBox(height: 10),
+              ],
+              Text(
+                isAr ? 'أهداف متوافقة للتوصيل' : 'Compatible Downstream Targets',
+                style: Theme.of(context)
+                    .textTheme
+                    .labelLarge
+                    ?.copyWith(fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 6),
+              if (outputCandidates.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  child: Text(
+                    isAr
+                        ? 'لا توجد منافذ مستقبِلة متوافقة متاحة حالياً.'
+                        : 'No compatible unconnected downstream input ports available.',
+                    style: TextStyle(color: colors.textMuted),
+                  ),
+                )
+              else
+                for (final c in outputCandidates)
+                  ListTile(
+                    leading: Icon(
+                      LucideIcons.gitBranch,
+                      color: studioPortColor(c.dstPort.portType),
+                      size: 18,
+                    ),
+                    title: Text(c.dstNode.label),
+                    subtitle: Text(
+                      '${isAr ? c.srcPort.labelAr : c.srcPort.labelEn} -> ${isAr ? c.dstPort.labelAr : c.dstPort.labelEn} (${c.dstPort.portType})',
+                    ),
+                    onTap: () {
+                      Navigator.pop(context);
+                      widget.onConnectPorts(
+                        anchor.id,
+                        c.srcPort.id,
+                        c.dstNode.id,
+                        c.dstPort.id,
+                      );
+                    },
+                  ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}

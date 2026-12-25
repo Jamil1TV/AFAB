@@ -6,9 +6,47 @@ on:
   pull_request:
     branches: [ master, main ]
 
+permissions:
+  contents: read
+
 jobs:
+  frontend:
+    name: Frontend Web CI
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: project/frontend
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: project/frontend/package-lock.json
+
+      - name: Synchronize ephemeral runner lockfile
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+
+      - name: Install dependencies cleanly
+        run: npm ci
+
+      - name: TypeScript typecheck
+        run: npx tsc --noEmit
+
+      - name: ESLint check
+        run: npm run lint
+
+      - name: Next.js production build
+        env:
+          NEXT_PUBLIC_API_URL: http://localhost:8080/api/v1
+        run: npm run build
+
   backend:
-    name: Backend Build, Migrations & Tests
+    name: Backend CI
     runs-on: ubuntu-latest
 
     services:
@@ -21,7 +59,7 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --health-cmd pg_isready
+          --health-cmd "pg_isready -U afab_test -d afab_test"
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
@@ -34,39 +72,92 @@ jobs:
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
-      minio:
-        image: minio/minio:latest
-        env:
-          MINIO_ROOT_USER: afabtestminio
-          MINIO_ROOT_PASSWORD: afabtestminiosecret
-        ports:
-          - 9000:9000
-        options: >-
-          --entrypoint /bin/sh
-          -c "minio server /data"
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "21"
           cache: maven
+          cache-dependency-path: project/backend/pom.xml
+
+      - name: Start MinIO object storage service
+        run: |
+          set -euo pipefail
+          docker run -d \
+            --name afab-ci-minio \
+            -p 9000:9000 \
+            -p 9001:9001 \
+            -e MINIO_ROOT_USER=afabtestminio \
+            -e MINIO_ROOT_PASSWORD=afabtestminiosecret \
+            cgr.dev/chainguard/minio@sha256:c993248207127cc1e7d551822093bfc1c23b11b23fa27dea9b97544de95571b7 \
+            server /tmp/data --console-address ":9001"
+
+      - name: Verify PostgreSQL, Redis, and MinIO readiness & initialize test bucket
+        run: |
+          set -euo pipefail
+
+          echo "Checking PostgreSQL readiness (afab_test/afab_test)..."
+          if command -v pg_isready >/dev/null 2>&1; then
+            pg_isready -h 127.0.0.1 -p 5432 -U afab_test -d afab_test
+          else
+            PG_CID="$(docker ps -qf "ancestor=pgvector/pgvector:pg16" | head -n 1)"
+            test -n "${PG_CID}"
+            docker exec "${PG_CID}" pg_isready -U afab_test -d afab_test
+          fi
+
+          echo "Checking Redis readiness..."
+          REDIS_CID="$(docker ps -qf "ancestor=redis:7-alpine" | head -n 1)"
+          test -n "${REDIS_CID}"
+          docker exec "${REDIS_CID}" redis-cli ping | grep -q "PONG"
+          bash -c 'exec 3<>/dev/tcp/127.0.0.1/6379'
+
+          echo "Waiting for MinIO health endpoints..."
+          MINIO_READY=false
+          for _ in $(seq 1 30); do
+            if curl -fsS http://localhost:9000/minio/health/live >/dev/null && \
+               curl -fsS http://localhost:9000/minio/health/ready >/dev/null; then
+              MINIO_READY=true
+              break
+            fi
+            sleep 2
+          done
+
+          if [ "${MINIO_READY}" != "true" ]; then
+            echo "MinIO did not become ready in time." >&2
+            docker logs afab-ci-minio || true
+            exit 1
+          fi
+
+          echo "Ensuring S3 test bucket afab-receipts-test exists..."
+          export AWS_ACCESS_KEY_ID="afabtestminio"
+          export AWS_SECRET_ACCESS_KEY="afabtestminiosecret"
+          export AWS_DEFAULT_REGION="us-east-1"
+          export AWS_EC2_METADATA_DISABLED="true"
+          export AWS_REQUEST_CHECKSUM_CALCULATION="when_required"
+          export AWS_RESPONSE_CHECKSUM_VALIDATION="when_required"
+
+          if ! aws --endpoint-url http://localhost:9000 s3api head-bucket --bucket afab-receipts-test 2>/dev/null; then
+            aws --endpoint-url http://localhost:9000 s3 mb s3://afab-receipts-test --region us-east-1
+          fi
+          aws --endpoint-url http://localhost:9000 s3api head-bucket --bucket afab-receipts-test
+          echo "All backend infrastructure services are ready."
 
       - name: Run Maven compile, unit tests & end-to-end integration tests
         working-directory: project/backend
         env:
           RUN_INTEGRATION_TESTS: "true"
           POSTGRES_HOST: localhost
-          POSTGRES_PORT: 5432
+          POSTGRES_PORT: "5432"
           POSTGRES_DB: afab_test
           POSTGRES_USER: afab_test
           POSTGRES_PASSWORD: afab_test_password
           REDIS_HOST: localhost
-          REDIS_PORT: 6379
+          REDIS_PORT: "6379"
           MINIO_ENDPOINT: http://localhost:9000
           MINIO_ACCESS_KEY: afabtestminio
           MINIO_SECRET_KEY: afabtestminiosecret
@@ -75,31 +166,181 @@ jobs:
           AFAB_COOKIE_SECURE: "false"
         run: mvn -B clean test
 
-  frontend:
-    name: Frontend Typecheck, Lint & Build
+      - name: Collect MinIO logs on failure
+        if: failure()
+        run: docker logs afab-ci-minio || true
+
+      - name: Clean up MinIO container
+        if: always()
+        run: docker rm -f afab-ci-minio || true
+
+  mobile:
+    name: Mobile Flutter CI
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: project/mobile
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
-      - name: Set up Node.js 22
-        uses: actions/setup-node@v4
+      - name: Set up JDK 21 for Android Gradle build
+        uses: actions/setup-java@v6
         with:
-          node-version: "22"
-          cache: npm
-          cache-dependency-path: project/frontend/package-lock.json
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+          cache-dependency-path: |
+            project/mobile/android/**/*.gradle*
+            project/mobile/android/**/gradle-wrapper.properties
 
-      - name: Install dependencies
-        working-directory: project/frontend
-        run: npm ci
+      - name: Set up Flutter SDK
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: "3.50.1"
+          cache: true
+          pub-cache: true
 
-      - name: TypeScript typecheck
-        working-directory: project/frontend
-        run: npx tsc --noEmit
+      - name: Create temporary .env asset from .env.example
+        run: |
+          set -euo pipefail
+          if [ ! -f .env ]; then
+            cp .env.example .env
+          fi
 
-      - name: Production build
-        working-directory: project/frontend
-        env:
-          NEXT_PUBLIC_API_URL: http://localhost:8080/api/v1
-        run: npm run build
+      - name: Install Flutter dependencies
+        id: pub_get
+        run: flutter pub get
+
+      - name: Validate Dart formatting
+        if: ${{ !cancelled() && steps.pub_get.outcome == 'success' }}
+        run: dart format --output=none --set-exit-if-changed lib test integration_test
+
+      - name: Run Flutter static analysis
+        if: ${{ !cancelled() && steps.pub_get.outcome == 'success' }}
+        run: flutter analyze
+
+      - name: Run Flutter unit, widget & headless E2E tests
+        if: ${{ !cancelled() && steps.pub_get.outcome == 'success' }}
+        run: flutter test
+
+      - name: Compile Android debug APK
+        if: ${{ !cancelled() && steps.pub_get.outcome == 'success' }}
+        run: flutter build apk --debug
+
+  docker:
+    name: Docker Compose CI
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: project
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Verify Docker and Docker Compose availability
+        run: |
+          set -euo pipefail
+          docker --version
+          docker info >/dev/null
+          docker compose version
+
+      - name: Create temporary .env from .env.example
+        run: |
+          set -euo pipefail
+          if [ ! -f .env ]; then
+            cp .env.example .env
+            echo "CREATED_TEMP_ENV=true" >> "${GITHUB_ENV}"
+          fi
+
+      - name: Validate Docker Compose configuration and service dependency graph
+        run: |
+          set -euo pipefail
+          docker compose config --quiet
+          docker compose config --format json | python3 -c '
+          import json, sys
+
+          cfg = json.load(sys.stdin)
+          services = cfg.get("services", {})
+          expected_services = {"postgres", "redis", "minio", "afab-backend"}
+          missing = expected_services - set(services.keys())
+          assert not missing, f"Missing expected services: {sorted(missing)}"
+
+          for infra in ("postgres", "redis", "minio"):
+              hc = services[infra].get("healthcheck")
+              assert hc and hc.get("test"), f"Missing healthcheck for service: {infra}"
+
+          depends_on = services["afab-backend"].get("depends_on", {})
+          for dep in ("postgres", "redis", "minio"):
+              dep_cfg = depends_on.get(dep)
+              assert isinstance(dep_cfg, dict) and dep_cfg.get("condition") == "service_healthy", (
+                  f"afab-backend must depend on {dep} with condition=service_healthy, got: {dep_cfg}"
+              )
+
+          print("Docker Compose configuration and service dependencies verified successfully.")
+          '
+
+      - name: Verify container image availability
+        run: |
+          set -euo pipefail
+          docker compose pull postgres redis minio
+          docker manifest inspect maven:3.9.9-eclipse-temurin-21 >/dev/null
+
+      - name: Start infrastructure services (PostgreSQL, Redis, MinIO)
+        run: docker compose up -d postgres redis minio
+
+      - name: Wait for infrastructure health checks and verify service readiness
+        run: |
+          set -euo pipefail
+          SERVICES=(postgres redis minio)
+
+          for svc in "${SERVICES[@]}"; do
+            CID="$(docker compose ps -q "${svc}")"
+            if [ -z "${CID}" ]; then
+              echo "Container for service ${svc} was not created." >&2
+              exit 1
+            fi
+
+            HEALTHY=false
+            for _ in $(seq 1 30); do
+              STATUS="$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' "${CID}")"
+              echo "${svc}: health=${STATUS}"
+              if [ "${STATUS}" = "healthy" ]; then
+                HEALTHY=true
+                break
+              fi
+              if [ "${STATUS}" = "unhealthy" ]; then
+                echo "Service ${svc} reported unhealthy." >&2
+                exit 1
+              fi
+              sleep 3
+            done
+
+            if [ "${HEALTHY}" != "true" ]; then
+              echo "Timed out waiting for ${svc} to become healthy." >&2
+              exit 1
+            fi
+          done
+
+          docker compose exec -T postgres pg_isready -U afab_user -d afab
+          docker compose exec -T redis redis-cli ping | grep -q "PONG"
+          docker compose exec -T minio mc ready local
+          curl -fsS http://localhost:9000/minio/health/ready >/dev/null
+          echo "All Docker Compose infrastructure services are healthy and ready."
+
+      - name: Collect container status and logs on failure
+        if: failure()
+        run: |
+          docker compose ps -a || true
+          docker compose logs --no-color postgres redis minio || true
+
+      - name: Clean up Compose containers, volumes, and temporary .env
+        if: always()
+        run: |
+          docker compose down -v --remove-orphans || true
+          if [ "${CREATED_TEMP_ENV:-}" = "true" ]; then
+            rm -f .env
+          fi
